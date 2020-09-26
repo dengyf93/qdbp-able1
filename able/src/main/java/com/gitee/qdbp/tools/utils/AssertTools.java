@@ -102,8 +102,8 @@ public class AssertTools {
         char[] a = aString.toCharArray();
         char[] e = eString.toCharArray();
         for (int i = a.length - 1; i >= 0; i--) {
-            // 〇为通配符
-            if (e[i] != '〇' && a[i] != e[i]) {
+            // '\u3007' = 〇, 通配符
+            if (e[i] != '\u3007' && a[i] != e[i]) {
                 return false;
             }
         }

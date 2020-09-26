@@ -18,9 +18,6 @@ import com.gitee.qdbp.able.beans.KeyString;
  */
 public abstract class StringTools {
 
-    /** 数字正则表达式 **/
-    private static final Pattern DIGIT = Pattern.compile("([0-9]*)");
-
     /** 手机正则表达式 **/
     private static final Pattern PHONE = Pattern.compile("(1\\d{2})(\\d{4})(\\d{4})");
 
@@ -38,10 +35,6 @@ public abstract class StringTools {
 
     // \\uD800\\uDC00-\\uDBFF\\uDFFF\\uD800-\\uDFFF
     private static final Pattern UTF8MB4 = Pattern.compile("[\\uD800\\uDC00-\\uDBFF\\uDFFF]");
-
-    private static final Pattern REGEXP_TRIM = Pattern.compile("^\\s+|\\s+$");
-    private static final Pattern REGEXP_TRIM_LEFT = Pattern.compile("^\\s+");
-    private static final Pattern REGEXP_TRIM_RIGHT = Pattern.compile("\\s+$");
 
     /** 是否存在表情字符 **/
     public static boolean existEmoji(String string) {
@@ -109,7 +102,14 @@ public abstract class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return DIGIT.matcher(string).matches();
+        char[] chars = string.toCharArray();
+        for (int i = 0, z = chars.length; i < z; i++) {
+            char c = chars[i];
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -430,7 +430,7 @@ public abstract class StringTools {
 
     /**
      * 是不是英文空白字符<br>
-     * Character.isWhitespace(' '); // 中文空格会返回true
+     * 不能用Character.isWhitespace(' '); 因为中文空格也会返回true
      * 
      * @param c 指定字符
      * @return 是不是空白字符
@@ -442,19 +442,61 @@ public abstract class StringTools {
         return c == ' ' || c == '\t' || c == '\r' || c == '\n';
     }
 
+    /**
+     * 指定字符串是否全是英文空白字符
+     * 
+     * @param string 指定字符串
+     * @return 是不是空白字符串
+     * @since 5.2.0
+     */
+    public static boolean isAsciiWhitespace(String string) {
+        if (string == null) {
+            return true;
+        }
+        for (int i = 0; i < string.length(); i++) {
+            if (!isAsciiWhitespace(string.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 删除左右两侧空白字符 **/
     public static String trim(String string) {
-        return string == null ? null : REGEXP_TRIM.matcher(string).replaceAll("");
+        return trimLeftRight(string, true, true);
     }
 
     /** 删除左侧空白字符 **/
     public static String trimLeft(String string) {
-        return string == null ? null : REGEXP_TRIM_LEFT.matcher(string).replaceAll("");
+        return trimLeftRight(string, true, false);
     }
 
     /** 删除右侧空白字符 **/
     public static String trimRight(String string) {
-        return string == null ? null : REGEXP_TRIM_RIGHT.matcher(string).replaceAll("");
+        return trimLeftRight(string, false, true);
+    }
+
+    private static String trimLeftRight(String string, boolean trimLeft, boolean trimRight) {
+        if (string == null || string.length() == 0) {
+            return string;
+        }
+
+        int size = string.length();
+        int start = 0;
+        char[] chars = string.toCharArray();
+
+        int end = size;
+        if (trimLeft) {
+            while ((start < end) && (chars[start] <= ' ')) {
+                start++;
+            }
+        }
+        if (trimRight) {
+            while ((start < end) && (chars[end - 1] <= ' ')) {
+                end--;
+            }
+        }
+        return ((start > 0) || (end < size)) ? string.substring(start, end) : string;
     }
 
     /**
