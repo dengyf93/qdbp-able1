@@ -36,7 +36,7 @@ public class AssertTools {
     }
 
     /**
-     * 按行比较两个文本文件是否一致
+     * 按行比较两个文本文件是否一致(〇为通配符)
      * 
      * @param actual 实际的文本文件路径
      * @param expected 对比的文本文件路径
@@ -49,7 +49,7 @@ public class AssertTools {
     }
 
     /**
-     * 按行比较两个文本内容是否一致
+     * 按行比较两个文本内容是否一致(〇为通配符)
      * 
      * @param actual 实际文本内容
      * @param expected 期望文本内容
@@ -59,7 +59,7 @@ public class AssertTools {
     }
 
     /**
-     * 按行比较两个文本内容是否一致
+     * 按行比较两个文本内容是否一致(〇为通配符)
      * 
      * @param actual 实际文本内容
      * @param expected 期望文本内容
@@ -77,7 +77,7 @@ public class AssertTools {
         for (int i = 0; i < aLines; i++) {
             String aString = actualLines[i];
             String eString = expectLines[i];
-            if (aString.equals(eString)) {
+            if (assertTextEquals(aString, eString)) {
                 continue;
             }
 
@@ -93,6 +93,21 @@ public class AssertTools {
             }
             throw new AssertionError(msg);
         }
+    }
+
+    private static boolean assertTextEquals(String aString, String eString) {
+        if (aString.length() != eString.length()) {
+            return false;
+        }
+        char[] a = aString.toCharArray();
+        char[] e = eString.toCharArray();
+        for (int i = a.length - 1; i >= 0; i--) {
+            // 〇为通配符
+            if (e[i] != '〇' && a[i] != e[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static String[] splitStringByNewline(String string) {
