@@ -7,7 +7,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  *
  * @author zhaohuihua
  * @version 20200830
- * @since 5.1.1
+ * @since 5.2.0
  */
 public class StartsStringMatcher implements StringMatcher {
 

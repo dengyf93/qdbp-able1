@@ -173,7 +173,7 @@ public class WrapStringMatcher implements StringMatcher {
      * @param pattern 匹配规则
      * @param defaultMode 默认匹配方式
      * @return StringMatcher
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static StringMatcher parseMatcher(String pattern, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -246,7 +246,7 @@ public class WrapStringMatcher implements StringMatcher {
      * @param logicType 多个匹配规则使用and还是or关联
      * @return StringMatcher
      * @see WrapStringMatcher#parseMatcher(String, String)
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static StringMatcher parseMatchers(String patterns, LogicType logicType) {
         VerifyTools.requireNotBlank(patterns, "patterns");
@@ -269,7 +269,7 @@ public class WrapStringMatcher implements StringMatcher {
      * @param chars 分隔符
      * @return StringMatcher
      * @see WrapStringMatcher#parseMatcher(String, String)
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static StringMatcher parseMatchers(String patterns, LogicType logicType, String defaultMode, char... chars) {
         VerifyTools.requireNotBlank(patterns, "patterns");

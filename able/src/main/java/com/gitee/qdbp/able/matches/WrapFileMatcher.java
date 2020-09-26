@@ -191,7 +191,7 @@ public class WrapFileMatcher implements FileMatcher {
      * @param defaultMode 默认匹配方式
      * @return FileMatcher
      * @see WrapStringMatcher#parseMatcher(String, String)
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static FileMatcher parseMatcher(String pattern, String defaultTarget, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -227,7 +227,7 @@ public class WrapFileMatcher implements FileMatcher {
      * @param logicType 多个匹配规则使用and还是or关联
      * @return FileMatcher
      * @see WrapStringMatcher#parseMatcher(String, String)
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static FileMatcher parseMatchers(String patterns, LogicType logicType) {
         VerifyTools.requireNotBlank(patterns, "patterns");
@@ -257,7 +257,7 @@ public class WrapFileMatcher implements FileMatcher {
      * @param chars 分隔符
      * @return FileMatcher
      * @see WrapStringMatcher#parseMatcher(String, String)
-     * @since 5.1.1
+     * @since 5.2.0
      */
     public static FileMatcher parseMatchers(String patterns, LogicType logicType, String defaultTarget,
             String defaultMode, char... chars) {
