@@ -21,6 +21,14 @@ public class WrapFileMatcher implements FileMatcher {
     /** 多个匹配规则使用and还是or关联 **/
     private LogicType logicType;
 
+    public WrapFileMatcher() {
+        this.logicType = LogicType.AND;
+    }
+
+    public WrapFileMatcher(LogicType logicType) {
+        this.logicType = logicType;
+    }
+
     public WrapFileMatcher(String... patterns) {
         this.logicType = LogicType.AND;
         this.addMatchers(patterns);

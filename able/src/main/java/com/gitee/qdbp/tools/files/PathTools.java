@@ -30,6 +30,8 @@ import com.gitee.qdbp.able.exception.ResourceNotFoundException;
 import com.gitee.qdbp.able.matches.AntFileMatcher;
 import com.gitee.qdbp.able.matches.FileMatcher;
 import com.gitee.qdbp.able.matches.FileMatcher.Target;
+import com.gitee.qdbp.able.matches.StringMatcher.LogicType;
+import com.gitee.qdbp.able.matches.WrapFileMatcher;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -358,16 +360,51 @@ public abstract class PathTools {
     }
 
     /**
+     * 按名称扫描资源, 不支持通配符
+     * 
+     * @param resource 资源路径
+     * @return 资源列表
+     * @throws ResourceNotFoundException 资源查找失败, 资源不存在
+     */
+    public static List<URL> scanResources(String resource) throws ResourceNotFoundException {
+        VerifyTools.requireNotBlank(resource, "resource");
+        Enumeration<URL> roots;
+        try {
+            roots = getClassLoaderResources(resource);
+        } catch (IOException e) {
+            String desc = "Failed to scan resource [" + resource + "]";
+            throw new ResourceNotFoundException(desc + ", " + e.getMessage(), e);
+        }
+        List<URL> urls = new ArrayList<>();
+        while (roots.hasMoreElements()) {
+            URL url = roots.nextElement();
+            urls.add(url);
+        }
+        return urls;
+    }
+
+    /**
      * 查找所有classpath或jar包中, 指定文件夹下的资源
      * 
      * @param folder 文件夹
-     * @param filter 匹配规则
+     * @param filter 匹配规则, 多个以逗号分隔, 如: *.xml,*.properties
      * @return 资源列表
      * @throws ResourceNotFoundException 资源查找失败, 资源不存在
      */
     public static List<URL> scanResources(String folder, String filter) throws ResourceNotFoundException {
-        FileMatcher matcher = new AntFileMatcher(filter, Target.FileName);
-        return scanResources(folder, matcher);
+        VerifyTools.requireNotBlank(folder, "folder");
+        VerifyTools.requireNotBlank(filter, "filter");
+        if (filter.indexOf(',') < 0) {
+            FileMatcher matcher = new AntFileMatcher(filter, Target.FileName);
+            return scanResources(folder, matcher);
+        } else {
+            WrapFileMatcher matchers = new WrapFileMatcher(LogicType.OR);
+            String[] filters = StringTools.split(filter, ',');
+            for (String item : filters) {
+                matchers.addMatcher(new AntFileMatcher(item, Target.FileName));
+            }
+            return scanResources(folder, matchers);
+        }
     }
 
     /**
