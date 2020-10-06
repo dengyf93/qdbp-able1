@@ -95,10 +95,58 @@ public abstract class ConvertTools {
     }
 
     private static List<Object> parseListWithoutNull(Object object) {
-        if (object.getClass().isArray()) {
-            return new ArrayList<>(Arrays.asList((Object[]) object));
-        } else if (object instanceof Collection) {
+        if (object instanceof Collection) {
             return new ArrayList<>((Collection<?>) object);
+        } else if (object.getClass() == int[].class) {
+            List<Object> list = new ArrayList<>();
+            for (int item : (int[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == long[].class) {
+            List<Object> list = new ArrayList<>();
+            for (long item : (long[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == double[].class) {
+            List<Object> list = new ArrayList<>();
+            for (double item : (double[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == float[].class) {
+            List<Object> list = new ArrayList<>();
+            for (float item : (float[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == short[].class) {
+            List<Object> list = new ArrayList<>();
+            for (short item : (short[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == byte[].class) {
+            List<Object> list = new ArrayList<>();
+            for (byte item : (byte[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == char[].class) {
+            List<Object> list = new ArrayList<>();
+            for (char item : (char[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass() == boolean[].class) {
+            List<Object> list = new ArrayList<>();
+            for (boolean item : (boolean[]) object) {
+                list.add(item);
+            }
+            return list;
+        } else if (object.getClass().isArray()) {
+            return new ArrayList<>(Arrays.asList((Object[]) object));
         } else if (object instanceof Map) {
             Map<?, ?> map = (Map<?, ?>) object;
             return new ArrayList<>(map.values());
