@@ -405,9 +405,8 @@ public abstract class ExcelTools {
                     // 比如id=10001, 就会变成10001.0
                     // 那么, 如果数字没有小数部分, 就统一转换为long型
                     double number = cell.getNumericCellValue();
-                    long integer = (long) number;
-                    if (number == integer) {
-                        object = integer;
+                    if (number % 1 == 0) {
+                        object = (long) number;
                     } else {
                         object = number;
                     }
