@@ -223,6 +223,7 @@ public class TableJoin implements Serializable {
     }
 
     public static enum JoinType {
+
         InnerJoin, LeftJoin, RightJoin, FullJoin;
 
         public String toSqlString() {
@@ -344,6 +345,9 @@ public class TableJoin implements Serializable {
             return new JoinOn(join);
         }
 
+        public TableJoin end() {
+            return this.join;
+        }
     }
 
     public static class JoinOn implements Serializable {
@@ -437,5 +441,53 @@ public class TableJoin implements Serializable {
     @Override
     public String toString() {
         return buildCacheKey(this, true);
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2) {
+        return new TableJoin(clazz1, alias1).innerJoin(clazz2, alias2).end();
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
+            String alias3) {
+        TableJoin tables = new TableJoin(clazz1, alias1);
+        tables.joins.add(new JoinItem(clazz2, alias2, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz3, alias3, null, JoinType.InnerJoin, null));
+        return tables;
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
+            String alias3, Class<?> clazz4, String alias4) {
+        TableJoin tables = new TableJoin(clazz1, alias1);
+        tables.joins.add(new JoinItem(clazz2, alias2, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz3, alias3, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz4, alias4, null, JoinType.InnerJoin, null));
+        return tables;
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
+            String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5) {
+        TableJoin tables = new TableJoin(clazz1, alias1);
+        tables.joins.add(new JoinItem(clazz2, alias2, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz3, alias3, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz4, alias4, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz5, alias5, null, JoinType.InnerJoin, null));
+        return tables;
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
+            String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5, Class<?> clazz6,
+            String alias6) {
+        TableJoin tables = new TableJoin(clazz1, alias1);
+        tables.joins.add(new JoinItem(clazz2, alias2, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz3, alias3, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz4, alias4, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz5, alias5, null, JoinType.InnerJoin, null));
+        tables.joins.add(new JoinItem(clazz6, alias6, null, JoinType.InnerJoin, null));
+        return tables;
     }
 }
