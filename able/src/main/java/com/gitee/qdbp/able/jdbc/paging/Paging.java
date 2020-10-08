@@ -24,9 +24,9 @@ public class Paging implements Serializable {
     private static final int ROWS_DEFAULT = 10;
     /** 每页行数最小值(行数为0时只统计总数不查询列表) **/
     private static final int ROWS_MIN = 0;
-    /** 不分页 **/
+    /** 不分页(查询全部,paging=false,rows参数无效) **/
     public static final Paging NONE = new ReadOnlyPaging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, false, false);
-    /** 只统计(不查询列表) **/
+    /** 只统计(不查询列表,通过rows=0控制) **/
     public static final Paging COUNT = new ReadOnlyPaging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, true, true);
 
     /** 跳过多少行 **/
@@ -35,6 +35,8 @@ public class Paging implements Serializable {
     private Integer rows;
     /** 当前页数 **/
     private Integer page;
+    /** 总行数(用于提前查询总行数的情况) **/
+    private Integer total;
     /** 是否需要统计总数 **/
     private boolean needCount = true;
     /** 是否开启分页(false时不分页,查询全部) **/
@@ -52,6 +54,17 @@ public class Paging implements Serializable {
      */
     public Paging(int page, int rows) {
         this(page, rows, OFFSET_DEFAULT, true, true);
+    }
+
+    /**
+     * 构造函数
+     * 
+     * @param page 当前页数(从1开始)
+     * @param rows 每页显示行数
+     * @param total 总行数(用于提前查询总行数的情况)
+     */
+    public Paging(int page, int rows, int total) {
+        this(page, rows, OFFSET_DEFAULT, total, true);
     }
 
     /**
@@ -78,8 +91,28 @@ public class Paging implements Serializable {
         this.page = page;
         this.rows = rows;
         this.offset = offset;
+        this.total = null;
         this.paging = paging;
         this.needCount = needCount;
+    }
+
+    /**
+     * 构造函数
+     * 
+     * @param page 当前页数(从1开始)
+     * @param rows 每页显示行数
+     * @param offset 跳过多少行
+     * @param total 总行数(用于提前查询总行数的情况)
+     * @param paging 是否分页
+     * @param needCount 是否统计总数
+     */
+    protected Paging(Integer page, Integer rows, Integer offset, Integer total, boolean paging) {
+        this.page = page;
+        this.rows = rows;
+        this.offset = offset;
+        this.total = total;
+        this.paging = paging;
+        this.needCount = false;
     }
 
     /**
@@ -116,6 +149,25 @@ public class Paging implements Serializable {
      */
     public void setRows(Integer rows) {
         this.rows = rows;
+    }
+
+    /**
+     * 获取总行数
+     * 
+     * @return 返回总行数
+     */
+    public Integer getTotal() {
+        return format(total, null, ROWS_MIN);
+    }
+
+    /**
+     * 设置总行数
+     * 
+     * @param total 要设置的总行数
+     */
+    public void setTotal(Integer total) {
+        this.total = total;
+        this.needCount = total == null ? true : false;
     }
 
     /**
@@ -198,7 +250,7 @@ public class Paging implements Serializable {
      * @param min 最小值
      * @return Int值
      */
-    private Integer format(Integer number, int def, int min) {
+    private Integer format(Integer number, Integer def, int min) {
         return number == null ? def : number < min ? min : number;
     }
 
@@ -222,6 +274,18 @@ public class Paging implements Serializable {
      */
     public static Paging offset(int offset, int rows) {
         return new Paging(1, rows, offset, true, true);
+    }
+
+    /**
+     * 通过offset+rows参数构造分页对象
+     * 
+     * @param offset 开始行数(从0开始)
+     * @param rows 每页显示行数
+     * @param total 总行数(用于提前查询总行数的情况)
+     * @return 分页对象
+     */
+    public static Paging offset(int offset, int rows, int total) {
+        return new Paging(1, rows, offset, total, true);
     }
 
     /**

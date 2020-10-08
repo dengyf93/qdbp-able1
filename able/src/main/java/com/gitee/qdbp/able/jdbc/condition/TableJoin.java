@@ -444,6 +444,11 @@ public class TableJoin implements Serializable {
     }
 
     /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    public static TableJoin of(Class<?> clazz1, String alias1) {
+        return new TableJoin(clazz1, alias1);
+    }
+
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2) {
         return new TableJoin(clazz1, alias1).innerJoin(clazz2, alias2).end();
     }
