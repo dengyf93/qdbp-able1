@@ -122,6 +122,7 @@ public class OrderPaging extends Paging {
         OrderPaging condition = new OrderPaging();
         condition.setPage(paging.getPage());
         condition.setRows(paging.getRows());
+        condition.setTotal(paging.getTotal());
         condition.setOffset(paging.getOffset());
         condition.setPaging(paging.isPaging());
         condition.setNeedCount(paging.isNeedCount());
@@ -141,6 +142,7 @@ public class OrderPaging extends Paging {
         protected ReadOnlyOrderPaging(Paging paging, Orderings orderings) {
             super.setPage(paging.getPage());
             super.setRows(paging.getRows());
+            super.setTotal(paging.getTotal());
             super.setOffset(paging.getOffset());
             super.setPaging(paging.isPaging());
             super.setNeedCount(paging.isNeedCount());
@@ -152,6 +154,10 @@ public class OrderPaging extends Paging {
         }
 
         public void setRows(Integer rows) {
+            throw new UnsupportedOperationException("read only");
+        }
+
+        public void setTotal(Integer total) {
             throw new UnsupportedOperationException("read only");
         }
 

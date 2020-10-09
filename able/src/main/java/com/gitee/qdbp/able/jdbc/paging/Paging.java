@@ -314,6 +314,10 @@ public class Paging implements Serializable {
             throw new UnsupportedOperationException("read only");
         }
 
+        public void setTotal(Integer total) {
+            throw new UnsupportedOperationException("read only");
+        }
+
         @Override
         public void setRows(Integer rows) {
             throw new UnsupportedOperationException("read only");
