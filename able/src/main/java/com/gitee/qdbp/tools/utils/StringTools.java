@@ -1120,6 +1120,24 @@ public abstract class StringTools {
         return count;
     }
 
+    /**
+     * 统计字符出现次数
+     * 
+     * @param string 源字符串
+     * @param character 目标字符
+     * @return 次数
+     */
+    public static int countCharacter(String string, char character) {
+        int count = 0;
+        char[] chars = string.toCharArray();
+        for (int i = 0, z = chars.length; i < z; i++) {
+            if (chars[i] == character) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** 是不是肯定的 **/
     public static boolean isPositive(String value, boolean defValue) {
         if (value == null || value.length() == 0) {
