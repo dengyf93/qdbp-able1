@@ -157,7 +157,7 @@ public class Paging implements Serializable {
      * @return 返回总行数
      */
     public Integer getTotal() {
-        return format(total, null, ROWS_MIN);
+        return total == null ? null : total < ROWS_MIN ? ROWS_MIN : total;
     }
 
     /**
@@ -250,7 +250,7 @@ public class Paging implements Serializable {
      * @param min 最小值
      * @return Int值
      */
-    private Integer format(Integer number, Integer def, int min) {
+    private Integer format(Integer number, int def, int min) {
         return number == null ? def : number < min ? min : number;
     }
 
