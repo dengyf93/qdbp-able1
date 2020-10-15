@@ -1,5 +1,6 @@
 package com.gitee.qdbp.able.beans;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +13,10 @@ import java.util.Set;
  * @author zhaohuihua
  * @version 140521
  */
-public class KeyValue<V> implements Comparable<KeyValue<V>> {
+public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
+
+    /** serialVersionUID **/
+    private static final long serialVersionUID = 1L;
 
     /** KEY **/
     private String key;

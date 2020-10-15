@@ -1,12 +1,17 @@
 package com.gitee.qdbp.able.beans;
 
+import java.io.Serializable;
+
 /**
  * 带有过期时间的数据
  *
  * @author zhaohuihua
  * @version 180223
  */
-public class VolatileData<T> {
+public class VolatileData<T> implements Serializable {
+
+    /** serialVersionUID **/
+    private static final long serialVersionUID = 1L;
 
     // 过期时间, null表示永不过期
     private Long expireTime = null;

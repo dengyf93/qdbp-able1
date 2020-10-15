@@ -1,5 +1,6 @@
 package com.gitee.qdbp.able.instance;
 
+import java.io.Serializable;
 import java.util.Comparator;
 import java.util.Map;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -10,7 +11,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 181108
  */
-public class MapFieldComparator<K, V> implements Comparator<Map<K, V>> {
+public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializable {
+
+    /** serialVersionUID **/
+    private static final long serialVersionUID = 1L;
 
     /** 字段名 **/
     private final String fieldName;

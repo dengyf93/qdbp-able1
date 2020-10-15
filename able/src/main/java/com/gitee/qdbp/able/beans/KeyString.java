@@ -8,6 +8,9 @@ package com.gitee.qdbp.able.beans;
  */
 public class KeyString extends KeyValue<String> {
 
+    /** serialVersionUID **/
+    private static final long serialVersionUID = 1L;
+
     /** 构造函数 **/
     public KeyString() {
         super();

@@ -1,5 +1,6 @@
 package com.gitee.qdbp.able.beans;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -38,7 +39,10 @@ import com.gitee.qdbp.tools.utils.ReflectTools;
  * @author zhaohuihua
  * @version 151221
  */
-public class DepthMap {
+public class DepthMap implements Serializable {
+
+    /** serialVersionUID **/
+    private static final long serialVersionUID = 1L;
 
     private static final Pattern SEPARATOR = Pattern.compile("\\.");
 
