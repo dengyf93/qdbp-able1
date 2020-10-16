@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -51,7 +52,20 @@ public abstract class FileTools {
      * @param file 待读取的文件
      * @return 文本内容
      */
+    public static String readTextContent(String file) throws IOException {
+        return readTextContent(new File(file));
+    }
+
+    /**
+     * 读取文件的文本内容
+     * 
+     * @param file 待读取的文件
+     * @return 文本内容
+     */
     public static String readTextContent(File file) throws IOException {
+        if (!file.exists()) {
+            throw new FileNotFoundException(file.getAbsolutePath());
+        }
         byte[] bytes;
         try (FileInputStream fis = new FileInputStream(file);
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();) {
@@ -70,6 +84,9 @@ public abstract class FileTools {
      * @return 文本内容
      */
     public static String readTextContent(File file, long maxSize) throws IOException {
+        if (!file.exists()) {
+            throw new FileNotFoundException(file.getAbsolutePath());
+        }
         byte[] bytes;
         try (FileInputStream fis = new FileInputStream(file);
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();) {
@@ -151,10 +168,24 @@ public abstract class FileTools {
      * @throws IOException IO异常
      */
     public static void saveFile(byte[] data, String path) throws IOException {
-        Path target = Paths.get(path);
-        mkdirsIfNotExists(target);
+        saveFile(data, Paths.get(path));
+    }
+
+    /**
+     * 将byte数据保存到文件
+     *
+     * @param data 数据
+     * @param file 文件路径
+     * @throws IOException IO异常
+     */
+    public static void saveFile(byte[] data, File file) throws IOException {
+        saveFile(data, file.toPath());
+    }
+
+    private static void saveFile(byte[] data, Path path) throws IOException {
+        mkdirsIfNotExists(path);
         try (InputStream in = new ByteArrayInputStream(data)) {
-            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(in, path, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
@@ -166,7 +197,18 @@ public abstract class FileTools {
      * @throws IOException 失败
      */
     public static void saveFile(String data, String path) throws IOException {
-        saveFile(data, path, CHARSET);
+        saveFile(data, Paths.get(path), CHARSET);
+    }
+
+    /**
+     * 将文本内容保存到文件
+     *
+     * @param data 数据
+     * @param file 文件路径
+     * @throws IOException 失败
+     */
+    public static void saveFile(String data, File file) throws IOException {
+        saveFile(data, file.toPath(), CHARSET);
     }
 
     /**
@@ -178,10 +220,33 @@ public abstract class FileTools {
      * @throws IOException 失败
      */
     public static void saveFile(String data, String path, Charset charset) throws IOException {
-        Path target = Paths.get(path);
-        mkdirsIfNotExists(target);
+        saveFile(data, Paths.get(path), charset);
+    }
+
+    /**
+     * 将文本内容保存到文件
+     *
+     * @param data 数据
+     * @param path 文件路径
+     * @param charset 编码格式
+     * @throws IOException 失败
+     */
+    public static void saveFile(String data, File path, Charset charset) throws IOException {
+        saveFile(data, path.toPath(), charset);
+    }
+
+    /**
+     * 将文本内容保存到文件
+     *
+     * @param data 数据
+     * @param path 文件路径
+     * @param charset 编码格式
+     * @throws IOException 失败
+     */
+    private static void saveFile(String data, Path path, Charset charset) throws IOException {
+        mkdirsIfNotExists(path);
         try (InputStream in = new ByteArrayInputStream(data.getBytes(charset));) {
-            Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(in, path, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
@@ -194,8 +259,21 @@ public abstract class FileTools {
      * @throws IOException IO异常
      */
     public static long saveFile(InputStream input, String path) throws IOException {
-
         Path target = Paths.get(path);
+        mkdirsIfNotExists(target);
+        return Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /**
+     * 将InputStream数据保存到文件
+     *
+     * @param data 数据
+     * @param file 文件路径
+     * @return 复制的字节数
+     * @throws IOException IO异常
+     */
+    public static long saveFile(InputStream input, File file) throws IOException {
+        Path target = file.toPath();
         mkdirsIfNotExists(target);
         return Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
     }
@@ -212,8 +290,23 @@ public abstract class FileTools {
      */
     public static long saveFile(InputStream input, String path, long maxSize)
             throws FileOversizeException, IOException {
-
         Path target = Paths.get(path);
+        mkdirsIfNotExists(target);
+        return copy(input, target, maxSize, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /**
+     * 将InputStream数据保存到文件
+     *
+     * @param data 数据
+     * @param file 文件路径
+     * @param maxSize 允许的最大字节数
+     * @return 复制的字节数
+     * @throws FileOversizeException 超出了大小限制
+     * @throws IOException IO异常
+     */
+    public static long saveFile(InputStream input, File file, long maxSize) throws FileOversizeException, IOException {
+        Path target = file.toPath();
         mkdirsIfNotExists(target);
         return copy(input, target, maxSize, StandardCopyOption.REPLACE_EXISTING);
     }
@@ -269,6 +362,26 @@ public abstract class FileTools {
     /**
      * 如果文件的文件夹不存在则创建
      * 
+     * @param file 文件路径, 如果是文件夹应以/或\结尾; 否则判定为文件, 将只创建上级目录
+     */
+    public static void mkdirsIfNotExists(String file) {
+        boolean isFolder = file.endsWith("/") || file.endsWith("\\");
+        mkdirsIfNotExists(Paths.get(file), !isFolder);
+    }
+
+    /**
+     * 如果文件的文件夹不存在则创建
+     * 
+     * @param path 文件路径
+     * @param toParent 是判断file自身还是判断file的父级文件夹
+     */
+    public static void mkdirsIfNotExists(String path, boolean toParent) {
+        mkdirsIfNotExists(Paths.get(path), toParent);
+    }
+
+    /**
+     * 如果文件的文件夹不存在则创建
+     * 
      * @param file 必须是文件, 不能是文件夹
      */
     public static void mkdirsIfNotExists(File file) {
@@ -278,17 +391,17 @@ public abstract class FileTools {
     /**
      * 如果文件夹不存在则创建
      * 
-     * @param file
+     * @param path 文件路径
      * @param toParent 是判断file自身还是判断file的父级文件夹
      */
-    public static void mkdirsIfNotExists(File file, boolean toParent) {
-        mkdirsIfNotExists(file.toPath(), toParent);
+    public static void mkdirsIfNotExists(File path, boolean toParent) {
+        mkdirsIfNotExists(path.toPath(), toParent);
     }
 
     /**
      * 如果文件夹不存在则创建
      * 
-     * @param path
+     * @param path 文件路径
      * @param toParent 是判断file自身还是判断file的父级文件夹
      */
     private static void mkdirsIfNotExists(Path path) {
@@ -303,7 +416,7 @@ public abstract class FileTools {
      */
     private static void mkdirsIfNotExists(Path path, boolean toParent) {
         Path folder = toParent ? path.getParent() : path;
-        if (!Files.exists(folder)) {
+        if (folder != null && !Files.exists(folder)) {
             folder.toFile().mkdirs();
         }
     }
