@@ -45,7 +45,8 @@ public interface PropertyContainer {
     String getString(String key, boolean throwOnNotFound);
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则返回默认值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
      *
      * @param key KEY
      * @param defvalue 默认值
@@ -54,7 +55,8 @@ public interface PropertyContainer {
     String getStringUseDefValue(String key, String defvalue);
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则继续取备用KEY的值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)
      *
      * @param key KEY
      * @param keys 备用KEY
@@ -65,7 +67,8 @@ public interface PropertyContainer {
     /**
      * 以key.suffix1.suffix2的方式逐级取值<br>
      * 如key = a.b.c, suffixes=x.y.z<br>
-     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
      *
      * @param key KEY
      * @param suffixes 多级后缀
@@ -74,7 +77,7 @@ public interface PropertyContainer {
     String getStringUseSuffix(String key, String suffixes);
 
     /**
-     * 获取Integer类型的配置项值<br>
+     * 获取Double类型的配置项值<br>
      * 如果值不存在, 将会抛出异常
      *
      * @param key KEY
@@ -100,6 +103,30 @@ public interface PropertyContainer {
      * @return VALUE
      */
     Long getLongUseDefValue(String key, Long defvalue);
+
+    /**
+     * 获取Long类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    Long getLongUseDefKeys(String key, String... keys);
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    Long getLongUseSuffix(String key, String suffixes);
 
     /**
      * 获取Integer类型的配置项值<br>
@@ -130,6 +157,82 @@ public interface PropertyContainer {
     Integer getIntegerUseDefValue(String key, Integer defvalue);
 
     /**
+     * 获取Integer类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    Integer getIntegerUseDefKeys(String key, String... keys);
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    Integer getIntegerUseSuffix(String key, String suffixes);
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果值不存在, 将会抛出异常
+     *
+     * @param key KEY
+     * @return VALUE
+     */
+    Double getDouble(String key);
+
+    /**
+     * 获取Double类型的配置项值
+     *
+     * @param key KEY
+     * @param throwOnNotFound 值不存在时,是否抛出异常
+     * @return VALUE
+     */
+    Double getDouble(String key, boolean throwOnNotFound);
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
+     *
+     * @param key KEY
+     * @param defvalue 默认值
+     * @return VALUE
+     */
+    Double getDoubleUseDefValue(String key, Double defvalue);
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    Double getDoubleUseDefKeys(String key, String... keys);
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    Double getDoubleUseSuffix(String key, String suffixes);
+
+    /**
      * 获取Boolean类型的配置项值<br>
      * 如果值不存在, 将会抛出异常
      *
@@ -156,6 +259,30 @@ public interface PropertyContainer {
      * @return VALUE
      */
     Boolean getBooleanUseDefValue(String key, Boolean defvalue);
+
+    /**
+     * 获取Boolean类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    Boolean getBooleanUseDefKeys(String key, String... keys);
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    Boolean getBooleanUseSuffix(String key, String suffixes);
 
     /**
      * 获取数组类型的配置项值, 以竖杠分隔的字符串拆分为数组<br>

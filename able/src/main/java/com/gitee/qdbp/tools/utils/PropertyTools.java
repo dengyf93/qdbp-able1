@@ -83,7 +83,8 @@ public abstract class PropertyTools {
     }
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则返回默认值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
      *
      * @param properties Properties
      * @param key KEY
@@ -92,11 +93,12 @@ public abstract class PropertyTools {
      */
     public static String getStringUseDefValue(Properties properties, String key, String defvalue) {
         String value = getString(properties, key, false);
-        return VerifyTools.nvl(value, defvalue);
+        return value == null ? null : defvalue;
     }
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则继续取备用KEY的值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)
      *
      * @param properties Properties
      * @param key KEY
@@ -104,22 +106,30 @@ public abstract class PropertyTools {
      * @return VALUE
      */
     public static String getStringUseDefKeys(Properties properties, String key, String... keys) {
+        KeyString result = doFindStringUseDefKeys(properties, key, keys);
+        return result == null ? null : result.getValue();
+    }
+
+    private static KeyString doFindStringUseDefKeys(Properties properties, String key, String... keys) {
         String value = getString(properties, key, false);
-        if (VerifyTools.isBlank(value) && keys != null && keys.length > 0) {
-            for (String k : keys) {
-                value = getString(properties, k, false);
-                if (VerifyTools.isNotBlank(value)) {
-                    break;
-                }
+        if (VerifyTools.isNotBlank(value) || keys == null || keys.length == 0) {
+            return new KeyString(key, value);
+        }
+
+        for (String k : keys) {
+            value = getString(properties, k, false);
+            if (VerifyTools.isNotBlank(value)) {
+                return new KeyString(k, value);
             }
         }
-        return value;
+        return null;
     }
 
     /**
      * 以key.suffix1.suffix2的方式逐级取值<br>
      * 如key = a.b.c, suffixes=x.y.z<br>
-     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)
      *
      * @param properties Properties
      * @param key KEY
@@ -127,11 +137,17 @@ public abstract class PropertyTools {
      * @return VALUE
      */
     public static String getStringUseSuffix(Properties properties, String key, String suffixes) {
+        KeyString result = doFindStringUseSuffix(properties, key, suffixes);
+        return result == null ? null : result.getValue();
+    }
+
+    private static KeyString doFindStringUseSuffix(Properties properties, String key, String suffixes) {
         if (VerifyTools.isNotBlank(suffixes) && suffixes.startsWith(".")) {
             suffixes = suffixes.substring(1);
         }
         if (VerifyTools.isBlank(suffixes)) {
-            return getString(properties, key);
+            String value = getString(properties, key);
+            return new KeyString(key, value);
         }
 
         char dot = '.';
@@ -146,7 +162,7 @@ public abstract class PropertyTools {
             keys.add(key + dot + suffixes.substring(0, index));
         }
         keys.add(key);
-        return getStringUseDefKeys(properties, first, ConvertTools.toArray(keys, String.class));
+        return doFindStringUseDefKeys(properties, first, ConvertTools.toArray(keys, String.class));
     }
 
     /**
@@ -167,8 +183,8 @@ public abstract class PropertyTools {
         try {
             return ConvertTools.toLong(value);
         } catch (NumberFormatException e) {
-            String m = "Property '" + key + "' format error, '" + value + "' can't convert to number.";
-            throw new NumberFormatException(m);
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, key, value));
         }
     }
 
@@ -195,7 +211,57 @@ public abstract class PropertyTools {
      */
     public static Long getLongUseDefValue(Properties properties, String key, Long defvalue) {
         Long value = getLong(properties, key, false);
-        return VerifyTools.nvl(value, defvalue);
+        return value == null ? defvalue : value;
+    }
+
+    /**
+     * 获取Long类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    public static Long getLongUseDefKeys(Properties properties, String key, String... keys) {
+        KeyString result = doFindStringUseDefKeys(properties, key, keys);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toLong(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    public static Long getLongUseSuffix(Properties properties, String key, String suffixes) {
+        KeyString result = doFindStringUseSuffix(properties, key, suffixes);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toLong(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
     }
 
     /**
@@ -234,7 +300,156 @@ public abstract class PropertyTools {
      */
     public static Integer getIntegerUseDefValue(Properties properties, String key, Integer defvalue) {
         Integer value = getInteger(properties, key, false);
-        return VerifyTools.nvl(value, defvalue);
+        return value == null ? defvalue : value;
+    }
+
+    /**
+     * 获取Integer类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    public static Integer getIntegerUseDefKeys(Properties properties, String key, String... keys) {
+        KeyString result = doFindStringUseDefKeys(properties, key, keys);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toInteger(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    public static Integer getIntegerUseSuffix(Properties properties, String key, String suffixes) {
+        KeyString result = doFindStringUseSuffix(properties, key, suffixes);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toInteger(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
+    }
+
+    /**
+     * 获取Double类型的配置项值
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param throwOnNotFound 值不存在时,是否抛出异常
+     * @return VALUE
+     * @throws NumberFormatException 数字格式错误
+     */
+    public static Double getDouble(Properties properties, String key, boolean throwOnNotFound) {
+        String value = getString(properties, key, throwOnNotFound);
+        if (VerifyTools.isBlank(value)) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toDouble(value);
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, key, value));
+        }
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果值不存在, 将会抛出异常
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @return VALUE
+     */
+    public static Double getDouble(Properties properties, String key) {
+        return getDouble(properties, key, true);
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param defvalue 默认值
+     * @return VALUE
+     */
+    public static Double getDoubleUseDefValue(Properties properties, String key, Double defvalue) {
+        Double value = getDouble(properties, key, false);
+        return value == null ? defvalue : value;
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    public static Double getDoubleUseDefKeys(Properties properties, String key, String... keys) {
+        KeyString result = doFindStringUseDefKeys(properties, key, keys);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toDouble(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    public static Double getDoubleUseSuffix(Properties properties, String key, String suffixes) {
+        KeyString result = doFindStringUseSuffix(properties, key, suffixes);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toDouble(result.getValue());
+        } catch (NumberFormatException e) {
+            String m = "Property '%s' format error, '%s' can't convert to number.";
+            throw new NumberFormatException(String.format(m, result.getKey(), result.getValue()));
+        }
     }
 
     /**
@@ -259,7 +474,7 @@ public abstract class PropertyTools {
      */
     public static Boolean getBoolean(Properties properties, String key, boolean throwOnNotFound) {
         String value = getString(properties, key, throwOnNotFound);
-        return value == null ? null : StringTools.isPositive(value, false);
+        return value == null ? null : StringTools.isPositive(value, null);
     }
 
     /**
@@ -273,7 +488,57 @@ public abstract class PropertyTools {
      */
     public static Boolean getBooleanUseDefValue(Properties properties, String key, Boolean defvalue) {
         Boolean value = getBoolean(properties, key, false);
-        return VerifyTools.nvl(value, defvalue);
+        return value == null ? defvalue : value;
+    }
+
+    /**
+     * 获取Boolean类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    public static Boolean getBooleanUseDefKeys(Properties properties, String key, String... keys) {
+        KeyString result = doFindStringUseDefKeys(properties, key, keys);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toBoolean(result.getValue(), null);
+        } catch (IllegalArgumentException e) {
+            String m = "Property '%s' format error, '%s' can't convert to boolean.";
+            throw new IllegalArgumentException(String.format(m, result.getKey(), result.getValue()));
+        }
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param properties Properties
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    public static Boolean getBooleanUseSuffix(Properties properties, String key, String suffixes) {
+        KeyString result = doFindStringUseSuffix(properties, key, suffixes);
+        if (result == null || VerifyTools.isBlank(result.getValue())) {
+            return null;
+        }
+
+        try {
+            return ConvertTools.toBoolean(result.getValue(), null);
+        } catch (IllegalArgumentException e) {
+            String m = "Property '%s' format error, '%s' can't convert to boolean.";
+            throw new IllegalArgumentException(String.format(m, result.getKey(), result.getValue()));
+        }
     }
 
     /**

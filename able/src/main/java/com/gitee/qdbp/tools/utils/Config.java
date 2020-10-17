@@ -130,6 +130,8 @@ public class Config implements PropertyContainer, Serializable {
 
     /**
      * 获取String类型的配置项值(已经trim过了)<br>
+     * 支持引用其他配置项<br>
+     * key.a = {property:key.b}<br>
      * 如果值不存在, 将会抛出异常
      *
      * @param key KEY
@@ -141,7 +143,9 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     /**
-     * 获取String类型的配置项值(已经trim过了)
+     * 获取String类型的配置项值(已经trim过了)<br>
+     * 支持引用其他配置项<br>
+     * key.a = {property:key.b}<br>
      *
      * @param key KEY
      * @param throwOnNotFound 值不存在时,是否抛出异常
@@ -153,7 +157,8 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则返回默认值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
      *
      * @param key KEY
      * @param defvalue 默认值
@@ -165,7 +170,8 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     /**
-     * 获取String类型的配置项值, 如果配置项值为null则继续取备用KEY的值
+     * 获取String类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)
      *
      * @param key KEY
      * @param keys 备用KEY
@@ -179,7 +185,8 @@ public class Config implements PropertyContainer, Serializable {
     /**
      * 以key.suffix1.suffix2的方式逐级取值<br>
      * 如key = a.b.c, suffixes=x.y.z<br>
-     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
      *
      * @param key KEY
      * @param suffixes 多级后缀
@@ -228,6 +235,36 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     /**
+     * 获取Long类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    @Override
+    public Long getLongUseDefKeys(String key, String... keys) {
+        return PropertyTools.getLongUseDefKeys(properties, key, keys);
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    @Override
+    public Long getLongUseSuffix(String key, String suffixes) {
+        return PropertyTools.getLongUseSuffix(properties, key, suffixes);
+    }
+
+    /**
      * 获取Integer类型的配置项值<br>
      * 如果值不存在, 将会抛出异常
      *
@@ -265,6 +302,103 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     /**
+     * 获取Integer类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    @Override
+    public Integer getIntegerUseDefKeys(String key, String... keys) {
+        return PropertyTools.getIntegerUseDefKeys(properties, key, keys);
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    @Override
+    public Integer getIntegerUseSuffix(String key, String suffixes) {
+        return PropertyTools.getIntegerUseSuffix(properties, key, suffixes);
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果值不存在, 将会抛出异常
+     *
+     * @param key KEY
+     * @return VALUE
+     */
+    @Override
+    public Double getDouble(String key) {
+        return PropertyTools.getDouble(properties, key, true);
+    }
+
+    /**
+     * 获取Double类型的配置项值
+     *
+     * @param key KEY
+     * @param throwOnNotFound 值不存在时,是否抛出异常
+     * @return VALUE
+     */
+    @Override
+    public Double getDouble(String key, boolean throwOnNotFound) {
+        return PropertyTools.getDouble(properties, key, throwOnNotFound);
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则返回默认值
+     *
+     * @param key KEY
+     * @param defvalue 默认值
+     * @return VALUE
+     */
+    @Override
+    public Double getDoubleUseDefValue(String key, Double defvalue) {
+        return PropertyTools.getDoubleUseDefValue(properties, key, defvalue);
+    }
+
+    /**
+     * 获取Double类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    @Override
+    public Double getDoubleUseDefKeys(String key, String... keys) {
+        return PropertyTools.getDoubleUseDefKeys(properties, key, keys);
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出NumberFormatException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    @Override
+    public Double getDoubleUseSuffix(String key, String suffixes) {
+        return PropertyTools.getDoubleUseSuffix(properties, key, suffixes);
+    }
+
+    /**
      * 获取Boolean类型的配置项值<br>
      * 如果值不存在, 将会抛出异常
      *
@@ -299,6 +433,36 @@ public class Config implements PropertyContainer, Serializable {
     @Override
     public Boolean getBooleanUseDefValue(String key, Boolean defvalue) {
         return PropertyTools.getBooleanUseDefValue(properties, key, defvalue);
+    }
+
+    /**
+     * 获取Boolean类型的配置项值<br>
+     * 如果配置项值为null则继续取备用KEY的值, 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param key KEY
+     * @param keys 备用KEY
+     * @return VALUE
+     */
+    @Override
+    public Boolean getBooleanUseDefKeys(String key, String... keys) {
+        return PropertyTools.getBooleanUseDefKeys(properties, key, keys);
+    }
+
+    /**
+     * 以key.suffix1.suffix2的方式逐级取值<br>
+     * 如key = a.b.c, suffixes=x.y.z<br>
+     * 取值顺序为: a.b.c.x.y.z - a.b.c.x.y - a.b.c.x - a.b.c<br>
+     * 最终未找到返回null(不会抛出异常)<br>
+     * 如果找到了配置项但配置值转换失败将抛出IllegalArgumentException
+     *
+     * @param key KEY
+     * @param suffixes 多级后缀
+     * @return VALUE
+     */
+    @Override
+    public Boolean getBooleanUseSuffix(String key, String suffixes) {
+        return PropertyTools.getBooleanUseSuffix(properties, key, suffixes);
     }
 
     /**
