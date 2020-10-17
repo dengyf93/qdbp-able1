@@ -17,7 +17,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
-import java.util.regex.Pattern;
 import com.gitee.qdbp.able.beans.DepthMap;
 
 /**
@@ -510,17 +509,19 @@ public abstract class ConvertTools {
 
         value = value.trim();
 
-        if (!value.contains("*")) {
+        int flagIndex = value.indexOf('*');
+        if (flagIndex == 0) {
+            return defaults; // 格式错误
+        } else if (flagIndex < 0) {
             try {
                 return Long.parseLong(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
         } else {
-            String[] values = ptn.split(value);
+            String[] values = StringTools.split(value, '*');
             long number = 1;
             for (String string : values) {
-                string = string.trim();
                 try {
                     number *= Long.parseLong(string);
                 } catch (NumberFormatException e) {
@@ -581,8 +582,6 @@ public abstract class ConvertTools {
         }
     }
 
-    private static final Pattern ptn = Pattern.compile("\\*");
-
     /**
      * 转换为数字
      *
@@ -597,17 +596,19 @@ public abstract class ConvertTools {
 
         value = value.trim();
 
-        if (!value.contains("*")) {
+        int flagIndex = value.indexOf('*');
+        if (flagIndex == 0) {
+            return defaults; // 格式错误
+        } else if (flagIndex < 0) {
             try {
                 return Double.parseDouble(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
         } else {
-            String[] values = ptn.split(value);
+            String[] values = StringTools.split(value, '*');
             double number = 1.0;
             for (String string : values) {
-                string = string.trim();
                 try {
                     number *= Double.parseDouble(string);
                 } catch (NumberFormatException e) {
@@ -651,9 +652,9 @@ public abstract class ConvertTools {
 
         value = value.trim();
 
-        if (StringTools.isPositive(value, false)) {
+        if (Boolean.TRUE.equals(StringTools.isPositive(value, null))) {
             return true;
-        } else if (StringTools.isNegative(value, false)) {
+        } else if (Boolean.FALSE.equals(StringTools.isNegative(value, null))) {
             return false;
         } else {
             return defaults;

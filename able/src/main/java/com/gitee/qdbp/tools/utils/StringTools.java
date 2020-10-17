@@ -1139,7 +1139,7 @@ public abstract class StringTools {
     }
 
     /** 是不是肯定的 **/
-    public static boolean isPositive(String value, boolean defValue) {
+    public static Boolean isPositive(String value, Boolean defValue) {
         if (value == null || value.length() == 0) {
             return defValue;
         } else {
@@ -1154,7 +1154,7 @@ public abstract class StringTools {
     }
 
     /** 是不是否定的 **/
-    public static boolean isNegative(String value, boolean defValue) {
+    public static Boolean isNegative(String value, Boolean defValue) {
         if (value == null || value.length() == 0) {
             return defValue;
         } else {
