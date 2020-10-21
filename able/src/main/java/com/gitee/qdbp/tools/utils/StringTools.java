@@ -565,28 +565,29 @@ public abstract class StringTools {
     }
 
     /**
-     * 删除左右两侧指定数量的字符
+     * 删除中间的字符
      * 
      * @param string 原文本
-     * @param start 左侧删除的数量
-     * @param end 右侧删除的数量
+     * @param left 左侧开始删除的数量(左侧保留的数量)
+     * @param right 删除到右侧的位置(右侧保留的数量)
      * @return 删除后的字符串
-     * @deprecated 方法名含义不明确, 改为removeLeftRight(String string, int start, int end)
+     * @deprecated 方法名含义不明确, 改为removeMiddle(String string, int start, int end)
      */
     @Deprecated
     public static String remove(String string, int start, int end) {
-        return removeLeftRight(string, start, end);
+        return removeMiddle(string, start, end);
     }
 
     /**
-     * 删除左右两侧指定数量的字符
+     * 删除中间的字符
      * 
      * @param string 原文本
-     * @param start 左侧删除的数量
-     * @param end 右侧删除的数量
+     * @param start 左侧开始删除的数量(左侧保留的数量)
+     * @param end 删除到右侧的位置(右侧保留的数量)
      * @return 删除后的字符串
+     * @since 5.2.2
      */
-    public static String removeLeftRight(String string, int start, int end) {
+    public static String removeMiddle(String string, int start, int end) {
         if (string == null) {
             return null;
         }
@@ -598,6 +599,30 @@ public abstract class StringTools {
             buffer.append(string.substring(string.length() - end));
         }
         return buffer.toString();
+    }
+
+    /**
+     * 删除左右两侧指定数量的字符
+     * 
+     * @param string 原文本
+     * @param left 左侧删除的数量
+     * @param right 右侧删除的数量
+     * @return 删除后的字符串
+     */
+    public static String removeLeftRight(String string, int left, int right) {
+        if (string == null) {
+            return null;
+        }
+        int length = string.length();
+        if (left > length || right > length) {
+            return "";
+        }
+        int start = left <= 0 ? 0 : left;
+        int end = right <= 0 ? length : length - right;
+        if (start >= end) {
+            return "";
+        }
+        return string.substring(start, end);
     }
 
     /**
@@ -620,7 +645,7 @@ public abstract class StringTools {
 
     /**
      * 删除后缀, 如果没有指定的后缀就返回原字符串<br>
-     * removeSuffix("userNameEquals", "userName") = "userName"
+     * removeSuffix("userNameEquals", "Equals") = "userName"
      * 
      * @param string 待处理的字符串
      * @param suffix 指定后缀
@@ -635,6 +660,31 @@ public abstract class StringTools {
             return "";
         }
         return string.substring(0, end);
+    }
+
+    /**
+     * 删除前缀和后缀, 如果没有指定的前缀和后缀就返回原字符串<br>
+     * removePrefixSuffix("userNameEquals", "user", "Equals") = "Name"
+     * 
+     * @param string 待处理的字符串
+     * @param prefix 指定前缀
+     * @param suffix 指定后缀
+     * @return 处理后的字符串
+     * @since 5.2.2
+     */
+    public static String removePrefixSuffix(String string, String prefix, String suffix) {
+        if (string == null || (prefix == null && suffix == null)) {
+            return string;
+        }
+        int start = prefix == null || !string.startsWith(prefix) ? 0 : prefix.length();
+        int end = suffix == null || !string.endsWith(suffix) ? string.length() : string.length() - suffix.length();
+        if (start >= end) {
+            return "";
+        } else if (start == 0 && end == string.length()) {
+            return string;
+        } else {
+            return string.substring(start, end);
+        }
     }
 
     /**
