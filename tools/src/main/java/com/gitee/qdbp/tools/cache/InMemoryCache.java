@@ -382,6 +382,9 @@ public class InMemoryCache extends BaseCacheService {
     /** 简单缓存类 **/
     protected static class SimpleItem extends VolatileData<String> {
 
+        /** serialVersionUID **/
+        private static final long serialVersionUID = 1L;
+
         public SimpleItem(String value) {
             super(value);
         }
@@ -389,6 +392,9 @@ public class InMemoryCache extends BaseCacheService {
 
     /** Map缓存类 **/
     protected static class MapItem extends VolatileData<Map<String, String>> {
+
+        /** serialVersionUID **/
+        private static final long serialVersionUID = 1L;
 
         public MapItem(Map<String, String> value) {
             super(value);
