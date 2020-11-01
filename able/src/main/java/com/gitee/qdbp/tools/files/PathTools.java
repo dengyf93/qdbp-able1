@@ -456,21 +456,21 @@ public abstract class PathTools {
     // copy from spring
     // PathMatchingResourcePatternResolver.doFindPathMatchingJarResources(Resource, URL, String)
     private static Set<URL> doScanJarResources(URL rootFolder, FileMatcher matcher) throws IOException {
-        URLConnection con = rootFolder.openConnection();
+        URLConnection connection = rootFolder.openConnection();
         JarFile jarFile;
         String jarFileUrl;
         String rootEntryPath;
         boolean closeJarFile;
 
-        if (con instanceof JarURLConnection) {
+        if (connection instanceof JarURLConnection) {
             // Should usually be the case for traditional JAR files.
-            JarURLConnection jarCon = (JarURLConnection) con;
-            jarCon.setUseCaches(con.getClass().getSimpleName().startsWith("JNLP"));
-            jarFile = jarCon.getJarFile();
-            jarFileUrl = jarCon.getJarFileURL().toExternalForm();
-            JarEntry jarEntry = jarCon.getJarEntry();
+            JarURLConnection jarConnection = (JarURLConnection) connection;
+            jarConnection.setUseCaches(connection.getClass().getSimpleName().startsWith("JNLP"));
+            jarFile = jarConnection.getJarFile();
+            jarFileUrl = jarConnection.getJarFileURL().toExternalForm();
+            JarEntry jarEntry = jarConnection.getJarEntry();
             rootEntryPath = (jarEntry != null ? jarEntry.getName() : "");
-            closeJarFile = !jarCon.getUseCaches();
+            closeJarFile = !jarConnection.getUseCaches();
         } else {
             // Separator between JAR URL and file path within the JAR
             String jarUrlSeparator = "!/";
@@ -697,18 +697,19 @@ public abstract class PathTools {
         if (path == null) {
             return path;
         }
-        if (!path.startsWith("/")) {
-            Class<?> c = clazz;
-            while (c.isArray()) {
-                c = c.getComponentType();
-            }
-            String baseName = c.getName();
-            int index = baseName.lastIndexOf('.');
-            if (index != -1) {
-                path = baseName.substring(0, index).replace('.', '/') + "/" + path;
-            }
-        } else {
-            path = path.substring(1);
+        if (path.startsWith("/")) {
+            // 绝对路径
+            return path.substring(1);
+        }
+        Class<?> c = clazz;
+        while (c.isArray()) {
+            c = c.getComponentType();
+        }
+        // className: com.xxx.abc.Test
+        String baseName = c.getName();
+        int index = baseName.lastIndexOf('.');
+        if (index >= 0) {
+            path = baseName.substring(0, index).replace('.', '/') + '/' + path;
         }
         return path;
     }
@@ -839,7 +840,7 @@ public abstract class PathTools {
         ClassLoader cl = getDefaultClassLoader();
         String temp = path;
         if (path.startsWith("/") || path.startsWith("\\")) {
-            temp = "." + path; // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
+            temp = path.substring(1); // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
         }
         return cl != null ? cl.getResource(temp) : ClassLoader.getSystemResource(temp);
     }
@@ -847,7 +848,7 @@ public abstract class PathTools {
     private static Enumeration<URL> getClassLoaderResources(String path) throws IOException {
         ClassLoader cl = getDefaultClassLoader();
         String temp = path;
-        if (path.startsWith("/")) {
+        if (path.startsWith("/") || path.startsWith("\\")) {
             temp = path.substring(1); // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
         }
         return cl != null ? cl.getResources(temp) : ClassLoader.getSystemResources(temp);
@@ -877,7 +878,6 @@ public abstract class PathTools {
      * @return 输出文件夹路径
      */
     public static String getOutputFolder(URL root, String outputFolder) {
-
         if (isAbsolutePath(outputFolder)) {
             String folder = new File(outputFolder).getAbsolutePath();
             return concat(true, folder, "/");
@@ -888,25 +888,31 @@ public abstract class PathTools {
 
         URL classpath = getClassPathUrl();
 
-        if ("jar".equalsIgnoreCase(root.getProtocol())) {
-            try {
-                // jar://file:/D:/xxx/yyy.jar!abc/def/index.txt + ../xyz/code/ = {classpath}/abc/xyz/code/
-                String path = root.toURI().getPath();
-                int index = path.indexOf('!');
-                if (index < 0) {
-                    throw new IllegalArgumentException(root + " is not a well-formed jar path");
-                }
-
-                URL newroot = resolve(classpath, path.substring(index + 1));
-                URL output = resolve(newroot, outputFolder);
-                return toUriPath(output);
-            } catch (URISyntaxException e) {
-                throw new IllegalArgumentException(root + " is not a well-formed path");
+        if (VerifyTools.isExists(root.getProtocol(), "jar", "zip", "wsjar", "vfszip")) {
+            // jar://file:/D:/xxx/yyy.jar!/abc/def/index.txt + ../xyz/code/ = {classpath}/abc/xyz/code/
+            String path = root.toString();
+            // Separator between JAR URL and file path within the JAR
+            String jarUrlSeparator = "!/";
+            // Special separator between WAR URL and jar part on Tomcat
+            String warUrlSeparator = "*/";
+            int index = path.indexOf(jarUrlSeparator);
+            if (index < 0) {
+                index = path.indexOf(warUrlSeparator);
             }
+            if (index < 0) {
+                throw new IllegalArgumentException(root + " is not a well-formed jar path");
+            }
+
+            URL newroot = resolve(classpath, path.substring(index + 2));
+            URL output = resolve(newroot, outputFolder);
+            return toUriPath(output);
         } else {
             try {
                 // http://xxx.com/abc/def/index.html + ../xyz/code/ = {classpath}/abc/xyz/code/
                 String path = root.toURI().getPath();
+                if (path.startsWith("/")) {
+                    path = path.substring(1);
+                }
 
                 URL newroot = resolve(classpath, path);
                 URL output = resolve(newroot, outputFolder);
