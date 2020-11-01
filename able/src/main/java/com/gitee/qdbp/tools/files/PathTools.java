@@ -16,6 +16,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
@@ -26,6 +27,7 @@ import java.util.StringTokenizer;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
+import java.util.zip.ZipException;
 import com.gitee.qdbp.able.exception.ResourceNotFoundException;
 import com.gitee.qdbp.able.matches.AntFileMatcher;
 import com.gitee.qdbp.able.matches.FileMatcher;
@@ -437,42 +439,105 @@ public abstract class PathTools {
                         throw new ResourceNotFoundException(desc + " is not a well-formed path");
                     }
                 }
-            } else if ("jar".equalsIgnoreCase(url.getProtocol())) {
+            } else if (VerifyTools.isExists(url.getProtocol(), "jar", "zip", "wsjar", "vfszip")) {
                 // jar:file:/E:/repository/qdbp-jdbc-core-3.0.0.jar!/settings/
-                JarFile jar;
                 try {
-                    jar = ((JarURLConnection) url.openConnection()).getJarFile();
+                    Set<URL> entries = doScanJarResources(url, matcher);
+                    urls.addAll(entries);
                 } catch (IOException e) {
-                    throw new ResourceNotFoundException("Failed to open resource [" + url + "]", e);
-                }
-                String folderPath = PathTools.concat(true, "/", folder, "/");
-                String rootPrefix = StringTools.removeSuffix(url.toString(), folderPath);
-                Enumeration<JarEntry> entries = jar.entries();
-                while (entries.hasMoreElements()) {
-                    JarEntry entry = entries.nextElement();
-                    if (entry.isDirectory()) {
-                        continue;
-                    }
-                    // entry.getName()是相对路径, 如: settings/spring/qdbc.xml
-                    String entryPath = entry.getName();
-                    String filePath = PathTools.concat("/", entryPath);
-                    if (!filePath.startsWith(folderPath)) {
-                        continue;
-                    }
-                    File file = new File(filePath);
-                    if (matcher.matches(file)) {
-                        try {
-                            // jar:file:/E:/repository/qdbp-jdbc-core-3.0.0.jar!/settings/spring/qdbc.xml
-                            urls.add(new URL(PathTools.concat(rootPrefix, entryPath)));
-                        } catch (MalformedURLException e) {
-                            String desc = "Resource location [" + formatPath(file.getAbsolutePath()) + "]";
-                            throw new ResourceNotFoundException(desc + " is not a well-formed path");
-                        }
-                    }
+                    String desc = "Resource location [" + url.toString() + "]";
+                    throw new ResourceNotFoundException(desc + " is not a well-formed path");
                 }
             }
         }
         return urls;
+    }
+
+    // copy from spring
+    // PathMatchingResourcePatternResolver.doFindPathMatchingJarResources(Resource, URL, String)
+    private static Set<URL> doScanJarResources(URL rootFolder, FileMatcher matcher) throws IOException {
+        URLConnection con = rootFolder.openConnection();
+        JarFile jarFile;
+        String jarFileUrl;
+        String rootEntryPath;
+        boolean closeJarFile;
+
+        if (con instanceof JarURLConnection) {
+            // Should usually be the case for traditional JAR files.
+            JarURLConnection jarCon = (JarURLConnection) con;
+            jarCon.setUseCaches(con.getClass().getSimpleName().startsWith("JNLP"));
+            jarFile = jarCon.getJarFile();
+            jarFileUrl = jarCon.getJarFileURL().toExternalForm();
+            JarEntry jarEntry = jarCon.getJarEntry();
+            rootEntryPath = (jarEntry != null ? jarEntry.getName() : "");
+            closeJarFile = !jarCon.getUseCaches();
+        } else {
+            // Separator between JAR URL and file path within the JAR
+            String jarUrlSeparator = "!/";
+            // Special separator between WAR URL and jar part on Tomcat
+            String warUrlSeparator = "*/";
+            // No JarURLConnection -> need to resort to URL file parsing.
+            // We'll assume URLs of the format "jar:path!/entry", with the protocol
+            // being arbitrary as long as following the entry format.
+            // We'll also handle paths with and without leading "file:" prefix.
+            String urlFile = rootFolder.getFile();
+            try {
+                int separatorIndex = urlFile.indexOf(jarUrlSeparator);
+                if (separatorIndex < 0) {
+                    separatorIndex = urlFile.indexOf(warUrlSeparator);
+                }
+                if (separatorIndex < 0) {
+                    jarFile = new JarFile(urlFile);
+                    jarFileUrl = urlFile;
+                    rootEntryPath = "";
+                } else {
+                    jarFileUrl = urlFile.substring(0, separatorIndex);
+                    rootEntryPath = urlFile.substring(separatorIndex + 2); // both separators are 2 chars
+                    String fileUrlPrefix = "file:";
+                    if (jarFileUrl.startsWith(fileUrlPrefix)) {
+                        try {
+                            URI uri = new URI(StringTools.replace(jarFileUrl, " ", "%20"));
+                            jarFile = new JarFile(uri.getSchemeSpecificPart());
+                        } catch (URISyntaxException ex) {
+                            // Fallback for URLs that are not valid URIs (should hardly ever happen).
+                            jarFile = new JarFile(jarFileUrl.substring(fileUrlPrefix.length()));
+                        }
+                    } else {
+                        jarFile = new JarFile(jarFileUrl);
+                    }
+                }
+                closeJarFile = true;
+            } catch (ZipException e) {
+                return Collections.emptySet();
+            }
+        }
+
+        try {
+            if (!"".equals(rootEntryPath) && !rootEntryPath.endsWith("/")) {
+                // Root entry path must end with slash to allow for proper matching.
+                // The Sun JRE does not return a slash here, but BEA JRockit does.
+                rootEntryPath = rootEntryPath + "/";
+            }
+            Set<URL> result = new LinkedHashSet<>();
+            for (Enumeration<JarEntry> entries = jarFile.entries(); entries.hasMoreElements();) {
+                JarEntry entry = entries.nextElement();
+                String entryPath = entry.getName();
+                if (entryPath.startsWith(rootEntryPath)) {
+                    String relativePath = entryPath.substring(rootEntryPath.length());
+                    if (matcher.matches(new File(relativePath))) {
+                        result.add(resolve(rootFolder, relativePath));
+                    }
+                }
+            }
+            return result;
+        } finally {
+            if (closeJarFile) {
+                try {
+                    jarFile.close();
+                } catch (IOException e) {
+                }
+            }
+        }
     }
 
     /**
@@ -782,8 +847,8 @@ public abstract class PathTools {
     private static Enumeration<URL> getClassLoaderResources(String path) throws IOException {
         ClassLoader cl = getDefaultClassLoader();
         String temp = path;
-        if (path.startsWith("/") || path.startsWith("\\")) {
-            temp = "." + path; // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
+        if (path.startsWith("/")) {
+            temp = path.substring(1); // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
         }
         return cl != null ? cl.getResources(temp) : ClassLoader.getSystemResources(temp);
     }
