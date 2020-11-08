@@ -1,7 +1,10 @@
 package com.gitee.qdbp.able.jdbc.condition;
 
+import com.gitee.qdbp.able.enums.LogicType;
+import com.gitee.qdbp.able.enums.MatchType;
+import com.gitee.qdbp.able.jdbc.base.LogicCondition;
+import com.gitee.qdbp.able.jdbc.base.MatchCondition;
 import com.gitee.qdbp.able.jdbc.base.WhereCondition;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 子查询条件
@@ -9,7 +12,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 190205
  */
-public class SubWhere extends DbWhere {
+public class SubWhere extends DbWhere implements LogicCondition, MatchCondition {
 
     /** SerialVersionUID **/
     private static final long serialVersionUID = 1L;
@@ -17,30 +20,17 @@ public class SubWhere extends DbWhere {
     /** 所属上级 **/
     private DbWhere parent;
     /** 逻辑联连类型: AND / OR **/
-    private String logicType;
-    /** 是否为肯定条件 **/
-    private boolean positive;
+    private LogicType logicType;
+    /** 匹配模式 **/
+    private MatchType matchType;
 
     protected SubWhere() {
     }
 
-    public SubWhere(DbWhere parent, String logicType) {
-        this(parent, logicType, true);
-    }
-
-    public SubWhere(DbWhere parent, String logicType, boolean positive) {
-        VerifyTools.requireNotBlank(logicType, "logicType");
+    public SubWhere(DbWhere parent, LogicType logicType, MatchType matchType) {
         this.parent = parent;
-        this.positive = positive;
-
-        if ("AND".equalsIgnoreCase(logicType)) {
-            this.logicType = "AND";
-        } else if ("OR".equalsIgnoreCase(logicType)) {
-            this.logicType = "OR";
-        } else {
-            String msg = "Unsupported logic type: " + logicType + ". acceptable values are: 'AND', 'OR'.";
-            throw new IllegalArgumentException(msg);
-        }
+        this.logicType = logicType;
+        this.matchType = matchType;
     }
 
     @Override
@@ -61,37 +51,38 @@ public class SubWhere extends DbWhere {
         return this.parent;
     }
 
+    protected DbWhere setParent(DbWhere parent) {
+        this.parent = parent;
+        return this;
+    }
+
     /** 逻辑联连类型: AND / OR **/
-    public String getLogicType() {
+    @Override
+    public LogicType getLogicType() {
         return logicType;
     }
 
     /** 逻辑联连类型: AND / OR **/
-    public void setLogicType(String logicType) {
+    public void setLogicType(LogicType logicType) {
         this.logicType = logicType;
     }
 
-    /** 是否为肯定条件 **/
-    public boolean isPositive() {
-        return positive;
+    /** 匹配模式 **/
+    @Override
+    public MatchType getMatchType() {
+        return matchType;
     }
 
-    /** 是否为肯定条件 **/
-    public void setPositive(boolean positive) {
-        this.positive = positive;
+    /** 匹配模式 **/
+    public void setMatchType(MatchType matchType) {
+        this.matchType = matchType;
     }
 
     /** {@inheritDoc} **/
     @Override
     public SubWhere copy() {
-        SubWhere copies = new SubWhere();
+        SubWhere copies = newCopies();
         this.copyTo(copies);
-        return copies;
-    }
-
-    protected SubWhere copy(DbWhere parent) {
-        SubWhere copies = this.copy();
-        copies.parent = parent;
         return copies;
     }
 
@@ -99,7 +90,7 @@ public class SubWhere extends DbWhere {
         super.copyTo(copies);
         copies.parent = this.parent;
         copies.logicType = this.logicType;
-        copies.positive = this.positive;
+        copies.matchType = this.matchType;
     }
 
     /** {@inheritDoc} **/
