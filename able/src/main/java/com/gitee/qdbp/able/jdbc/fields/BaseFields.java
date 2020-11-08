@@ -2,11 +2,11 @@ package com.gitee.qdbp.able.jdbc.fields;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import com.gitee.qdbp.able.jdbc.utils.FieldTools;
 import com.gitee.qdbp.tools.utils.ConvertTools;
-import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -29,15 +29,8 @@ abstract class BaseFields implements Fields, Serializable {
     protected BaseFields(String... fields) {
         VerifyTools.requireNotBlank(fields, "fields");
         this.fields = new ArrayList<>();
-        for (String field : fields) {
-            VerifyTools.requireNotBlank(field, "fieldName");
-            String[] array = StringTools.split(field, ',');
-            for (String item : array) {
-                if (item.length() > 0) {
-                    this.fields.add(item);
-                }
-            }
-        }
+        // 这里不需要按逗号拆分了, TableQueryFragmentHelper会进行拆分
+        this.setItems(Arrays.asList(fields));
     }
 
     protected BaseFields(List<String> fields) {
