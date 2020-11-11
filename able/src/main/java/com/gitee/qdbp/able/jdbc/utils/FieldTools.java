@@ -84,9 +84,10 @@ public abstract class FieldTools {
 
         public boolean matches(String fieldName, String tableAlias) {
             if (VerifyTools.isBlank(this.tableAlias) || VerifyTools.isBlank(tableAlias)) {
-                return this.fieldName.equals(fieldName);
+                return "*".equals(fieldName) || this.fieldName.equals(fieldName);
             } else {
-                return this.tableAlias.equalsIgnoreCase(tableAlias) && this.fieldName.equals(fieldName);
+                return this.tableAlias.equalsIgnoreCase(tableAlias)
+                        && ("*".equals(fieldName) || this.fieldName.equals(fieldName));
             }
         }
 
