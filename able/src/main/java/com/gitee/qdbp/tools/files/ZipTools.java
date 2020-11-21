@@ -135,6 +135,7 @@ public class ZipTools {
      */
     //
     public static <T extends ZipItem> void compression(List<T> items, String savePath) throws IOException {
+        FileTools.mkdirsIfNotExists(savePath);
         try (FileOutputStream fos = new FileOutputStream(savePath);) {
             compression(items, fos);
         }
