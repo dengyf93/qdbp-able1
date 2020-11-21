@@ -10,6 +10,7 @@ import com.gitee.qdbp.able.jdbc.base.DbCondition;
 import com.gitee.qdbp.able.jdbc.base.LogicCondition;
 import com.gitee.qdbp.able.jdbc.base.MatchCondition;
 import com.gitee.qdbp.able.jdbc.base.WhereCondition;
+import com.gitee.qdbp.able.jdbc.model.LikeValue;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -425,12 +426,30 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE条件<br>
      * [ORACLE/DB2] AND fieldName LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] AND fieldName LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找带有%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLike(String, LikeValue)
      */
-    public DbWhere andLike(String fieldName, Object fieldValue) {
+    public DbWhere andLike(String fieldName, String fieldValue) {
+        return this.and(fieldName, "like", fieldValue);
+    }
+
+    /**
+     * LIKE条件<br>
+     * AND fieldName LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: andLike("code", new LikeValue('#', "%10#%"));表示查找以10%结尾的数据<br>
+     * 如: andLike("code", new LikeValue("%HOT%COOL%"));表示查找含有HOT和COOL的数据<br>
+     * 
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere andLike(String fieldName, LikeValue fieldValue) {
         return this.and(fieldName, "like", fieldValue);
     }
 
@@ -438,12 +457,30 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不包含%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLike(String, LikeValue)
      */
-    public DbWhere andNotLike(String fieldName, Object fieldValue) {
+    public DbWhere andNotLike(String fieldName, String fieldValue) {
+        return this.and(fieldName, "not like", fieldValue);
+    }
+
+    /**
+     * NOT LIKE条件<br>
+     * AND fieldName NOT LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: andNotLike("code", new LikeValue('#', "%10#%"));表示查找不以10%结尾的数据<br>
+     * 如: andNotLike("code", new LikeValue("%HOT%COOL%"));表示查找不含有HOT和COOL的数据<br>
+     * 
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere andNotLike(String fieldName, LikeValue fieldValue) {
         return this.and(fieldName, "not like", fieldValue);
     }
 
@@ -451,12 +488,15 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE前缀查询条件<br>
      * [ORACLE/DB2] AND fieldName LIKE(fieldValue||'%')<br>
      * [MYSQL] AND fieldName LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLike(String, LikeValue)
      */
-    public DbWhere andStarts(String fieldName, Object fieldValue) {
+    public DbWhere andStarts(String fieldName, String fieldValue) {
         return this.and(fieldName, "starts", fieldValue);
     }
 
@@ -464,12 +504,15 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE前缀查询条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE(fieldValue||'%')<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLike(String, LikeValue)
      */
-    public DbWhere andNotStarts(String fieldName, Object fieldValue) {
+    public DbWhere andNotStarts(String fieldName, String fieldValue) {
         return this.and(fieldName, "not starts", fieldValue);
     }
 
@@ -477,12 +520,15 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE后缀查询条件<br>
      * [ORACLE/DB2] AND fieldName LIKE('%'||fieldValue)<br>
      * [MYSQL] AND fieldName LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLike(String, LikeValue)
      */
-    public DbWhere andEnds(String fieldName, Object fieldValue) {
+    public DbWhere andEnds(String fieldName, String fieldValue) {
         return this.and(fieldName, "ends", fieldValue);
     }
 
@@ -490,12 +536,15 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE后缀查询条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE('%'||fieldValue)<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLike(String, LikeValue)
      */
-    public DbWhere andNotEnds(String fieldName, Object fieldValue) {
+    public DbWhere andNotEnds(String fieldName, String fieldValue) {
         return this.and(fieldName, "not ends", fieldValue);
     }
 
@@ -745,12 +794,30 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE条件<br>
      * [ORACLE/DB2] OR fieldName LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] OR fieldName LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找带有%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLike(String, LikeValue)
      */
-    public DbWhere orLike(String fieldName, Object fieldValue) {
+    public DbWhere orLike(String fieldName, String fieldValue) {
+        return this.or(fieldName, "like", fieldValue);
+    }
+
+    /**
+     * LIKE条件<br>
+     * OR fieldName LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: orLike("code", new LikeValue('#', "%10#%"));表示查找以10%结尾的数据<br>
+     * 如: orLike("code", new LikeValue("%HOT%COOL%"));表示查找含有HOT和COOL的数据<br>
+     * 
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere orLike(String fieldName, LikeValue fieldValue) {
         return this.or(fieldName, "like", fieldValue);
     }
 
@@ -758,12 +825,30 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不包含%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLike(String, LikeValue)
      */
-    public DbWhere orNotLike(String fieldName, Object fieldValue) {
+    public DbWhere orNotLike(String fieldName, String fieldValue) {
+        return this.or(fieldName, "not like", fieldValue);
+    }
+
+    /**
+     * NOT LIKE条件<br>
+     * OR fieldName NOT LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: orNotLike("code", new LikeValue('#', "%10#%"));表示查找不以10%结尾的数据<br>
+     * 如: orNotLike("code", new LikeValue("%HOT%COOL%"));表示查找不含有HOT和COOL的数据<br>
+     * 
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere orNotLike(String fieldName, LikeValue fieldValue) {
         return this.or(fieldName, "not like", fieldValue);
     }
 
@@ -771,12 +856,15 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE前缀查询条件<br>
      * [ORACLE/DB2] OR fieldName LIKE(fieldValue||'%')<br>
      * [MYSQL] OR fieldName LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLike(String, LikeValue)
      */
-    public DbWhere orStarts(String fieldName, Object fieldValue) {
+    public DbWhere orStarts(String fieldName, String fieldValue) {
         return this.or(fieldName, "starts", fieldValue);
     }
 
@@ -784,12 +872,15 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE前缀查询条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE(fieldValue||'%')<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLike(String, LikeValue)
      */
-    public DbWhere orNotStarts(String fieldName, Object fieldValue) {
+    public DbWhere orNotStarts(String fieldName, String fieldValue) {
         return this.or(fieldName, "not starts", fieldValue);
     }
 
@@ -797,12 +888,15 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE后缀查询条件<br>
      * [ORACLE/DB2] OR fieldName LIKE('%'||fieldValue)<br>
      * [MYSQL] OR fieldName LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLike(String, LikeValue)
      */
-    public DbWhere orEnds(String fieldName, Object fieldValue) {
+    public DbWhere orEnds(String fieldName, String fieldValue) {
         return this.or(fieldName, "ends", fieldValue);
     }
 
@@ -810,12 +904,15 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE后缀查询条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE('%'||fieldValue)<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLike(String, LikeValue)}方法<br>
      * 
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLike(String, LikeValue)
      */
-    public DbWhere orNotEnds(String fieldName, Object fieldValue) {
+    public DbWhere orNotEnds(String fieldName, String fieldValue) {
         return this.or(fieldName, "not ends", fieldValue);
     }
 
@@ -1073,13 +1170,32 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE条件<br>
      * [ORACLE/DB2] AND fieldName LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] AND fieldName LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找带有%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLikeIf(String, LikeValue)
      */
-    public DbWhere andLikeIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andLikeIf(boolean asserts, String fieldName, String fieldValue) {
+        return this.andIf(asserts, fieldName, "like", fieldValue);
+    }
+
+    /**
+     * LIKE条件<br>
+     * AND fieldName LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: andLike("code", new LikeValue('#', "%10#%"));表示查找以10%结尾的数据<br>
+     * 如: andLike("code", new LikeValue("%HOT%COOL%"));表示查找含有HOT和COOL的数据<br>
+     * 
+     * @param asserts 判断条件, 只有asserts=true才添加查询条件
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere andLikeIf(boolean asserts, String fieldName, LikeValue fieldValue) {
         return this.andIf(asserts, fieldName, "like", fieldValue);
     }
 
@@ -1087,13 +1203,32 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不包含%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLikeIf(String, LikeValue)
      */
-    public DbWhere andNotLikeIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andNotLikeIf(boolean asserts, String fieldName, String fieldValue) {
+        return this.andIf(asserts, fieldName, "not like", fieldValue);
+    }
+
+    /**
+     * NOT LIKE条件<br>
+     * AND fieldName NOT LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: andNotLike("code", new LikeValue('#', "%10#%"));表示查找不以10%结尾的数据<br>
+     * 如: andNotLike("code", new LikeValue("%HOT%COOL%"));表示查找不含有HOT和COOL的数据<br>
+     * 
+     * @param asserts 判断条件, 只有asserts=true才添加查询条件
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere andNotLikeIf(boolean asserts, String fieldName, LikeValue fieldValue) {
         return this.andIf(asserts, fieldName, "not like", fieldValue);
     }
 
@@ -1101,13 +1236,16 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE前缀查询条件<br>
      * [ORACLE/DB2] AND fieldName LIKE(fieldValue||'%')<br>
      * [MYSQL] AND fieldName LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLikeIf(String, LikeValue)
      */
-    public DbWhere andStartsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andStartsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.andIf(asserts, fieldName, "starts", fieldValue);
     }
 
@@ -1115,13 +1253,16 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE前缀查询条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE(fieldValue||'%')<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLikeIf(String, LikeValue)
      */
-    public DbWhere andNotStartsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andNotStartsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.andIf(asserts, fieldName, "not starts", fieldValue);
     }
 
@@ -1129,13 +1270,16 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE后缀查询条件<br>
      * [ORACLE/DB2] AND fieldName LIKE('%'||fieldValue)<br>
      * [MYSQL] AND fieldName LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andLikeIf(String, LikeValue)
      */
-    public DbWhere andEndsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andEndsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.andIf(asserts, fieldName, "ends", fieldValue);
     }
 
@@ -1143,13 +1287,16 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE后缀查询条件<br>
      * [ORACLE/DB2] AND fieldName NOT LIKE('%'||fieldValue)<br>
      * [MYSQL] AND fieldName NOT LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #andNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #andNotLikeIf(String, LikeValue)
      */
-    public DbWhere andNotEndsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere andNotEndsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.andIf(asserts, fieldName, "not ends", fieldValue);
     }
 
@@ -1339,13 +1486,32 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE条件<br>
      * [ORACLE/DB2] OR fieldName LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] OR fieldName LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找带有%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLikeIf(String, LikeValue)
      */
-    public DbWhere orLikeIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orLikeIf(boolean asserts, String fieldName, String fieldValue) {
+        return this.orIf(asserts, fieldName, "like", fieldValue);
+    }
+
+    /**
+     * LIKE条件<br>
+     * OR fieldName LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: orLike("code", new LikeValue('#', "%10#%"));表示查找以10%结尾的数据<br>
+     * 如: orLike("code", new LikeValue("%HOT%COOL%"));表示查找含有HOT和COOL的数据<br>
+     * 
+     * @param asserts 判断条件, 只有asserts=true才添加查询条件
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere orLikeIf(boolean asserts, String fieldName, LikeValue fieldValue) {
         return this.orIf(asserts, fieldName, "like", fieldValue);
     }
 
@@ -1353,13 +1519,32 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE('%'||fieldValue||'%')<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT('%',fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不包含%的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLikeIf(String, LikeValue)
      */
-    public DbWhere orNotLikeIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orNotLikeIf(boolean asserts, String fieldName, String fieldValue) {
+        return this.orIf(asserts, fieldName, "not like", fieldValue);
+    }
+
+    /**
+     * NOT LIKE条件<br>
+     * OR fieldName NOT LIKE fieldValue ESCAPE escapeChar<br>
+     * 如果传入了escapeChar, 将会自动生成带ESCAPE的SQL<br>
+     * 如: orNotLike("code", new LikeValue('#', "%10#%"));表示查找不以10%结尾的数据<br>
+     * 如: orNotLike("code", new LikeValue("%HOT%COOL%"));表示查找不含有HOT和COOL的数据<br>
+     * 
+     * @param asserts 判断条件, 只有asserts=true才添加查询条件
+     * @param fieldName 字段名
+     * @param fieldValue 字段值 (带escapeChar和通配符的LikeValue)
+     * @return 返回容器自身, 用于链式操作
+     */
+    public DbWhere orNotLikeIf(boolean asserts, String fieldName, LikeValue fieldValue) {
         return this.orIf(asserts, fieldName, "not like", fieldValue);
     }
 
@@ -1367,13 +1552,16 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE前缀查询条件<br>
      * [ORACLE/DB2] OR fieldName LIKE(fieldValue||'%')<br>
      * [MYSQL] OR fieldName LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLikeIf(String, LikeValue)
      */
-    public DbWhere orStartsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orStartsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.orIf(asserts, fieldName, "starts", fieldValue);
     }
 
@@ -1381,13 +1569,16 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE前缀查询条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE(fieldValue||'%')<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT(fieldValue,'%')<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%开头的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLikeIf(String, LikeValue)
      */
-    public DbWhere orNotStartsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orNotStartsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.orIf(asserts, fieldName, "not starts", fieldValue);
     }
 
@@ -1395,13 +1586,16 @@ public class DbWhere extends DbItems implements Copyable {
      * LIKE后缀查询条件<br>
      * [ORACLE/DB2] OR fieldName LIKE('%'||fieldValue)<br>
      * [MYSQL] OR fieldName LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orLikeIf(String, LikeValue)
      */
-    public DbWhere orEndsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orEndsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.orIf(asserts, fieldName, "ends", fieldValue);
     }
 
@@ -1409,13 +1603,16 @@ public class DbWhere extends DbItems implements Copyable {
      * NOT LIKE后缀查询条件<br>
      * [ORACLE/DB2] OR fieldName NOT LIKE('%'||fieldValue)<br>
      * [MYSQL] OR fieldName NOT LIKE CONCAT('%',fieldValue)<br>
+     * 如果fieldValue中包含%等特殊字符, 只会当作普通字符处理, 就表示查找不以%结尾的数据, 将会自动生成带ESCAPE的SQL<br>
+     * 如果希望自己处理ESCAPE逻辑, 可使用{@link #orNotLikeIf(String, LikeValue)}方法<br>
      * 
      * @param asserts 判断条件, 只有asserts=true才添加查询条件
      * @param fieldName 字段名
      * @param fieldValue 字段值
      * @return 返回容器自身, 用于链式操作
+     * @see #orNotLikeIf(String, LikeValue)
      */
-    public DbWhere orNotEndsIf(boolean asserts, String fieldName, Object fieldValue) {
+    public DbWhere orNotEndsIf(boolean asserts, String fieldName, String fieldValue) {
         return this.orIf(asserts, fieldName, "not ends", fieldValue);
     }
 
