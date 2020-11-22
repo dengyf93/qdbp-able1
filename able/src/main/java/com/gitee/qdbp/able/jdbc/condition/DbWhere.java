@@ -1829,7 +1829,7 @@ public class DbWhere extends DbItems implements Copyable {
         }
 
         public InnerSubWhere(DbWhere parent, LogicType logicType, MatchType matchType, LogicType innerLogicType) {
-            super(parent, innerLogicType, matchType);
+            super(parent, logicType, matchType);
             this.innerLogicType = innerLogicType;
         }
 
