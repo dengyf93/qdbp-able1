@@ -20,6 +20,7 @@ import org.apache.http.HttpStatus;
 import org.apache.http.NameValuePair;
 import org.apache.http.ParseException;
 import org.apache.http.StatusLine;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
@@ -55,16 +56,26 @@ public abstract class HttpTools {
 
     public static final HttpTools json = new HttpJsonImpl();
 
+    protected RequestConfig requestConfig;
     protected IHttpHandler httpHandler;
     protected Charset charset = Consts.UTF_8;
     protected ContentType contentType = ContentType.create("text/plain", charset);
 
     public HttpTools() {
-        this.httpHandler = new BaseHttpHandler();
+        this(new BaseHttpHandler(), null);
     }
 
     public HttpTools(IHttpHandler httpHandler) {
+        this(httpHandler, null);
+    }
+
+    public HttpTools(RequestConfig requestConfig) {
+        this(new BaseHttpHandler(), requestConfig);
+    }
+
+    public HttpTools(IHttpHandler httpHandler, RequestConfig requestConfig) {
         this.httpHandler = httpHandler;
+        this.requestConfig = requestConfig;
     }
 
     public void setHttpHandler(IHttpHandler httpHandler) {
@@ -287,6 +298,9 @@ public abstract class HttpTools {
         // HttpClient
         try (CloseableHttpClient client = builder.build();) {
             HttpGet get = new HttpGet(uri);
+            if (requestConfig != null) {
+                get.setConfig(requestConfig);
+            }
 
             onBeforeExecute(get); // 发送请求前设置header参数等操作
             try (CloseableHttpResponse response = client.execute(get);) {
@@ -328,6 +342,9 @@ public abstract class HttpTools {
         // HttpClient
         try (CloseableHttpClient client = builder.build();) {
             HttpPost post = new HttpPost(url);
+            if (requestConfig != null) {
+                post.setConfig(requestConfig);
+            }
             List<KeyString> logs = new ArrayList<>();
             if (params != null && !params.isEmpty()) {
                 setPostParams(post, params, logs);
@@ -375,6 +392,9 @@ public abstract class HttpTools {
         // HttpClient
         try (CloseableHttpClient client = builder.build();) {
             HttpPost post = new HttpPost(url);
+            if (requestConfig != null) {
+                post.setConfig(requestConfig);
+            }
             List<KeyString> logs = new ArrayList<>();
             if (params != null && !params.isEmpty()) {
                 setUploadParams(post, params, logs);
@@ -551,6 +571,14 @@ public abstract class HttpTools {
             super(httpHandler);
         }
 
+        public HttpJsonImpl(RequestConfig requestConfig) {
+            super(requestConfig);
+        }
+
+        public HttpJsonImpl(IHttpHandler httpHandler, RequestConfig requestConfig) {
+            super(httpHandler, requestConfig);
+        }
+
         public <P> String get(String url, Map<String, P> params) throws HttpException {
             throw new RuntimeException("GET request method is not supported!");
         }
@@ -592,6 +620,14 @@ public abstract class HttpTools {
 
         public HttpFormImpl(IHttpHandler httpHandler) {
             super(httpHandler);
+        }
+
+        public HttpFormImpl(RequestConfig requestConfig) {
+            super(requestConfig);
+        }
+
+        public HttpFormImpl(IHttpHandler httpHandler, RequestConfig requestConfig) {
+            super(httpHandler, requestConfig);
         }
 
         /**
