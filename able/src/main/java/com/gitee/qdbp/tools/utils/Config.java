@@ -37,7 +37,11 @@ public class Config implements PropertyContainer, Serializable {
     }
 
     public Config(Properties properties) {
-        this.properties = properties;
+        if (properties == null) {
+            this.properties = new Properties();
+        } else {
+            this.properties = properties;
+        }
     }
 
     /**
