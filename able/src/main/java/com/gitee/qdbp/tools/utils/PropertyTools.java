@@ -93,7 +93,7 @@ public abstract class PropertyTools {
      */
     public static String getStringUseDefValue(Properties properties, String key, String defvalue) {
         String value = getString(properties, key, false);
-        return value == null ? null : defvalue;
+        return value == null ? defvalue : value;
     }
 
     /**
