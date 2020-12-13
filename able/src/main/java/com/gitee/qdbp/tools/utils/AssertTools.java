@@ -2,8 +2,10 @@ package com.gitee.qdbp.tools.utils;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.util.List;
 import com.gitee.qdbp.tools.files.FileTools;
+import com.gitee.qdbp.tools.files.PathTools;
 
 /**
  * 测试结果比对工具
@@ -49,6 +51,32 @@ public class AssertTools {
     }
 
     /**
+     * 按行比较两个文本文件是否一致(〇为通配符)
+     * 
+     * @param actual 实际的文本文件路径
+     * @param expected 对比的文本文件路径
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextFileEquals(File actual, File expected) throws IOException {
+        String aContent = FileTools.readTextContent(actual);
+        String eContent = FileTools.readTextContent(expected);
+        assertTextLinesEquals(aContent, eContent, expected.getName());
+    }
+
+    /**
+     * 按行比较两个文本文件是否一致(〇为通配符)
+     * 
+     * @param actual 实际的文本文件路径
+     * @param expected 对比的文本文件路径
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextFileEquals(URL actual, URL expected) throws IOException {
+        String aContent = PathTools.downloadString(actual);
+        String eContent = PathTools.downloadString(expected);
+        assertTextLinesEquals(aContent, eContent, PathTools.getFileName(expected.toString()));
+    }
+
+    /**
      * 按行比较两个文本内容是否一致(〇为通配符)
      * 
      * @param actual 实际文本内容
@@ -83,7 +111,7 @@ public class AssertTools {
 
             StringBuilder msg = new StringBuilder();
             if (desc != null) {
-                msg.append(msg).append(' ');
+                msg.append(desc).append(' ');
             }
             msg.append("The text on line " + (i + 1) + " is not equals");
             if (aString.length() <= 10 && eString.length() <= 10) {
@@ -93,6 +121,54 @@ public class AssertTools {
             }
             throw new AssertionError(msg);
         }
+    }
+
+    /**
+     * 按行比较两个文本内容是否一致(〇为通配符)
+     * 
+     * @param actual 实际文本内容
+     * @param expected 期望文本文件
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextLinesEquals(String actual, File expected) throws IOException {
+        assertTextLinesEquals(actual, expected, expected.getName());
+    }
+
+    /**
+     * 按行比较两个文本内容是否一致(〇为通配符)
+     * 
+     * @param actual 实际文本内容
+     * @param expected 期望文本文件
+     * @param desc 描述信息
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextLinesEquals(String actual, File expected, String desc) throws IOException {
+        String eContent = FileTools.readTextContent(expected);
+        assertTextLinesEquals(actual, eContent, desc);
+    }
+
+    /**
+     * 按行比较两个文本内容是否一致(〇为通配符)
+     * 
+     * @param actual 实际文本内容
+     * @param expected 期望文本文件
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextLinesEquals(String actual, URL expected) throws IOException {
+        assertTextLinesEquals(actual, expected, PathTools.getFileName(expected.toString()));
+    }
+
+    /**
+     * 按行比较两个文本内容是否一致(〇为通配符)
+     * 
+     * @param actual 实际文本内容
+     * @param expected 期望文本文件
+     * @param desc 描述信息
+     * @throws IOException 文件不存在或文件读取失败
+     */
+    public static void assertTextLinesEquals(String actual, URL expected, String desc) throws IOException {
+        String eContent = PathTools.downloadString(expected);
+        assertTextLinesEquals(actual, eContent, desc);
     }
 
     private static boolean assertTextEquals(String aString, String eString) {
