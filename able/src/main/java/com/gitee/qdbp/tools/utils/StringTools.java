@@ -36,8 +36,20 @@ public abstract class StringTools {
     // \\uD800\\uDC00-\\uDBFF\\uDFFF\\uD800-\\uDFFF
     private static final Pattern UTF8MB4 = Pattern.compile("[\\uD800\\uDC00-\\uDBFF\\uDFFF]");
 
-    /** 是否存在表情字符 **/
+    /**
+     * 是否存在表情字符
+     * 
+     * @param string 字符串
+     * @return 是否存在
+     * @deprecated 改为{@linkplain #existsEmoji(String)}
+     */
+    @Deprecated
     public static boolean existEmoji(String string) {
+        return existsEmoji(string);
+    }
+
+    /** 是否存在表情字符 **/
+    public static boolean existsEmoji(String string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -124,6 +136,16 @@ public abstract class StringTools {
             return false;
         }
         return ASCII.matcher(string).matches();
+    }
+
+    /**
+     * 是不是单词字符
+     * 
+     * @param c 字符
+     * @return 是不是单词字符
+     */
+    public static boolean isWordChar(char c) {
+        return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == '$';
     }
 
     /**
@@ -1256,6 +1278,61 @@ public abstract class StringTools {
     /** 判断字符串是否存在数组中 **/
     public static boolean isNotExists(boolean ignoreCase, String string, String... strings) {
         return !isExists(ignoreCase, string, strings);
+    }
+
+    /**
+     * 是否存在指定单词
+     * 
+     * @param string 字符串
+     * @param keyword 指定单词
+     * @return 是否存在指定单词
+     */
+    public static boolean existsWord(CharSequence string, String keyword) {
+        char[] schars = string.toString().toCharArray();
+        char[] kchars = keyword.toCharArray();
+        boolean lastIsWord = false; // 最后一个字符是不是词的边界
+        boolean matches = false;
+        for (int i = 0; i < schars.length; i++) {
+            boolean currIsWord = isWordChar(schars[i]);
+            if (matches && !currIsWord) {
+                return true; // 前面全部匹配了, 遇到非单词, 返回true
+            }
+            matches = false;
+            if (!lastIsWord && currIsWord) { // 前面不是单词, 开始遇到单词了
+                matches = true; // 先假定可以匹配
+                for (int k = 0; k < kchars.length; k++) {
+                    if (schars[i + k] != kchars[k]) {
+                        matches = false; // 遇到不匹配的char
+                        break;
+                    }
+                }
+                if (matches) {
+                    i += kchars.length - 1;
+                }
+            }
+            lastIsWord = currIsWord;
+        }
+        return matches;
+    }
+
+    /**
+     * 是不是单词
+     * 
+     * @param string 字符串
+     * @return 是不是单词
+     */
+    public static boolean isWordString(CharSequence string) {
+        char[] chars = string.toString().toCharArray();
+        char fc = chars[0];
+        if (fc >= '0' && fc <= '9') {
+            return false; // 以数字开头的, 不是单词
+        }
+        for (int i = 0; i < chars.length; i++) {
+            if (!isWordChar(chars[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

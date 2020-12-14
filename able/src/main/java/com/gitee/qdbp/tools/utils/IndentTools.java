@@ -197,7 +197,7 @@ public class IndentTools {
      * 
      * @param string 字符串
      * @param leading 要不要统计开头的缩进
-     * @return 缩进数量
+     * @return 缩进数量, -1表示未找到缩进
      */
     public static int countMinIndentSize(CharSequence string, boolean leading) {
         int minIndent = -1;
@@ -215,7 +215,7 @@ public class IndentTools {
                 }
             }
         }
-        return minIndent < 0 ? 0 : minIndent;
+        return minIndent;
     }
 
     /** 跳过空白行 **/
