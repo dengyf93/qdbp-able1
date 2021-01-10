@@ -47,7 +47,8 @@ public class DateToolsTest {
         testParseDateTime("8日7月2018年 23:59:59.999999");
         testParseDateTime("2018/7/8 20:30:40");
         testParseDateTime("2018/7/8 4:5:6.999");
-        testParseDateTime("2018/7/8 23:59:59.999999");
+        testParseDateTime("2018/7/8 23:59:59.999999"); // 2018-07-08 23:59:59.999
+        testParseDateTime("2018/7/8 23:59:59.9"); // 2018-07-08 23:59:59.900
         testParseZoneDateTime("20101020152535450+0000"); // yyyyMMddHHmmssSSSZ
         testParseZoneDateTime("20101020152535450GMT+00:00"); // yyyyMMddHHmmssSSSZ
         testParseZoneDateTime("2010-10-20 15:25:35.450 +0000"); // yyyy-MM-dd HH:mm:ss.SSS Z
