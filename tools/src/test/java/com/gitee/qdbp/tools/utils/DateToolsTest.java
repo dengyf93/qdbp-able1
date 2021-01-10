@@ -3,95 +3,113 @@ package com.gitee.qdbp.tools.utils;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
+@Test
 public class DateToolsTest {
 
     public static void main(String[] args) throws Exception {
-        testParse();
-        testCalculate();
+        DateToolsTest test = new DateToolsTest();
+        test.testParse();
+        test.testCalculate();
+        test.testTime();
+    }
+
+    @Test
+    public void testParse() {
+        String date = DateTools.toDateString(new Date());
+        testParse16("2018年7月8日", "2018-07-08 00:00:00.000");
+        testParse16("7月8日2018年", "2018-07-08 00:00:00.000");
+        testParse16("8日7月2018年", "2018-07-08 00:00:00.000");
+        testParse16("2018/0/0", "2017-11-30 00:00:00.000");
+        testParse16("2018/0/8", "2017-12-08 00:00:00.000");
+        testParse16("2018/7/8", "2018-07-08 00:00:00.000");
+        testParse16("2018/7/20", "2018-07-20 00:00:00.000");
+        testParse16("2018/12/24", "2018-12-24 00:00:00.000");
+        testParse16("2016/2/29", "2016-02-29 00:00:00.000");
+        testParse16("2018/2/29", "2018-03-01 00:00:00.000");
+        testParse16("7/8/2018", "2018-07-08 00:00:00.000");
+        testParse16("7/20/2018", "2018-07-20 00:00:00.000");
+        testParse16("12/24/2018", "2018-12-24 00:00:00.000");
+        testParse16("6/7/8", "2006-07-08 00:00:00.000");
+        testParse16("0006/7/8", "0006-07-08 00:00:00.000");
+        testParse16("7/8/0006", "0006-07-08 00:00:00.000");
+        testParse16("0:0:0", date + " 00:00:00.000");
+        testParse16("4:5:6", date + " 04:05:06.000");
+        testParse16("20:30:40", date + " 20:30:40.000");
+        testParse16("23:59:59", date + " 23:59:59.000");
+        testParse16("4:5:6.999", date + " 04:05:06.999");
+        testParse16("23:59:59.999999", date + " 23:59:59.999");
+        testParse30("2018年7月8日20时30分40秒", "2018-07-08 20:30:40.000");
+        testParse30("7月8日2018年4时5分6秒999毫秒", "2018-07-08 04:05:06.999");
+        testParse30("7月8日2018年4时5分6秒999", "2018-07-08 04:05:06.999");
+        testParse30("8日7月2018年23时59分59秒999999", "2018-07-08 23:59:59.999");
+        testParse30("2018年7月8日 20:30:40", "2018-07-08 20:30:40.000");
+        testParse30("7月8日2018年 4:5:6.999", "2018-07-08 04:05:06.999");
+        testParse30("8日7月2018年 23:59:59.999999", "2018-07-08 23:59:59.999");
+        testParse30("2018/7/8 20:30:40", "2018-07-08 20:30:40.000");
+        testParse30("2018/7/8 4:5:6.999", "2018-07-08 04:05:06.999");
+        testParse30("2018/7/8 23:59:59.999999", "2018-07-08 23:59:59.999");
+        testParse30("2018/7/8 23:59:59.9", "2018-07-08 23:59:59.900"); // 是900毫秒, 不009毫秒
+        testParse35("20101020152535450+0000", "2010-10-20 23:25:35.450"); // yyyyMMddHHmmssSSSZ
+        testParse35("20101020152535450GMT+00:00", "2010-10-20 23:25:35.450"); // yyyyMMddHHmmssSSSZ
+        testParse35("2010-10-20 15:25:35.450 +0000", "2010-10-20 23:25:35.450"); // yyyy-MM-dd HH:mm:ss.SSS Z
+        testParse35("2010-10-20 15:25:35.450 GMT+00:00", "2010-10-20 23:25:35.450"); // yyyy-MM-dd HH:mm:ss.SSS Z
+        testParse35("2010-10-20T15:25:35.450+00:00", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXXX
+        testParse35("2010-10-20T15:25:35.450+0000", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
+        testParse35("2010-10-20T15:25:35.450+00", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
+        System.out.println("------------------");
+        System.out.println();
+    }
+
+    private static void testParse(String string, String expected, int size) {
+        Date date = DateTools.parse(string);
+        String normative = DateTools.toNormativeString(date);
+        System.out.println(StringTools.pad(string, ' ', false, size) + normative);
+        Assert.assertEquals(normative, expected, "parse " + string);
+    }
+
+    private static void testParse16(String string, String expected) {
+        testParse(string, expected, 16);
+    }
+
+    private static void testParse30(String string, String expected) {
+        testParse(string, expected, 30);
+    }
+
+    private static void testParse35(String string, String expected) {
+        testParse(string, expected, 35);
+    }
+
+    @Test
+    public void testCalculate() {
+        String date = "2016-03-01";
+        testCalculate(date, "-1d", "2016-02-29 00:00:00.000");
+        testCalculate(date, "-2M", "2016-01-01 00:00:00.000");
+        testCalculate(date, "-3y", "2013-03-01 00:00:00.000");
+        testCalculate(date, "+2d", "2016-03-03 00:00:00.000");
+        testCalculate(date, "-2M+3d", "2016-01-04 00:00:00.000");
+        System.out.println("------------------");
+        System.out.println();
+    }
+
+    private static void testCalculate(String string, String expression, String expected) {
+        Date date = DateTools.calculate(DateTools.parse(string), expression);
+        String normative = DateTools.toNormativeString(date);
+        System.out.println(string + ' ' + expression + " = " + normative);
+        Assert.assertEquals(normative, expected, "calculate " + string + ' ' + expression);
+    }
+
+    @Test
+    public void testTime() throws ParseException {
         testTime("2015-02-08 20:30:40.500");
         testTime("2016-02-08 20:30:40.500");
         testTime("2016-03-08 20:30:40.500");
         testTime("2016-04-08 20:30:40.500");
     }
 
-    private static void testParse() {
-        testParseDate("2018年7月8日");
-        testParseDate("7月8日2018年");
-        testParseDate("8日7月2018年");
-        testParseDate("2018/0/0");
-        testParseDate("2018/0/8");
-        testParseDate("2018/7/8");
-        testParseDate("2018/7/20");
-        testParseDate("2018/12/24");
-        testParseDate("2016/2/29");
-        testParseDate("2018/2/29");
-        testParseDate("7/8/2018");
-        testParseDate("7/20/2018");
-        testParseDate("12/24/2018");
-        testParseDate("6/7/8");
-        testParseDate("0006/7/8");
-        testParseDate("7/8/0006");
-        testParseTime("0:0:0");
-        testParseTime("4:5:6");
-        testParseTime("20:30:40");
-        testParseTime("23:59:59");
-        testParseTime("4:5:6.999");
-        testParseTime("23:59:59.999999");
-        testParseDateTime("2018年7月8日20时30分40秒");
-        testParseDateTime("7月8日2018年4时5分6秒999毫秒");
-        testParseDateTime("7月8日2018年4时5分6秒999");
-        testParseDateTime("8日7月2018年23时59分59秒999999");
-        testParseDateTime("2018年7月8日 20:30:40");
-        testParseDateTime("7月8日2018年 4:5:6.999");
-        testParseDateTime("8日7月2018年 23:59:59.999999");
-        testParseDateTime("2018/7/8 20:30:40");
-        testParseDateTime("2018/7/8 4:5:6.999");
-        testParseDateTime("2018/7/8 23:59:59.999999"); // 2018-07-08 23:59:59.999
-        testParseDateTime("2018/7/8 23:59:59.9"); // 2018-07-08 23:59:59.900
-        testParseZoneDateTime("20101020152535450+0000"); // yyyyMMddHHmmssSSSZ
-        testParseZoneDateTime("20101020152535450GMT+00:00"); // yyyyMMddHHmmssSSSZ
-        testParseZoneDateTime("2010-10-20 15:25:35.450 +0000"); // yyyy-MM-dd HH:mm:ss.SSS Z
-        testParseZoneDateTime("2010-10-20 15:25:35.450 GMT+00:00"); // yyyy-MM-dd HH:mm:ss.SSS Z
-        testParseZoneDateTime("2010-10-20T15:25:35.450+00:00"); // yyyy-MM-dd'T'HH:mm:ss.SSSXXX
-        testParseZoneDateTime("2010-10-20T15:25:35.450+0000"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
-        testParseZoneDateTime("2010-10-20T15:25:35.450+00"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
-        System.out.println("------------------");
-        System.out.println();
-    }
-
-    private static void testParseDate(String string) {
-        Date date = DateTools.parse(string);
-        System.out.println(StringTools.pad(string, ' ', false, 16) + DateTools.toNormativeString(date));
-    }
-
-    private static void testParseTime(String string) {
-        Date date = DateTools.parse(string);
-        System.out.println(StringTools.pad(string, ' ', false, 16) + DateTools.toNormativeString(date));
-    }
-
-    private static void testParseDateTime(String string) {
-        Date date = DateTools.parse(string);
-        System.out.println(StringTools.pad(string, ' ', false, 25) + DateTools.toNormativeString(date));
-    }
-
-    private static void testParseZoneDateTime(String string) {
-        Date date = DateTools.parse(string);
-        System.out.println(StringTools.pad(string, ' ', false, 35) + DateTools.toNormativeString(date));
-    }
-
-    private static void testCalculate() {
-        Date date = DateTools.parse("2016-03-01");
-        System.out.println(DateTools.toNormativeString(DateTools.calculate(date, "-1d"))); // 2016-02-29
-        System.out.println(DateTools.toNormativeString(DateTools.calculate(date, "-2M"))); // 2016-01-01
-        System.out.println(DateTools.toNormativeString(DateTools.calculate(date, "-3y"))); // 2013-03-01
-        System.out.println(DateTools.toNormativeString(DateTools.calculate(date, "+2d"))); // 2016-03-03
-        System.out.println(DateTools.toNormativeString(DateTools.calculate(date, "-2M+3d"))); // 2016-01-04
-        System.out.println("------------------");
-        System.out.println();
-    }
-
-    public static void testTime(String string) throws ParseException {
+    private static void testTime(String string) throws ParseException {
         System.out.println(string);
         System.out.println();
         Date date = DateTools.parse(string);
