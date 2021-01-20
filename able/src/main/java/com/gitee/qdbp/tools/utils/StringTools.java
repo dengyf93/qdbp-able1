@@ -231,10 +231,10 @@ public abstract class StringTools {
     }
 
     /**
-     * 按指定字符拆分字符串<br>
+     * 按指定分隔符拆分字符串<br>
      * 每一个子字符串都已经trim()过了<br>
-     * "aa|bb|cc" --&gt; [aa, bb, cc]<br>
-     * "aa|bb||cc" --&gt; [aa, bb, , cc]
+     * split("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * split("aa|bb||cc", '|') --&gt; [aa, bb, , cc]
      *
      * @param string 原字符串
      * @param chars 分隔符
@@ -245,9 +245,9 @@ public abstract class StringTools {
     }
 
     /**
-     * 按指定字符拆分字符串<br>
-     * "aa|bb|cc" --&gt; [aa, bb, cc]<br>
-     * "aa|bb||cc" --&gt; [aa, bb, , cc]
+     * 按指定分隔符拆分字符串<br>
+     * split("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * split("aa|bb||cc", '|') --&gt; [aa, bb, , cc]
      *
      * @param string 原字符串
      * @param trim 每一个子字符串是否执行trim()
@@ -300,6 +300,61 @@ public abstract class StringTools {
         }
         if (lastIsSplitChar) {
             list.add("");
+        }
+        return list.toArray(new String[0]);
+    }
+    
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * split("", "@|@") --&gt; []<br>
+     * split("aa@|@bb@|@cc", "@|@") --&gt; [aa, bb, cc]<br>
+     * split("aa@|@bb@|@@|@cc", "@|@") --&gt; [aa, bb, , cc]<br>
+     * split("@|@aa@|@bb@|@@|@cc@|@", "@|@") --&gt; [, aa, bb, , cc, ]
+     *
+     * @param string 原字符串
+     * @param delimiter 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static String[] split(String string, String delimiter) {
+        return split(string, true, delimiter);
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * split("", "@|@") --&gt; []<br>
+     * split("aa@|@bb@|@cc", "@|@") --&gt; [aa, bb, cc]<br>
+     * split("aa@|@bb@|@@|@cc", "@|@") --&gt; [aa, bb, , cc]<br>
+     * split("@|@aa@|@bb@|@@|@cc@|@", "@|@") --&gt; [, aa, bb, , cc, ]
+     *
+     * @param string 原字符串
+     * @param trim 每一个子字符串是否执行trim()
+     * @param delimiter 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static String[] split(String string, boolean trim, String delimiter) {
+        if (string == null) {
+            return null;
+        }
+        if (string.length() == 0) {
+            return new String[0];
+        }
+        if (delimiter == null || delimiter.length() == 0) {
+            return new String[] { string };
+        }
+        List<String> list = new ArrayList<>();
+        int index = 0;
+        while (index < string.length()) {
+            int nextIndex = string.indexOf(delimiter, index);
+            if (nextIndex < index) {
+                break;
+            }
+            list.add(string.substring(index, nextIndex));
+            index = nextIndex + delimiter.length();
+        }
+        if (index == string.length()) {
+            list.add("");
+        } else if (index < string.length()) {
+            list.add(string.substring(index));
         }
         return list.toArray(new String[0]);
     }
