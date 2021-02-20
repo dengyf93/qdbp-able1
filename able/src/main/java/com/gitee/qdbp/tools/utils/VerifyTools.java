@@ -15,7 +15,7 @@ import com.gitee.qdbp.able.result.ResultCode;
 public abstract class VerifyTools {
 
     /**
-     * 检查指定的对象是否不为null, 如果为null将抛出NullPointerException异常.<br>
+     * 检查指定的对象是否不为null, 如果为null将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNonNull(entity.getEmail(), "email");
      * 
      * @param object 待检查的对象
@@ -28,7 +28,7 @@ public abstract class VerifyTools {
     }
 
     /**
-     * 检查指定的对象是否不为空, 如果为空(或为空字符串)将抛出IllegalArgumentException异常.<br>
+     * 检查指定的对象是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
      * 
      * @param object 待检查的对象
@@ -39,6 +39,22 @@ public abstract class VerifyTools {
             throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
         }
         if (isBlank(object)) {
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
+        }
+    }
+
+    /**
+     * 检查指定的字符串是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
+     * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
+     * 
+     * @param string 待检查的对象
+     * @param name 对象的描述或名称
+     */
+    public static void requireNotBlank(String string, String name) {
+        if (string == null) {
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+        }
+        if (isBlank(string)) {
             throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
         }
     }
@@ -54,6 +70,27 @@ public abstract class VerifyTools {
             }
         }
         return last;
+    }
+
+    /**
+     * 判断字符串是否为空<br>
+     * 零长度的字符串将被判定为空
+     * 
+     * @param string 目标对象
+     * @return true or false
+     */
+    public static boolean isBlank(String string) {
+        return string == null || string.length() == 0;
+    }
+
+    /**
+     * 判断字符串是否为非空
+     * 
+     * @param string 目标对象
+     * @return true or false
+     */
+    public static boolean isNotBlank(String string) {
+        return string != null && string.length() > 0;
     }
 
     /**
