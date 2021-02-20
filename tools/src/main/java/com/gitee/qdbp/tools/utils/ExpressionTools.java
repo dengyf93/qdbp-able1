@@ -1,7 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
-import ognl.Ognl;
-import ognl.OgnlException;
+import com.gitee.qdbp.able.exception.FormatException;
 
 /**
  * 表达式工具类
@@ -215,12 +214,12 @@ public abstract class ExpressionTools {
         } else {
             Object result;
             try {
-                result = Ognl.getValue(expression, null);
-            } catch (OgnlException e) {
+                result = OgnlTools.getValue(expression);
+            } catch (FormatException e) {
                 if (defaults != null) {
                     return defaults;
                 } else {
-                    throw new IllegalArgumentException(expression + ", " + e.getMessage());
+                    throw e;
                 }
             }
             if (result instanceof Boolean) {
@@ -244,22 +243,18 @@ public abstract class ExpressionTools {
      * @return 解析结果
      */
     public static Object parseExpression(String expression) {
-        try {
-            return Ognl.getValue(expression, null);
-        } catch (OgnlException e) {
-            throw new IllegalArgumentException(expression + ", " + e.getMessage());
-        }
+        return OgnlTools.getValue(expression);
     }
 
     private static Number calculateNumberOgnlExpression(String expression, Number defaults) {
         Object result;
         try {
-            result = Ognl.getValue(expression, null);
-        } catch (OgnlException e) {
+            result = OgnlTools.getValue(expression);
+        } catch (FormatException e) {
             if (defaults != null) {
                 return defaults;
             } else {
-                throw new NumberFormatException(expression + ", " + e.getMessage());
+                throw e;
             }
         }
         if (result instanceof Number) {
