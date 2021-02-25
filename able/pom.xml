@@ -5,11 +5,11 @@
 	<parent>	
 		<groupId>com.gitee.qdbp</groupId>
 		<artifactId>qdbp-parent</artifactId>
-		<version>5.0.0</version>
+		<version>5.0.1</version>
 	</parent>
 
 	<artifactId>qdbp-able</artifactId>
-	<version>5.2.11</version>
+	<version>5.2.12</version>
 	<packaging>jar</packaging>
 	<name>${project.artifactId}</name>
 	<url>https://gitee.com/qdbp/qdbp-able/</url>
