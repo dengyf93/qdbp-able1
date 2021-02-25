@@ -22,7 +22,16 @@ public class NetworkTools {
     }
 
     /** 获取本机主机名称 **/
-    public static String getLoalHostName() {
+    public static String getLocalHostName() {
+        try {
+            return InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException e) {
+            return null;
+        }
+    }
+
+    /** 获取本机用户和主机名称 **/
+    public static String getUserHostName() {
         String userName = System.getProperty("user.name");
         try {
             String hostName = InetAddress.getLocalHost().getHostName();
@@ -32,21 +41,36 @@ public class NetworkTools {
         }
     }
 
-    /** 获取本机IP地址 **/
+    /**
+     * 获取本机IPv4地址
+     * 
+     * @return 本机IP地址
+     * @deprecated use {@link #getLocalIpv4Addresses()}
+     */
+    @Deprecated
     public static List<String> getLocalIpAddress() {
-        List<String> list = new ArrayList<>();
+        return getLocalIpv4Addresses();
+    }
+
+    /** 获取本机IPv4地址 **/
+    public static List<String> getLocalIpv4Addresses() {
         // 遍历本机的所有网络接口
         Enumeration<NetworkInterface> networks;
         try {
             networks = NetworkInterface.getNetworkInterfaces();
         } catch (SocketException e) {
-            return list;
+            return new ArrayList<>();
         }
+        List<String> iplist = new ArrayList<>();
+        List<String> backup = new ArrayList<>();
         while (networks.hasMoreElements()) {
             NetworkInterface network = networks.nextElement();
-            // String networkName = network.getName();
-            String displayName = network.getDisplayName();
-            if (displayName.toLowerCase().contains("virtual")) {
+            if (network.isVirtual()) {
+                continue; // 忽略虚拟机的IP地址 (JDK8并没有作用)
+            }
+            String name = network.getDisplayName().toLowerCase();
+            if (name.contains("virtual") || name.contains("veth") || name.contains("virbr")
+                    || name.contains("docker")) {
                 continue; // 忽略虚拟机的IP地址
             }
             // 遍历该网络接口绑定的IP地址
@@ -56,12 +80,34 @@ public class NetworkTools {
                 if (!(address instanceof Inet4Address)) {
                     continue; // 忽略非IPv4地址
                 }
-                if ("127.0.0.1".equals(address.getHostAddress())) {
-                    continue; // 忽略127.0.0.1地址
+                if (address.isLoopbackAddress() || address.getHostAddress().startsWith("127")) {
+                    continue; // 忽略127.0.0.1地址, 127.xxx.xxx.xxx属于loopback, 只有本机可见
                 }
-                list.add(address.getHostAddress());
+                if (address.isSiteLocalAddress()) { // 优先返回该地址
+                    // 192.168.xxx.xxx属于private私有地址(SiteLocalAddress), 只能在本地局域网可见
+                    // 公网地址一般都不会出现在网卡配置中, 都是通过映射访问的
+                    iplist.add(address.getHostAddress());
+                } else {
+                    // 其他的作为备选地址
+                    backup.add(address.getHostAddress());
+                }
             }
         }
-        return list;
+        iplist.addAll(backup);
+        return iplist;
+    }
+
+    /** 尝试获取本机IP地址, 如果有多个将返回第1个, 如果获取失败将返回127.0.0.1 **/
+    public static String getLocalIpv4Address() {
+        List<String> list = getLocalIpv4Addresses();
+        if (list != null && !list.isEmpty()) {
+            return list.get(0);
+        } else {
+            try {
+                return InetAddress.getLocalHost().getHostAddress();
+            } catch (UnknownHostException e) {
+                return "127.0.0.1";
+            }
+        }
     }
 }
