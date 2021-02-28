@@ -53,16 +53,7 @@ public class ThrowableToStrings {
     }
 
     private static String formatFirstLine(Throwable t, StackTraceElement[] parentSTE) {
-        String prefix = "";
-        if (parentSTE != null) {
-            prefix = CAUSED_BY;
-        }
-
-        String result = prefix + t.getClass().getName();
-        if (t.getMessage() != null) {
-            result += ": " + t.getMessage();
-        }
-        return result;
+        return parentSTE == null ? t.toString() : (CAUSED_BY + ": " + t.toString());
     }
 
     private static int findNumberOfCommonFrames(StackTraceElement[] ste, StackTraceElement[] parentSTE) {
