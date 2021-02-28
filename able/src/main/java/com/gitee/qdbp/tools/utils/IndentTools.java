@@ -66,13 +66,13 @@ public class IndentTools {
      * 
      * @param string 字符串
      * @param size 缩进量: 必须为正数或0, 负数视为0
-     * @param leading 开头要不要缩进
+     * @param leadingIndent 开头要不要缩进
      * @return 处理后的字符串
      * @deprecated 改为{@link Operator#indentAll(String, int, boolean) IndentTools.space.indentAll(String, int, boolean)}
      */
     @Deprecated
-    public static String indentAll(String string, int size, boolean leading) {
-        return space.indentAll(string, size, leading);
+    public static String indentAll(String string, int size, boolean leadingIndent) {
+        return space.indentAll(string, size, leadingIndent);
     }
 
     /**
@@ -189,22 +189,42 @@ public class IndentTools {
      * @return 缩进数量
      */
     public static int countMinIndentSize(CharSequence string) {
-        return countMinIndentSize(string, true);
+        return countMinIndentSize(string, true, false);
     }
 
     /**
      * 统计最小的缩进数
      * 
      * @param string 字符串
-     * @param leading 要不要统计开头的缩进
+     * @param leadingIndent 要不要统计开头的缩进
      * @return 缩进数量, -1表示未找到缩进
      */
-    public static int countMinIndentSize(CharSequence string, boolean leading) {
+    public static int countMinIndentSize(CharSequence string, boolean leadingIndent) {
+        return countMinIndentSize(string, leadingIndent, false);
+    }
+
+    /**
+     * 统计最小的缩进数
+     * 
+     * @param string 字符串
+     * @param leadingIndent 要不要统计开头的缩进
+     * @param blankLineIndent 要不要统计空行的缩进
+     * @return 缩进数量, -1表示未找到缩进
+     */
+    public static int countMinIndentSize(CharSequence string, boolean leadingIndent, boolean blankLineIndent) {
         int minIndent = -1;
-        for (int i = 0, z = string.length(); i < z; i++) {
+        for (int i = 0, z = string.length() - 1; i <= z; i++) {
             char c = string.charAt(i);
-            if (i == 0 && leading || c == '\r' || c == '\n') {
-                int index = skipBlankLines(string, i);
+            if (i == 0 && leadingIndent || c == '\r' || c == '\n') {
+                int index = blankLineIndent ? skipFirstNewlineChars(string, i) : skipBlankLines(string, i);
+                if (index >= z) {
+                    // 停在最后一个字符之后, 说明最后一个字符是换行符, 也说明当前是空行
+                    if (blankLineIndent) {
+                        return 0; // 最后一个空行缩进是0
+                    } else {
+                        break; // 跳过空行
+                    }
+                }
                 int indent = calcSpacesToTabSize(string, index);
                 if (indent == 0) {
                     return 0; // 已找到最小缩进数量, 可以提前结束
@@ -218,23 +238,33 @@ public class IndentTools {
         return minIndent;
     }
 
+    /** 跳过首个换行符 **/
+    private static int skipFirstNewlineChars(CharSequence string, int index) {
+        char c = string.charAt(index);
+        if (c == '\n') {
+            return index + 1;
+        } else if (c == '\r') {
+            if (index < string.length() - 1 && string.charAt(index + 1) == '\n') {
+                return index + 2;
+            } else {
+                return index + 1;
+            }
+        } else {
+            return index;
+        }
+    }
+
     /** 跳过空白行 **/
     private static int skipBlankLines(CharSequence string, int index) {
         int stopIndex = index;
-        char lastChar = 0;
-        for (int i = index, z = string.length(); i < z; lastChar = string.charAt(i), i++) {
+        for (int i = index, z = string.length() - 1; i <= z; i++) {
             char c = string.charAt(i);
             if (c == '\r' || c == '\n') {
+                stopIndex = i + 1;
                 continue;
             } else if (c == ' ' || c == '\t') {
-                if (lastChar == '\r' || lastChar == '\n') {
-                    stopIndex = i;
-                }
                 continue;
             } else {
-                if (lastChar == '\r' || lastChar == '\n') {
-                    stopIndex = i;
-                }
                 break;
             }
         }
@@ -242,7 +272,7 @@ public class IndentTools {
     }
 
     /** 统计文本中有多少个换行符 **/
-    public static int countNewlineChars(String string) {
+    public static int countNewlineChars(CharSequence string) {
         // 单独的\r或\n算一行, 连续的\r\n算一行, \n\r算两行
         int count = 0;
         int size = string == null ? 0 : string.length();
@@ -277,7 +307,7 @@ public class IndentTools {
     }
 
     /** 是不是空行, 从指定位置到下一个换行符之间是否全是空白字符 **/
-    private static boolean isBlankLine(CharSequence string, int index) {
+    public static boolean isBlankLine(CharSequence string, int index) {
         if (index >= string.length()) {
             return false; // 指向字符串末尾, 需要添加缩进, 不算空行
         }
@@ -314,7 +344,40 @@ public class IndentTools {
          * @return 处理后的字符串
          */
         public String indentAll(String string, int size) {
-            return indentAll(string, size, true);
+            return indentAll(string, size, true, false);
+        }
+
+        /**
+         * 所有缩进设置为n个TAB, 以最小的缩进为基准
+         * 
+         * @param string 字符串
+         * @param size 缩进量: 必须为正数或0, 负数视为0
+         * @param leadingIndent 开头要不要缩进
+         * @return 处理后的字符串
+         */
+        public String indentAll(String string, int size, boolean leadingIndent) {
+            return indentAll(string, size, leadingIndent, false);
+        }
+
+        /**
+         * 所有缩进设置为n个TAB, 以最小的缩进为基准
+         * 
+         * @param string 字符串
+         * @param size 缩进量: 必须为正数或0, 负数视为0
+         * @param leadingIndent 开头要不要缩进
+         * @param blankLineIndent 空行要不要缩进
+         * @return 处理后的字符串
+         */
+        public String indentAll(String string, int size, boolean leadingIndent, boolean blankLineIndent) {
+            int minIndent = countMinIndentSize(string, leadingIndent, blankLineIndent);
+            if (size < 0) {
+                size = 0;
+            }
+            if (minIndent == size) {
+                return string;
+            } else {
+                return tabAll(string, size - minIndent, leadingIndent, blankLineIndent);
+            }
         }
 
         /**
@@ -324,7 +387,7 @@ public class IndentTools {
          * @param size 缩进量: 必须为正数或0, 负数视为0
          */
         public void indentAll(StringBuilder string, int size) {
-            indentAll(string, size, true);
+            indentAll(string, size, true, false);
         }
 
         /**
@@ -332,19 +395,10 @@ public class IndentTools {
          * 
          * @param string 字符串
          * @param size 缩进量: 必须为正数或0, 负数视为0
-         * @param leading 开头要不要缩进
-         * @return 处理后的字符串
+         * @param leadingIndent 开头要不要缩进
          */
-        public String indentAll(String string, int size, boolean leading) {
-            int minIndent = countMinIndentSize(string, leading);
-            if (size < 0) {
-                size = 0;
-            }
-            if (minIndent == size) {
-                return string;
-            } else {
-                return tabAll(string, size - minIndent, leading);
-            }
+        public void indentAll(StringBuilder string, int size, boolean leadingIndent) {
+            indentAll(string, size, leadingIndent, false);
         }
 
         /**
@@ -352,15 +406,16 @@ public class IndentTools {
          * 
          * @param string 字符串
          * @param size 缩进量: 必须为正数或0, 负数视为0
-         * @param leading 开头要不要缩进
+         * @param leadingIndent 开头要不要缩进
+         * @param blankLineIndent 空行要不要缩进
          */
-        public void indentAll(StringBuilder string, int size, boolean leading) {
-            int minIndent = countMinIndentSize(string, leading);
+        public void indentAll(StringBuilder string, int size, boolean leadingIndent, boolean blankLineIndent) {
+            int minIndent = countMinIndentSize(string, leadingIndent, blankLineIndent);
             if (size < 0) {
                 size = 0;
             }
             if (minIndent != size) {
-                tabAll(string, size - minIndent, leading);
+                tabAll(string, size - minIndent, leadingIndent, blankLineIndent);
             }
         }
 
@@ -372,7 +427,34 @@ public class IndentTools {
          * @return 处理后的字符串
          */
         public String tabAll(String string, int size) {
-            return tabAll(string, size, true);
+            return tabAll(string, size, true, false);
+        }
+
+        /**
+         * 所有缩进增加或减少n个TAB
+         * 
+         * @param string 字符串
+         * @param size 缩进量: 正数为增加, 负数为减少
+         * @param leadingIndent 开头要不要缩进
+         * @return 处理后的字符串
+         */
+        public String tabAll(String string, int size, boolean leadingIndent) {
+            return tabAll(string, size, leadingIndent, false);
+        }
+
+        /**
+         * 所有缩进增加或减少n个TAB
+         * 
+         * @param string 字符串
+         * @param size 缩进量: 正数为增加, 负数为减少
+         * @param leadingIndent 开头要不要缩进
+         * @param blankLineIndent 空行要不要缩进
+         * @return 处理后的字符串
+         */
+        public String tabAll(String string, int size, boolean leadingIndent, boolean blankLineIndent) {
+            StringBuilder buffer = new StringBuilder(string);
+            tabAll(buffer, size, leadingIndent, blankLineIndent);
+            return buffer.toString();
         }
 
         /**
@@ -382,7 +464,7 @@ public class IndentTools {
          * @param size 缩进量: 正数为增加, 负数为减少
          */
         public void tabAll(StringBuilder string, int size) {
-            tabAll(string, size, true);
+            tabAll(string, size, true, false);
         }
 
         /**
@@ -390,13 +472,10 @@ public class IndentTools {
          * 
          * @param string 字符串
          * @param size 缩进量: 正数为增加, 负数为减少
-         * @param leading 开头要不要缩进
-         * @return 处理后的字符串
+         * @param leadingIndent 开头要不要缩进
          */
-        public String tabAll(String string, int size, boolean leading) {
-            StringBuilder buffer = new StringBuilder(string);
-            tabAll(buffer, size, leading);
-            return buffer.toString();
+        public void tabAll(StringBuilder string, int size, boolean leadingIndent) {
+            tabAll(string, size, leadingIndent, false);
         }
 
         /**
@@ -404,27 +483,28 @@ public class IndentTools {
          * 
          * @param string 字符串
          * @param size 缩进量: 正数为增加, 负数为减少
-         * @param leading 开头要不要缩进
+         * @param leadingIndent 开头要不要缩进
+         * @param blankLineIndent 空行要不要缩进
          */
-        public void tabAll(StringBuilder string, int size, boolean leading) {
+        public void tabAll(StringBuilder string, int size, boolean leadingIndent, boolean blankLineIndent) {
             if (size == 0) {
                 return;
             }
             // 如果leading=true, 通过在最前面加一个换行符以便统一处理, 处理完成之后再删除该换行符
-            if (leading) {
+            if (leadingIndent) {
                 string.insert(0, '\n');
             }
             if (size > 0) {
                 char[] tabs = getIndenTabs(size);
                 for (int i = string.length() - 1; i >= 0; i--) {
-                    if (string.charAt(i) == '\n' && !isBlankLine(string, i + 1)) {
+                    if (string.charAt(i) == '\n' && (blankLineIndent || !isBlankLine(string, i + 1))) {
                         string.insert(i + 1, tabs);
                     }
                 }
             } else {
                 int tabs = -size * 4;
                 for (int i = string.length() - 1; i >= 0; i--) {
-                    if (string.charAt(i) == '\n' && !isBlankLine(string, i + 1)) {
+                    if (string.charAt(i) == '\n' && (blankLineIndent || !isBlankLine(string, i + 1))) {
                         // 先查找换行后有多少个空白字符
                         int index = skipIndent(string, i + 1, tabs);
                         // 删除空白字符
@@ -434,7 +514,8 @@ public class IndentTools {
                     }
                 }
             }
-            if (leading) {
+            if (leadingIndent) {
+                // 处理完成之后删除前面添加的换行符
                 string.delete(0, 1);
             }
         }
