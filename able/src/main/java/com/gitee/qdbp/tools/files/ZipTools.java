@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.files;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -11,6 +12,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -168,22 +170,8 @@ public class ZipTools {
             for (ZipItem i : items) {
                 ZipEntry entry = new ZipEntry(i.getPath());
                 zos.putNextEntry(entry);
-                if (i instanceof UrlItem) {
-                    UrlItem item = (UrlItem) i;
-                    URL url = item.getUrl();
-                    try (BufferedInputStream input = new BufferedInputStream(url.openStream());) {
-                        FileTools.copy(input, zos);
-                    }
-                } else if (i instanceof FileItem) {
-                    FileItem item = (FileItem) i;
-                    File file = item.getFile();
-                    try (FileInputStream fis = new FileInputStream(file);
-                            BufferedInputStream input = new BufferedInputStream(fis);) {
-                        entry.setTime(file.lastModified());
-                        FileTools.copy(input, zos);
-                    }
-                } else {
-                    throw new IllegalArgumentException("UnsupportedZipItem: {}" + i.getClass().getSimpleName());
+                try (BufferedInputStream input = new BufferedInputStream(i.getInputStream());) {
+                    FileTools.copy(input, zos);
                 }
             }
         }
@@ -209,10 +197,12 @@ public class ZipTools {
         public void setPath(String path) {
             this.path = path;
         }
+
+        public abstract InputStream getInputStream() throws IOException;
     }
 
     /**
-     * URL配置
+     * 将URL内容保存到Zip文件中
      *
      * @author zhaohuihua
      * @version 160223
@@ -249,17 +239,21 @@ public class ZipTools {
             this.url = url;
         }
 
+        @Override
+        public InputStream getInputStream() throws IOException {
+            return this.url.openStream();
+        }
     }
 
     /**
-     * File配置
+     * 将文件内容保存到Zip文件中
      *
      * @author zhaohuihua
      * @version 160223
      */
     public static class FileItem extends ZipItem {
 
-        /** 下载地址 **/
+        /** 文件地址 **/
         private File file;
 
         public FileItem() {
@@ -275,15 +269,108 @@ public class ZipTools {
             this.file = new File(file);
         }
 
-        /** 下载地址 **/
+        /** 文件地址 **/
         public File getFile() {
             return file;
         }
 
-        /** 下载地址 **/
+        /** 文件地址 **/
         public void setFile(File file) {
             this.file = file;
         }
 
+        @Override
+        public InputStream getInputStream() throws IOException {
+            return new FileInputStream(file);
+        }
+    }
+
+    /**
+     * 将String内容保存到Zip文件中
+     *
+     * @author zhaohuihua
+     * @version 20210311
+     */
+    public static class StringItem extends ZipItem {
+
+        /** String内容 **/
+        private String content;
+        /** 编码方式 **/
+        private Charset charset;
+
+        public StringItem() {
+        }
+
+        public StringItem(String path, String string) {
+            super.path = path;
+            this.content = string;
+        }
+
+        public StringItem(String path, String string, Charset charset) {
+            super.path = path;
+            this.content = string;
+            this.charset = charset;
+        }
+
+        /** String内容 **/
+        public String getContent() {
+            return content;
+        }
+
+        /** String内容 **/
+        public void setContent(String content) {
+            this.content = content;
+        }
+
+        /** 编码方式 **/
+        public Charset getCharset() {
+            return charset;
+        }
+
+        /** 编码方式 **/
+        public void setCharset(Charset charset) {
+            this.charset = charset;
+        }
+
+        @Override
+        public InputStream getInputStream() throws IOException {
+            Charset charset = this.charset != null ? this.charset : Charset.forName("UTF-8");
+            return new ByteArrayInputStream(content.getBytes(charset));
+        }
+    }
+
+    /**
+     * 将二进制数据保存到Zip文件中
+     *
+     * @author zhaohuihua
+     * @version 20210311
+     */
+    public static class BytesItem extends ZipItem {
+
+        /** 二进制数据 **/
+        private byte[] content;
+
+        public BytesItem() {
+        }
+
+        public BytesItem(String path, byte[] content) {
+            super.path = path;
+            this.content = content;
+        }
+
+        /** 二进制数据 **/
+        public byte[] getContent() {
+            return content;
+        }
+
+        /** 二进制数据 **/
+        public void setContent(byte[] content) {
+            this.content = content;
+        }
+
+        @Override
+        public InputStream getInputStream() throws IOException {
+            return new ByteArrayInputStream(content);
+        }
     }
 }
