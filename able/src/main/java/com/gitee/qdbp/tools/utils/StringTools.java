@@ -24,9 +24,6 @@ public abstract class StringTools {
     /** 邮箱正则表达式 **/
     private static final Pattern EMAIL = Pattern.compile("([-\\.\\w]+)(@)([-\\.\\w]+\\.\\w+)");
 
-    /** 英文字符 **/
-    private static final Pattern ASCII = Pattern.compile("[\\x00-\\xff]+");
-
     /** 网址正则表达式 **/
     private static final Pattern URL = Pattern.compile("^https?://.*");
 
@@ -68,7 +65,7 @@ public abstract class StringTools {
      * @param string 字符串
      * @return 是不是手机号码, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isPhone(String string) {
+    public static boolean isPhone(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -82,7 +79,7 @@ public abstract class StringTools {
      * @param string 字符串
      * @return 是不是邮箱地址, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isEmail(String string) {
+    public static boolean isEmail(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -96,7 +93,7 @@ public abstract class StringTools {
      * @param string 字符串
      * @return 是不是网址, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isUrl(String string) {
+    public static boolean isUrl(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -104,24 +101,85 @@ public abstract class StringTools {
     }
 
     /**
-     * 判断字符串是不是数字
+     * 判断字符串是不是纯数字
      *
      * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isDigit(String string) {
+    public static boolean isDigit(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] chars = string.toCharArray();
-        for (int i = 0, z = chars.length; i < z; i++) {
-            char c = chars[i];
+        for (int i = 0, z = string.length() - 1; i <= z; i++) {
+            char c = string.charAt(i);
             if (c < '0' || c > '9') {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * 判断字符串是不是数字 (可带+-号/小数点/逗号)
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
+     */
+    public static boolean isNumber(CharSequence string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        String number = trim(string.toString());
+        int dot = 0;
+        int flag = 0;
+        int digit = 0;
+        for (int i = 0, z = number.length() - 1; i <= z; i++) {
+            char c = number.charAt(i);
+            if (c == '+' || c == '-') {
+                if (flag > 0 || digit > 0 || dot > 0) {
+                    return false; // 出现多个+-或数字中间的+-号
+                }
+                flag++;
+            } else if (c == '.') {
+                if (dot > 0) {
+                    return false; // 出现多个点
+                }
+                if (i > 0) {
+                    char lc = number.charAt(i - 1);
+                    if (lc == ' ' || lc == ',' || lc == '.') {
+                        return false; // 点后面出现空格/逗号
+                    }
+                }
+                dot++;
+            } else if (c == ' ') {
+                if (i > 0) {
+                    char lc = number.charAt(i - 1);
+                    if (lc == ' ' || lc == ',' || lc == '.') {
+                        return false; // 空格后出现空格/逗号/点
+                    }
+                }
+                continue;
+            } else if (c == ',') {
+                if (digit == 0 || i == z || dot > 0) {
+                    return false; // 数字前或最后出现逗号, 或点后面出现逗号
+                }
+                if (i > 0) {
+                    char lc = number.charAt(i - 1);
+                    if (lc == ',' || lc == ' ' || lc == '.') {
+                        return false; // 逗号后出现逗号/空格/点
+                    }
+                }
+                continue;
+            } else if (c >= '0' || c <= '9') {
+                digit++;
+                continue;
+            } else {
+                return false;
+            }
+        }
+        return digit > 0;
     }
 
     /**
@@ -131,11 +189,17 @@ public abstract class StringTools {
      * @param string 字符串
      * @return 是不是英文字符, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isAscii(String string) {
+    public static boolean isAscii(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return ASCII.matcher(string).matches();
+        for (int i = 0, z = string.length() - 1; i <= z; i++) {
+            char c = string.charAt(i);
+            if (c < 0 || c > 0xFF) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -146,6 +210,26 @@ public abstract class StringTools {
      */
     public static boolean isWordChar(char c) {
         return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == '$';
+    }
+
+    /**
+     * 是不是单词
+     * 
+     * @param string 字符串
+     * @return 是不是单词
+     */
+    public static boolean isWordString(CharSequence string) {
+        char[] chars = string.toString().toCharArray();
+        char fc = chars[0];
+        if (fc >= '0' && fc <= '9') {
+            return false; // 以数字开头的, 不是单词
+        }
+        for (int i = 0; i < chars.length; i++) {
+            if (!isWordChar(chars[i])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -303,7 +387,7 @@ public abstract class StringTools {
         }
         return list.toArray(new String[0]);
     }
-    
+
     /**
      * 按指定分隔符拆分字符串<br>
      * split("", "@|@") --&gt; []<br>
@@ -1371,26 +1455,6 @@ public abstract class StringTools {
     }
 
     /**
-     * 是不是单词
-     * 
-     * @param string 字符串
-     * @return 是不是单词
-     */
-    public static boolean isWordString(CharSequence string) {
-        char[] chars = string.toString().toCharArray();
-        char fc = chars[0];
-        if (fc >= '0' && fc <= '9') {
-            return false; // 以数字开头的, 不是单词
-        }
-        for (int i = 0; i < chars.length; i++) {
-            if (!isWordChar(chars[i])) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
      * 隐藏手机号码邮箱或名字
      *
      * @param string 手机号码邮箱或名字
@@ -1418,8 +1482,7 @@ public abstract class StringTools {
             return hiddenAscii(prefix, ahide) + at + suffix;
         }
 
-        Matcher ascii = ASCII.matcher(string);
-        if (ascii.matches()) {
+        if (isAscii(string)) {
             return hiddenAscii(string, ahide);
         } else {
             if (string.length() == 1) {
