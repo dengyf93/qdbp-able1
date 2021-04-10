@@ -366,7 +366,7 @@ public abstract class StringTools {
                 lastIsSplitChar = false;
             } else {
                 if (trim) {
-                    list.add(buffer.toString().trim());
+                    list.add(trim(buffer.toString()));
                 } else {
                     list.add(buffer.toString());
                 }
@@ -376,7 +376,7 @@ public abstract class StringTools {
         }
         if (buffer.length() > 0) {
             if (trim) {
-                list.add(buffer.toString().trim());
+                list.add(trim(buffer.toString()));
             } else {
                 list.add(buffer.toString());
             }
@@ -432,13 +432,15 @@ public abstract class StringTools {
             if (nextIndex < index) {
                 break;
             }
-            list.add(string.substring(index, nextIndex));
+            String sub = string.substring(index, nextIndex);
+            list.add(trim ? trim(sub) : sub);
             index = nextIndex + delimiter.length();
         }
         if (index == string.length()) {
             list.add("");
         } else if (index < string.length()) {
-            list.add(string.substring(index));
+            String sub = string.substring(index);
+            list.add(trim ? trim(sub) : sub);
         }
         return list.toArray(new String[0]);
     }
