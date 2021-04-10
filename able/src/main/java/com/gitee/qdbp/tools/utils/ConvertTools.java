@@ -2,6 +2,8 @@ package com.gitee.qdbp.tools.utils;
 
 import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Array;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.net.URLDecoder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
@@ -285,6 +287,17 @@ public abstract class ConvertTools {
 
     /**
      * 数组转Map: key=数组项, value=null<br>
+     * Map&lt;String, ?&gt; maps = ConvertTools.toMap("a", "b", ...);
+     * 
+     * @param values 字符串数组
+     * @return 转换后的Map, 如果array=null则返回null
+     */
+    public static Map<String, ?> toMap(String... values) {
+        return toMap(toList(values));
+    }
+
+    /**
+     * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toMap(list);
      * 
@@ -326,14 +339,25 @@ public abstract class ConvertTools {
 
     /**
      * 数组转Map: key=数组项, value=null<br>
+     * Map&lt;String, ?&gt; maps = ConvertTools.toMapIfNullToEmpty("a", "b", ...);
+     * 
+     * @param values 字符串数组
+     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
+     */
+    public static Map<String, ?> toMapIfNullToEmpty(String... values) {
+        return toMapIfNullToEmpty(toList(values), null);
+    }
+
+    /**
+     * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
-     * Map&lt;String, ?&gt; maps = ConvertTools.toMap(list);
+     * Map&lt;String, ?&gt; maps = ConvertTools.toMapIfNullToEmpty(list);
      * 
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptySet
+     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
      */
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array) {
         return toMapIfNullToEmpty(array, null);
@@ -342,14 +366,14 @@ public abstract class ConvertTools {
     /**
      * 数组转Map: key=数组项, 所有key都会指向同一个value<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
-     * Map&lt;String, Boolean&gt; maps = ConvertTools.toMap(list, true);
+     * Map&lt;String, Boolean&gt; maps = ConvertTools.toMapIfNullToEmpty(list, true);
      * 
      * @param array 数组
      * @param value 值
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptyMap
+     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
      */
     @SuppressWarnings("unchecked")
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array, V value) {
@@ -457,7 +481,7 @@ public abstract class ConvertTools {
             throw new NumberFormatException("null");
         }
         Long number = toLong(value, null);
-        if (number == null) {
+        if (number == null || number > Integer.MAX_VALUE) {
             throw new NumberFormatException(value);
         } else {
             return number.intValue();
@@ -472,8 +496,8 @@ public abstract class ConvertTools {
      * @return 数字
      */
     public static Integer toInteger(String value, Integer defaults) {
-        Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults.intValue()));
-        return number == null ? null : number.intValue();
+        Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults));
+        return number == null || number > Integer.MAX_VALUE ? null : number.intValue();
     }
 
     /**
@@ -512,23 +536,35 @@ public abstract class ConvertTools {
         int flagIndex = value.indexOf('*');
         if (flagIndex == 0) {
             return defaults; // 格式错误
-        } else if (flagIndex < 0) {
+        }
+
+        BigInteger number = null;
+        if (flagIndex < 0) {
             try {
-                return Long.parseLong(value);
+                number = new BigInteger(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
         } else {
             String[] values = StringTools.split(value, '*');
-            long number = 1;
             for (String string : values) {
                 try {
-                    number *= Long.parseLong(string);
+                    if (number == null) {
+                        number = new BigInteger(string);
+                    } else {
+                        number = number.multiply(new BigInteger(string));
+                    }
                 } catch (NumberFormatException e) {
                     return defaults;
                 }
             }
-            return number;
+        }
+
+        if (number == null || number.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0
+                || number.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0) {
+            return defaults;
+        } else {
+            return number.longValue();
         }
     }
 
@@ -544,7 +580,7 @@ public abstract class ConvertTools {
             throw new NumberFormatException("null");
         }
         Double number = toDouble(value, null);
-        if (number == null) {
+        if (number == null || number > Float.MAX_VALUE) {
             throw new NumberFormatException(value);
         } else {
             return number.floatValue();
@@ -559,8 +595,8 @@ public abstract class ConvertTools {
      * @return 数字
      */
     public static Float toFloat(String value, Float defaults) {
-        Long number = toLong(value, 0L);
-        return number == null ? null : number.floatValue();
+        Double number = toDouble(value, defaults == null ? null : Double.valueOf(defaults));
+        return number == null || number > Float.MAX_VALUE ? null : number.floatValue();
     }
 
     /**
@@ -599,23 +635,35 @@ public abstract class ConvertTools {
         int flagIndex = value.indexOf('*');
         if (flagIndex == 0) {
             return defaults; // 格式错误
-        } else if (flagIndex < 0) {
+        }
+
+        BigDecimal number = null;
+        if (flagIndex < 0) {
             try {
-                return Double.parseDouble(value);
+                number = new BigDecimal(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
         } else {
             String[] values = StringTools.split(value, '*');
-            double number = 1.0;
             for (String string : values) {
                 try {
-                    number *= Double.parseDouble(string);
+                    if (number == null) {
+                        number = new BigDecimal(string);
+                    } else {
+                        number = number.multiply(new BigDecimal(string));
+                    }
                 } catch (NumberFormatException e) {
                     return defaults;
                 }
             }
-            return number;
+        }
+
+        if (number == null || number.compareTo(BigDecimal.valueOf(Double.MAX_VALUE)) > 0
+                || number.compareTo(BigDecimal.valueOf(Double.MIN_VALUE)) < 0) {
+            return defaults;
+        } else {
+            return number.doubleValue();
         }
     }
 
