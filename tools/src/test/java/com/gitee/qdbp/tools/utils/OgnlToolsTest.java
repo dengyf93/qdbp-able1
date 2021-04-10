@@ -8,7 +8,7 @@ import com.alibaba.fastjson.JSONObject;
 public class OgnlToolsTest {
 
     public static void main(String[] args) {
-        System.out.println("20*30=" + OgnlTools.getValue("20*30"));
+        System.out.println("20*30=" + OgnlTools.evaluate("20*30"));
 
         Address home = new Address();
         home.setId("A0001");
