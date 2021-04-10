@@ -214,7 +214,7 @@ public abstract class ExpressionTools {
         } else {
             Object result;
             try {
-                result = OgnlTools.getValue(expression);
+                result = OgnlTools.evaluate(expression);
             } catch (FormatException e) {
                 if (defaults != null) {
                     return defaults;
@@ -243,13 +243,13 @@ public abstract class ExpressionTools {
      * @return 解析结果
      */
     public static Object parseExpression(String expression) {
-        return OgnlTools.getValue(expression);
+        return OgnlTools.evaluate(expression);
     }
 
     private static Number calculateNumberOgnlExpression(String expression, Number defaults) {
         Object result;
         try {
-            result = OgnlTools.getValue(expression);
+            result = OgnlTools.evaluate(expression);
         } catch (FormatException e) {
             if (defaults != null) {
                 return defaults;
