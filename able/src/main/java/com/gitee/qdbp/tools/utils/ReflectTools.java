@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -113,6 +114,96 @@ public abstract class ReflectTools {
     }
 
     /**
+     * 深度判断对象中是否存在指定的字段, 支持多级字段名
+     * 
+     * @param target 目标对象, 支持数组/List/Map/Bean
+     * @param fieldNames 字段名, 支持带点的多级字段名和数组下标
+     * @return 是否存在指定字段
+     */
+    public static boolean containsDepthFields(Object target, String fieldNames) {
+        VerifyTools.requireNotBlank(fieldNames, "field");
+        if (target == null) {
+            return false;
+        }
+        Object value = target;
+        // 将表达式以.或[]拆分为数组
+        String[] list = FIELD_PART_SPLITOR.split(fieldNames);
+        // 逐层取值
+        for (int j = 0; value != null && j < list.length; j++) {
+            String field = list[j];
+            if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
+                if (value.getClass().isArray()) {
+                    if (containsArrayInex((Object[]) value, field)) {
+                        value = getArrayFieldValue((Object[]) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value instanceof Collection) {
+                    if (containsListIndex((Collection<?>) value, field)) {
+                        value = getListFieldValue((Collection<?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value instanceof Map) {
+                    if (containsMapKey((Map<?, ?>) value, field)) {
+                        value = getMapFieldValue((Map<?, ?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else {
+                    if (containsFieldName(value, field)) {
+                        value = getFieldValue(value, field, false);
+                    } else {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean containsMapKey(Map<?, ?> map, String key) {
+        return map.containsKey(key);
+    }
+
+    private static boolean containsArrayInex(Object[] array, String index) {
+        Integer number = ConvertTools.toInteger(index, null);
+        if (number == null || number < 0) {
+            return false;
+        } else {
+            return number < array.length;
+        }
+    }
+
+    private static boolean containsListIndex(Collection<?> list, String index) {
+        Integer number = ConvertTools.toInteger(index, null);
+        if (number == null || number < 0) {
+            return false;
+        }
+        if (list instanceof List) {
+            List<?> temp = (List<?>) list;
+            return number < temp.size();
+        } else {
+            int size = 0;
+            Iterator<?> iterator = list.iterator();
+            while (iterator.hasNext()) {
+                size++;
+            }
+            return number < size;
+        }
+    }
+
+    private static boolean containsFieldName(Object target, String fieldName) {
+        if (fieldName == null || fieldName.trim().length() == 0) {
+            return false;
+        }
+
+        Class<?> clazz = target.getClass();
+        Field field = findField(clazz, fieldName, false);
+        return field != null;
+    }
+
+    /**
      * 通过反射查找字段, 优先查找当前类, 并循继承树向上查找父类
      * 
      * @param clazz 目标类
@@ -128,8 +219,8 @@ public abstract class ReflectTools {
      * 
      * @param clazz 目标类
      * @param fieldName 字段名
-     * @return 字段对象
      * @param throwOnNotFound 如果字段不存在是否抛出异常
+     * @return 字段对象
      */
     public static Field findField(Class<?> clazz, String fieldName, boolean throwOnNotFound) {
         VerifyTools.requireNonNull(clazz, "clazz");
@@ -676,8 +767,10 @@ public abstract class ReflectTools {
      * @return 方法返回结果
      */
     public static <T> T invokeMethod(Object target, Method method) {
-        VerifyTools.requireNonNull(target, "target");
         VerifyTools.requireNonNull(method, "method");
+        if (!Modifier.isStatic(method.getModifiers())) {
+            VerifyTools.requireNonNull(target, "target");
+        }
 
         return invokeMethod(target, method, new Object[0]);
     }
@@ -692,8 +785,10 @@ public abstract class ReflectTools {
      */
     @SuppressWarnings("unchecked")
     public static <T> T invokeMethod(Object target, Method method, Object... args) {
-        VerifyTools.requireNonNull(target, "target");
         VerifyTools.requireNonNull(method, "method");
+        if (!Modifier.isStatic(method.getModifiers())) {
+            VerifyTools.requireNonNull(target, "target");
+        }
 
         try {
             return (T) method.invoke(target, args);
@@ -726,7 +821,6 @@ public abstract class ReflectTools {
      * @return 方法返回结果
      */
     public static <T> T invokeMethod(Object target, String methodName, boolean throwOnMethodNotFound) {
-        VerifyTools.requireNonNull(target, "target");
         VerifyTools.requireNotBlank(methodName, "methodName");
 
         Class<?> clazz = target.getClass();
@@ -767,7 +861,6 @@ public abstract class ReflectTools {
      */
     @SuppressWarnings("unchecked")
     public static <T> T invokeMethod(Object target, String methodName, boolean throwOnMethodNotFound, Object... args) {
-        VerifyTools.requireNonNull(target, "target");
         VerifyTools.requireNotBlank(methodName, "methodName");
 
         int size = args == null ? 0 : args.length;
