@@ -28,8 +28,18 @@ public class AssertTools {
         } else if (actual != null) {
             owner = actual.getClass().getSimpleName();
         }
+        assertDeepEquals(actual, expected, owner);
+    }
+
+    /**
+     * 比对两个对象是否深度一致
+     * 
+     * @param actual 实际对象
+     * @param expected 期望对象
+     */
+    public static void assertDeepEquals(Object actual, Object expected, String desc) {
         DeepEqualsAssertion assertion = new DeepEqualsAssertion();
-        assertion.assertDeepEquals(actual, expected, owner);
+        assertion.assertDeepEquals(actual, expected, desc);
         List<String> errors = assertion.getErrors();
         if (!errors.isEmpty()) {
             String msg = "caught " + errors.size() + " exceptions!\n" + ConvertTools.joinToString(errors, "\n");
