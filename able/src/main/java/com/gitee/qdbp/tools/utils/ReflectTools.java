@@ -7,13 +7,11 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * 反射工具类
@@ -22,11 +20,6 @@ import java.util.regex.Pattern;
  * @version 170526
  */
 public abstract class ReflectTools {
-
-    /** 或运算符 **/
-    private static Pattern FIELD_OR_SPLITOR = Pattern.compile("\\s*\\|\\|\\s*");
-    /** 数组或点正则表达式 **/
-    private static Pattern FIELD_PART_SPLITOR = Pattern.compile("[\\.\\[\\]]+");
 
     /**
      * 从对象中获取字段值, 支持多级字段名<br>
@@ -53,32 +46,36 @@ public abstract class ReflectTools {
         if (target == null) {
             return null;
         }
-        String[] orFields = FIELD_OR_SPLITOR.split(fieldNames);
-        Object value = null;
+        String[] orFields = StringTools.split(fieldNames, "||");
         for (String fields : orFields) {
-            value = target;
-            // 将表达式以.或[]拆分为数组
-            String[] list = FIELD_PART_SPLITOR.split(fields);
-            // 逐层取值
-            for (int j = 0; value != null && j < list.length; j++) {
-                String field = list[j];
-                if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                    if (value.getClass().isArray()) {
-                        value = getArrayFieldValue((Object[]) value, field);
-                    } else if (value instanceof Collection) {
-                        value = getListFieldValue((Collection<?>) value, field);
-                    } else if (value instanceof Map) {
-                        value = getMapFieldValue((Map<?, ?>) value, field);
-                    } else {
-                        value = getFieldValue(value, field, false);
-                    }
-                }
-            }
+            Object value = doGetDepthValue(target, fields);
             if (value != null) {
-                break;
+                return (T) value;
             }
         }
-        return (T) value;
+        return null;
+    }
+
+    private static Object doGetDepthValue(Object target, String fields) {
+        // 将表达式以.或[]拆分为数组
+        String[] list = StringTools.splitFields(fields);
+        // 逐层取值
+        Object value = target;
+        for (int j = 0; value != null && j < list.length; j++) {
+            String field = list[j];
+            if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
+                if (value instanceof Map) {
+                    value = getMapFieldValue((Map<?, ?>) value, field);
+                } else if (value.getClass().isArray()) {
+                    value = getArrayFieldValue((Object[]) value, field);
+                } else if (value instanceof Iterable) {
+                    value = getListFieldValue((Iterable<?>) value, field);
+                } else {
+                    value = getFieldValue(value, field, false);
+                }
+            }
+        }
+        return value;
     }
 
     private static Object getMapFieldValue(Map<?, ?> map, String fieldName) {
@@ -86,31 +83,50 @@ public abstract class ReflectTools {
     }
 
     private static Object getArrayFieldValue(Object[] array, String fieldName) {
-        Integer index = ConvertTools.toInteger(fieldName, null);
-        if (index == null) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
             return null;
         } else {
-            return index >= array.length ? null : array[index];
+            int index = number;
+            if (number < 0) {
+                index = array.length + number;
+            }
+            return index < 0 || index >= array.length ? null : array[index];
         }
     }
 
-    private static Object getListFieldValue(Collection<?> list, String fieldName) {
-        Integer index = ConvertTools.toInteger(fieldName, null);
-        if (index == null) {
+    private static Object getListFieldValue(Iterable<?> list, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
             return null;
         }
         if (list instanceof List) {
             List<?> temp = (List<?>) list;
-            return index >= temp.size() ? null : temp.get(index);
-        } else {
-            int i = 0;
-            for (Object item : list) {
-                if (i++ == index) {
-                    return item;
-                }
+            int index = number;
+            if (number < 0) {
+                index = temp.size() + number;
             }
+            return index < 0 || index >= temp.size() ? null : temp.get(index);
+        }
+        int index = number;
+        if (number < 0) {
+            int size = 0;
+            Iterator<?> iterator = list.iterator();
+            while (iterator.hasNext()) {
+                size++;
+            }
+            index = size + number;
+        }
+        if (index < 0) {
             return null;
         }
+        int i = 0;
+        for (Object item : list) {
+            if (i++ == index) {
+                return item;
+            }
+        }
+        return null;
     }
 
     /**
@@ -125,28 +141,38 @@ public abstract class ReflectTools {
         if (target == null) {
             return false;
         }
+        String[] orFields = StringTools.split(fieldNames, "||");
+        for (String fields : orFields) {
+            if (doContainsDepthFields(target, fields)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean doContainsDepthFields(Object target, String fieldNames) {
         Object value = target;
         // 将表达式以.或[]拆分为数组
-        String[] list = FIELD_PART_SPLITOR.split(fieldNames);
+        String[] list = StringTools.splitFields(fieldNames);
         // 逐层取值
         for (int j = 0; value != null && j < list.length; j++) {
             String field = list[j];
             if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                if (value.getClass().isArray()) {
+                if (value instanceof Map) {
+                    if (containsMapKey((Map<?, ?>) value, field)) {
+                        value = getMapFieldValue((Map<?, ?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value.getClass().isArray()) {
                     if (containsArrayInex((Object[]) value, field)) {
                         value = getArrayFieldValue((Object[]) value, field);
                     } else {
                         return false;
                     }
-                } else if (value instanceof Collection) {
-                    if (containsListIndex((Collection<?>) value, field)) {
-                        value = getListFieldValue((Collection<?>) value, field);
-                    } else {
-                        return false;
-                    }
-                } else if (value instanceof Map) {
-                    if (containsMapKey((Map<?, ?>) value, field)) {
-                        value = getMapFieldValue((Map<?, ?>) value, field);
+                } else if (value instanceof Iterable) {
+                    if (containsListIndex((Iterable<?>) value, field)) {
+                        value = getListFieldValue((Iterable<?>) value, field);
                     } else {
                         return false;
                     }
@@ -166,30 +192,41 @@ public abstract class ReflectTools {
         return map.containsKey(key);
     }
 
-    private static boolean containsArrayInex(Object[] array, String index) {
-        Integer number = ConvertTools.toInteger(index, null);
-        if (number == null || number < 0) {
+    private static boolean containsArrayInex(Object[] array, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
             return false;
-        } else {
-            return number < array.length;
         }
+        int index = number;
+        if (number < 0) {
+            index = array.length + number;
+        }
+        return index >= 0 && index < array.length;
     }
 
-    private static boolean containsListIndex(Collection<?> list, String index) {
-        Integer number = ConvertTools.toInteger(index, null);
-        if (number == null || number < 0) {
+    private static boolean containsListIndex(Iterable<?> list, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
             return false;
         }
         if (list instanceof List) {
             List<?> temp = (List<?>) list;
-            return number < temp.size();
+            int index = number;
+            if (number < 0) {
+                index = temp.size() + number;
+            }
+            return index >= 0 && index < temp.size();
         } else {
             int size = 0;
             Iterator<?> iterator = list.iterator();
             while (iterator.hasNext()) {
                 size++;
             }
-            return number < size;
+            int index = number;
+            if (number < 0) {
+                index = size + number;
+            }
+            return index >= 0 && index < size;
         }
     }
 
