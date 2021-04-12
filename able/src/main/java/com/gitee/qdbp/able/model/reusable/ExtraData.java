@@ -3,7 +3,7 @@ package com.gitee.qdbp.able.model.reusable;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
-import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 
 /**
  * 附加数据
@@ -41,7 +41,7 @@ public class ExtraData implements Serializable {
 
     /** 获取指定类型的附加数据 **/
     public <T> T getExtra(String key, Class<T> clazz) {
-        return this.extra == null ? null : ConvertTools.getMapValue(this.extra, key, clazz);
+        return this.extra == null ? null : MapTools.getValue(this.extra, key, clazz);
     }
 
     /** 设置指定的附加数据 **/
