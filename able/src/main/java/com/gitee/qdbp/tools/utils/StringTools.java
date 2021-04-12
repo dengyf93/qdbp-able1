@@ -24,26 +24,11 @@ public abstract class StringTools {
     /** 邮箱正则表达式 **/
     private static final Pattern EMAIL = Pattern.compile("([-\\.\\w]+)(@)([-\\.\\w]+\\.\\w+)");
 
-    /** 网址正则表达式 **/
-    private static final Pattern URL = Pattern.compile("^https?://.*");
-
     /** 正则表达式转义字符 **/
     private static final Pattern REG_CHAR = Pattern.compile("([\\{\\}\\[\\]\\(\\)\\^\\$\\.\\*\\?\\-\\+\\|\\\\])");
 
-    // \\uD800\\uDC00-\\uDBFF\\uDFFF\\uD800-\\uDFFF
+    // \\uD800\\uDC00-\\uDBFF\\uDFFF
     private static final Pattern UTF8MB4 = Pattern.compile("[\\uD800\\uDC00-\\uDBFF\\uDFFF]");
-
-    /**
-     * 是否存在表情字符
-     * 
-     * @param string 字符串
-     * @return 是否存在
-     * @deprecated 改为{@linkplain #existsEmoji(String)}
-     */
-    @Deprecated
-    public static boolean existEmoji(String string) {
-        return existsEmoji(string);
-    }
 
     /** 是否存在表情字符 **/
     public static boolean existsEmoji(String string) {
@@ -97,7 +82,9 @@ public abstract class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return URL.matcher(string).matches();
+        String s = string.toString();
+        return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("HTTP://")
+                || s.startsWith("HTTPS://");
     }
 
     /**
@@ -348,44 +335,8 @@ public abstract class StringTools {
         if (chars == null || chars.length == 0) {
             return new String[] { string };
         }
-        List<String> list = new ArrayList<>();
-        StringBuilder buffer = new StringBuilder();
-        char[] textChars = string.toCharArray();
-        boolean lastIsSplitChar = false;
-        for (int i = 0; i < textChars.length; i++) {
-            char c = textChars[i];
-            boolean isSplitChar = false;
-            for (int j = 0; j < chars.length; j++) {
-                if (c == chars[j]) {
-                    isSplitChar = true;
-                    break;
-                }
-            }
-            if (!isSplitChar) {
-                buffer.append(c);
-                lastIsSplitChar = false;
-            } else {
-                if (trim) {
-                    list.add(trim(buffer.toString()));
-                } else {
-                    list.add(buffer.toString());
-                }
-                buffer.setLength(0);
-                lastIsSplitChar = true;
-            }
-        }
-        if (buffer.length() > 0) {
-            if (trim) {
-                list.add(trim(buffer.toString()));
-            } else {
-                list.add(buffer.toString());
-            }
-            buffer.setLength(0);
-        }
-        if (lastIsSplitChar) {
-            list.add("");
-        }
-        return list.toArray(new String[0]);
+        List<String> list = splits(string, trim, chars);
+        return list == null ? null : list.toArray(new String[0]);
     }
 
     /**
@@ -425,6 +376,140 @@ public abstract class StringTools {
         if (delimiter == null || delimiter.length() == 0) {
             return new String[] { string };
         }
+        List<String> list = splits(string, trim, delimiter);
+        return list == null ? null : list.toArray(new String[0]);
+    }
+
+    /**
+     * 拆分字符串, 以竖杠|为分隔符<br>
+     * 每一个子字符串都已经trim()过了<br>
+     * "aa|bb|cc" --&gt; [aa, bb, cc]<br>
+     * "aa|bb||cc" --&gt; [aa, bb, , cc]
+     *
+     * @param string 原字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string) {
+        return splits(string, true, '|');
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * 每一个子字符串都已经trim()过了<br>
+     * splits("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * splits("aa|bb||cc", '|') --&gt; [aa, bb, , cc]
+     *
+     * @param string 原字符串
+     * @param chars 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, char... chars) {
+        if (string == null) {
+            return null;
+        }
+        return splits(string, true, chars);
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * splits("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * splits("aa|bb||cc", '|') --&gt; [aa, bb, , cc]
+     *
+     * @param string 原字符串
+     * @param trim 每一个子字符串是否执行trim()
+     * @param chars 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, boolean trim, char... chars) {
+        if (string == null) {
+            return null;
+        }
+        if (string.length() == 0) {
+            return new ArrayList<>();
+        }
+        if (chars == null || chars.length == 0) {
+            return new ArrayList<>(Arrays.asList(string));
+        }
+        List<String> list = new ArrayList<>();
+        StringBuilder buffer = new StringBuilder();
+        char[] textChars = string.toCharArray();
+        boolean lastIsSplitChar = false;
+        for (int i = 0; i < textChars.length; i++) {
+            char c = textChars[i];
+            boolean isSplitChar = false;
+            for (int j = 0; j < chars.length; j++) {
+                if (c == chars[j]) {
+                    isSplitChar = true;
+                    break;
+                }
+            }
+            if (!isSplitChar) {
+                buffer.append(c);
+                lastIsSplitChar = false;
+            } else {
+                if (trim) {
+                    list.add(trim(buffer.toString()));
+                } else {
+                    list.add(buffer.toString());
+                }
+                buffer.setLength(0);
+                lastIsSplitChar = true;
+            }
+        }
+        if (buffer.length() > 0) {
+            if (trim) {
+                list.add(trim(buffer.toString()));
+            } else {
+                list.add(buffer.toString());
+            }
+            buffer.setLength(0);
+        }
+        if (lastIsSplitChar) {
+            list.add("");
+        }
+        return list;
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * splits("", "@|@") --&gt; []<br>
+     * splits("aa@|@bb@|@cc", "@|@") --&gt; [aa, bb, cc]<br>
+     * splits("aa@|@bb@|@@|@cc", "@|@") --&gt; [aa, bb, , cc]<br>
+     * splits("@|@aa@|@bb@|@@|@cc@|@", "@|@") --&gt; [, aa, bb, , cc, ]
+     *
+     * @param string 原字符串
+     * @param delimiter 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, String delimiter) {
+        if (string == null) {
+            return null;
+        }
+        return splits(string, true, delimiter);
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * splits("", "@|@") --&gt; []<br>
+     * splits("aa@|@bb@|@cc", "@|@") --&gt; [aa, bb, cc]<br>
+     * splits("aa@|@bb@|@@|@cc", "@|@") --&gt; [aa, bb, , cc]<br>
+     * splits("@|@aa@|@bb@|@@|@cc@|@", "@|@") --&gt; [, aa, bb, , cc, ]
+     *
+     * @param string 原字符串
+     * @param trim 每一个子字符串是否执行trim()
+     * @param delimiter 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, boolean trim, String delimiter) {
+        if (string == null) {
+            return null;
+        }
+        if (string.length() == 0) {
+            return new ArrayList<>();
+        }
+        if (delimiter == null || delimiter.length() == 0) {
+            return new ArrayList<>(Arrays.asList(string));
+        }
         List<String> list = new ArrayList<>();
         int index = 0;
         while (index < string.length()) {
@@ -442,7 +527,43 @@ public abstract class StringTools {
             String sub = string.substring(index);
             list.add(trim ? trim(sub) : sub);
         }
-        return list.toArray(new String[0]);
+        return list;
+    }
+
+    /**
+     * 拆分字段名<br>
+     * "[0][1][2]text" 拆分为 [ "0", "1", "2", "text" ]<br>
+     * "[0][1][2].text" 拆分为 [ "0", "1", "2", "text" ]<br>
+     * "data[1].domain.text" 拆分为 [ "data", "1", "domain", "text" ]<br>
+     * "data.'xx.yy'.domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * "data[xx.yy].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * "data['xx.yy'].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * 
+     * @param fields 字段名字符串
+     * @return 字段名数组
+     */
+    public static String[] splitFields(String fields) {
+        List<String> result = splitsFields(fields);
+        return result == null ? null : result.toArray(new String[0]);
+    }
+
+    /**
+     * 拆分字段名<br>
+     * "[0][1][2]text" 拆分为 [ "0", "1", "2", "text" ]<br>
+     * "[0][1][2].text" 拆分为 [ "0", "1", "2", "text" ]<br>
+     * "data[1].domain.text" 拆分为 [ "data", "1", "domain", "text" ]<br>
+     * "data.'xx.yy'.domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * "data[xx.yy].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * "data['xx.yy'].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * 
+     * @param fields 字段名字符串
+     * @return 字段名数组
+     */
+    public static List<String> splitsFields(String fields) {
+        if (fields == null) {
+            return null;
+        }
+        return SplitFields.split(fields);
     }
 
     /**
@@ -612,7 +733,7 @@ public abstract class StringTools {
      * @return 是不是空白字符串
      * @since 5.2.0
      */
-    public static boolean isAsciiWhitespace(String string) {
+    public static boolean isAsciiWhitespace(CharSequence string) {
         if (string == null) {
             return true;
         }
