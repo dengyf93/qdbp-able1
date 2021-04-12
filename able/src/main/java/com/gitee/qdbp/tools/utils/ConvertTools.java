@@ -1,10 +1,8 @@
 package com.gitee.qdbp.tools.utils;
 
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.net.URLDecoder;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -13,13 +11,11 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
-import com.gitee.qdbp.able.beans.DepthMap;
 
 /**
  * 格式转换工具
@@ -28,42 +24,6 @@ import com.gitee.qdbp.able.beans.DepthMap;
  * @version 151221
  */
 public abstract class ConvertTools {
-
-    /**
-     * 将key转换为map<br>
-     * Map&lt;String, ?&gt; maps = ConvertTools.toKeyMaps("a,b,c");
-     * 
-     * @param keys KEY
-     * @return MAP
-     */
-    public static Map<String, ?> toKeyMaps(String... keys) {
-        Map<String, ?> map = new HashMap<>();
-        for (String item : keys) {
-            String[] array = StringTools.split(item, ',');
-            for (String key : array) {
-                map.put(key, null);
-            }
-        }
-        return map;
-    }
-
-    /**
-     * 将key的字符转换为map<br>
-     * Map&lt;Character, ?&gt; maps = ConvertTools.toKeyMaps("abc");
-     * 
-     * @param keys KEY
-     * @return MAP
-     */
-    public static Map<Character, ?> toCharMaps(String... strings) {
-        Map<Character, ?> map = new HashMap<>();
-        for (String string : strings) {
-            char[] chars = string.toCharArray();
-            for (int i = 0, z = chars.length; i < z; i++) {
-                map.put(chars[i], null);
-            }
-        }
-        return map;
-    }
 
     /**
      * 将对象解析为列表
@@ -286,14 +246,39 @@ public abstract class ConvertTools {
     }
 
     /**
-     * 数组转Map: key=数组项, value=null<br>
-     * Map&lt;String, ?&gt; maps = ConvertTools.toMap("a", "b", ...);
+     * 将key转换为map<br>
+     * Map&lt;String, ?&gt; maps = ConvertTools.toKeyMaps("a,b,c");
      * 
-     * @param values 字符串数组
-     * @return 转换后的Map, 如果array=null则返回null
+     * @param keys KEY
+     * @return Map
      */
-    public static Map<String, ?> toMap(String... values) {
-        return toMap(toList(values));
+    public static Map<String, ?> toKeyMaps(String... keys) {
+        Map<String, ?> map = new HashMap<>();
+        for (String item : keys) {
+            String[] array = StringTools.split(item, ',');
+            for (String key : array) {
+                map.put(key, null);
+            }
+        }
+        return map;
+    }
+
+    /**
+     * 将key的字符转换为map<br>
+     * Map&lt;Character, ?&gt; maps = ConvertTools.toKeyMaps("abc");
+     * 
+     * @param keys KEY
+     * @return Map
+     */
+    public static Map<Character, ?> toCharMaps(String... strings) {
+        Map<Character, ?> map = new HashMap<>();
+        for (String string : strings) {
+            char[] chars = string.toCharArray();
+            for (int i = 0, z = chars.length; i < z; i++) {
+                map.put(chars[i], null);
+            }
+        }
+        return map;
     }
 
     /**
@@ -335,17 +320,6 @@ public abstract class ConvertTools {
             // JDK1.7必须强转, JDK1.8不需要
             return (Map<T, V>) map;
         }
-    }
-
-    /**
-     * 数组转Map: key=数组项, value=null<br>
-     * Map&lt;String, ?&gt; maps = ConvertTools.toMapIfNullToEmpty("a", "b", ...);
-     * 
-     * @param values 字符串数组
-     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
-     */
-    public static Map<String, ?> toMapIfNullToEmpty(String... values) {
-        return toMapIfNullToEmpty(toList(values), null);
     }
 
     /**
@@ -1109,78 +1083,6 @@ public abstract class ConvertTools {
     }
 
     /**
-     * 清除Map中的空值
-     * 
-     * @param map Map对象
-     */
-    @SuppressWarnings("unchecked")
-    public static void clearBlankValue(Map<String, Object> map) {
-        if (map == null) {
-            return;
-        }
-        Iterator<Map.Entry<String, Object>> iterator = map.entrySet().iterator();
-        while (iterator.hasNext()) {
-            Map.Entry<String, Object> entry = iterator.next();
-            Object value = entry.getValue();
-            if (VerifyTools.isBlank(value)) {
-                iterator.remove();
-            } else if (value instanceof Map) {
-                clearBlankValue((Map<String, Object>) value);
-            } else if (value instanceof Collection) {
-                Collection<?> collection = (Collection<?>) value;
-                for (Object item : collection) {
-                    if (value instanceof Map) {
-                        clearBlankValue((Map<String, Object>) item);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * 解析请求参数
-     * 
-     * @param params 请求参数
-     * @return Map
-     */
-    public static Map<String, String> parseRequestParams(String params) {
-        return parseRequestParams(params, null);
-    }
-
-    /**
-     * 解析请求参数
-     * 
-     * @param params 请求参数
-     * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
-     * @return Map
-     */
-    public static Map<String, String> parseRequestParams(String params, String charset) {
-        Map<String, String> map = new HashMap<>();
-        String[] array = StringTools.split(params, '&');
-        for (String item : array) {
-            // 不能用StringTools.split('=');
-            // 因为有可能存在多个等号: contentType=application/json;charset=UTF-8
-            int index = item.indexOf('=');
-            if (index < 0) {
-                map.put(item, null);
-            } else if (index == 0) {
-                map.put(item, "");
-            } else {
-                String key = item.substring(0, index);
-                String value = item.substring(index + 1);
-                if (charset != null) {
-                    try {
-                        value = URLDecoder.decode(value, charset);
-                    } catch (UnsupportedEncodingException ignore) {
-                    }
-                }
-                map.put(key, value);
-            }
-        }
-        return map;
-    }
-
-    /**
      * 压缩列表, 保留指定数目
      *
      * @author zhaohuihua
@@ -1226,85 +1128,118 @@ public abstract class ConvertTools {
     }
 
     /**
-     * 获取字符串类型的MAP值
+     * 清除Map中的空值
      * 
-     * @param map MAP容器
-     * @param key KEY
+     * @param map Map对象
+     * @deprecated move to {@linkplain MapTools#clearBlankValue(Map)}
+     */
+    @Deprecated
+    public static void clearBlankValue(Map<String, Object> map) {
+        MapTools.clearBlankValue(map);
+    }
+
+    /**
+     * 解析请求参数
+     * 
+     * @param params 请求参数
+     * @return Map
+     * @deprecated move to {@linkplain MapTools#parseRequestParams(String)}
+     */
+    @Deprecated
+    public static Map<String, String> parseRequestParams(String params) {
+        return MapTools.parseRequestParams(params, null);
+    }
+
+    /**
+     * 解析请求参数
+     * 
+     * @param params 请求参数
+     * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
+     * @return Map
+     * @deprecated move to {@linkplain MapTools#parseRequestParams(String, String)}
+     */
+    @Deprecated
+    public static Map<String, String> parseRequestParams(String params, String charset) {
+        return MapTools.parseRequestParams(params, charset);
+    }
+
+    /**
+     * 获取字符串类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 字符串
+     * @deprecated move to {@linkplain MapTools#getString(Map, String)}
      */
+    @Deprecated
     public static String getMapString(Map<String, Object> map, String key) {
-        Object value = map.get(key);
-        return value instanceof String ? (String) value : null;
+        return MapTools.getString(map, key);
     }
 
     /**
-     * 获取指定类型的MAP值
+     * 获取指定类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
      * 
-     * @param map MAP容器
-     * @param key KEY
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
-     * @return MAP值
+     * @return Map值
+     * @deprecated move to {@linkplain MapTools#getValue(Map, String, Class)}
      */
-    @SuppressWarnings("unchecked")
+    @Deprecated
     public static <T> T getMapValue(Map<String, Object> map, String key, Class<T> clazz) {
-        Object value = map.get(key);
-        return value != null && clazz.isAssignableFrom(value.getClass()) ? (T) value : null;
+        return MapTools.getValue(map, key, clazz);
     }
 
     /**
-     * 获取指定类型的MAP值
+     * 获取指定类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
      * 
-     * @param map MAP容器
-     * @param key KEY
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param defaults 值不存在或值类型不匹配时返回的默认值
      * @param clazz 指定类型
-     * @return MAP值
+     * @return Map值
+     * @deprecated move to {@linkplain MapTools#getValue(Map, String, Object, Class)}
      */
-    @SuppressWarnings("unchecked")
+    @Deprecated
     public static <T> T getMapValue(Map<String, Object> map, String key, T defaults, Class<T> clazz) {
-        Object value = map.get(key);
-        return value != null && clazz.isAssignableFrom(value.getClass()) ? (T) value : defaults;
+        return MapTools.getValue(map, key, defaults, clazz);
     }
 
     /**
-     * 获取指定类型的MAP值列表
+     * 获取指定类型的Map值列表<br>
+     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
+     * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
      * 
-     * @param map MAP容器
-     * @param key KEY
-     * @param clazz 指定类型
-     * @return MAP值列表, 值不存在或值类型不匹配时返回null
-     */
-    public static <T> List<T> getMapValues(Map<String, Object> map, String key, Class<T> clazz) {
-        return getMapValues(map, key, false, clazz);
-    }
-
-    /**
-     * 获取指定类型的MAP值列表
-     * 
-     * @param map MAP容器
-     * @param key KEY
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
      * @param clazz 指定类型
-     * @return MAP值列表
+     * @return Map值列表
+     * @deprecated move to {@linkplain MapTools#getList(Map, String, Class)}
      */
-    @SuppressWarnings("unchecked")
+    @Deprecated
+    public static <T> List<T> getMapValues(Map<String, Object> map, String key, Class<T> clazz) {
+        return MapTools.getList(map, key, false, clazz);
+    }
+
+    /**
+     * 获取指定类型的Map值列表<br>
+     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
+     * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
+     * @param clazz 指定类型
+     * @return Map值列表
+     * @deprecated move to {@linkplain MapTools#getList(Map, String, boolean, Class)}
+     */
+    @Deprecated
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, boolean nullToEmpty, Class<T> clazz) {
-        Object value = map.get(key);
-        if (value == null || !(value instanceof Collection)) {
-            return nullToEmpty ? new ArrayList<T>() : null;
-        }
-        Collection<?> collection = (Collection<?>) value;
-        List<T> list = new ArrayList<>();
-        for (Object item : collection) {
-            if (item == null) {
-                list.add(null);
-            } else if (clazz.isAssignableFrom(item.getClass())) {
-                list.add((T) item);
-            } else {
-                return nullToEmpty ? new ArrayList<T>() : null; // 存在类型不匹配的元素, 返回空对象
-            }
-        }
-        return list;
+        return MapTools.getList(map, key, nullToEmpty, clazz);
     }
 
     /**
@@ -1322,13 +1257,11 @@ public abstract class ConvertTools {
      * @param list 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
+     * @deprecated move to {@linkplain MapTools#filterFields(List, String...)}
      */
+    @Deprecated
     public static List<Map<String, Object>> filterFields(List<Map<String, Object>> list, String... fields) {
-        List<Map<String, Object>> results = new ArrayList<>();
-        for (Map<String, Object> item : list) {
-            results.add(filterFields(item, fields));
-        }
-        return results;
+        return MapTools.filterFields(list, fields);
     }
 
     /**
@@ -1346,108 +1279,11 @@ public abstract class ConvertTools {
      * @param data 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
+     * @deprecated move to {@linkplain MapTools#filterFields(Map, String...)}
      */
+    @Deprecated
     public static Map<String, Object> filterFields(Map<String, Object> data, String... fields) {
-        if (VerifyTools.isAnyBlank(data, fields)) {
-            return data;
-        }
-        Map<String, Set<String>> conditions = parseConditioin(fields);
-        DepthMap result = new DepthMap();
-        for (Map.Entry<String, Set<String>> entry : conditions.entrySet()) {
-            String group = entry.getKey();
-            Set<String> keys = entry.getValue();
-            if (group == null) {
-                fillToDepthMap(data, keys, result);
-            } else {
-                Object value = ReflectTools.getDepthValue(data, group);
-                if (VerifyTools.isNotBlank(value)) {
-                    fillToDepthMap(value, group, keys, result);
-                }
-            }
-        }
-        return result.map();
+        return MapTools.filterFields(data, fields);
     }
 
-    private static void fillToDepthMap(Map<String, Object> data, Set<String> keys, DepthMap container) {
-        Map<String, Object> filtered = filterObject(data, keys);
-        if (VerifyTools.isNotBlank(filtered)) {
-            for (Map.Entry<String, Object> temp : filtered.entrySet()) {
-                container.put(temp.getKey(), temp.getValue());
-            }
-        }
-    }
-
-    private static void fillToDepthMap(Object data, String group, Set<String> keys, DepthMap container) {
-        if (data.getClass().isArray()) {
-            List<?> list = ConvertTools.toList((Object[]) data);
-            List<Map<String, Object>> filtered = filterCollection(list, keys);
-            if (VerifyTools.isNotBlank(filtered)) {
-                container.put(group, filtered);
-            }
-        } else if (data instanceof Collection) {
-            List<Map<String, Object>> filtered = filterCollection((Collection<?>) data, keys);
-            if (VerifyTools.isNotBlank(filtered)) {
-                container.put(group, filtered);
-            }
-        } else {
-            Map<String, Object> filtered = filterObject(data, keys);
-            if (VerifyTools.isNotBlank(filtered)) {
-                container.put(group, filtered);
-            }
-        }
-    }
-
-    private static Map<String, Object> filterObject(Object data, Set<String> keys) {
-        DepthMap container = new DepthMap();
-        for (String key : keys) {
-            Object value = ReflectTools.getDepthValue(data, key);
-            if (VerifyTools.isNotBlank(value)) {
-                container.put(key, value);
-            }
-        }
-        return container.map();
-    }
-
-    private static List<Map<String, Object>> filterCollection(Collection<?> data, Set<String> keys) {
-        List<Map<String, Object>> list = new ArrayList<>();
-        for (Object object : data) {
-            list.add(filterObject(object, keys));
-        }
-        return list;
-    }
-
-    private static Map<String, Set<String>> parseConditioin(String... fields) {
-        Map<String, Set<String>> conditions = new HashMap<>();
-        for (String item : fields) {
-            String[] array = StringTools.split(item, ';');
-            for (String field : array) {
-                String group = null;
-                String keys = field;
-                int index = field.indexOf(':');
-                if (index == 0) {
-                    keys = field.substring(index + 1).trim();
-                } else if (index > 0) {
-                    group = field.substring(0, index).trim();
-                    keys = field.substring(index + 1).trim();
-                }
-                String[] fieldNames = StringTools.split(keys, true, ',');
-                if (conditions.containsKey(group)) {
-                    for (String i : fieldNames) {
-                        if (VerifyTools.isNotBlank(i)) {
-                            conditions.get(group).add(i);
-                        }
-                    }
-                } else {
-                    Set<String> list = new HashSet<>();
-                    for (String i : fieldNames) {
-                        if (VerifyTools.isNotBlank(i)) {
-                            list.add(i);
-                        }
-                    }
-                    conditions.put(group, list);
-                }
-            }
-        }
-        return conditions;
-    }
 }
