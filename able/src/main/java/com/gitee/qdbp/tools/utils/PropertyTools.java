@@ -40,7 +40,11 @@ import com.gitee.qdbp.tools.files.PathTools;
  * @author zhaohuihua
  * @version 180424
  */
-public abstract class PropertyTools {
+public class PropertyTools {
+
+    /** 静态工具类私有构造方法 **/
+    private PropertyTools() {
+    }
 
     /** 导入其他配置文件 **/
     private static final Pattern INCLUDE = Pattern.compile("^<<(include(\\.\\w+)*)>>$");

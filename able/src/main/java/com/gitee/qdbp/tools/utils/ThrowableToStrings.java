@@ -14,6 +14,10 @@ import com.gitee.qdbp.able.matches.StringMatcher;
  */
 public class ThrowableToStrings {
 
+    /** 静态工具类私有构造方法 **/
+    private ThrowableToStrings() {
+    }
+
     private static final String CAUSED_BY = "Caused by: ";
 
     public static List<String> convert(Throwable t) {
@@ -26,7 +30,7 @@ public class ThrowableToStrings {
         return strList;
     }
 
-    private static void extract(List<String> strList, Throwable t, StackTraceElement[] parentSTE, 
+    private static void extract(List<String> strList, Throwable t, StackTraceElement[] parentSTE,
             StringMatcher matcher) {
 
         StackTraceElement[] ste = t.getStackTrace();

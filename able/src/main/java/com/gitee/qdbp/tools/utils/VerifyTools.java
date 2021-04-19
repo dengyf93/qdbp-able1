@@ -12,7 +12,11 @@ import com.gitee.qdbp.able.result.ResultCode;
  * @author zhaohuihua
  * @version 150916
  */
-public abstract class VerifyTools {
+public class VerifyTools {
+
+    /** 静态工具类私有构造方法 **/
+    private VerifyTools() {
+    }
 
     /**
      * 检查指定的对象是否不为null, 如果为null将抛出ServiceException异常.<br>

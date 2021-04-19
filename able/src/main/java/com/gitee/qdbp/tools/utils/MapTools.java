@@ -22,6 +22,10 @@ import com.gitee.qdbp.able.beans.DepthMap;
  */
 public class MapTools {
 
+    /** 静态工具类私有构造方法 **/
+    private MapTools() {
+    }
+
     /**
      * 清除Map中的空值
      * 

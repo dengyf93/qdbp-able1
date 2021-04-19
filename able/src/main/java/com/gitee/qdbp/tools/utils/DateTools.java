@@ -17,7 +17,11 @@ import java.util.regex.Pattern;
  * @author zhaohuihua
  * @version 150913
  */
-public abstract class DateTools {
+public class DateTools {
+
+    /** 静态工具类私有构造方法 **/
+    private DateTools() {
+    }
 
     /** 一秒有多少毫秒 **/
     public static final long RATE_SECOND = 1000;

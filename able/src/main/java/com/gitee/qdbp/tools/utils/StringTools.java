@@ -16,7 +16,11 @@ import com.gitee.qdbp.able.beans.KeyString;
  * @version 150913
  * @since 5.0.0
  */
-public abstract class StringTools {
+public class StringTools {
+
+    /** 静态工具类私有构造方法 **/
+    private StringTools() {
+    }
 
     /** 手机正则表达式 **/
     private static final Pattern PHONE = Pattern.compile("(1\\d{2})(\\d{4})(\\d{4})");

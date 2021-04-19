@@ -15,6 +15,10 @@ import com.gitee.qdbp.tools.files.PathTools;
  */
 public class AssertTools {
 
+    /** 静态工具类私有构造方法 **/
+    private AssertTools() {
+    }
+
     /**
      * 比对两个对象是否深度一致
      * 

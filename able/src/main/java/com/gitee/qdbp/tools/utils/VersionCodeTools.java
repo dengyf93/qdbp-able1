@@ -12,6 +12,10 @@ import java.util.List;
  */
 public class VersionCodeTools {
 
+    /** 静态工具类私有构造方法 **/
+    private VersionCodeTools() {
+    }
+
     /**
      * 比较版本号<br>
      * 1.0.0; 4.3.20.RELEASE; 1.2.8a; 1.2.8-SNAPSHOT; 1.0.234_20200708001; 1.0.0-R1<br>

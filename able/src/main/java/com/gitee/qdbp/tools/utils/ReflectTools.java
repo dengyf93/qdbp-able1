@@ -21,6 +21,10 @@ import java.util.Map;
  */
 public abstract class ReflectTools {
 
+    /** 静态工具类私有构造方法 **/
+    private ReflectTools() {
+    }
+
     /**
      * 从对象中获取字段值, 支持多级字段名<br>
      * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>

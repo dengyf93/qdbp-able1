@@ -9,7 +9,7 @@ import java.util.List;
  * @author zhaohuihua
  * @version 20210411
  */
-abstract class SplitFields {
+class SplitFields {
 
     /**
      * 拆分字段名<br>

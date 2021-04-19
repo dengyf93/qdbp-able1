@@ -10,6 +10,10 @@ import java.util.regex.Pattern;
  */
 public class NamingTools {
 
+    /** 静态工具类私有构造方法 **/
+    private NamingTools() {
+    }
+
     private static Pattern LOWER_CASE = Pattern.compile("[a-z]");
 
     /**

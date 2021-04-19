@@ -23,7 +23,11 @@ import java.util.TimeZone;
  * @author zhaohuihua
  * @version 151221
  */
-public abstract class ConvertTools {
+public class ConvertTools {
+
+    /** 静态工具类私有构造方法 **/
+    private ConvertTools() {
+    }
 
     /**
      * 将对象解析为列表

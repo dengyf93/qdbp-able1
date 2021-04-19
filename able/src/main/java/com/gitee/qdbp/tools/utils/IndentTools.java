@@ -11,6 +11,10 @@ package com.gitee.qdbp.tools.utils;
  */
 public class IndentTools {
 
+    /** 静态工具类私有构造方法 **/
+    private IndentTools() {
+    }
+
     public static final Operator tabs = new Operator(true);
     public static final Operator space = new Operator(false);
 
