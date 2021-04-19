@@ -24,6 +24,10 @@ import ognl.OgnlException;
  */
 public class OgnlTools {
 
+    /** 静态工具类私有构造方法 **/
+    private OgnlTools() {
+    }
+
     /**
      * 计算Ognl表达式的值
      * 

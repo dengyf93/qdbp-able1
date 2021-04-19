@@ -8,7 +8,11 @@ import com.gitee.qdbp.able.exception.FormatException;
  * @author zhaohuihua
  * @version 180611
  */
-public abstract class ExpressionTools {
+public class ExpressionTools {
+
+    /** 静态工具类私有构造方法 **/
+    private ExpressionTools() {
+    }
 
     /**
      * 解析数字表达式

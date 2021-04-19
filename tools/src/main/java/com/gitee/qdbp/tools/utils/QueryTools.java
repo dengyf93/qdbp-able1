@@ -25,6 +25,10 @@ import com.gitee.qdbp.able.jdbc.paging.Paging;
  */
 public class QueryTools {
 
+    /** 静态工具类私有构造方法 **/
+    private QueryTools() {
+    }
+
     /**
      * 根据查询条件过滤, 分页<br>
      * list = [ { userId:"10001", nickName:"我是老大", score:150, tags:["T01", "T06", "T08"] } ]<br>

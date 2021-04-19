@@ -49,6 +49,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class MetadataTools {
 
+    /** 静态工具类私有构造方法 **/
+    private MetadataTools() {
+    }
+
     private static Logger log = LoggerFactory.getLogger(MetadataTools.class);
 
     /**

@@ -32,6 +32,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class ExcelHelper {
 
+    /** 静态工具类私有构造方法 **/
+    private ExcelHelper() {
+    }
+
     private static final Logger log = LoggerFactory.getLogger(ExcelHelper.class);
 
     private static final Pattern IGNORE_SHEET_NAME = Pattern.compile("sheet\\d*", Pattern.CASE_INSENSITIVE);

@@ -11,6 +11,10 @@ import com.gitee.qdbp.tools.codec.DigestTools;
  */
 public class ShortKeyTools {
 
+    /** 静态工具类私有构造方法 **/
+    private ShortKeyTools() {
+    }
+
     private static final String DEFAULT_SOURCE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final char[] DEFAULT_CHARS = DEFAULT_SOURCE.toCharArray();
 

@@ -37,6 +37,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public abstract class ExcelTools {
 
+    /** 静态工具类私有构造方法 **/
+    private ExcelTools() {
+    }
+
     private static final Logger log = LoggerFactory.getLogger(ExcelTools.class);
 
     /** 公式中的单元格引用 **/

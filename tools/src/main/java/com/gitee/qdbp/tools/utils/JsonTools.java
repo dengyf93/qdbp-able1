@@ -39,7 +39,11 @@ import com.gitee.qdbp.able.beans.KeyString;
  * @author zhaohuihua
  * @version 180621
  */
-public abstract class JsonTools {
+public class JsonTools {
+
+    /** 静态工具类私有构造方法 **/
+    private JsonTools() {
+    }
 
     public static String getMapString(Map<String, Object> map, String key) {
         Object value = map.get(key);
@@ -284,7 +288,7 @@ public abstract class JsonTools {
         }
         Map<String, Object> map = getBeanFieldValuesMap(object, deep, SerializeConfig.getGlobalInstance());
         if (clearBlankValue) {
-            ConvertTools.clearBlankValue(map);
+            MapTools.clearBlankValue(map);
         }
         return map;
     }
