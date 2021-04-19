@@ -45,15 +45,30 @@ import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * HTTP请求工具类
- *
+ * HTTP请求工具类<pre>
+    // 以form方式提交参数: x=11&y=22&z=33
+    HttpTools.form.post("http://127.0.0.1/api/xxx", map);
+    // 以json方式提交参数: {x:11,y:22,z:33}
+    HttpTools.json.post("http://127.0.0.1/api/xxx", map);
+    // 自定义超时时间示例
+    RequestConfig config = RequestConfig.custom() // 自定义配置
+            .setConnectionRequestTimeout(1000) // 从连接池获取连接的超时时间
+            .setConnectTimeout(2 * 1000) // 客户端和服务器建立连接的超时时间
+            .setSocketTimeout(10 * 1000) // 客户端从服务器读取数据的超时时间
+            .build();
+    HttpTools http = new HttpFormImpl(config);
+    System.out.println(http.post("http://www.xxx.com/api/xxx"));
+ * </pre>
+ * 
  * @author zhaohuihua
  */
 public abstract class HttpTools {
 
     private static final Logger log = LoggerFactory.getLogger(HttpTools.class);
-    public static final HttpTools form = new HttpFormImpl();
 
+    /** 以form方式提交参数: x=11&y=22&z=33, request的ContentType=application/x-www-form-urlencoded **/
+    public static final HttpTools form = new HttpFormImpl();
+    /** 以json方式提交参数: {x:11,y:22,z:33}, request的ContentType=application/json, 服务端以@RequestBody接收 **/
     public static final HttpTools json = new HttpJsonImpl();
 
     protected RequestConfig requestConfig;
@@ -323,7 +338,6 @@ public abstract class HttpTools {
         } catch (IOException e) {
             throw new RemoteExecuteException("Http request error, GET " + url, e);
         }
-
     }
 
     /**
@@ -373,7 +387,6 @@ public abstract class HttpTools {
         } catch (IOException e) {
             throw new RemoteExecuteException("Http request error, POST " + url, e);
         }
-
     }
 
     /**
@@ -423,7 +436,6 @@ public abstract class HttpTools {
         } catch (IOException e) {
             throw new RemoteExecuteException("Http upload error, POST " + url, e);
         }
-
     }
 
     /**
