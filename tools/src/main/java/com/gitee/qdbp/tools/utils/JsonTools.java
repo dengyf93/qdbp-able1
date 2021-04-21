@@ -107,6 +107,11 @@ public class JsonTools {
 
     /** 转换为日志字符串, json的key不会有引号, 可以稍微简化一下结构 **/
     public static String toLogString(Object object) {
+        return toLogString(object, new SerializerFeature[0]);
+    }
+
+    /** 转换为日志字符串, json的key不会有引号, 可以稍微简化一下结构 **/
+    public static String toLogString(Object object, SerializerFeature... features) {
         if (object == null) {
             return "null";
         }
@@ -115,12 +120,23 @@ public class JsonTools {
             serializer.config(SerializerFeature.QuoteFieldNames, false);
             serializer.config(SerializerFeature.WriteDateUseDateFormat, true);
             serializer.config(SerializerFeature.DisableCircularReferenceDetect, true);
+            if (features != null) {
+                for (SerializerFeature reature : features) {
+                    serializer.config(reature, true);
+                }
+            }
             serializer.write(object);
             return out.toString();
         }
     }
 
+    /** 对象转换为字符串 **/
     public static String toJsonString(Object object) {
+        return toJsonString(object, new SerializerFeature[0]);
+    }
+
+    /** 对象转换为字符串 **/
+    public static String toJsonString(Object object, SerializerFeature... features) {
         if (object == null) {
             return "null";
         }
@@ -129,6 +145,11 @@ public class JsonTools {
             serializer.config(SerializerFeature.QuoteFieldNames, true);
             serializer.config(SerializerFeature.WriteDateUseDateFormat, true);
             serializer.config(SerializerFeature.DisableCircularReferenceDetect, true);
+            if (features != null) {
+                for (SerializerFeature reature : features) {
+                    serializer.config(reature, true);
+                }
+            }
             serializer.write(object);
             return out.toString();
         }
