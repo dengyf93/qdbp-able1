@@ -613,7 +613,6 @@ public abstract class PathTools {
      */
     public static URL findRelativeResource(URL url, String resourceLocation, Class<?>... classes)
             throws ResourceNotFoundException {
-        VerifyTools.requireNotBlank(url, "url");
         VerifyTools.requireNotBlank(resourceLocation, "resourceLocation");
 
         ResourceBean resource = parseResource(resourceLocation);
@@ -621,6 +620,7 @@ public abstract class PathTools {
         String path = resource.getPath();
 
         if (prefix == null) { // 相对路径
+            VerifyTools.requireNotBlank(url, "url");
             // mmm/nnn.txt
             // D:/mmm/nnn.txt(unix)
             URL newurl;
