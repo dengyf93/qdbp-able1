@@ -118,6 +118,7 @@ public abstract class ReflectTools {
             Iterator<?> iterator = list.iterator();
             while (iterator.hasNext()) {
                 size++;
+                iterator.next();
             }
             index = size + number;
         }
@@ -225,6 +226,7 @@ public abstract class ReflectTools {
             Iterator<?> iterator = list.iterator();
             while (iterator.hasNext()) {
                 size++;
+                iterator.next();
             }
             int index = number;
             if (number < 0) {
