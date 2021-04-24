@@ -58,7 +58,7 @@ public class NamingTools {
         if (name == null || name.length() == 0) {
             return name;
         }
-        char[] chars = toUnderlineString(name.trim()).toCharArray();
+        char[] chars = toUnderlineString(name).toCharArray();
 
         StringBuilder buffer = new StringBuilder();
         boolean underline = startsWithUpperCase;
@@ -107,7 +107,7 @@ public class NamingTools {
         if (name == null || name.length() == 0) {
             return name;
         }
-        char[] chars = name.trim().toCharArray();
+        char[] chars = StringTools.trim(name).toCharArray();
 
         boolean lastLowerCase = false;
         StringBuilder buffer = new StringBuilder();
@@ -122,6 +122,9 @@ public class NamingTools {
                     buffer.append(separator);
                 }
                 buffer.append(Character.toLowerCase(c));
+                lastLowerCase = false;
+            } else if (c == '-') {
+                buffer.append(separator);
                 lastLowerCase = false;
             } else {
                 buffer.append(c);
