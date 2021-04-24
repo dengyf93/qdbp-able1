@@ -32,7 +32,7 @@ public class XmlTools {
         return xmlToJson(xml, null);
     }
 
-    public static Map<String, Object> xmlToJson(String xml, Options options) {
+    public static Map<String, Object> xmlToJson(String xml, XmlToJsonOptions options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         Document document;
         try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8));) {
@@ -46,7 +46,7 @@ public class XmlTools {
             throw new ServiceException(XmlErrorCode.XML_READ_ERROR, e);
         }
 
-        Options o = options != null ? options : new Options();
+        XmlToJsonOptions o = options != null ? options : new XmlToJsonOptions();
         // 获取xml根元素
         Element root = document.getDocumentElement();
         Map<String, Object> container = new LinkedHashMap<>();
@@ -54,7 +54,7 @@ public class XmlTools {
         return container;
     }
 
-    private static String resolveMapKey(String nodeName, Options options) {
+    private static String resolveMapKey(String nodeName, XmlToJsonOptions options) {
         if (options == null || !options.isUseCamelNaming()) {
             return nodeName;
         } else {
@@ -62,7 +62,7 @@ public class XmlTools {
         }
     }
 
-    private static Object doReadElement(Element element, Options options) {
+    private static Object doReadElement(Element element, XmlToJsonOptions options) {
         if (element.getNodeType() == Node.TEXT_NODE) {
             return StringTools.trim(element.getTextContent());
         } else if (element.getNodeType() != Node.ELEMENT_NODE) {
@@ -194,7 +194,7 @@ public class XmlTools {
     }
 
     private static void doReadElements(Map<String, Object> content, List<Node> nodes, String lastName, String lastType,
-            Map<String, Integer> nodeTypeMaps, Options options) {
+            Map<String, Integer> nodeTypeMaps, XmlToJsonOptions options) {
         if (TEXT_NAME.equals(lastType)) {
             StringBuilder buffer = new StringBuilder();
             for (Node temp : nodes) {
@@ -271,7 +271,7 @@ public class XmlTools {
         }
     }
 
-    public static class Options {
+    public static class XmlToJsonOptions {
 
         /** 是否使用驼峰命名 **/
         private boolean useCamelNaming = true;
