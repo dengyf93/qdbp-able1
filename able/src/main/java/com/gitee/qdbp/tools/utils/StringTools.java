@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.tools.parse.StringParser;
 
 /**
  * 字符串工具
@@ -536,38 +537,26 @@ public class StringTools {
 
     /**
      * 拆分字段名<br>
-     * "[0][1][2]text" 拆分为 [ "0", "1", "2", "text" ]<br>
-     * "[0][1][2].text" 拆分为 [ "0", "1", "2", "text" ]<br>
-     * "data[1].domain.text" 拆分为 [ "data", "1", "domain", "text" ]<br>
-     * "data.'xx.yy'.domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
-     * "data[xx.yy].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
-     * "data['xx.yy'].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
      * 
      * @param fields 字段名字符串
      * @return 字段名数组
+     * @deprecated move to {@linkplain StringParser#splitFields(String)}
      */
+    @Deprecated
     public static String[] splitFields(String fields) {
-        List<String> result = splitsFields(fields);
-        return result == null ? null : result.toArray(new String[0]);
+        return StringParser.splitFields(fields);
     }
 
     /**
-     * 拆分字段名<br>
-     * "[0][1][2]text" 拆分为 [ "0", "1", "2", "text" ]<br>
-     * "[0][1][2].text" 拆分为 [ "0", "1", "2", "text" ]<br>
-     * "data[1].domain.text" 拆分为 [ "data", "1", "domain", "text" ]<br>
-     * "data.'xx.yy'.domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
-     * "data[xx.yy].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
-     * "data['xx.yy'].domain.text" 拆分为 [ "data", "xx.yy", "domain", "text" ]<br>
+     * 拆分字段名
      * 
      * @param fields 字段名字符串
      * @return 字段名数组
+     * @deprecated move to {@linkplain StringParser#splitsFields(String)}
      */
+    @Deprecated
     public static List<String> splitsFields(String fields) {
-        if (fields == null) {
-            return null;
-        }
-        return SplitFields.split(fields);
+        return StringParser.splitsFields(fields);
     }
 
     /**

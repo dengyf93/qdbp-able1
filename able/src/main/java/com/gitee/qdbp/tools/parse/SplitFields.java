@@ -1,7 +1,8 @@
-package com.gitee.qdbp.tools.utils;
+package com.gitee.qdbp.tools.parse;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * 拆分字段名
@@ -57,6 +58,9 @@ class SplitFields {
      * @return 字段名数组
      */
     public static List<String> split(String fields) {
+        if (fields == null) {
+            return null;
+        }
         List<String> result = new ArrayList<>();
 
         int length = fields.length();
