@@ -1,7 +1,5 @@
 package com.gitee.qdbp.tools.utils;
 
-import java.util.regex.Pattern;
-
 /**
  * 命名格式转换
  *
@@ -14,8 +12,6 @@ public class NamingTools {
     private NamingTools() {
     }
 
-    private static Pattern LOWER_CASE = Pattern.compile("[a-z]");
-
     /**
      * 如果全是大写字母, 则转换为小写字母
      * 
@@ -26,16 +22,19 @@ public class NamingTools {
         if (string == null || string.length() == 0) {
             return string;
         }
-        if (LOWER_CASE.matcher(string).find()) {
-            return string; // 有小写字母, 不处理, 直接返回
-        } else {
-            return string.toLowerCase(); // 整个字符串都没有小写字母则转换为小写字母
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (c >= 'a' && c <= 'z') {
+                return string; // 有小写字母, 不处理, 直接返回
+            }
         }
+        return string.toLowerCase(); // 整个字符串都没有小写字母则转换为小写字母
     }
 
     /**
      * 转换为驼峰命名法格式<br>
-     * 如: user_name = userName, iuser_service = iuserService, i_user_service = iUserService
+     * 如: user_name = userName, iuser_service = iuserService, i_user_service = iUserService<br>
+     * 如: USER_name = userName, iUserSERVICE = iUserService, I_user_service = iUserService
      *
      * @author zhaohuihua
      * @param name 待转换的名称
@@ -59,7 +58,7 @@ public class NamingTools {
         if (name == null || name.length() == 0) {
             return name;
         }
-        char[] chars = toLowerCaseIfAllUpperCase(name.trim()).toCharArray();
+        char[] chars = toUnderlineString(name.trim()).toCharArray();
 
         StringBuilder buffer = new StringBuilder();
         boolean underline = startsWithUpperCase;
@@ -133,15 +132,10 @@ public class NamingTools {
     }
 
     /**
-     * <p>
-     * Capitalizes a String changing the first letter to title case as per {@link Character#toTitleCase(char)}. No other
-     * letters are changed.
-     * </p>
-     *
-     * <p>
-     * For a word based algorithm, see {@link org.apache.commons.lang3.text.WordUtils#capitalize(String)}. A
-     * {@code null} input String returns {@code null}.
-     * </p>
+     * Capitalizes a String changing the first letter to title case as per {@link Character#toTitleCase(char)}.<br>
+     * No other letters are changed. <br>
+     * For a word based algorithm, see {@link org.apache.commons.lang3.text.WordUtils#capitalize(String)}. <br>
+     * A {@code null} input String returns {@code null}.
      *
      * <pre>
      * StringTools.capitalize(null)  = null
