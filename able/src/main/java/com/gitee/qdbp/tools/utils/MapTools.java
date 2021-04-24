@@ -115,16 +115,6 @@ public class MapTools {
         }
     }
 
-    private static Object getValue(Map<?, ?> map, String key) {
-        if (key == null || map.containsKey(key)) {
-            return map.get(key);
-        } else if (key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0) {
-            return ReflectTools.getDepthValue(map, key);
-        } else {
-            return null;
-        }
-    }
-
     /**
      * 获取字符串类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
@@ -136,6 +126,23 @@ public class MapTools {
     public static String getString(Map<?, ?> map, String key) {
         Object value = getValue(map, key);
         return value instanceof String ? (String) value : null;
+    }
+
+    /**
+     * 获取Map值
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @return Map值
+     */
+    public static Object getValue(Map<?, ?> map, String key) {
+        if (key == null || map.containsKey(key)) {
+            return map.get(key);
+        } else if (key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0) {
+            return ReflectTools.getDepthValue(map, key);
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -212,6 +219,65 @@ public class MapTools {
             }
         }
         return list;
+    }
+
+    /**
+     * 获取子Map
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0]
+     * @return 子Map
+     */
+    public static Map<String, Object> getSubMap(Map<?, ?> map, String key) {
+        return getSubMap(map, key, false);
+    }
+
+    /**
+     * 获取子Map
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0]
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空Map
+     * @return 子Map
+     */
+    @SuppressWarnings("unchecked")
+    public static Map<String, Object> getSubMap(Map<?, ?> map, String key, boolean nullToEmpty) {
+        Map<String, Object> result = getValue(map, key, Map.class);
+        return result == null && nullToEmpty ? new HashMap<String, Object>() : result;
+    }
+
+    /**
+     * 获取子Map数组
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses
+     * @return 子Map数组
+     */
+    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key) {
+        return getSubMaps(map, key, false);
+    }
+
+    /**
+     * 获取子Map数组
+     * 
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
+     * @return 子Map数组
+     */
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key, boolean nullToEmpty) {
+        List<Map> maps = getList(map, key, nullToEmpty, Map.class);
+        if (maps == null) {
+            return null;
+        }
+        // Cannot cast from List<Map> to List<Map<String,Object>>
+        // return (List<Map<String, Object>>) maps;
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map item : maps) {
+            result.add(item);
+        }
+        return result;
     }
 
     /**
