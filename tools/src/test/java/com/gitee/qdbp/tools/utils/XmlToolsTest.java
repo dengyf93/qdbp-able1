@@ -7,6 +7,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gitee.qdbp.tools.files.PathTools;
+import com.gitee.qdbp.tools.utils.XmlTools.XmlToJsonOptions;
 
 @Test
 public class XmlToolsTest {
@@ -61,12 +62,26 @@ public class XmlToolsTest {
     public void testXmlToJson6() {
         // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
         String xml = "<node x='111' y='222'>333</node>";
-        String json = "{node:{$attrs:{x:'111',y:'222'},$text:'333'}}";
+        String json = "{node:{x:'111',y:'222',$text:'333'}}";
         testXmlToJson(xml, json);
     }
 
+    @Test
+    public void testXmlToJson7() {
+        // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
+        String xml = "<node x='111' y='222'>333</node>";
+        String json = "{node:{$attrs:{x:'111',y:'222'},$text:'333'}}";
+        XmlToJsonOptions options = new XmlToJsonOptions();
+        options.setUseAttrContainer(true);
+        testXmlToJson(xml, json, options);
+    }
+
     private void testXmlToJson(String xml, String json) {
-        Object result = XmlTools.xmlToJson(xml);
+        testXmlToJson(xml, json, null);
+    }
+
+    private void testXmlToJson(String xml, String json, XmlToJsonOptions options) {
+        Object result = XmlTools.xmlToJson(xml, options);
         String actual = JsonTools.toLogString(result,
             // 使用单引号, 输出Map中的null值
             SerializerFeature.UseSingleQuotes, SerializerFeature.WriteMapNullValue);
