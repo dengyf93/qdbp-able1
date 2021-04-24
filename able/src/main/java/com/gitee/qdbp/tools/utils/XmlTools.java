@@ -29,7 +29,24 @@ import com.gitee.qdbp.able.result.IResultMessage;
 public class XmlTools {
 
     public static Map<String, Object> xmlToJson(String xml) {
-        return xmlToJson(xml, null);
+        XmlToJsonOptions options = new XmlToJsonOptions();
+
+        // 是否使用驼峰命名
+        // 如果为true, 则XML中的<USER_LIST>将会转换为userList
+        options.setUseCamelNaming(true);
+
+        // 是否使用属性容器: 
+        // 如果为true, 属性都集中放在一个容器中; 
+        // 如果为false则不加容器, 与子元素放在一起
+        options.setUseAttrContainer(false);
+        // options.setAttrContainerName("$attrs"); // useAttrContainer=false时无效
+
+        // 文本内容的字段名称, 如果节点有属性, 则节点中的文本内容需要有字段名称
+        // <node x="111" y="222">333</node> --> { node:{ x:111, y:222, text:333 } }
+        // 此例, 由于node有属性, 于是node变成了一个map节点, 那么这里的333必须要有字段名, 否则无法保存
+        options.setTextContentName("text");
+
+        return xmlToJson(xml, options);
     }
 
     public static Map<String, Object> xmlToJson(String xml, XmlToJsonOptions options) {
