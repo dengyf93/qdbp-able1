@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,7 +19,6 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.IResultMessage;
-import com.gitee.qdbp.able.result.ResultCode;
 
 /**
  * XML工具类
@@ -28,33 +28,41 @@ import com.gitee.qdbp.able.result.ResultCode;
  */
 public class XmlTools {
 
-    /** 静态工具类私有构造方法 **/
-    private XmlTools() {
+    public static Map<String, Object> xmlToJson(String xml) {
+        return xmlToJson(xml, null);
     }
 
-    public static Map<String, Object> xmlToJson(String xml) {
-        String charset = getCharset(xml);
+    public static Map<String, Object> xmlToJson(String xml, Options options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         Document document;
-        try (InputStream is = new ByteArrayInputStream(xml.getBytes(charset));) {
+        try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8));) {
             DocumentBuilder builder = factory.newDocumentBuilder();
             document = builder.parse(is);
         } catch (ParserConfigurationException e) {
-            throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e);
+            throw new ServiceException(XmlErrorCode.XML_PARSE_ERROR, e);
         } catch (SAXException e) {
             throw new ServiceException(XmlErrorCode.XML_PARSE_ERROR, e);
         } catch (IOException e) {
             throw new ServiceException(XmlErrorCode.XML_READ_ERROR, e);
         }
 
+        Options o = options != null ? options : new Options();
         // 获取xml根元素
         Element root = document.getDocumentElement();
         Map<String, Object> container = new LinkedHashMap<>();
-        container.put(root.getNodeName(), doReadElement(root));
+        container.put(resolveMapKey(root.getNodeName(), o), doReadElement(root, o));
         return container;
     }
 
-    private static Object doReadElement(Element element) {
+    private static String resolveMapKey(String nodeName, Options options) {
+        if (options == null || !options.isUseCamelNaming()) {
+            return nodeName;
+        } else {
+            return NamingTools.toCamelString(nodeName);
+        }
+    }
+
+    private static Object doReadElement(Element element, Options options) {
         if (element.getNodeType() == Node.TEXT_NODE) {
             return StringTools.trim(element.getTextContent());
         } else if (element.getNodeType() != Node.ELEMENT_NODE) {
@@ -65,13 +73,20 @@ public class XmlTools {
         // 所有属性保存在$attrs中
         NamedNodeMap attrs = element.getAttributes();
         if (attrs != null && attrs.getLength() > 0) {
-            Map<String, String> maps = new LinkedHashMap<>();
-            content.put("$attrs", maps);
+            // useAttrContainer: 是否使用属性容器
+            // 如果为true, 属性都集中放在一个容器中;
+            // 如果为false则不加容器, 与子元素放在一起; 此时如果属性名与子节点名相同, 子节点会覆盖属性名
+            // <node x="111" y="222">333</node>
+            // true  --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } }
+            // false --> { node:{ x:111, y:222, $text:333 } }
+            Map<String, Object> maps = content;
+            if (options.isUseAttrContainer()) {
+                maps = new LinkedHashMap<>();
+                content.put(options.getAttrContainerName(), maps);
+            }
             for (int i = 0; i < attrs.getLength(); i++) {
                 Node node = attrs.item(i);
-                String name = node.getNodeName();
-                String value = node.getNodeValue();
-                maps.put(name, value);
+                maps.put(resolveMapKey(node.getNodeName(), options), node.getNodeValue());
             }
         }
 
@@ -140,7 +155,7 @@ public class XmlTools {
                 return StringTools.trim(buffer.toString());
             } else {
                 // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
-                content.put("$text", StringTools.trim(buffer.toString()));
+                content.put(options.getTextContentName(), StringTools.trim(buffer.toString()));
                 return content;
             }
         } else { // 存在element节点
@@ -152,17 +167,18 @@ public class XmlTools {
                 String nodeType;
                 String nodeName;
                 if (node.getNodeType() == Node.TEXT_NODE) {
-                    nodeName = nodeType = "$text";
+                    nodeName = options.getTextContentName();
+                    nodeType = TEXT_NAME;
                 } else {
-                    nodeName = node.getNodeName();
-                    nodeType = "$element$" + node.getNodeName();
+                    nodeName = resolveMapKey(node.getNodeName(), options);
+                    nodeType = "$element$" + nodeName;
                 }
                 if (lastType == null || lastType.equals(nodeType)) {
                     sameTypeNodes.add(node);
                     lastName = nodeName;
                     lastType = nodeType;
                 } else {
-                    doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps);
+                    doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps, options);
                     sameTypeNodes.clear();
                     sameTypeNodes.add(node);
                     lastName = nodeName;
@@ -170,7 +186,7 @@ public class XmlTools {
                 }
             }
             if (!sameTypeNodes.isEmpty()) {
-                doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps);
+                doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps, options);
                 sameTypeNodes.clear();
             }
             return content;
@@ -178,8 +194,8 @@ public class XmlTools {
     }
 
     private static void doReadElements(Map<String, Object> content, List<Node> nodes, String lastName, String lastType,
-            Map<String, Integer> nodeTypeMaps) {
-        if ("$text".equals(lastType)) {
+            Map<String, Integer> nodeTypeMaps, Options options) {
+        if (TEXT_NAME.equals(lastType)) {
             StringBuilder buffer = new StringBuilder();
             for (Node temp : nodes) {
                 buffer.append(temp.getTextContent());
@@ -191,7 +207,7 @@ public class XmlTools {
         } else {
             List<Object> items = new ArrayList<>();
             for (Node temp : nodes) {
-                Object item = doReadElement((Element) temp);
+                Object item = doReadElement((Element) temp, options);
                 if (item != null) {
                     items.add(item);
                 }
@@ -215,10 +231,6 @@ public class XmlTools {
             content.put(lastName + '$' + nextIndex, item);
             nodeTypeMaps.put(lastType, nextIndex);
         }
-    }
-
-    private static String getCharset(String xml) {
-        return "UTF-8";
     }
 
     /**
@@ -257,5 +269,71 @@ public class XmlTools {
         public String getMessage() {
             return message;
         }
+    }
+
+    public static class Options {
+
+        /** 是否使用驼峰命名 **/
+        private boolean useCamelNaming = true;
+        /** 是否使用属性容器: 如果为true, 属性都集中放在一个容器中; 如果为false则不加容器, 与子元素放在一起 **/
+        private boolean useAttrContainer = false;
+        /** 属性容器名称 **/
+        private String attrContainerName = ATTR_NAME;
+        /** 文本内容的字段名称 **/
+        private String textContentName = TEXT_NAME;
+
+        /** 是否使用驼峰命名 **/
+        public boolean isUseCamelNaming() {
+            return useCamelNaming;
+        }
+
+        /** 是否使用驼峰命名 **/
+        public void setUseCamelNaming(boolean useCamelNaming) {
+            this.useCamelNaming = useCamelNaming;
+        }
+
+        /** 是否使用属性容器: 如果为true, 属性都集中放在一个容器中; 如果为false则不加容器, 与子元素放在一起 **/
+        // <node x="111" y="222">333</node>
+        // true  --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } }
+        // false --> { node:{ x:111, y:222, $text:333 } }
+        public boolean isUseAttrContainer() {
+            return useAttrContainer;
+        }
+
+        /** 是否使用属性容器: 如果为true, 属性都集中放在一个容器中; 如果为false则不加容器, 与子元素放在一起 **/
+        public void setUseAttrContainer(boolean useAttrContainer) {
+            this.useAttrContainer = useAttrContainer;
+        }
+
+        /** 属性容器名称 **/
+        public String getAttrContainerName() {
+            return attrContainerName;
+        }
+
+        /** 属性容器名称 **/
+        public void setAttrContainerName(String attrContainerName) {
+            this.attrContainerName = VerifyTools.nvl(attrContainerName, ATTR_NAME);
+        }
+
+        /** 文本内容的字段名称, 如果节点有属性, 则节点中的文本内容需要有字段名称 **/
+        // <node x="111" y="222">333</node> --> { node:{ x:111, y:222, $text:333 } }
+        // 此例, 由于node有属性, 于是node变成了一个map节点, 那么这里的333必须要有字段名, 否则无法保存
+        public String getTextContentName() {
+            return textContentName;
+        }
+
+        /** 文本内容的字段名称, 如果节点有属性, 则节点中的文本内容需要有字段名称 **/
+        public void setTextContentName(String textContentName) {
+            this.textContentName = VerifyTools.nvl(textContentName, TEXT_NAME);
+        }
+
+    }
+
+    private static Charset UTF8 = Charset.forName("UTF-8");
+    private static String ATTR_NAME = "$attrs";
+    private static String TEXT_NAME = "$text";
+
+    /** 静态工具类私有构造方法 **/
+    private XmlTools() {
     }
 }
