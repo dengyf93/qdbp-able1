@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.utils;
 
 import java.lang.reflect.Array;
 import java.util.Collection;
+import java.util.Enumeration;
 import java.util.Map;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -117,10 +118,11 @@ public class VerifyTools {
         } else if (object instanceof Collection) {
             return ((Collection<?>) object).isEmpty();
         } else if (object instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) object;
-            return map.isEmpty();
+            return ((Map<?, ?>) object).isEmpty();
         } else if (object instanceof Iterable) {
             return !((Iterable<?>) object).iterator().hasNext();
+        } else if (object instanceof Enumeration) {
+            return !((Enumeration<?>) object).hasMoreElements();
         } else {
             return false;
         }

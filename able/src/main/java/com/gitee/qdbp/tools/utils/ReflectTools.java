@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -7,11 +8,14 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.tools.parse.StringParser;
 
 /**
  * 反射工具类
@@ -62,18 +66,24 @@ public abstract class ReflectTools {
 
     private static Object doGetDepthValue(Object target, String fields) {
         // 将表达式以.或[]拆分为数组
-        String[] list = StringTools.splitFields(fields);
+        String[] list = StringParser.splitFields(fields);
         // 逐层取值
         Object value = target;
         for (int j = 0; value != null && j < list.length; j++) {
             String field = list[j];
             if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                if (value instanceof Map) {
+                if (value instanceof List) {
+                    value = getListFieldValue((List<?>) value, field);
+                } else if (value instanceof Map) {
                     value = getMapFieldValue((Map<?, ?>) value, field);
                 } else if (value.getClass().isArray()) {
-                    value = getArrayFieldValue((Object[]) value, field);
+                    value = getArrayFieldValue(value, field);
                 } else if (value instanceof Iterable) {
-                    value = getListFieldValue((Iterable<?>) value, field);
+                    value = getIterableFieldValue((Iterable<?>) value, field);
+                } else if (value instanceof Iterator) {
+                    value = getIteratorFieldValue((Iterator<?>) value, field);
+                } else if (value instanceof Enumeration) {
+                    value = getEnumerationFieldValue((Enumeration<?>) value, field);
                 } else {
                     value = getFieldValue(value, field, false);
                 }
@@ -86,52 +96,130 @@ public abstract class ReflectTools {
         return map.get(fieldName);
     }
 
-    private static Object getArrayFieldValue(Object[] array, String fieldName) {
+    private static Object getArrayFieldValue(Object array, String fieldName) {
+        int size = Array.getLength(array);
         Integer number = ConvertTools.toInteger(fieldName, null);
         if (number == null) {
             return null;
         } else {
             int index = number;
             if (number < 0) {
-                index = array.length + number;
+                index = size + number;
             }
-            return index < 0 || index >= array.length ? null : array[index];
+            return index < 0 || index >= size ? null : Array.get(array, index);
         }
     }
 
-    private static Object getListFieldValue(Iterable<?> list, String fieldName) {
+    private static Object getListFieldValue(List<?> list, String fieldName) {
         Integer number = ConvertTools.toInteger(fieldName, null);
         if (number == null) {
             return null;
         }
-        if (list instanceof List) {
-            List<?> temp = (List<?>) list;
-            int index = number;
-            if (number < 0) {
-                index = temp.size() + number;
-            }
-            return index < 0 || index >= temp.size() ? null : temp.get(index);
-        }
         int index = number;
         if (number < 0) {
-            int size = 0;
-            Iterator<?> iterator = list.iterator();
-            while (iterator.hasNext()) {
-                size++;
-                iterator.next();
-            }
-            index = size + number;
+            index = list.size() + number;
         }
-        if (index < 0) {
+        return index < 0 || index >= list.size() ? null : list.get(index);
+    }
+
+    private static Object getIterableFieldValue(Iterable<?> iterable, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
             return null;
         }
-        int i = 0;
-        for (Object item : list) {
-            if (i++ == index) {
-                return item;
+        if (number >= 0) {
+            int index = number;
+            int i = 0;
+            Iterator<?> iterator = iterable.iterator();
+            while (iterator.hasNext()) {
+                Object value = iterator.next();
+                if (i++ == index) {
+                    return value;
+                }
             }
+            return null;
+        } else {
+            // Iterator只能循环一次, 因此需要使用List缓存起来
+            int size = 0;
+            { // 循环一次获取size
+                Iterator<?> iterator = iterable.iterator();
+                while (iterator.hasNext()) {
+                    size++;
+                    iterator.next();
+                }
+            }
+            int index = size + number;
+            if (index < 0 || index >= size) {
+                return null;
+            }
+            { // 再次循环, 获取对象
+                Iterator<?> iterator = iterable.iterator();
+                int i = 0;
+                while (iterator.hasNext()) {
+                    Object value = iterator.next();
+                    if (i++ == index) {
+                        return value;
+                    }
+                }
+            }
+            return null;
         }
-        return null;
+    }
+
+    private static Object getIteratorFieldValue(Iterator<?> iterator, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
+            return null;
+        }
+        if (number >= 0) {
+            int index = number;
+            int i = 0;
+            while (iterator.hasNext()) {
+                Object value = iterator.next();
+                if (i++ == index) {
+                    return value;
+                }
+            }
+            return null;
+        } else {
+            // Iterator只能循环一次, 因此需要使用List缓存起来
+            List<Object> temp = new ArrayList<>();
+            int size = 0;
+            while (iterator.hasNext()) {
+                size++;
+                temp.add(iterator.next());
+            }
+            int index = size + number;
+            return index < 0 || index >= size ? null : temp.get(index);
+        }
+    }
+
+    private static Object getEnumerationFieldValue(Enumeration<?> enumeration, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
+            return null;
+        }
+        if (number >= 0) {
+            int index = number;
+            int i = 0;
+            while (enumeration.hasMoreElements()) {
+                Object value = enumeration.nextElement();
+                if (i++ == index) {
+                    return value;
+                }
+            }
+            return null;
+        } else {
+            // Enumeration只能循环一次, 因此需要使用List缓存起来
+            List<Object> temp = new ArrayList<>();
+            int size = 0;
+            while (enumeration.hasMoreElements()) {
+                size++;
+                temp.add(enumeration.nextElement());
+            }
+            int index = size + number;
+            return index < 0 || index >= size ? null : temp.get(index);
+        }
     }
 
     /**
@@ -158,12 +246,18 @@ public abstract class ReflectTools {
     private static boolean doContainsDepthFields(Object target, String fieldNames) {
         Object value = target;
         // 将表达式以.或[]拆分为数组
-        String[] list = StringTools.splitFields(fieldNames);
+        String[] list = StringParser.splitFields(fieldNames);
         // 逐层取值
         for (int j = 0; value != null && j < list.length; j++) {
             String field = list[j];
             if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                if (value instanceof Map) {
+                if (value instanceof List) {
+                    if (containsListIndex((List<?>) value, field)) {
+                        value = getListFieldValue((List<?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value instanceof Map) {
                     if (containsMapKey((Map<?, ?>) value, field)) {
                         value = getMapFieldValue((Map<?, ?>) value, field);
                     } else {
@@ -176,8 +270,20 @@ public abstract class ReflectTools {
                         return false;
                     }
                 } else if (value instanceof Iterable) {
-                    if (containsListIndex((Iterable<?>) value, field)) {
-                        value = getListFieldValue((Iterable<?>) value, field);
+                    if (containsIterableIndex((Iterable<?>) value, field)) {
+                        value = getIterableFieldValue((Iterable<?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value instanceof Iterator) {
+                    if (containsIteratorIndex((Iterator<?>) value, field)) {
+                        value = getIteratorFieldValue((Iterator<?>) value, field);
+                    } else {
+                        return false;
+                    }
+                } else if (value instanceof Enumeration) {
+                    if (containsEnumerationIndex((Enumeration<?>) value, field)) {
+                        value = getEnumerationFieldValue((Enumeration<?>) value, field);
                     } else {
                         return false;
                     }
@@ -209,31 +315,54 @@ public abstract class ReflectTools {
         return index >= 0 && index < array.length;
     }
 
-    private static boolean containsListIndex(Iterable<?> list, String fieldName) {
+    private static boolean containsListIndex(Collection<?> list, String fieldName) {
         Integer number = ConvertTools.toInteger(fieldName, null);
         if (number == null) {
             return false;
         }
-        if (list instanceof List) {
-            List<?> temp = (List<?>) list;
-            int index = number;
-            if (number < 0) {
-                index = temp.size() + number;
-            }
-            return index >= 0 && index < temp.size();
-        } else {
-            int size = 0;
-            Iterator<?> iterator = list.iterator();
-            while (iterator.hasNext()) {
-                size++;
-                iterator.next();
-            }
-            int index = number;
-            if (number < 0) {
-                index = size + number;
-            }
-            return index >= 0 && index < size;
+        int index = number;
+        if (number < 0) {
+            index = list.size() + number;
         }
+        return index >= 0 && index < list.size();
+    }
+
+    private static boolean containsIterableIndex(Iterable<?> iterable, String fieldName) {
+        return containsIteratorIndex(iterable.iterator(), fieldName);
+    }
+
+    private static boolean containsIteratorIndex(Iterator<?> iterator, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
+            return false;
+        }
+        int size = 0;
+        while (iterator.hasNext()) {
+            size++;
+            iterator.next();
+        }
+        int index = number;
+        if (number < 0) {
+            index = size + number;
+        }
+        return index >= 0 && index < size;
+    }
+
+    private static boolean containsEnumerationIndex(Enumeration<?> enumeration, String fieldName) {
+        Integer number = ConvertTools.toInteger(fieldName, null);
+        if (number == null) {
+            return false;
+        }
+        int size = 0;
+        while (enumeration.hasMoreElements()) {
+            size++;
+            enumeration.nextElement();
+        }
+        int index = number;
+        if (number < 0) {
+            index = size + number;
+        }
+        return index >= 0 && index < size;
     }
 
     private static boolean containsFieldName(Object target, String fieldName) {
