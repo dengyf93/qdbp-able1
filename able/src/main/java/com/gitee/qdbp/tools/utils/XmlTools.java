@@ -37,7 +37,7 @@ public class XmlTools {
 
         // 是否使用属性容器: 
         // 如果为true, 属性都集中放在一个容器中; 
-        // 如果为false则不加容器, 与子元素放在一起
+        // 如果为false则不加容器, 与子元素放在一起; 此时如果属性名与子节点名相同, 子节点会覆盖属性名
         options.setUseAttrContainer(false);
         // options.setAttrContainerName("$attrs"); // useAttrContainer=false时无效
 
