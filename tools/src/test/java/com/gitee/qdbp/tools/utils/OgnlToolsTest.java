@@ -9,6 +9,12 @@ public class OgnlToolsTest {
 
     public static void main(String[] args) {
         System.out.println("20*30=" + OgnlTools.evaluate("20*30"));
+        
+
+
+        String s = "@com.gitee.qdbp.able.jdbc.model.LikeValue@LikeValue('111').patternString";
+        Object a = OgnlTools.evaluate(s);
+        System.out.println(a);
 
         Address home = new Address();
         home.setId("A0001");
