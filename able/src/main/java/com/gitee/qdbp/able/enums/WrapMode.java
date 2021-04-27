@@ -13,7 +13,7 @@ public enum WrapMode {
     /** 自动判断 **/
     AUTO,
     /** 强制处理 **/
-    FORCE,;
+    FORCE;
 
     public static WrapMode of(String value) {
         return of(value, "WrapMode");

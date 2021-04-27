@@ -9,8 +9,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -120,6 +122,20 @@ public class ConvertTools {
             Iterable<?> iterable = (Iterable<?>) object;
             for (Object temp : iterable) {
                 values.add(temp);
+            }
+            return values;
+        } else if (object instanceof Iterator) {
+            List<Object> values = new ArrayList<Object>();
+            Iterator<?> iterator = (Iterator<?>) object;
+            while (iterator.hasNext()) {
+                values.add(iterator.next());
+            }
+            return values;
+        } else if (object instanceof Enumeration) {
+            List<Object> values = new ArrayList<Object>();
+            Enumeration<?> enumeration = (Enumeration<?>) object;
+            while (enumeration.hasMoreElements()) {
+                values.add(enumeration.nextElement());
             }
             return values;
         } else {
