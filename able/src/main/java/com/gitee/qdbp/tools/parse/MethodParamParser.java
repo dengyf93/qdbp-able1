@@ -17,7 +17,7 @@ class MethodParamParser {
             return null;
         }
         // 跳过空格
-        int currIndex = StringParser.skipWhitespaceChars(string, index);
+        int currIndex = skipWhitespaceChars(string, index);
         if (currIndex >= string.length()) {
             return null;
         }
@@ -34,14 +34,14 @@ class MethodParamParser {
         List<String> items = new ArrayList<>();
         // 取括号中间的部分
         // (user.name, 'yyy', 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)')
-        MethodParamCollector collector = new MethodParamCollector();
+        UnitermCollector collector = new UnitermCollector(',');
         for (; currIndex < string.length(); currIndex++) {
             char c = string.charAt(currIndex);
             if (collector.parse(c)) {
                 continue;
             } else {
-                // 遇到意外情况: 1.逗号;2.右括号;3.字符串中间的换行符
-                if (c == ',') { // 1.逗号
+                // 遇到意外情况:  1.遇到停止字符;2.意外的右侧括号;3.字符串中间的换行符
+                if (collector.lastIsStopChar()) { // 1.遇到停止字符
                     items.add(StringTools.trim(collector.getContent()));
                     collector.clear();
                     continue;
@@ -49,13 +49,13 @@ class MethodParamParser {
                     items.add(StringTools.trim(collector.getContent()));
                     collector.clear();
                     break;
-                } else { // 3.字符串中间的换行符
+                } else { // 2.右则括号]或} | 3.字符串中间的换行符
                     break;
                 }
             }
         }
 
-        if (!collector.isDone()) {
+        if (!collector.isCompleted()) {
             // 一直到字符串结束, 表达式都没有结束
             // 如 (Math.round(user.height) // 漏写右括号
             // 如 ('user.name) // 漏写单引号
@@ -70,7 +70,7 @@ class MethodParamParser {
         } else {
             return null;
         }
-        
+
         if (items.size() == 1 && items.get(0).length() == 0) {
             // 没有逗号, 且参数值为空, 则说明没有参数. 如 method( )
             items.clear();
@@ -83,5 +83,18 @@ class MethodParamParser {
         container.setEndIndex(currIndex);
         container.setItems(items);
         return container;
+    }
+
+    /** 跳过空白字符 **/
+    public static int skipWhitespaceChars(String string, int index) {
+        for (int i = index; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (StringTools.isAsciiWhitespace(c)) {
+                index++;
+            } else {
+                break;
+            }
+        }
+        return index;
     }
 }

@@ -76,12 +76,20 @@ public abstract class HttpTools {
     protected Charset charset = Consts.UTF_8;
     protected ContentType contentType = ContentType.create("text/plain", charset);
 
+    protected static RequestConfig newRequestConfig() {
+        return RequestConfig.custom() // 自定义配置
+                .setConnectionRequestTimeout(1000) // 从连接池获取连接的超时时间
+                .setConnectTimeout(2 * 1000) // 客户端和服务器建立连接的超时时间
+                .setSocketTimeout(10 * 1000) // 客户端从服务器读取数据的超时时间
+                .build();
+    }
+
     public HttpTools() {
-        this(new BaseHttpHandler(), null);
+        this(new BaseHttpHandler(), newRequestConfig());
     }
 
     public HttpTools(IHttpHandler httpHandler) {
-        this(httpHandler, null);
+        this(httpHandler, newRequestConfig());
     }
 
     public HttpTools(RequestConfig requestConfig) {
