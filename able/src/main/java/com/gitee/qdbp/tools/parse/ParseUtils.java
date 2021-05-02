@@ -8,7 +8,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @author zhaohuihua
  * @version 20210502
  */
-class ParserUtils {
+class ParseUtils {
 
     public static boolean isWrappedByCharMark(String string, char mark) {
         if (string == null) {

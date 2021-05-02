@@ -67,7 +67,7 @@ public class StringParser {
      * @return 是不是双引号包围的字符串
      */
     public static boolean isWrappedByDoubleQuotationMark(String string) {
-        return ParserUtils.isWrappedByCharMark(string, '"');
+        return ParseUtils.isWrappedByCharMark(string, '"');
 
     }
 
@@ -78,7 +78,7 @@ public class StringParser {
      * @return 是不是单引号包围的字符串
      */
     public static boolean isWrappedBySingleQuotationMark(String string) {
-        return ParserUtils.isWrappedByCharMark(string, '\'');
+        return ParseUtils.isWrappedByCharMark(string, '\'');
     }
 
     /**
@@ -89,7 +89,7 @@ public class StringParser {
      * @return 清除后的字符串
      */
     public static String unwrapDoubleQuotationMark(String string) {
-        return ParserUtils.unwrapQuotationMark(string, '"');
+        return ParseUtils.unwrapQuotationMark(string, '"');
     }
 
     /**
@@ -100,6 +100,6 @@ public class StringParser {
      * @return 清除后的字符串
      */
     public static String unwrapSingleQuotationMark(String string) {
-        return ParserUtils.unwrapQuotationMark(string, '\'');
+        return ParseUtils.unwrapQuotationMark(string, '\'');
     }
 }
