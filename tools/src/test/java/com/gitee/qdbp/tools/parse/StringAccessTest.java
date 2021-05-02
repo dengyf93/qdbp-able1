@@ -1,8 +1,8 @@
 package com.gitee.qdbp.tools.parse;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.testng.Assert;
 import org.testng.annotations.Test;
 import com.gitee.qdbp.tools.utils.AssertTools;
 
@@ -10,52 +10,193 @@ import com.gitee.qdbp.tools.utils.AssertTools;
 public class StringAccessTest {
 
     @Test
-    public void testParseMethodParams() {
-        // user.name, 'xxx', 'xxx,yyy', [ 'aaa', 'bbb' ]
-        // user.name+', hello!', 'Hello '+user.name+', welcome!'
-        // 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)'
-        // Math.round(user.height), Math.round( Math.abs(user.height) )
-        // StringTools.removeChars('8,000.00(元)', ',')
-        // {'a':'1','b':'2'}, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }
-
+    public void testReadUniterms1() {
         // @formatter:off
-        testParseMethodParams(" () ", new String[0]);
-        testParseMethodParams(" ( ) ", new String[0]);
-        testParseMethodParams(" ( user.name , 'xxx' , 'xxx,yyy' ) ",
+        testReadUniterms1(" user.name  'xxx'  'xxx,yyy' ",
             "user.name", "'xxx'", "'xxx,yyy'");
-        testParseMethodParams(" ( user.name , 'xxx' , 'xxx,yyy', [ 'aaa', 'bbb' ] ) ",
+        testReadUniterms1(" user.name  'xxx'  'xxx,yyy'  [ 'aaa', 'bbb' ] ",
             "user.name", "'xxx'", "'xxx,yyy'", "[ 'aaa', 'bbb' ]");
-        testParseMethodParams(" ( user.name + ', hello!', 'Hello ' + user.name + ', welcome!' ) ",
+        testReadUniterms1(" user.name+', hello!'  'Hello '+user.name+', welcome!' ",
             "user.name+', hello!'", "'Hello '+user.name+', welcome!'");
-        testParseMethodParams(" ( 'Let\\'s go', \"Let's go\", '8,000.00', '8,000.00(元)' ) ",
+        testReadUniterms1(" 'Let\\'s go'  \"Let's go\"  '8,000.00'  '8,000.00(元)' ",
             "'Let\\'s go'", "\"Let's go\"", "'8,000.00'", "'8,000.00(元)'");
-        testParseMethodParams(" ( Math.round(user.height), Math.round( Math.abs(user.height) ) ) ",
+        testReadUniterms1(" Math.round(user.height)  Math.round( Math.abs(user.height) ) ",
             "Math.round(user.height)", "Math.round( Math.abs(user.height) )");
-        testParseMethodParams(" ( StringTools.removeChars('8,000.00(元)', ',') ) ",
+        testReadUniterms1(" StringTools.removeChars('8,000.00(元)', ',') ",
             "StringTools.removeChars('8,000.00(元)', ',')");
-        testParseMethodParams(" ( Math.round(user.height), Math.round( Math.abs(user.height) ), removeChars('8,000.00(元)', ',') ) ",
+        testReadUniterms1(" Math.round(user.height) Math.round( Math.abs(user.height) ) removeChars('8,000.00(元)', ',') ",
             "Math.round(user.height)", "Math.round( Math.abs(user.height) )", "removeChars('8,000.00(元)', ',')");
-        testParseMethodParams(" ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } ) ",
+        testReadUniterms1(" {'a':'1','b':'2'} { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
             "{'a':'1','b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+        testReadUniterms1(" {'a':'1',\n'b':'2'} \r\n { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
+            "{'a':'1',\n'b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+
+        // 文本中有换行符: xxx,\nyyy
+        errorReadUniterms1(" {'a':'1','b':'2'} { a:1, b:'xxx,\nyyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } ");
+        // 缺少右括号}
+        errorReadUniterms1(" {'a':'1','b':'2'} { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ]  \n\n");
+        System.out.println("------------------------------");
         // @formatter:on
     }
 
-    private void testParseMethodParams(String source, String... expected) {
+    private void testReadUniterms1(String source, String... expected) {
+        testReadUniterms(' ', true, source, expected);
+    }
+
+    private void errorReadUniterms1(String source) {
+        errorReadUniterms(' ', true, source);
+    }
+
+    @Test
+    public void testReadUniterms2() {
+        // @formatter:off
+        testReadUniterms2(" user.name  'xxx'  \n'xxx,yyy' ",
+            "user.name", "'xxx'");
+        testReadUniterms2(" user.name  'xxx'\n  'xxx,yyy' ",
+            "user.name", "'xxx'");
+        testReadUniterms2(" user.name  'xxx'  [ 'aaa', 'bbb' ]\n 'xxx,yyy' ",
+            "user.name", "'xxx'", "[ 'aaa', 'bbb' ]");
+        testReadUniterms2(" user.name+', hello!'  'Hello '+user.name+', welcome!\\n'\n 'xxx,yyy' ",
+            "user.name+', hello!'", "'Hello '+user.name+', welcome!\\n'");
+        testReadUniterms2(" 'Let\\'s go'  \"Let's go\"  '8,000.00'  '8,000.00(元)'\n 'xxx,yyy' ",
+            "'Let\\'s go'", "\"Let's go\"", "'8,000.00'", "'8,000.00(元)'");
+        testReadUniterms2(" Math.round(user.height)  Math.round( Math.abs(user.height) )\n 'xxx,yyy' ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )");
+        testReadUniterms2(" StringTools.removeChars('8,000.00(元)', ',')\n 'xxx,yyy' ",
+            "StringTools.removeChars('8,000.00(元)', ',')");
+        testReadUniterms2(" Math.round(user.height) Math.round( Math.abs(user.height) ) removeChars('8,000.00(元)', ',')\n 'xxx,yyy' ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )", "removeChars('8,000.00(元)', ',')");
+        testReadUniterms2(" {'a':'1','b':'2'} { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n 'xxx,yyy' ",
+            "{'a':'1','b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+        testReadUniterms2(" {'a':'1','b':'2'} \r\n { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
+            "{'a':'1','b':'2'}");
+
+        // 文本中有换行符: xxx,\nyyy
+        errorReadUniterms2(" {'a':'1','b':'2'} { a:1, b:'xxx,\nyyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } ");
+        // 缺少右括号}
+        errorReadUniterms2(" {'a':'1','b':'2'} { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ]  \n\n");
+        // Json中间有换行符
+        errorReadUniterms2(" {'a':'1',\n'b':'2'} \r\n { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ");
+        System.out.println("------------------------------");
+        // @formatter:on
+    }
+
+    private void testReadUniterms2(String source, String... expected) {
+        testReadUniterms(' ', false, source, expected);
+    }
+
+    private void errorReadUniterms2(String source) {
+        errorReadUniterms(' ', false, source);
+    }
+
+    @Test
+    public void testReadUniterms3() {
+        // @formatter:off
+        testReadUniterms3(" user.name, 'xxx' , 'xxx,yyy' ",
+            "user.name", "'xxx'", "'xxx,yyy'");
+        testReadUniterms3(" user.name  ,'xxx',  'xxx,yyy'  ,[ 'aaa', 'bbb' ] ",
+            "user.name", "'xxx'", "'xxx,yyy'", "[ 'aaa', 'bbb' ]");
+        testReadUniterms3(" user.name + ', hello!' , 'Hello '+user.name+', welcome!' ",
+            "user.name + ', hello!'", "'Hello '+user.name+', welcome!'");
+        testReadUniterms3(" 'Let\\'s go',  \"Let's go\"  ,'8,000.00' , '8,000.00(元)' ",
+            "'Let\\'s go'", "\"Let's go\"", "'8,000.00'", "'8,000.00(元)'");
+        testReadUniterms3(" Math.round(user.height),  Math.round( Math.abs(user.height) ), ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )", "");
+        testReadUniterms3(" StringTools.removeChars('8,000.00(元)', ',') ,''",
+            "StringTools.removeChars('8,000.00(元)', ',')", "''");
+        testReadUniterms3(" Math.round(user.height), Math.round( Math.abs(user.height) ), removeChars('8,000.00(元)', ',') ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )", "removeChars('8,000.00(元)', ',')");
+        testReadUniterms3(" {'a':'1','b':'2'}, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
+            "{'a':'1','b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+        testReadUniterms3(" {'a':'1',\n'b':'2'} \r\n, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
+            "{'a':'1',\n'b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+
+        // 第一个字符就是右括号]
+        errorReadUniterms3("]");
+        // 文本中有换行符: xxx,\nyyy
+        errorReadUniterms3(" {'a':'1','b':'2'}, { a:1, b:'xxx,\nyyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } ");
+        // 缺少右括号}
+        errorReadUniterms3(" {'a':'1','b':'2'}, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ]  \n\n");
+        System.out.println("------------------------------");
+        // @formatter:on
+    }
+
+    private void testReadUniterms3(String source, String... expected) {
+        testReadUniterms(',', true, source, expected);
+    }
+
+    private void errorReadUniterms3(String source) {
+        errorReadUniterms(',', true, source);
+    }
+
+    @Test
+    public void testReadUniterms4() {
+        // @formatter:off
+        testReadUniterms4(" user.name,  'xxx'  ,\n'xxx,yyy' ",
+            "user.name", "'xxx'", "");
+        testReadUniterms4(" user.name  ,'xxx'\n,  'xxx,yyy' ",
+            "user.name", "'xxx'");
+        testReadUniterms4(" user.name  ,'xxx',  [ 'aaa', 'bbb' ]\n 'xxx,yyy' ",
+            "user.name", "'xxx'", "[ 'aaa', 'bbb' ]");
+        testReadUniterms4(" user.name + ', hello!'  ,'Hello '+user.name+', welcome!\\n'\n 'xxx,yyy' ",
+            "user.name + ', hello!'", "'Hello '+user.name+', welcome!\\n'");
+        testReadUniterms4(" 'Let\\'s go',  \"Let's go\",  '8,000.00',  '8,000.00(元)'\n 'xxx,yyy' ",
+            "'Let\\'s go'", "\"Let's go\"", "'8,000.00'", "'8,000.00(元)'");
+        testReadUniterms4(" Math.round(user.height),  Math.round( Math.abs(user.height) )\n 'xxx,yyy' ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )");
+        testReadUniterms4(" StringTools.removeChars('8,000.00(元)', ','),\n 'xxx,yyy' ",
+            "StringTools.removeChars('8,000.00(元)', ',')", "");
+        testReadUniterms4(" Math.round(user.height), Math.round( Math.abs(user.height) ), removeChars('8,000.00(元)', ',')\n 'xxx,yyy' ",
+            "Math.round(user.height)", "Math.round( Math.abs(user.height) )", "removeChars('8,000.00(元)', ',')");
+        testReadUniterms4(" {'a':'1','b':'2'}, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n 'xxx,yyy' ",
+            "{'a':'1','b':'2'}", "{ a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }");
+        testReadUniterms4(" {'a':'1','b':'2'}, \r\n, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ",
+            "{'a':'1','b':'2'}", "");
+
+        // 文本中有换行符: xxx,\nyyy
+        errorReadUniterms4(" {'a':'1','b':'2'}, { a:1, b:'xxx,\nyyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } ");
+        // 缺少右括号}
+        errorReadUniterms4(" {'a':'1','b':'2'}, { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ]  \n\n");
+        // Json中间有换行符
+        errorReadUniterms4(" {'a':'1',\n'b':'2'} \r\n { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } \r\n ");
+        System.out.println("------------------------------");
+        // @formatter:on
+    }
+
+    private void testReadUniterms4(String source, String... expected) {
+        testReadUniterms(',', false, source, expected);
+    }
+
+    private void errorReadUniterms4(String source) {
+        errorReadUniterms(',', false, source);
+    }
+
+    private void testReadUniterms(char separator, boolean multiline, String source, String... expected) {
         StringAccess sa = new StringAccess(source, 0);
-        List<String> uiterms = new ArrayList<>();
-        while (sa.isReadable()) {
-            String uiterm = sa.skipWhitespace().readUniterm(' ');
-            if (uiterm == null) {
-                break;
-            } else {
-                uiterms.add(uiterm);
+        List<String> uiterms = sa.readUniterms(separator, multiline);
+        System.out.println("------------------------------");
+        System.out.println(source);
+        System.out.println("------------------------------");
+        if (uiterms != null) {
+            for (String item : uiterms) {
+                System.out.println("\t" + item);
             }
         }
         AssertTools.assertDeepEquals(uiterms, Arrays.asList(expected));
+    }
+
+    private void errorReadUniterms(char separator, boolean multiline, String source) {
+        StringAccess sa = new StringAccess(source, 0);
+        List<String> uiterms = sa.readUniterms(separator, multiline);
         System.out.println("------------------------------");
         System.out.println(source);
-        for (String item : uiterms) {
-            System.out.println("\t" + item);
+        System.out.println("------------------------------");
+        System.out.println("\tresult expected is null!");
+        if (uiterms != null) {
+            for (String item : uiterms) {
+                System.out.println("\t" + item);
+            }
         }
+        Assert.assertEquals(uiterms, null, source);
     }
 }
