@@ -17,9 +17,11 @@ import com.gitee.qdbp.tools.utils.CharTools;
 // 详见MethodParamTest测试用例
 class UnitermCollector {
 
-    /** 表达式内容 **/
+    /** 单项内容 **/
     private StringBuilder buffer = new StringBuilder();
-    /** 停止字符 (如果以空白字符作为停止字符则传入空格) **/
+    /** 是否支持多行模式 **/
+    private boolean multiline;
+    /** 停止符 (如果以空白字符作为停止符则传入空格) **/
     private char stopChar;
     /** 最后一个字符 **/
     private char lastChar = 0;
@@ -32,16 +34,21 @@ class UnitermCollector {
     // 最少为1, 设置为11时超过10级才需要扩容
     private int minBracketCapacity = 11;
     /** 括号堆栈 **/
-    // 第1个字符始终为空,保证bracketStack[bracketLevel]不会报错,扩容依次+10,即21,31
+    // 第1个字符始终为空,以保证bracketStack[0]不会报错,扩容依次+10,即21,31
     private char[] bracketStack = new char[minBracketCapacity];
 
     /**
      * 构造函数
      * 
-     * @param stopChar 停止字符 (如果以空白字符作为停止字符则传入空格)
+     * @param stopChar 停止符, 如果以空白字符(空格\t\r\n)作为停止符则传入空格
+     * @param multiline 是否支持多行模式
      */
-    public UnitermCollector(char stopChar) {
+    public UnitermCollector(char stopChar, boolean multiline) {
+        if (!multiline && stopChar == '\n') {
+            throw new IllegalArgumentException("StopChar '\\n' is not allowed in singleline mode.");
+        }
         this.stopChar = stopChar;
+        this.multiline = multiline;
     }
 
     /** 判断单项内容是否已完整 (未停留在字符串中间,括号也完整配对了) **/
@@ -49,14 +56,19 @@ class UnitermCollector {
         return quotation == 0 && bracketLevel == 0;
     }
 
-    /** 判断是不是遇到停止字符了 **/
+    /** 判断是不是遇到停止符了 **/
     public boolean lastIsStopChar() {
         return equalsStopChar(lastChar);
     }
 
-    /** 获取表达式内容 **/
+    /** 获取单项内容 **/
     public String getContent() {
         return buffer.toString();
+    }
+
+    /** 判断有没有内容 **/
+    public boolean isEmpty() {
+        return buffer.length() == 0;
     }
 
     /** 清空收集器 **/
@@ -69,9 +81,9 @@ class UnitermCollector {
     }
 
     /**
-     * 解析表达式内容, 每次传过来一个字符<br>
+     * 解析单项内容, 每次传过来一个字符<br>
      * 有三种情况不予接受:<br>
-     * 1.遇到停止字符<br>
+     * 1.遇到停止符<br>
      * 2.遇到意外字符, 如 Math.round(user.height)) // 第二个右括号<br>
      * 3.字符串中间遇到换行符
      *
@@ -90,13 +102,25 @@ class UnitermCollector {
     private boolean equalsStopChar(char c) {
         if (stopChar == c) {
             return true;
-        } else if (stopChar == ' ' && (c == '\t' || c == '\r' || c == '\n')) {
-            return true;
+        } else if (stopChar == ' ') {
+            if (multiline && (c == '\t' || c == '\t' || c == '\r' || c == '\n')) {
+                return true;
+            } else if (c == ' ' || c == '\t') {
+                return true;
+            }
+        } else if (stopChar == '\n') {
+            // 单行模式下不允许以换行符作为停止符, 所以这里multiline=true
+            if (c == '\r' || c == '\n') {
+                return true;
+            }
         }
         return false;
     }
 
     private boolean doParse(char c) {
+        if (!multiline && (c == '\r' || c == '\n')) {
+            return false;
+        }
         if (quotation != 0) { // 正在获取字符串
             if (CharTools.isNewLine(c)) {
                 return false; // 字符串中间不允许换行

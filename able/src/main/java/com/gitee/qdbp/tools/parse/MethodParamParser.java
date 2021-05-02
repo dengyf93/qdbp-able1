@@ -17,7 +17,7 @@ class MethodParamParser {
             return null;
         }
         // 跳过空格
-        int currIndex = skipWhitespaceChars(string, index);
+        int currIndex = skipWhitespace(string, index);
         if (currIndex >= string.length()) {
             return null;
         }
@@ -34,19 +34,19 @@ class MethodParamParser {
         List<String> items = new ArrayList<>();
         // 取括号中间的部分
         // (user.name, 'yyy', 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)')
-        UnitermCollector collector = new UnitermCollector(',');
+        UnitermCollector collector = new UnitermCollector(',', true);
         for (; currIndex < string.length(); currIndex++) {
             char c = string.charAt(currIndex);
             if (collector.parse(c)) {
                 continue;
             } else {
-                // 遇到意外情况:  1.遇到停止字符;2.意外的右侧括号;3.字符串中间的换行符
-                if (collector.lastIsStopChar()) { // 1.遇到停止字符
-                    items.add(StringTools.trim(collector.getContent()));
+                // 遇到意外情况:  1.遇到停止符;2.意外的右侧括号;3.字符串中间的换行符
+                if (collector.isCompleted() && collector.lastIsStopChar()) { // 1.遇到停止符
+                    items.add(collector.getContent().trim());
                     collector.clear();
                     continue;
-                } else if (c == ')') { // 2.右括号
-                    items.add(StringTools.trim(collector.getContent()));
+                } else if (collector.isCompleted() && c == ')') { // 2.右括号
+                    items.add(collector.getContent().trim());
                     collector.clear();
                     break;
                 } else { // 2.右则括号]或} | 3.字符串中间的换行符
@@ -62,7 +62,10 @@ class MethodParamParser {
             // 如 ('user.name // 字符串中间遇到换行符
             return null;
         }
-
+        if (currIndex >= string.length()) {
+            // 一直读取到了字符串结束, 还没遇到右括号
+            return null;
+        }
         // 下一个字符应该是右括号
         char endChar = string.charAt(currIndex);
         if (endChar == ')') {
@@ -86,7 +89,7 @@ class MethodParamParser {
     }
 
     /** 跳过空白字符 **/
-    public static int skipWhitespaceChars(String string, int index) {
+    private static int skipWhitespace(String string, int index) {
         for (int i = index; i < string.length(); i++) {
             char c = string.charAt(i);
             if (StringTools.isAsciiWhitespace(c)) {
