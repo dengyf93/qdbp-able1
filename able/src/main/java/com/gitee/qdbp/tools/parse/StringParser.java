@@ -59,4 +59,47 @@ public class StringParser {
     public static List<String> splitsFields(String fields) {
         return SplitFields.split(fields);
     }
+
+    /**
+     * 判断是不是双引号包围的字符串
+     * 
+     * @param string 字符串
+     * @return 是不是双引号包围的字符串
+     */
+    public static boolean isWrappedByDoubleQuotationMark(String string) {
+        return ParserUtils.isWrappedByCharMark(string, '"');
+
+    }
+
+    /**
+     * 判断是不是单引号包围的字符串
+     * 
+     * @param string 字符串
+     * @return 是不是单引号包围的字符串
+     */
+    public static boolean isWrappedBySingleQuotationMark(String string) {
+        return ParserUtils.isWrappedByCharMark(string, '\'');
+    }
+
+    /**
+     * 清除左右的双引号, 文本中的斜杠双引号变成双引号<br>
+     * 如 "It's \"me\"!" 转换为 It's "me"!
+     * 
+     * @param string 原字符串
+     * @return 清除后的字符串
+     */
+    public static String unwrapDoubleQuotationMark(String string) {
+        return ParserUtils.unwrapQuotationMark(string, '"');
+    }
+
+    /**
+     * 清除左右的单引号, 文本中的斜杠单引号变成单引号<br>
+     * 如 'Let\'s go!' 转换为 Let's go!
+     * 
+     * @param string 原字符串
+     * @return 清除后的字符串
+     */
+    public static String unwrapSingleQuotationMark(String string) {
+        return ParserUtils.unwrapQuotationMark(string, '\'');
+    }
 }
