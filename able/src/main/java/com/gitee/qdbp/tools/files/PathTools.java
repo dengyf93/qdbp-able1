@@ -17,6 +17,7 @@ import java.net.URLConnection;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.LinkedHashSet;
@@ -382,6 +383,7 @@ public abstract class PathTools {
             URL url = roots.nextElement();
             urls.add(url);
         }
+        Collections.sort(urls, RESOURCE_COMPARATOR);
         return urls;
     }
 
@@ -450,6 +452,7 @@ public abstract class PathTools {
                 }
             }
         }
+        Collections.sort(urls, RESOURCE_COMPARATOR);
         return urls;
     }
 
@@ -1270,6 +1273,105 @@ public abstract class PathTools {
             // Files.copy不支持HTTP协议
             // Files.copy(Paths.get(URI.create(url)), output);
             FileTools.copy(input, output);
+        }
+    }
+
+    /**
+     * 获取classpath相对路径
+     * 
+     * @param url URL路径
+     * @return 相对路径
+     */
+    public static String getClasspathRelativePath(URL url) {
+        return getClasspathRelativePath(url.toString());
+    }
+
+    /**
+     * 获取classpath相对路径
+     * 
+     * @param urlPath URL路径
+     * @return 相对路径
+     */
+    public static String getClasspathRelativePath(String urlPath) {
+        // jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties
+        // file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties
+        String lowerCase = urlPath.toLowerCase();
+        int jarIndex = lowerCase.indexOf(".jar!/");
+        if (jarIndex > 0) {
+            int startIndex = lowerCase.lastIndexOf('/', jarIndex);
+            if (startIndex > 0) {
+                return urlPath.substring(startIndex + 1);
+            }
+        }
+        int classesIndex = lowerCase.indexOf("/classes/");
+        if (classesIndex > 0) {
+            return urlPath.substring(classesIndex + "/classes/".length());
+        }
+        return urlPath;
+    }
+
+    protected static ResourceComparator RESOURCE_COMPARATOR = new ResourceComparator();
+
+    protected static class ResourceComparator implements Comparator<URL> {
+
+        @Override
+        public int compare(URL curr, URL that) {
+            if (curr == that) {
+                return 0;
+            }
+            if (that == null) {
+                return -1;
+            }
+
+            String currRelativePath = getClasspathRelativePath(curr);
+            String thatRelativePath = getClasspathRelativePath(that);
+            // 相对路径升序
+            int relativePathValue;
+            if (thatRelativePath == null && currRelativePath == null) {
+                relativePathValue = 0;
+            } else if (currRelativePath == null) {
+                relativePathValue = 1;
+            } else if (thatRelativePath == null) {
+                relativePathValue = -1;
+            } else {
+                relativePathValue = currRelativePath.compareTo(thatRelativePath);
+            }
+            if (relativePathValue != 0) {
+                return relativePathValue;
+            }
+
+            // file优先于jar
+            int absolutePathValue;
+            String currProtocol = curr.getProtocol();
+            String thatProtocol = that.getProtocol();
+            if (currProtocol.equals(thatProtocol)) {
+                absolutePathValue = 0;
+            } else if (currProtocol.contains("jar")) {
+                absolutePathValue = 1; // 下降
+            } else if (thatProtocol.contains("jar")) {
+                absolutePathValue = -1; // 上升
+            } else {
+                absolutePathValue = 0;
+            }
+            if (absolutePathValue != 0) {
+                return absolutePathValue;
+            }
+
+            // 更新时间降序
+            Date currLastModified = getLastModified(curr);
+            Date thatLastModified = getLastModified(that);
+            int updateTimeValue;
+            if (thatLastModified == null && currLastModified == null) {
+                updateTimeValue = 0;
+            } else if (currLastModified == null) {
+                updateTimeValue = 1;
+            } else if (thatLastModified == null) {
+                updateTimeValue = -1;
+            } else {
+                // 降序: 对方比本方
+                updateTimeValue = thatLastModified.compareTo(currLastModified);
+            }
+            return updateTimeValue;
         }
     }
 
