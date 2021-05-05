@@ -81,7 +81,7 @@ public class StringAccess {
         return this;
     }
 
-    /** 跳过空白字符 **/
+    /** 跳过空白字符 (空格/TAB/换行) **/
     public StringAccess skipWhitespace() {
         return this.doSkipWhitespace(true);
     }
@@ -189,6 +189,17 @@ public class StringAccess {
         // 想要读取单词, 却不是单词, 则为读取失败
         this.lastReadSuccess = index > originIndex;
         return originIndex == index ? null : string.substring(originIndex, index);
+    }
+
+    /** 从当前位置读取到最后 (如果当前位置已在最后将返回null) **/
+    public String readToEnd() {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        } else {
+            this.lastReadSuccess = true;
+            return string.substring(index);
+        }
     }
 
     /**
