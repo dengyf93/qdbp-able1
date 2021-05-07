@@ -7,13 +7,14 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
-import java.util.regex.Pattern;
+import com.gitee.qdbp.tools.parse.StringAccess;
 
 /**
  * 排序工具类<br>
  * Orderings orderings = new Orderings("name asc, createTime desc");<br>
- * List&lt;Ordering&gt; orderings = Orderings.of("name asc, createTime desc");<br>
+ * Orderings orderings = Orderings.of("name asc, createTime desc");<br>
  * List&lt;Ordering&gt; orderings = new Orderings().asc("name").desc("createTime").list();<br>
+ * 插件: Orderings.of("productName(pinyin) asc, orderState(decodeBy OrderList) asc");<br>
  *
  * @author zhaohuihua
  * @version 160411
@@ -22,9 +23,6 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
-
-    /** 多个条件的分隔符正则表达式 **/
-    private static final Pattern GROUP = Pattern.compile(",");
 
     /** 不排序 **/
     public static final Orderings NONE = new EmptyOrderings();
@@ -58,28 +56,68 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
 
     /** 解析排序字段 **/
     public static Orderings of(String text) {
-        if (text == null || text.length() == 0) {
+        if (text == null || text.trim().length() == 0) {
             return null;
         }
         Orderings container = new Orderings();
-        String[] array = GROUP.split(text);
-        for (String item : array) {
-            if (item.trim().length() == 0) {
-                continue;
+        StringAccess sa = new StringAccess(text);
+        while (sa.skipWhitespace().isReadable() && sa.isLastReadSuccess()) {
+            int index = sa.readerIndex();
+            Ordering ordering = new Ordering();
+            container.add(ordering);
+            String orderBy = sa.readWord();
+            if (!sa.isLastReadSuccess()) {
+                throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
             }
-            item = item.trim();
-            int spaceIndex = item.lastIndexOf(' ');
-            if (spaceIndex < 0) {
-                container.asc(item);
-            } else {
-                String by = item.substring(0, spaceIndex).trim();
-                String type = item.substring(spaceIndex + 1);
-                if ("asc".equalsIgnoreCase(type)) {
-                    container.asc(by);
-                } else if ("desc".equalsIgnoreCase(type)) {
-                    container.desc(by);
-                } else {
-                    throw new IllegalArgumentException("OrderTypeError: " + type);
+            if (sa.skipWhitespace().peekChar() == '.') {
+                String temp = sa.skipChar().readWord();
+                if (!sa.isLastReadSuccess()) {
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                }
+                orderBy += '.' + temp;
+            }
+            ordering.setOrderBy(orderBy);
+            // userName (pinyin)
+            // orderState (decodeBy OrderList)
+            if (sa.skipWhitespace().peekChar() == '(') {
+                List<String> params = sa.readMethodParams(' ');
+                if (!sa.isLastReadSuccess()) {
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                }
+                if (params.isEmpty()) {
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
+                }
+                String pluginType = params.remove(0);
+                ordering.setPluginType(pluginType);
+                if (!params.isEmpty()) {
+                    ordering.setPluginParams(params.toArray(new String[0]));
+                }
+            }
+            sa.skipWhitespace();
+            if (sa.isReadable()) {
+                if (sa.peekChar() == ',') {
+                    sa.skipChar();
+                    continue;
+                }
+                String orderType = sa.readWord();
+                if (!sa.isLastReadSuccess()) {
+                    // 既不是逗号也不是单词
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                }
+                if ("asc".equalsIgnoreCase(orderType)) {
+                    ordering.setOrderType(OrderType.ASC);
+                } else if ("desc".equalsIgnoreCase(orderType)) {
+                    ordering.setOrderType(OrderType.DESC);
+                } else { // 既不是asc也不是desc
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
+                }
+                sa.skipWhitespace();
+                if (sa.isReadable()) {
+                    if (sa.peekChar() == ',') {
+                        sa.skipChar();
+                    } else {
+                        throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                    }
                 }
             }
         }
@@ -124,11 +162,13 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
         public Object[] toArray() {
             return new Object[0];
         }
+
         @Override
         public <T> T[] toArray(T[] a) {
             if (a.length > 0) a[0] = null;
             return a;
         }
+
         @Override
         public Ordering get(int index) {
             throw new IndexOutOfBoundsException("Index: " + index);

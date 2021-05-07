@@ -49,6 +49,30 @@ public class StringAccess {
         return index + size < length;
     }
 
+    /**
+     * 获取当前位置
+     * 
+     * @return 当前位置
+     */
+    public int readerIndex() {
+        return index;
+    }
+
+    /**
+     * 设置当前位置
+     * 
+     * @param index 指定位置
+     * @return 当前对象
+     * @throws IndexOutOfBoundsException 位置超出源字符串范围
+     */
+    public StringAccess readerIndex(int index) {
+        if (index < 0 || index > length) {
+            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
+        }
+        this.index = index;
+        return this;
+    }
+
     public char readChar() {
         if (index >= length) {
             this.lastReadSuccess = true;
@@ -193,12 +217,62 @@ public class StringAccess {
 
     /** 从当前位置读取到最后 (如果当前位置已在最后将返回null) **/
     public String readToEnd() {
+        return doReadToEnd(this.index);
+    }
+
+    /** 从指定位置读取到最后 (如果指定位置已在最后将返回null) **/
+    public String readToEnd(int index) {
+        if (index < 0 || index > length) {
+            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
+        }
+        return doReadToEnd(index);
+    }
+
+    private String doReadToEnd(int index) {
         if (index >= length) {
             this.lastReadSuccess = true;
             return null;
         } else {
             this.lastReadSuccess = true;
             return string.substring(index);
+        }
+    }
+
+    /**
+     * 从指定位置读取到当前位置
+     * 
+     * @param startIndex 开始位置
+     * @return 子字符串
+     * @throws IndexOutOfBoundsException 位置超出源字符串范围
+     */
+    public String readFrom(int startIndex) {
+        if (startIndex < 0 || startIndex > index) {
+            throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + index + ")");
+        }
+        this.lastReadSuccess = true;
+        return string.substring(startIndex, index);
+    }
+
+    /**
+     * 读取子字符串
+     * 
+     * @param startIndex 开始位置
+     * @param endIndex 结束位置
+     * @return 子字符串
+     * @throws IndexOutOfBoundsException 位置超出源字符串范围
+     */
+    public String readSubstring(int startIndex, int endIndex) {
+        if (startIndex < 0 || startIndex > length) {
+            throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + length + ")");
+        }
+        if (endIndex < 0 || endIndex > length) {
+            throw new IndexOutOfBoundsException("EndIndex[" + endIndex + "] out of bounds (0, " + length + ")");
+        }
+        this.lastReadSuccess = true;
+        if (startIndex <= endIndex) {
+            return string.substring(startIndex, endIndex);
+        } else {
+            return string.substring(endIndex, startIndex);
         }
     }
 
@@ -333,7 +407,24 @@ public class StringAccess {
      * @return 方法参数列表
      */
     public List<String> readMethodParams() {
-        MethodParamItems result = MethodParamParser.parse(string, index);
+        return readMethodParams(',');
+    }
+
+    /**
+     * 读取方法参数 (如果下一字符不是左括号, 将返回null)<br>
+     * 支持的参数形式如下:<br>
+     * ( user.name, 'xxx', 'xxx,yyy', ['aaa', 'bbb'] )<br>
+     * ( user.name + ', hello!', 'Hello ' + user.name + ', welcome!' )<br>
+     * ( 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)' )<br>
+     * ( Math.round(user.height), Math.round( Math.abs(user.height) ) )<br>
+     * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
+     * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
+     * 
+     * @param separator 分隔符, 如果以空白字符(空格\t\r\n)作为分隔符, 则传入空格
+     * @return 方法参数列表
+     */
+    public List<String> readMethodParams(char separator) {
+        MethodParamItems result = MethodParamParser.parse(string, separator, index);
         if (result != null) {
             index = result.getEndIndex();
         }
