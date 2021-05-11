@@ -12,6 +12,7 @@ public class NamingToolsTest {
         testToCamelString("iuser_service", "iuserService", false);
         testToCamelString("i_user_service", "iUserService", false);
         testToCamelString("USER_name", "userName", false);
+        testToCamelString("userName", "userName", false);
         testToCamelString("iUserSERVICE", "iUserService", false);
         testToCamelString("I_user_service", "iUserService", false);
 
@@ -53,6 +54,7 @@ public class NamingToolsTest {
         testToUnderlineString("IUserService", "iuser_service");
         testToUnderlineString("user$Name", "user$name");
         testToUnderlineString("user_Name", "user_name");
+        testToUnderlineString("user_name", "user_name");
         testToUnderlineString("user name", "user_name");
         testToUnderlineString("md5String", "md5_string");
 
