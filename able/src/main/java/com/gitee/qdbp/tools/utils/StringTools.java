@@ -164,7 +164,7 @@ public class StringTools {
                     }
                 }
                 continue;
-            } else if (c >= '0' || c <= '9') {
+            } else if (c >= '0' && c <= '9') {
                 digit++;
                 continue;
             } else {
