@@ -14,7 +14,22 @@ import com.gitee.qdbp.tools.parse.StringAccess;
  * Orderings orderings = new Orderings("name asc, createTime desc");<br>
  * Orderings orderings = Orderings.of("name asc, createTime desc");<br>
  * List&lt;Ordering&gt; orderings = new Orderings().asc("name").desc("createTime").list();<br>
- * 插件: Orderings.of("productName(pinyin) asc, orderState(decodeBy OrderList) asc");<br>
+ * 函数: Orderings.of("pinyin(userName) asc");<br>
+ * 函数: Orderings.of("include(u.userType,'GlobalDecode.userType') asc");<br>
+ * 函数: Orderings.of("decode(t.orderState,'PAID',1,'CANCELED',2,10)");<br>
+ * <pre>
+ * 这里的函数写法几经重构, 最后采用数据库写法, 即 <b>函数名(字段名, 参数列表...)</b>
+ * 这种写法优点是接近数据库语法, 学习成本小; 缺点是不利于定制开发, 写函数插件时不好判断哪些是字段哪些是参数
+ * include(u.userType,'GlobalDecode.userType')   // u.userType
+ * decode(t.orderState,'PAID',1,'CANCELED',2,10) // t.orderState
+ * concat('test',t.orderState)                   // t.orderState
+ * 写了几个辅助方法, 定制开发时可以使用: Ordering.isFieldParam(string); ordering.getOnlyStringParam();
+ * 
+ * 原本有考虑<b>字段名:函数名(参数列表)</b>的方案, 方便定制开发, 却不利于业务开发
+ * u.userType:include(GlobalDecode.userType)
+ * t.orderState:decode(?,'PAID',1,'CANCELED',2,10)
+ * t.orderState:concat('test',?)
+ * </pre>
  *
  * @author zhaohuihua
  * @version 160411
@@ -65,33 +80,42 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
             int index = sa.readerIndex();
             Ordering ordering = new Ordering();
             container.add(ordering);
-            String orderBy = sa.readWord();
+            String word = sa.readWord();
             if (!sa.isLastReadSuccess()) {
                 throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
             }
-            if (sa.skipWhitespace().peekChar() == '.') {
+            sa.skipWhitespace();
+            char nextChar = sa.peekChar();
+            if (nextChar == '.') { // t.userName
                 String temp = sa.skipChar().readWord();
                 if (!sa.isLastReadSuccess()) {
                     throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
                 }
-                orderBy += '.' + temp;
-            }
-            ordering.setOrderBy(orderBy);
-            // userName (pinyin)
-            // orderState (decodeBy OrderList)
-            if (sa.skipWhitespace().peekChar() == '(') {
-                List<String> params = sa.readMethodParams(' ');
+                ordering.setOrderBy(word + '.' + temp);
+            } else if (nextChar == '(') { // pinyin(userName)
+                List<String> params = sa.readMethodParams();
                 if (!sa.isLastReadSuccess()) {
                     throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
                 }
-                if (params.isEmpty()) {
-                    throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
+                ordering.setFunctionName(word);
+                // 查找第1个没有单引号包围且不是数字/Boolean/null的字段
+                // include(u.userType,'GlobalDecode.userType')   // u.userType
+                // decode(t.orderState,'PAID',1,'CANCELED',2,10) // t.orderState
+                // concat('test',t.orderState)                   // t.orderState
+                for (String param : params) {
+                    if (Ordering.isFieldParam(param)) {
+                        ordering.setOrderBy(param);
+                        break;
+                    }
                 }
-                String pluginType = params.remove(0);
-                ordering.setPluginType(pluginType);
-                if (!params.isEmpty()) {
-                    ordering.setPluginParams(params.toArray(new String[0]));
+                if (ordering.getOrderBy() != null && params.size() == 1) {
+                    // 只有一个参数, 且这个参数是字段, 则清空参数列表
+                    // pinyin(userName)
+                    params.clear();
                 }
+                ordering.setFunctionParams(Collections.unmodifiableList(params));
+            } else { // userName
+                ordering.setOrderBy(word);
             }
             sa.skipWhitespace();
             if (sa.isReadable()) {
@@ -104,11 +128,11 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
                     // 既不是逗号也不是单词
                     throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
                 }
-                if ("asc".equalsIgnoreCase(orderType)) {
+                if ("ASC".equalsIgnoreCase(orderType)) {
                     ordering.setOrderType(OrderType.ASC);
-                } else if ("desc".equalsIgnoreCase(orderType)) {
+                } else if ("DESC".equalsIgnoreCase(orderType)) {
                     ordering.setOrderType(OrderType.DESC);
-                } else { // 既不是asc也不是desc
+                } else { // 既不是ASC也不是DESC
                     throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
                 }
                 sa.skipWhitespace();

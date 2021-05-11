@@ -14,6 +14,8 @@ public class StringAccess {
     private int index;
     private int length;
     private String string;
+    /** 是否支持多行模式 **/
+    private boolean multiline;
     /** 最后一次操作是否成功 **/
     // 遇到结尾导致没读取到内容也算成功(因为结尾可以通过isReadable判断)
     // 只有想读数字却不是数字这种类型的失败才算失败
@@ -24,9 +26,22 @@ public class StringAccess {
     }
 
     public StringAccess(String string, int index) {
+        this(string, index, true);
+    }
+
+    /**
+     * 构造函数
+     * 
+     * @param string 源字符串
+     * @param index 开始位置
+     * @param multiline 是否支持多行模式: false=最多读取至行尾; true=最多读取至文本结束<br>
+     *            如 (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
+     */
+    public StringAccess(String string, int index, boolean multiline) {
         this.string = string;
         this.length = string.length();
         this.index = index;
+        this.multiline = multiline;
         this.lastReadSuccess = true;
     }
 
@@ -56,6 +71,17 @@ public class StringAccess {
      */
     public int readerIndex() {
         return index;
+    }
+
+    /** 是否支持多行模式 **/
+    public boolean multiline() {
+        return multiline;
+    }
+
+    /** 切换单行多行模式 **/
+    public StringAccess multiline(boolean multiline) {
+        this.multiline = multiline;
+        return this;
     }
 
     /**
@@ -276,6 +302,54 @@ public class StringAccess {
         }
     }
 
+    public String readInBracket(char leftBracket, char rightBracket) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        // 记录原始位置 (读取失败时用于还原位置)
+        int originIndex = index;
+        doSkipWhitespace(multiline);
+        if (peekChar() != leftBracket) { // 读取失败
+            // 还原位置
+            this.index = originIndex;
+            this.lastReadSuccess = false;
+            return null;
+        }
+        // userName (pinyin)
+        char[] stops = multiline ? new char[] { ' ', '\t', '\r', '\n', ',' } : new char[] { ' ', '\t', ',' };
+        String result = readUniterm(stops); // (pinyin)
+        if (!isLastReadSuccess() || result.charAt(0) != leftBracket
+                || result.charAt(result.length() - 1) != rightBracket) {
+            // 还原位置
+            this.index = originIndex;
+            this.lastReadSuccess = false;
+            return null;
+        }
+        return result.substring(1, result.length() - 1).trim(); // pinyin
+    }
+
+    /**
+     * 读取一个单项内容
+     * 
+     * @param stopChar 停止符
+     * @param multiline 是否支持多行
+     * @return 单项内容
+     * @deprecated 改为{@link #readUniterm(char...)}
+     */
+    @Deprecated
+    public String readUniterm(char stopChar, boolean multiline) {
+        if (this.multiline == multiline) {
+            return readUniterm(stopChar);
+        } else {
+            boolean originalMultiline = this.multiline;
+            this.multiline = multiline;
+            String result = readUniterm(stopChar);
+            this.multiline = originalMultiline;
+            return result;
+        }
+    }
+
     /**
      * 读取一个单项内容<br>
      * 支持以下这些单项:<br>
@@ -287,16 +361,16 @@ public class StringAccess {
      * StringTools.removeChars('8,000.00(元)', ',')<br>
      * {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }
      * 
-     * @param stopChar 停止符, 如果以空白字符(空格\t\r\n)作为停止符, 则传入空格
-     * @param multiline 是否支持多行: false=读取至行尾; true=读取至文本结束
+     * @param stopChars 停止符<br>
+     *            如 readUniterm(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
      * @return 单项内容
      */
-    public String readUniterm(char stopChar, boolean multiline) {
+    public String readUniterm(char... stopChars) {
         if (index >= length) {
             this.lastReadSuccess = true;
             return null;
         }
-        UnitermCollector collector = new UnitermCollector(stopChar, false);
+        UnitermCollector collector = new UnitermCollector(multiline, stopChars);
         // 记录原始位置 (读取失败时用于还原位置)
         int originIndex = index;
         // 遍历获取结束位置
@@ -318,6 +392,27 @@ public class StringAccess {
     }
 
     /**
+     * 读取后续所有的单项内容
+     * 
+     * @param separator 分隔符
+     * @param multiline 是否支持多行
+     * @return 多个单项内容列表
+     * @deprecated 改为{@link #readUniterms(boolean, char...)}
+     */
+    @Deprecated
+    public List<String> readUniterms(char separator, boolean multiline) {
+        if (this.multiline == multiline) {
+            return readUniterms(separator);
+        } else {
+            boolean originalMultiline = this.multiline;
+            this.multiline = multiline;
+            List<String> result = readUniterms(separator);
+            this.multiline = originalMultiline;
+            return result;
+        }
+    }
+
+    /**
      * 读取后续所有的单项内容 ( 如果不允许多行将读取至行尾; 如果允许多行将读取至文本结束 )<br>
      * 调这个方法应该是期望到行尾或文尾, 都是单项内容<br>
      * 如果读取到部分内容但未到结尾就遇到失败了, 将返回null, 同时lastReadSuccess=false<br>
@@ -330,11 +425,11 @@ public class StringAccess {
      * StringTools.removeChars('8,000.00(元)', ',')<br>
      * {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }
      * 
-     * @param separator 分隔符, 如果以空白字符(空格\t\r\n)作为分隔符, 则传入空格
-     * @param multiline 是否支持多行: false=读取至行尾; true=读取至文本结束
+     * @param separators 分隔符<br>
+     *            如 readUniterms(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
      * @return 多个单项内容列表
      */
-    public List<String> readUniterms(char separator, boolean multiline) {
+    public List<String> readUniterms(char... separators) {
         if (index >= length) {
             this.lastReadSuccess = true;
             return null;
@@ -352,28 +447,34 @@ public class StringAccess {
         int startIndex = index;
         // 遍历获取结束位置
         List<String> uiterms = new ArrayList<>();
-        UnitermCollector collector = new UnitermCollector(separator, multiline);
+        UnitermCollector collector = new UnitermCollector(multiline, separators);
         while (index < length) {
             char c = string.charAt(index);
             if (collector.parse(c)) {
                 index++;
                 continue;
-            } else {
-                if (collector.isCompleted() && collector.lastIsStopChar()) { // 遇到分隔符
+            } else if (!collector.isCompleted()) { // 意外停止
+                break;
+            } else { // 正常停止: 要么是遇到分隔符了, 要么是单行模式遇到换行符了
+                if (collector.lastIsStopChar()) { // 遇到分隔符
                     uiterms.add(collector.getContent().trim());
                     collector.clear();
-                    this.skipChar().doSkipWhitespace(multiline); // 跳过分隔符, 再跳过空白
-                    if (index >= length || (!multiline && isNewlineChar(peekChar()))) {
-                        if (!isWhitespace(separator)) {
-                            // 最后一个有效字符是分隔符, 如: 1,2,3,
-                            uiterms.add("");
-                        }
-                        break; // 分隔符之后已到结束符
+                    this.doSkipWhitespace(multiline); // 跳过空白(停止符就是空白的情况)
+                    if (index >= length || isNewlineChar(peekChar())) {
+                        break; // 跳过空白就已经结束或单行模式停留在换行符位置
                     }
-                } else if (collector.isCompleted() && !multiline && isNewlineChar(peekChar())) { // 遇到结束符
+                    if (collector.isStopChar(peekChar())) {
+                        this.skipChar(); // 跳过分隔符 (非空白停止符)
+                    }
+                    this.doSkipWhitespace(multiline); // 再跳过空白
+                    if (index >= length || isNewlineChar(peekChar())) {
+                        // 最后一个字符是分隔符, 如: 1,2,3,
+                        uiterms.add("");
+                        break; // 跳过分隔符就已经结束或单行模式停留在换行符位置
+                    }
+                } else { // 单行模式遇到换行符了
                     uiterms.add(collector.getContent().trim());
-                    break;
-                } else { // 意外结束
+                    collector.clear();
                     break;
                 }
             }
@@ -420,11 +521,11 @@ public class StringAccess {
      * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
      * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
      * 
-     * @param separator 分隔符, 如果以空白字符(空格\t\r\n)作为分隔符, 则传入空格
+     * @param separators 分隔符
      * @return 方法参数列表
      */
-    public List<String> readMethodParams(char separator) {
-        MethodParamItems result = MethodParamParser.parse(string, separator, index);
+    public List<String> readMethodParams(char... separators) {
+        MethodParamItems result = MethodParamParser.parse(string, index, separators);
         if (result != null) {
             index = result.getEndIndex();
         }

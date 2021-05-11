@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.parse;
 
 import com.gitee.qdbp.tools.utils.CharTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 单项内容收集器
@@ -20,9 +21,9 @@ class UnitermCollector {
     /** 单项内容 **/
     private StringBuilder buffer = new StringBuilder();
     /** 是否支持多行模式 **/
-    private boolean multiline;
-    /** 停止符 (如果以空白字符作为停止符则传入空格) **/
-    private char stopChar;
+    private final boolean multiline;
+    /** 停止符 **/
+    private final char[] stopChars;
     /** 最后一个字符 **/
     private char lastChar = 0;
     /** 引号, 用来记录是单引号还是双引号 **/
@@ -40,15 +41,45 @@ class UnitermCollector {
     /**
      * 构造函数
      * 
-     * @param stopChar 停止符, 如果以空白字符(空格\t\r\n)作为停止符则传入空格
+     * @param stopChar 停止符
      * @param multiline 是否支持多行模式
+     * @deprecated 改为{@link UnitermCollector#UnitermCollector(boolean multiline, char... stopChars)}
      */
+    @Deprecated
     public UnitermCollector(char stopChar, boolean multiline) {
-        if (!multiline && stopChar == '\n') {
-            throw new IllegalArgumentException("StopChar '\\n' is not allowed in singleline mode.");
-        }
-        this.stopChar = stopChar;
+        this(multiline, stopChar);
+    }
+
+    /**
+     * 构造函数
+     * 
+     * @param stopChar 停止符<br>
+     *            如 readUniterms(' ', ';')表示读取至空格或分号结束
+     * @param multiline 是否支持多行模式: false=最多读取至行尾; true=最多读取至文本结束<br>
+     *            如 (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
+     */
+    public UnitermCollector(boolean multiline, char... stopChars) {
+        VerifyTools.requireNotBlank(stopChars, "stopChars");
+        checkStopChars(multiline, stopChars);
         this.multiline = multiline;
+        this.stopChars = stopChars;
+    }
+
+    private static void checkStopChars(boolean multiline, char... stopChars) {
+        if (multiline) {
+            return;
+        }
+        // 从后向前检查, 这样下例就会优先报\n的错, 更符合习惯
+        // new UnitermCollector(false, ' ', '\t', '\r', '\n')
+        for (int i = stopChars.length - 1; i >= 0; i--) {
+            char c = stopChars[i];
+            if (c == '\r') {
+                throw new IllegalArgumentException("StopChar '\\r' is not allowed in singleline mode.");
+            }
+            if (c == '\n') {
+                throw new IllegalArgumentException("StopChar '\\n' is not allowed in singleline mode.");
+            }
+        }
     }
 
     /** 判断单项内容是否已完整 (未停留在字符串中间,括号也完整配对了) **/
@@ -58,7 +89,7 @@ class UnitermCollector {
 
     /** 判断是不是遇到停止符了 **/
     public boolean lastIsStopChar() {
-        return equalsStopChar(lastChar);
+        return isStopChar(lastChar);
     }
 
     /** 获取单项内容 **/
@@ -99,18 +130,9 @@ class UnitermCollector {
         return accepted;
     }
 
-    private boolean equalsStopChar(char c) {
-        if (stopChar == c) {
-            return true;
-        } else if (stopChar == ' ') {
-            if (multiline && (c == '\t' || c == '\t' || c == '\r' || c == '\n')) {
-                return true;
-            } else if (c == ' ' || c == '\t') {
-                return true;
-            }
-        } else if (stopChar == '\n') {
-            // 单行模式下不允许以换行符作为停止符, 所以这里multiline=true
-            if (c == '\r' || c == '\n') {
+    public boolean isStopChar(char c) {
+        for (char stopChar : this.stopChars) {
+            if (c == stopChar) {
                 return true;
             }
         }
@@ -136,7 +158,7 @@ class UnitermCollector {
             return true;
         }
 
-        if (equalsStopChar(c)) {
+        if (isStopChar(c)) {
             if (bracketLevel == 0) {
                 return false; // 表达式结束
             }

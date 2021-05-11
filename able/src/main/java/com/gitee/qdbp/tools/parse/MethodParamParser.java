@@ -20,18 +20,32 @@ class MethodParamParser {
      * @return 方法参数列表
      */
     public static MethodParamItems parse(String string, int index) {
-        return parse(string, ',', index);
+        return parse(string, index, ',');
     }
 
     /**
      * 解析方法参数
      * 
      * @param string 源字符串
-     * @param separator 分隔符, 如果以空白字符(空格\t\r\n)作为分隔符, 则传入空格
      * @param index 开始位置
+     * @param separator 分隔符
+     * @return 方法参数列表
+     * @deprecated 改为{@link #parse(String, int, char...)}
+     */
+    @Deprecated
+    public static MethodParamItems parse(String string, char separator, int index) {
+        return parse(string, index, separator);
+    }
+
+    /**
+     * 解析方法参数
+     * 
+     * @param string 源字符串
+     * @param index 开始位置
+     * @param separators 分隔符
      * @return 方法参数列表
      */
-    public static MethodParamItems parse(String string, char separator, int index) {
+    public static MethodParamItems parse(String string, int index, char... separators) {
         if (string == null) {
             return null;
         }
@@ -53,7 +67,7 @@ class MethodParamParser {
         List<String> items = new ArrayList<>();
         // 取括号中间的部分
         // (user.name, 'yyy', 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)')
-        UnitermCollector collector = new UnitermCollector(separator, true);
+        UnitermCollector collector = new UnitermCollector(true, separators);
         for (; currIndex < string.length(); currIndex++) {
             char c = string.charAt(currIndex);
             if (collector.parse(c)) {
