@@ -40,11 +40,11 @@ public class StringAccessTest {
     }
 
     private void testReadUniterms1(String source, String... expected) {
-        testReadUniterms(' ', true, source, expected);
+        testReadUniterms(source, true, " \t\r\n", expected);
     }
 
     private void errorReadUniterms1(String source) {
-        errorReadUniterms(' ', true, source);
+        errorReadUniterms(source, true, " \t\r\n");
     }
 
     @Test
@@ -82,11 +82,11 @@ public class StringAccessTest {
     }
 
     private void testReadUniterms2(String source, String... expected) {
-        testReadUniterms(' ', false, source, expected);
+        testReadUniterms(source, false, " \t", expected);
     }
 
     private void errorReadUniterms2(String source) {
-        errorReadUniterms(' ', false, source);
+        errorReadUniterms(source, false, " \t");
     }
 
     @Test
@@ -94,6 +94,10 @@ public class StringAccessTest {
         // @formatter:off
         testReadUniterms3(" user.name, 'xxx' , 'xxx,yyy' ",
             "user.name", "'xxx'", "'xxx,yyy'");
+        testReadUniterms3(" user.name, 'xxx' , 'xxx,yyy',   ",
+            "user.name", "'xxx'", "'xxx,yyy'", "");
+        testReadUniterms3(" user.name, 'xxx' , 'xxx,yyy' ,",
+            "user.name", "'xxx'", "'xxx,yyy'", "");
         testReadUniterms3(" user.name  ,'xxx',  'xxx,yyy'  ,[ 'aaa', 'bbb' ] ",
             "user.name", "'xxx'", "'xxx,yyy'", "[ 'aaa', 'bbb' ]");
         testReadUniterms3(" user.name + ', hello!' , 'Hello '+user.name+', welcome!' ",
@@ -122,11 +126,11 @@ public class StringAccessTest {
     }
 
     private void testReadUniterms3(String source, String... expected) {
-        testReadUniterms(',', true, source, expected);
+        testReadUniterms(source, true, ",", expected);
     }
 
     private void errorReadUniterms3(String source) {
-        errorReadUniterms(',', true, source);
+        errorReadUniterms(source, true, ",");
     }
 
     @Test
@@ -136,6 +140,12 @@ public class StringAccessTest {
             "user.name", "'xxx'", "");
         testReadUniterms4(" user.name  ,'xxx'\n,  'xxx,yyy' ",
             "user.name", "'xxx'");
+        testReadUniterms4(" user.name  ,'xxx',\n,  'xxx,yyy' ",
+            "user.name", "'xxx'", "");
+        testReadUniterms4(" user.name  ,'xxx', \n,  'xxx,yyy' ",
+            "user.name", "'xxx'", "");
+        testReadUniterms4(" user.name  ,'xxx' ,\n,  'xxx,yyy' ",
+            "user.name", "'xxx'", "");
         testReadUniterms4(" user.name  ,'xxx',  [ 'aaa', 'bbb' ]\n 'xxx,yyy' ",
             "user.name", "'xxx'", "[ 'aaa', 'bbb' ]");
         testReadUniterms4(" user.name + ', hello!'  ,'Hello '+user.name+', welcome!\\n'\n 'xxx,yyy' ",
@@ -164,16 +174,16 @@ public class StringAccessTest {
     }
 
     private void testReadUniterms4(String source, String... expected) {
-        testReadUniterms(',', false, source, expected);
+        testReadUniterms(source, false, ",", expected);
     }
 
     private void errorReadUniterms4(String source) {
-        errorReadUniterms(',', false, source);
+        errorReadUniterms(source, false, ",");
     }
 
-    private void testReadUniterms(char separator, boolean multiline, String source, String... expected) {
-        StringAccess sa = new StringAccess(source, 0);
-        List<String> uiterms = sa.readUniterms(separator, multiline);
+    private void testReadUniterms(String source, boolean multiline, String separators, String... expected) {
+        StringAccess sa = new StringAccess(source, 0, multiline);
+        List<String> uiterms = sa.readUniterms(separators.toCharArray());
         System.out.println("------------------------------");
         System.out.println(source);
         System.out.println("------------------------------");
@@ -185,9 +195,9 @@ public class StringAccessTest {
         AssertTools.assertDeepEquals(uiterms, Arrays.asList(expected));
     }
 
-    private void errorReadUniterms(char separator, boolean multiline, String source) {
-        StringAccess sa = new StringAccess(source, 0);
-        List<String> uiterms = sa.readUniterms(separator, multiline);
+    private void errorReadUniterms(String source, boolean multiline, String separators) {
+        StringAccess sa = new StringAccess(source, 0, multiline);
+        List<String> uiterms = sa.readUniterms(separators.toCharArray());
         System.out.println("------------------------------");
         System.out.println(source);
         System.out.println("------------------------------");
