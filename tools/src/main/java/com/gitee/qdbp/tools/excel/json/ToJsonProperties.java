@@ -15,12 +15,12 @@ import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * 数据转换配置<br>
- * 有哪些配置项详见{@linkplain MetadataTools#parseProperties(Properties)}<br>
+ * 有哪些配置项详见{@link MetadataTools#parseProperties(Properties)}<br>
  * exceltojson.x.main增加了file.name, id.field, self.name, copy.concat<br>
  * exceltojson.x.merge.y.type = json|list|field<br>
- * json = {@linkplain MergeToJson}, 增加了file.name, id.field, self.name, self.with<br>
- * list = {@linkplain MergeToList}, 增加了file.name, id.field, self.name<br>
- * field = {@linkplain MergeToField}, 增加了file.name, id.field<br>
+ * json = {@link MergeToJson}, 增加了file.name, id.field, self.name, self.with<br>
+ * list = {@link MergeToList}, 增加了file.name, id.field, self.name<br>
+ * field = {@link MergeToField}, 增加了file.name, id.field<br>
  * <pre>
  * exceltojson.1.main.self.name = users
  * exceltojson.1.main.file.name = user.xlsx

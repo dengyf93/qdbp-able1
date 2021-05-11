@@ -20,7 +20,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * excel配置数据<br>
- * 有哪些配置项详见{@linkplain MetadataTools#parseProperties(Properties)}<br>
+ * 有哪些配置项详见{@link MetadataTools#parseProperties(Properties)}<br>
  *
  * @author zhaohuihua
  * @version 160302
@@ -68,7 +68,7 @@ public class XMetadata implements Serializable {
      * 构造函数
      * 
      * @param config 配置项
-     * @deprecated 改为{@linkplain MetadataTools#parseProperties(Properties)}
+     * @deprecated 改为{@link MetadataTools#parseProperties(Properties)}
      */
     @Deprecated
     public XMetadata(Config config) {

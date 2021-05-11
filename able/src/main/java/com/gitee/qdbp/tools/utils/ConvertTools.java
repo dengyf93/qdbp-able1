@@ -1151,7 +1151,7 @@ public class ConvertTools {
      * 清除Map中的空值
      * 
      * @param map Map对象
-     * @deprecated move to {@linkplain MapTools#clearBlankValue(Map)}
+     * @deprecated move to {@link MapTools#clearBlankValue(Map)}
      */
     @Deprecated
     public static void clearBlankValue(Map<String, Object> map) {
@@ -1163,7 +1163,7 @@ public class ConvertTools {
      * 
      * @param params 请求参数
      * @return Map
-     * @deprecated move to {@linkplain MapTools#parseRequestParams(String)}
+     * @deprecated move to {@link MapTools#parseRequestParams(String)}
      */
     @Deprecated
     public static Map<String, String> parseRequestParams(String params) {
@@ -1176,7 +1176,7 @@ public class ConvertTools {
      * @param params 请求参数
      * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
      * @return Map
-     * @deprecated move to {@linkplain MapTools#parseRequestParams(String, String)}
+     * @deprecated move to {@link MapTools#parseRequestParams(String, String)}
      */
     @Deprecated
     public static Map<String, String> parseRequestParams(String params, String charset) {
@@ -1190,7 +1190,7 @@ public class ConvertTools {
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 字符串
-     * @deprecated move to {@linkplain MapTools#getString(Map, String)}
+     * @deprecated move to {@link MapTools#getString(Map, String)}
      */
     @Deprecated
     public static String getMapString(Map<String, Object> map, String key) {
@@ -1205,7 +1205,7 @@ public class ConvertTools {
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
      * @return Map值
-     * @deprecated move to {@linkplain MapTools#getValue(Map, String, Class)}
+     * @deprecated move to {@link MapTools#getValue(Map, String, Class)}
      */
     @Deprecated
     public static <T> T getMapValue(Map<String, Object> map, String key, Class<T> clazz) {
@@ -1221,7 +1221,7 @@ public class ConvertTools {
      * @param defaults 值不存在或值类型不匹配时返回的默认值
      * @param clazz 指定类型
      * @return Map值
-     * @deprecated move to {@linkplain MapTools#getValue(Map, String, Object, Class)}
+     * @deprecated move to {@link MapTools#getValue(Map, String, Object, Class)}
      */
     @Deprecated
     public static <T> T getMapValue(Map<String, Object> map, String key, T defaults, Class<T> clazz) {
@@ -1238,7 +1238,7 @@ public class ConvertTools {
      * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
      * @param clazz 指定类型
      * @return Map值列表
-     * @deprecated move to {@linkplain MapTools#getList(Map, String, Class)}
+     * @deprecated move to {@link MapTools#getList(Map, String, Class)}
      */
     @Deprecated
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, Class<T> clazz) {
@@ -1255,7 +1255,7 @@ public class ConvertTools {
      * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
      * @param clazz 指定类型
      * @return Map值列表
-     * @deprecated move to {@linkplain MapTools#getList(Map, String, boolean, Class)}
+     * @deprecated move to {@link MapTools#getList(Map, String, boolean, Class)}
      */
     @Deprecated
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, boolean nullToEmpty, Class<T> clazz) {
@@ -1277,7 +1277,7 @@ public class ConvertTools {
      * @param list 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
-     * @deprecated move to {@linkplain MapTools#filterFields(List, String...)}
+     * @deprecated move to {@link MapTools#filterFields(List, String...)}
      */
     @Deprecated
     public static List<Map<String, Object>> filterFields(List<Map<String, Object>> list, String... fields) {
@@ -1299,7 +1299,7 @@ public class ConvertTools {
      * @param data 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
-     * @deprecated move to {@linkplain MapTools#filterFields(Map, String...)}
+     * @deprecated move to {@link MapTools#filterFields(Map, String...)}
      */
     @Deprecated
     public static Map<String, Object> filterFields(Map<String, Object> data, String... fields) {

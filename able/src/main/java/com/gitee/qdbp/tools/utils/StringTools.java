@@ -540,7 +540,7 @@ public class StringTools {
      * 
      * @param fields 字段名字符串
      * @return 字段名数组
-     * @deprecated move to {@linkplain StringParser#splitFields(String)}
+     * @deprecated move to {@link StringParser#splitFields(String)}
      */
     @Deprecated
     public static String[] splitFields(String fields) {
@@ -552,7 +552,7 @@ public class StringTools {
      * 
      * @param fields 字段名字符串
      * @return 字段名数组
-     * @deprecated move to {@linkplain StringParser#splitsFields(String)}
+     * @deprecated move to {@link StringParser#splitsFields(String)}
      */
     @Deprecated
     public static List<String> splitsFields(String fields) {
@@ -1633,7 +1633,7 @@ public class StringTools {
      * 
      * @param name 待转换的名称
      * @return 转换后的名称
-     * @deprecated 改为{@linkplain NamingTools#toLowerCaseIfAllUpperCase(String)}
+     * @deprecated 改为{@link NamingTools#toLowerCaseIfAllUpperCase(String)}
      */
     @Deprecated
     public static String toLowerCaseIfAllUpperCase(String name) {
@@ -1647,7 +1647,7 @@ public class StringTools {
      * @author zhaohuihua
      * @param name 待转换的名称
      * @return 驼峰命名法名称
-     * @deprecated 改为{@linkplain NamingTools#toCamelString(String)}
+     * @deprecated 改为{@link NamingTools#toCamelString(String)}
      */
     @Deprecated
     public static String toCamelNaming(String name) {
@@ -1663,7 +1663,7 @@ public class StringTools {
      * @param name 待转换的名称
      * @param startsWithUpperCase 是否以大写字母开头
      * @return 驼峰命名法名称
-     * @deprecated 改为{@linkplain NamingTools#toCamelString(String, boolean)}
+     * @deprecated 改为{@link NamingTools#toCamelString(String, boolean)}
      */
     @Deprecated
     public static String toCamelNaming(String name, boolean startsWithUpperCase) {
@@ -1678,7 +1678,7 @@ public class StringTools {
      * @author zhaohuihua
      * @param name 待转换的名称
      * @return 下划线命名法名称
-     * @deprecated 改为{@linkplain NamingTools#toUnderlineNaming(String)}
+     * @deprecated 改为{@link NamingTools#toUnderlineNaming(String)}
      */
     @Deprecated
     public static String toUnderlineNaming(String name) {
@@ -1707,7 +1707,7 @@ public class StringTools {
      * @return the capitalized String, {@code null} if null String input
      * @see org.apache.commons.lang3.text.WordUtils#capitalize(String)
      * @since 2.0
-     * @deprecated 改为{@linkplain NamingTools#capitalize(String)}
+     * @deprecated 改为{@link NamingTools#capitalize(String)}
      */
     @Deprecated
     public static String capitalize(final String string) {
