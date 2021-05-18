@@ -35,6 +35,8 @@ public class Ordering implements Copyable, OrderByCondition, Serializable {
     private String functionName;
     /** 函数参数 **/
     private List<String> functionParams;
+    /** 源字符串 **/
+    private String original;
 
     /** 获取排序字段 **/
     public void setOrderBy(String orderBy) {
@@ -74,6 +76,16 @@ public class Ordering implements Copyable, OrderByCondition, Serializable {
     /** 函数参数 **/
     public void setFunctionParams(List<String> functionParams) {
         this.functionParams = functionParams;
+    }
+
+    /** 源字符串 **/
+    public String getOriginal() {
+        return original;
+    }
+
+    /** 源字符串 **/
+    public void setOriginal(String original) {
+        this.original = original;
     }
 
     /**
@@ -118,7 +130,11 @@ public class Ordering implements Copyable, OrderByCondition, Serializable {
 
     @Override
     public String toString() {
-        return orderBy + " " + getOrderType();
+        if (original != null && original.length() > 0) {
+            return original;
+        } else {
+            return orderBy + " " + getOrderType();
+        }
     }
 
     /** 判断是不是字段参数, userName 或 t.orderState **/

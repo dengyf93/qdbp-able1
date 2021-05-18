@@ -118,8 +118,11 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
                 ordering.setOrderBy(word);
             }
             sa.skipWhitespace();
-            if (sa.isReadable()) {
+            if (!sa.isReadable()) {
+                ordering.setOriginal(sa.readFrom(index).trim());
+            } else {
                 if (sa.peekChar() == ',') {
+                    ordering.setOriginal(sa.readFrom(index).trim());
                     sa.skipChar();
                     continue;
                 }
@@ -136,8 +139,11 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
                     throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
                 }
                 sa.skipWhitespace();
-                if (sa.isReadable()) {
+                if (!sa.isReadable()) {
+                    ordering.setOriginal(sa.readFrom(index).trim());
+                } else {
                     if (sa.peekChar() == ',') {
+                        ordering.setOriginal(sa.readFrom(index).trim());
                         sa.skipChar();
                     } else {
                         throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));

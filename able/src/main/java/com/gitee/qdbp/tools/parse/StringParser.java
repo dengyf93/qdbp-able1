@@ -102,4 +102,21 @@ public class StringParser {
     public static String unwrapSingleQuotationMark(String string) {
         return ParseUtils.unwrapQuotationMark(string, '\'');
     }
+
+    /**
+     * 清除左右的单引号或引号, 文本中的斜杠引号变成引号<br>
+     * 如 'Let\'s go!' 转换为 Let's go!
+     * 
+     * @param string 原字符串
+     * @return 清除后的字符串
+     */
+    public static String unwrapQuotationMark(String string) {
+        if (isWrappedBySingleQuotationMark(string)) {
+            return unwrapSingleQuotationMark(string);
+        } else if (isWrappedByDoubleQuotationMark(string)) {
+            return unwrapDoubleQuotationMark(string);
+        } else {
+            return string;
+        }
+    }
 }
