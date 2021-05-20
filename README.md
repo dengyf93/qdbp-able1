@@ -6,17 +6,17 @@
 公共工具类: excel/http/json/ognl/cache等工具类
 
  **> MAVEN仓库地址** 
-* https://mvnrepository.com/artifact/com.gitee.qdbp/qdbp-able
-* https://mvnrepository.com/artifact/com.gitee.qdbp/qdbp-tools
+* https://search.maven.org/artifact/com.gitee.qdbp/qdbp-able
+* https://search.maven.org/artifact/com.gitee.qdbp/qdbp-tools
 ```xml
     <dependency>
         <groupId>com.gitee.qdbp</groupId>
         <artifactId>qdbp-able</artifactId>
-        <version>5.2.20</version>
+        <version>5.2.22</version>
     </dependency>
     <dependency>
         <groupId>com.gitee.qdbp</groupId>
         <artifactId>qdbp-tools</artifactId>
-        <version>5.2.20</version>
+        <version>5.2.22</version>
     </dependency>
 ```
