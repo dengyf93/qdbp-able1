@@ -328,6 +328,78 @@ public class IndentTools {
         return true;
     }
 
+    /**
+     * 判断是不是以空行开头, 即判断前几个字符是不是换行符加空白
+     * 
+     * @param sql SQL语句
+     * @return 是不是以空行开头
+     */
+    public static boolean startsWithBlankline(CharSequence string) {
+        return startsWithBlankline(string, false);
+    }
+
+    /**
+     * 判断是不是以空行开头, 即判断前几个字符是不是换行符加空白
+     * 
+     * @param string 字符串
+     * @param allBlankValue 全部空白算不算以空行开头
+     * @return 是不是以空行开头
+     */
+    public static boolean startsWithBlankline(CharSequence string, boolean allBlankValue) {
+        if (string.length() == 0) {
+            return allBlankValue;
+        }
+        // 从前往后找, 空白字符继续; 先遇到换行符返回true, 先遇到非空白字符返回false
+        for (int s = 0; s < string.length(); s++) {
+            char c = string.charAt(s);
+            if (c == ' ' || c == '\t') {
+                continue;
+            }
+            if (c == '\r' || c == '\n') {
+                return true;
+            } else {
+                return false;
+            }
+        }
+        return allBlankValue; // 从前到后都是空白
+    }
+
+    /**
+     * 判断是不是以空行结尾, 即判断最后是不是换行符加空白
+     * 
+     * @param string 字符串
+     * @return 是不是以空行结尾
+     */
+    public static boolean endsWithBlankline(CharSequence string) {
+        return endsWithBlankline(string, false);
+    }
+
+    /**
+     * 判断是不是以空行结尾, 即判断最后是不是换行符加空白
+     * 
+     * @param string 字符串
+     * @param allBlankValue 全部空白算不算以空行结尾
+     * @return 是不是以空行结尾
+     */
+    public static boolean endsWithBlankline(CharSequence string, boolean allBlankValue) {
+        if (string.length() == 0) {
+            return allBlankValue;
+        }
+        // 从后往前找, 空白字符继续; 先遇到换行符返回true, 先遇到非空白字符返回false
+        for (int s = string.length() - 1; s >= 0; s--) {
+            char c = string.charAt(s);
+            if (c == ' ' || c == '\t') {
+                continue;
+            }
+            if (c == '\r' || c == '\n') {
+                return true;
+            } else {
+                return false;
+            }
+        }
+        return allBlankValue; // 从后一直找到第1个字符都是空白
+    }
+
     public static class Operator {
 
         private boolean useTab;

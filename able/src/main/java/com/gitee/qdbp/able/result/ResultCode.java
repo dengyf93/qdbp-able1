@@ -65,6 +65,9 @@ public enum ResultCode implements IResultMessage {
     /** 操作已超时 **/
     OPERATE_TIMEOUT("操作已超时"),
 
+    /** 系统配置错误 **/
+    SYSTEM_CONFIG_ERROR("系统配置错误"),
+
     /** 暂不支持该操作 **/
     UNSUPPORTED_OPERATION("暂不支持该操作");
 
