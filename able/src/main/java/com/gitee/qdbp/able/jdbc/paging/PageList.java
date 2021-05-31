@@ -122,6 +122,11 @@ public class PageList<T> implements Iterable<T>, Serializable {
 
     /** PageList转List **/
     public PartList<T> toList() {
+        return asPartList();
+    }
+
+    /** PageList转PartList **/
+    public PartList<T> asPartList() {
         PartList<T> pl = new PartList<T>();
         if (!this.isEmpty()) {
             pl.addAll(this.getList());
