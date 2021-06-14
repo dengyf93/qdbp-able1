@@ -11,14 +11,21 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * 支持Set,Add,ToNull操作<br>
  * <pre>
     DbUpdate ud = new DbUpdate();
+    // 用户名修改为指定值
     // SQL> SET USER_NAME = :$1
-    ud.set("userName", "zhaohuihua"); // 用户名修改为指定值
+    ud.set("userName").to("zhaohuihua");
+    
+    // 会员积分增加100
     // SQL> SET MEMBER_SCORE = MEMBER_SCORE + :$1
-    ud.add("memberScore", +100); // 会员积分增加100
+    ud.set("memberScore").add(+100);
+    
+    // 会员积分减少100
     // SQL> SET MEMBER_SCORE = MEMBER_SCORE - :$1
-    ud.add("memberScore", -100); // 会员积分减少100
+    ud.set("memberScore").add(-100);
+    
+    // 用户状态修改为空
     // SQL> SET USER_STATE = NULL
-    ud.toNull("userState"); // 用户状态修改为空
+    ud.set("userState").toNull();
  * </pre>
  *
  * @author zhaohuihua
@@ -29,22 +36,41 @@ public class DbUpdate extends DbItems implements Copyable {
     /** SerialVersionUID **/
     private static final long serialVersionUID = 1L;
 
-    /** SET :fieldName = :fieldValue **/
-    public DbUpdate set(String fieldName, Object fieldValue) {
-        this.put(fieldName, fieldValue);
-        return this;
+    public DbUpdateForFieldCore<DbUpdate> set(String fieldName) {
+        DbUpdateForStartCore<DbUpdate> start = new DbUpdateForStartCore<>(this, this);
+        return new DbUpdateForFieldCore<>(start, fieldName);
     }
 
-    /** SET :fieldName = :fieldName + :fieldValue **/
-    public DbUpdate add(String fieldName, Object fieldValue) {
-        this.put("Add", fieldName, fieldValue);
-        return this;
+    /**
+     * 只有当判断条件为true时才添加查询条件
+     * 
+     * @param ifValue 判断条件
+     * @return 返回后续流式操作对象
+     */
+    public DbUpdateForStartBase<DbUpdate> ifTrue(boolean ifValue) {
+        DbUpdateForStartCore<DbUpdate> start = new DbUpdateForStartCore<>(this, this);
+        return new DbUpdateForStartBase<>(start, ifValue ? SkipType.NONE : SkipType.SKIP);
     }
 
-    /** SET :fieldName = NULL **/
-    public DbUpdate toNull(String fieldName) {
-        this.put("ToNull", fieldName, null);
-        return this;
+    /**
+     * 只有当目标值不为空时才添加查询条件
+     * 
+     * @param value 目标值
+     * @return 返回后续流式操作对象
+     */
+    public DbUpdateForStartBase<DbUpdate> ifHasValue(Object value) {
+        DbUpdateForStartCore<DbUpdate> start = new DbUpdateForStartCore<>(this, this);
+        return new DbUpdateForStartBase<>(start, InnerUtils.isBlank(value) ? SkipType.SKIP : SkipType.NONE);
+    }
+
+    /**
+     * 只有当字段值不为空时才添加查询条件
+     * 
+     * @return 返回后续流式操作对象
+     */
+    public DbUpdateForStartByField<DbUpdate> ifHasValue() {
+        DbUpdateForStartCore<DbUpdate> start = new DbUpdateForStartCore<>(this, this);
+        return new DbUpdateForStartByField<>(start, SkipType.BLANK_VALUE);
     }
 
     @Override
