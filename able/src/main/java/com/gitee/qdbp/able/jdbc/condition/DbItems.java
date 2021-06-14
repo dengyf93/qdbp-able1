@@ -18,17 +18,20 @@ abstract class DbItems implements DbConditions, Serializable {
     /** SerialVersionUID **/
     private static final long serialVersionUID = 1L;
 
-    private List<DbCondition> items = new ArrayList<>();
+    private List<DbCondition> items;
 
     /** 默认构造函数 **/
     protected DbItems() {
+        this.items = new ArrayList<>();
     }
 
     /** 带条件的构造函数 **/
-    protected <T extends DbCondition> DbItems(List<T> conditions) {
-        VerifyTools.requireNonNull(conditions, "conditions");
-        this.items.clear();
-        this.items.addAll(conditions);
+    protected DbItems(List<DbCondition> conditions) {
+        this.items = conditions;
+    }
+
+    protected List<DbCondition> items() {
+        return this.items;
     }
 
     /**
@@ -175,7 +178,7 @@ abstract class DbItems implements DbConditions, Serializable {
      * 根据字段名称替换条件
      * 
      * @param field 字段
-	 * @param int 被替换的次数
+     * @param int 被替换的次数
      */
     protected int replace(DbField field) {
         VerifyTools.requireNotBlank(field, "field");

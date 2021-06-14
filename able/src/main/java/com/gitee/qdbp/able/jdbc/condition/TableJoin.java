@@ -3,6 +3,7 @@ package com.gitee.qdbp.able.jdbc.condition;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import com.gitee.qdbp.able.enums.LogicType;
 import com.gitee.qdbp.tools.utils.NamingTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -24,13 +25,14 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * <pre>
     List&lt;String&gt; userCodes = Arrays.asList("evan", "kelly", "coral");
     // @formatter:off
-    TableJoin tables = new TableJoin(SysUser.class, "u", "user")
+    TableJoin tables = new TableJoin(SysUser.class, "u").saveTo("user")
         .innerJoin(SysUserRole.class, "ur")
-        .on("u.id", "=", "ur.userId")
-        .and("ur.dataState", "=", 1)
-        .innerJoin(SysRole.class, "r", "role")
-        .on("ur.roleId", "=", "r.id")
-        .and("r.dataState", "=", 1)
+            .on("u.id").equals("ur.userId")
+            .and("ur.dataState").equals(1)
+            .end()
+        .innerJoin(SysRole.class, "r").saveTo("role")
+            .on("ur.roleId").equals("r.id")
+            .and("r.dataState").equals(1)
         .end();
     // @formatter:on
     // UserRole = { SysUser user; SysRole role; }
@@ -88,19 +90,18 @@ public class TableJoin implements Serializable {
     }
 
     /**
-     * 构造函数
+     * 设置数据保存字段名
      * 
-     * @param tableType 主表类型
-     * @param tableAlias 主表别名
-     * @param resultField 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中
+     * @param resultField 数据保存至结果类的哪个字段(子对象), "this"表示结果字段放在主对象中
+     * @return 返回当前对象
      */
-    public TableJoin(Class<?> tableType, String tableAlias, String resultField) {
-        this.major = new TableItem(tableType, tableAlias, resultField);
-        this.joins = new ArrayList<>();
+    public TableJoin saveTo(String resultField) {
+        this.major.resultField = resultField;
+        return this;
     }
 
     /**
-     * 增加 inner join 表连接, 仅用于表关联, 不取返回结果(如果需要返回结果请添加resultField字段)
+     * 增加 inner join 表连接
      * 
      * @param tableType 表类型
      * @param tableAlias 表别名
@@ -143,61 +144,13 @@ public class TableJoin implements Serializable {
         return joinStart(tableType, tableAlias, JoinType.FullJoin);
     }
 
-    /**
-     * 增加 inner join 表连接
-     * 
-     * @param tableType 表类型
-     * @param tableAlias 表别名
-     * @param resultField 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中
-     * @return JoinStart 用于添加on条件
-     */
-    public JoinStart innerJoin(Class<?> tableType, String tableAlias, String resultField) {
-        return joinStart(tableType, tableAlias, resultField, JoinType.InnerJoin);
-    }
-
-    /**
-     * 增加 left join 表连接
-     * 
-     * @param tableType 表类型
-     * @param tableAlias 表别名
-     * @param resultField 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中
-     * @return JoinStart 用于添加on条件
-     */
-    public JoinStart leftJoin(Class<?> tableType, String tableAlias, String resultField) {
-        return joinStart(tableType, tableAlias, resultField, JoinType.LeftJoin);
-    }
-
-    /**
-     * 增加 right join 表连接
-     * 
-     * @param tableType 表类型
-     * @param tableAlias 表别名
-     * @param resultField 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中
-     * @return JoinStart 用于添加on条件
-     */
-    public JoinStart rightJoin(Class<?> tableType, String tableAlias, String resultField) {
-        return joinStart(tableType, tableAlias, resultField, JoinType.RightJoin);
-    }
-
-    /**
-     * 增加 full join 表连接
-     * 
-     * @param tableType 表类型
-     * @param tableAlias 表别名
-     * @param resultField 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中
-     * @return JoinStart 用于添加on条件
-     */
-    public JoinStart fullJoin(Class<?> tableType, String tableAlias, String resultField) {
-        return joinStart(tableType, tableAlias, resultField, JoinType.FullJoin);
-    }
-
     /** 主表 **/
     public TableItem getMajor() {
         return major;
     }
 
     /** 主表 **/
-    public void setMajor(TableItem major) {
+    protected void setMajor(TableItem major) {
         this.major = major;
     }
 
@@ -207,7 +160,7 @@ public class TableJoin implements Serializable {
     }
 
     /** 关联表 **/
-    public void setJoins(List<JoinItem> joins) {
+    protected void setJoins(List<JoinItem> joins) {
         this.joins = joins;
     }
 
@@ -259,7 +212,7 @@ public class TableJoin implements Serializable {
         }
 
         /** 表类型 **/
-        public void setTableType(Class<?> tableType) {
+        protected void setTableType(Class<?> tableType) {
             this.tableType = tableType;
         }
 
@@ -269,7 +222,7 @@ public class TableJoin implements Serializable {
         }
 
         /** 别名 **/
-        public void setTableAlias(String tableAlias) {
+        protected void setTableAlias(String tableAlias) {
             this.tabletableAlias = tableAlias;
         }
 
@@ -279,10 +232,9 @@ public class TableJoin implements Serializable {
         }
 
         /** 数据保存至结果类的哪个字段(子对象), this表示结果字段放在主对象中 **/
-        public void setResultField(String resultField) {
+        protected void setResultField(String resultField) {
             this.resultField = resultField;
         }
-
     }
 
     public static class JoinItem extends TableItem {
@@ -306,6 +258,16 @@ public class TableJoin implements Serializable {
             this.joinType = joinType;
             this.where = where;
         }
+        /**
+         * 设置数据保存字段名
+         * 
+         * @param resultField 数据保存至结果类的哪个字段(子对象), "this"表示结果字段放在主对象中
+         * @return 返回当前对象
+         */
+        public JoinItem saveTo(String resultField) {
+            this.setResultField(resultField);
+            return this;
+        }
 
         /** 连接类型 **/
         public JoinType getJoinType() {
@@ -313,7 +275,7 @@ public class TableJoin implements Serializable {
         }
 
         /** 连接类型 **/
-        public void setJoinType(JoinType type) {
+        protected void setJoinType(JoinType type) {
             this.joinType = type;
         }
 
@@ -323,7 +285,7 @@ public class TableJoin implements Serializable {
         }
 
         /** 连接条件 **/
-        public void setWhere(DbWhere where) {
+        protected void setWhere(DbWhere where) {
             this.where = where;
         }
 
@@ -339,10 +301,29 @@ public class TableJoin implements Serializable {
             this.join = join;
         }
 
+        /**
+         * 设置数据保存字段名
+         * 
+         * @param resultField 数据保存至结果类的哪个字段(子对象), "this"表示结果字段放在主对象中
+         * @return 返回当前对象
+         */
+        public JoinStart saveTo(String resultField) {
+            this.join.current.setResultField(resultField);
+            return this;
+        }
+
         /** 增加连接条件 **/
-        public JoinOn on(String fieldName, String operate, Object... fieldValues) {
-            this.join.current.where.on(fieldName, operate, fieldValues);
-            return new JoinOn(join);
+        public DbWhereForFieldCore<JoinOn> on(String fieldName) {
+            JoinOn next = new JoinOn(join);
+            DbWhereForStartCore<JoinOn> start = new DbWhereForStartCore<>(next, this.join.current.where);
+            return new DbWhereForFieldCore<>(start, SkipType.NONE, LogicType.AND, fieldName);
+        }
+
+        /** 增加连接条件 **/
+        public DbWhereForOnFieldless<JoinOn> on() {
+            JoinOn next = new JoinOn(join);
+            DbWhereForStartCore<JoinOn> start = new DbWhereForStartCore<>(next, this.join.current.where);
+            return new DbWhereForOnFieldless<>(start, SkipType.NONE);
         }
 
         public TableJoin end() {
@@ -362,12 +343,6 @@ public class TableJoin implements Serializable {
 
         public TableJoin end() {
             return this.join;
-        }
-
-        /** 增加连接条件 **/
-        public JoinOn and(String fieldName, String operate, Object... fieldValues) {
-            this.join.current.where.on(fieldName, operate, fieldValues);
-            return this;
         }
 
         /** 增加InnerJoin表连接 **/
@@ -390,25 +365,6 @@ public class TableJoin implements Serializable {
             return this.join.joinStart(tableType, tableAlias, JoinType.FullJoin);
         }
 
-        /** 增加InnerJoin表连接 **/
-        public JoinStart innerJoin(Class<?> tableType, String tableAlias, String resultField) {
-            return this.join.joinStart(tableType, tableAlias, resultField, JoinType.InnerJoin);
-        }
-
-        /** 增加LeftJoin表连接 **/
-        public JoinStart leftJoin(Class<?> tableType, String tableAlias, String resultField) {
-            return this.join.joinStart(tableType, tableAlias, resultField, JoinType.LeftJoin);
-        }
-
-        /** 增加RightJoin表连接 **/
-        public JoinStart rightJoin(Class<?> tableType, String tableAlias, String resultField) {
-            return this.join.joinStart(tableType, tableAlias, resultField, JoinType.RightJoin);
-        }
-
-        /** 增加FullJoin表连接 **/
-        public JoinStart fullJoin(Class<?> tableType, String tableAlias, String resultField) {
-            return this.join.joinStart(tableType, tableAlias, resultField, JoinType.FullJoin);
-        }
     }
 
     public static String buildCacheKey(TableJoin tables, boolean simpleName) {
