@@ -209,4 +209,22 @@ public class StringAccessTest {
         }
         Assert.assertEquals(uiterms, null, source);
     }
+
+    @Test
+    public void testReadUniterms15() {
+        StringAccess sa = new StringAccess("ABCDEFG");
+        Assert.assertEquals(sa.readChars(2), "AB");
+        Assert.assertEquals(sa.readChars(3), "CDE");
+        Assert.assertEquals(sa.readChars(2), "FG");
+        Assert.assertEquals(sa.readChars(3), "");
+    }
+
+    @Test
+    public void testReadUniterms16() {
+        StringAccess sa = new StringAccess("ABCDEFG");
+        Assert.assertEquals(sa.readChars(2), "AB");
+        Assert.assertEquals(sa.readChars(3), "CDE");
+        Assert.assertEquals(sa.readChars(3), "FG");
+        Assert.assertEquals(sa.readChars(3), "");
+    }
 }

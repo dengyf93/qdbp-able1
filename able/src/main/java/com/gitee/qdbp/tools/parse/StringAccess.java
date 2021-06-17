@@ -124,11 +124,22 @@ public class StringAccess {
     }
 
     public StringAccess skipChars(int size) {
-        if (index < length) {
-            index += size;
-        }
+        this.index = Math.min(index + size, length);
         this.lastReadSuccess = true;
         return this;
+    }
+
+    public String readChars(int size) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return "";
+        } else {
+            int endIndex = Math.min(index + size, length);
+            String substring = string.substring(index, endIndex);
+            this.index = endIndex;
+            this.lastReadSuccess = true;
+            return substring;
+        }
     }
 
     /** 跳过空白字符 (空格/TAB/换行) **/
@@ -139,6 +150,20 @@ public class StringAccess {
     /** 跳过空格和TAB字符 **/
     public StringAccess skipSpaceChars() {
         return this.doSkipWhitespace(false);
+    }
+
+    /** 读取空白字符 (空格/TAB/换行) **/
+    public String readWhitespace() {
+        int originalIndex = this.index;
+        this.doSkipWhitespace(true);
+        return string.substring(originalIndex, index);
+    }
+
+    /** 读取空格和TAB字符 **/
+    public String readSpaceChars() {
+        int originalIndex = this.index;
+        this.doSkipWhitespace(false);
+        return string.substring(originalIndex, index);
     }
 
     protected StringAccess doSkipWhitespace(boolean multiline) {
@@ -243,18 +268,25 @@ public class StringAccess {
 
     /** 从当前位置读取到最后 (如果当前位置已在最后将返回null) **/
     public String readToEnd() {
-        return doReadToEnd(this.index);
+        String substring = doPeekToEnd(this.index);
+        this.index = this.length;
+        return substring;
     }
 
-    /** 从指定位置读取到最后 (如果指定位置已在最后将返回null) **/
-    public String readToEnd(int index) {
+    /** 查看从当前位置到最后的字符串 (如果当前位置已在最后将返回null) **/
+    public String peekToEnd() {
+        return doPeekToEnd(this.index);
+    }
+
+    /** 查看从指定位置到最后的字符串 (如果指定位置已在最后将返回null) **/
+    public String peekToEnd(int index) {
         if (index < 0 || index > length) {
             throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
         }
-        return doReadToEnd(index);
+        return doPeekToEnd(index);
     }
 
-    private String doReadToEnd(int index) {
+    private String doPeekToEnd(int index) {
         if (index >= length) {
             this.lastReadSuccess = true;
             return null;
@@ -265,13 +297,13 @@ public class StringAccess {
     }
 
     /**
-     * 从指定位置读取到当前位置
+     * 查看从指定位置到当前位置的字符串
      * 
      * @param startIndex 开始位置
      * @return 子字符串
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
      */
-    public String readFrom(int startIndex) {
+    public String peekFrom(int startIndex) {
         if (startIndex < 0 || startIndex > index) {
             throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + index + ")");
         }
@@ -280,14 +312,14 @@ public class StringAccess {
     }
 
     /**
-     * 读取子字符串
+     * 查看子字符串
      * 
      * @param startIndex 开始位置
      * @param endIndex 结束位置
      * @return 子字符串
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
      */
-    public String readSubstring(int startIndex, int endIndex) {
+    public String peekSubstring(int startIndex, int endIndex) {
         if (startIndex < 0 || startIndex > length) {
             throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + length + ")");
         }
