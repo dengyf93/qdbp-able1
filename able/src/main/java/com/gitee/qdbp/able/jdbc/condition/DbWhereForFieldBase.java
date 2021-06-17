@@ -19,12 +19,24 @@ public class DbWhereForFieldBase<T> extends DbWhereBase<T> {
     private LogicType logicType;
     private String fieldName;
 
-    protected DbWhereForFieldBase(DbWhereForStartCore<T> start, SkipType skipType, LogicType logicType, String fieldName) {
+    protected DbWhereForFieldBase(DbWhereForStartCore<T> start, SkipType skipType, LogicType logicType,
+            String fieldName) {
         super(start.root, start.items);
         this.start = start;
         this.skipType = skipType;
         this.logicType = logicType;
         this.fieldName = fieldName;
+    }
+
+    /**
+     * 自定义条件
+     * 
+     * @param operate 操作符
+     * @param fieldValue 字段值
+     * @return 返回后续流式操作对象
+     */
+    public DbWhereForStartCore<T> when(String operate, Object... fieldValues) {
+        return this.on(operate, fieldValues);
     }
 
     /**
