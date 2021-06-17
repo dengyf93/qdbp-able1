@@ -15,4 +15,9 @@ public interface Debugger {
      * @param args 占位符参数
      */
     void debug(String message, Object... args);
+
+    public static interface Aware {
+
+        void setDebugger(Debugger debugger);
+    }
 }
