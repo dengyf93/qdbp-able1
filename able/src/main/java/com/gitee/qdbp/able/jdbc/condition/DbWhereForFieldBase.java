@@ -32,7 +32,7 @@ public class DbWhereForFieldBase<T> extends DbWhereBase<T> {
      * 自定义条件
      * 
      * @param operate 操作符
-     * @param fieldValue 字段值
+     * @param fieldValues 字段值
      * @return 返回后续流式操作对象
      */
     public DbWhereForStartCore<T> when(String operate, Object... fieldValues) {
