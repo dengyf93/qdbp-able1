@@ -211,20 +211,26 @@ public class StringAccessTest {
     }
 
     @Test
-    public void testReadUniterms15() {
+    public void testReadChars15() {
         StringAccess sa = new StringAccess("ABCDEFG");
         Assert.assertEquals(sa.readChars(2), "AB");
         Assert.assertEquals(sa.readChars(3), "CDE");
         Assert.assertEquals(sa.readChars(2), "FG");
-        Assert.assertEquals(sa.readChars(3), "");
+        Assert.assertEquals(sa.readChars(3), null);
     }
 
     @Test
-    public void testReadUniterms16() {
-        StringAccess sa = new StringAccess("ABCDEFG");
-        Assert.assertEquals(sa.readChars(2), "AB");
-        Assert.assertEquals(sa.readChars(3), "CDE");
-        Assert.assertEquals(sa.readChars(3), "FG");
-        Assert.assertEquals(sa.readChars(3), "");
+    public void testReadChars16() {
+        StringAccess sa = new StringAccess("ABCABCDEFG");
+        Assert.assertEquals(sa.readChars('A', 'B', 'C'), "ABCABC");
+        Assert.assertEquals(sa.readChars('A', 'B', 'C'), null);
     }
+
+    @Test
+    public void testReadInBracket() {
+        StringAccess sa = new StringAccess("calculate(1/(a+b))");
+        Assert.assertEquals(sa.readWord(), "calculate");
+        Assert.assertEquals(sa.readInBracket('(', ')'), "1/(a+b)");
+    }
+    
 }

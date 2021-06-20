@@ -8,8 +8,6 @@ package com.gitee.qdbp.able.jdbc.condition;
  */
 public class DbWhereForStartCore<T> extends DbWhereForStartAbstract<T> {
 
-    protected T root;
-
     public DbWhereForStartCore(T root, DbItems items) {
         super(root, items, SkipType.NONE);
     }

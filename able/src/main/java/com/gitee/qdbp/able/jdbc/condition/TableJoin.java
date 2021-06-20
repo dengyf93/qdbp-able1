@@ -39,7 +39,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
     // 这里不关注SysUserRole
     // 因此innerJoin(SysUserRole.class, "ur")未指定第3个参数resultField
     // 不会出现在SELECT后面的字段列表中, 也就不会保存查询结果
-    JoinQueryer&lt;UserRole&gt; query = qdbcBoot.buildJoinQuery(tables, UserRole.class);
+    JoinQueryer&lt;UserRole&gt; query = qdbcBoot.joinQueryer(tables, UserRole.class);
     DbWhere where = new DbWhere();
     where.on("u.userCode", "in", userCodes);
     PageList&lt;UserRole&gt; userRoles = query.list(where, OrderPaging.NONE);
@@ -59,7 +59,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
     // @formatter:on
     DbWhere where = new DbWhere();
     where.on("u.userId", "=", userId);
-    JoinQueryer&lt;SysRole&gt; query = qdbcBoot.buildJoinQuery(tables, SysRole.class);
+    JoinQueryer&lt;SysRole&gt; query = qdbcBoot.joinQueryer(tables, SysRole.class);
     PageList&lt;SysRole&gt; roles = query.list(where, OrderPaging.NONE);
     log.debug("RolesQueryByUser: {}", JsonTools.toLogString(roles));
  * </pre>
@@ -399,17 +399,17 @@ public class TableJoin implements Serializable {
         return buildCacheKey(this, true);
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1) {
         return new TableJoin(clazz1, alias1);
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2) {
         return new TableJoin(clazz1, alias1).innerJoin(clazz2, alias2).end();
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -418,7 +418,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -428,7 +428,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -439,7 +439,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.buildSqlBuilder(tables), 不能用于qdbcBoot.buildJoinQuery(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5, Class<?> clazz6,
             String alias6) {

@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 字符串访问工具类
+ * 字符串访问工具类<br>
+ * 总规则: <br>
+ * -- peekXxx不会移动index; readXxx会移动index<br>
+ * -- 如果已到最后, 将设置lastReadSuccess=true并返回null<br>
  *
  * @author zhaohuihua
  * @version 20210430
@@ -35,7 +38,7 @@ public class StringAccess {
      * @param string 源字符串
      * @param index 开始位置
      * @param multiline 是否支持多行模式: false=最多读取至行尾; true=最多读取至文本结束<br>
-     *            如 (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
+     *            如 读取括号中的内容, (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
      */
     public StringAccess(String string, int index, boolean multiline) {
         this.string = string;
@@ -129,16 +132,75 @@ public class StringAccess {
         return this;
     }
 
+    /**
+     * 读取几个字符<br>
+     * 如果不够读取的数量, 将设置lastReadSuccess=false并返回null
+     * 
+     * @param size 期望读取的数量
+     * @return 字符串
+     */
     public String readChars(int size) {
         if (index >= length) {
             this.lastReadSuccess = true;
-            return "";
+            return null;
+        } else if (index + size > length) {
+            this.lastReadSuccess = false;
+            return null;
         } else {
-            int endIndex = Math.min(index + size, length);
+            int endIndex = index + size;
             String substring = string.substring(index, endIndex);
             this.index = endIndex;
             this.lastReadSuccess = true;
             return substring;
+        }
+    }
+
+    /**
+     * 查看几个字符<br>
+     * 如果不够查看的数量, 将返回null
+     * 
+     * @param size 期望查看的数量
+     * @return 字符串
+     */
+    public String peekChars(int size) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        } else if (index + size > length) {
+            this.lastReadSuccess = false;
+            return null;
+        } else {
+            int endIndex = index + size;
+            this.lastReadSuccess = true;
+            return string.substring(index, endIndex);
+        }
+    }
+
+    /**
+     * 读取连续的指定字符<br>
+     * 如果一个字符都没有读取到, 将设置lastReadSuccess=false并返回null
+     * 
+     * @param chars 指定字符
+     * @return 字符串
+     */
+    public String readChars(char... chars) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        int originalIndex = this.index;
+        for (; index < length; index++) {
+            char c = string.charAt(index);
+            if (!isInChars(c, chars)) {
+                break;
+            }
+        }
+        if (this.index == originalIndex) {
+            this.lastReadSuccess = false;
+            return null;
+        } else {
+            this.lastReadSuccess = true;
+            return string.substring(originalIndex, index);
         }
     }
 
@@ -154,16 +216,26 @@ public class StringAccess {
 
     /** 读取空白字符 (空格/TAB/换行) **/
     public String readWhitespace() {
-        int originalIndex = this.index;
-        this.doSkipWhitespace(true);
-        return string.substring(originalIndex, index);
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        } else {
+            int originalIndex = this.index;
+            this.doSkipWhitespace(true);
+            return string.substring(originalIndex, index);
+        }
     }
 
     /** 读取空格和TAB字符 **/
     public String readSpaceChars() {
-        int originalIndex = this.index;
-        this.doSkipWhitespace(false);
-        return string.substring(originalIndex, index);
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        } else {
+            int originalIndex = this.index;
+            this.doSkipWhitespace(false);
+            return string.substring(originalIndex, index);
+        }
     }
 
     protected StringAccess doSkipWhitespace(boolean multiline) {
@@ -266,6 +338,134 @@ public class StringAccess {
         return originIndex == index ? null : string.substring(originIndex, index);
     }
 
+    /**
+     * 从当前位置开始读取, 直到遇到指定字符<br>
+     * 返回字符串不会包含指定字符<br>
+     * 如果到最后也没遇到指定字符, 将还原位置/设置lastReadSuccess=false/返回null<br>
+     * 
+     * @param chars 指定字符
+     * @return 子字符串
+     */
+    public String readUntil(char... chars) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        int newIndex = index;
+        boolean found = false;
+        while (newIndex < length) {
+            char c = string.charAt(newIndex);
+            if (isInChars(c, chars)) {
+                found = true;
+                break;
+            } else if (!multiline && (c == '\r' || c == '\n')) {
+                found = false;
+                break; // 单行模式下遇到换行符, 也是结束
+            } else {
+                newIndex++;
+                continue;
+            }
+        }
+        if (!found) {
+            this.lastReadSuccess = false;
+            return null;
+        } else {
+            this.lastReadSuccess = true;
+            String result = string.substring(index, newIndex);
+            this.index = newIndex;
+            return result;
+        }
+    }
+
+    /**
+     * 从当前位置开始读取, 直到遇到指定字符串<br>
+     * 返回字符串不会包含指定字符串<br>
+     * 如果到最后也没遇到指定字符串, 将还原位置/设置lastReadSuccess=false/返回null<br>
+     * 
+     * @param strings 指定字符串
+     * @return 子字符串
+     */
+    public String readUntil(String... strings) {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        int newIndex = index;
+        boolean found = false;
+        while (newIndex < length) {
+            if (isStartsWith(string, index, strings)) {
+                found = true;
+                break;
+            }
+            char c = string.charAt(newIndex);
+            if (!multiline && (c == '\r' || c == '\n')) {
+                found = false;
+                break; // 单行模式下遇到换行符, 也是结束
+            } else {
+                newIndex++;
+                continue;
+            }
+        }
+        if (!found) {
+            this.lastReadSuccess = false;
+            return null;
+        } else {
+            this.lastReadSuccess = true;
+            String result = string.substring(index, newIndex);
+            this.index = newIndex;
+            return result;
+        }
+    }
+
+    /**
+     * 从当前位置开始读取, 直到行尾<br>
+     * 返回字符串不会包含指定字符<br>
+     * 如果到最后也没遇到换行符, 将读取到最后<br>
+     * 
+     * @return 子字符串
+     */
+    public String readToLineEnd() {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        String line = this.readUntil('\n');
+        if (line != null) {
+            return line;
+        } else {
+            return this.readToEnd();
+        }
+    }
+
+    private static boolean isInChars(char c, char... chars) {
+        for (int i = 0; i < chars.length; i++) {
+            if (c == chars[i]) {
+                return true;
+            }
+        }
+        if (c == '\r') {
+            // 如果是\r, 只要chars中包含\n也返回true
+            for (int i = 0; i < chars.length; i++) {
+                if (c == '\n') {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    private static boolean isStartsWith(String string, int index, String... prefixes) {
+        for (String prefix : prefixes) {
+            if (index + prefix.length() > string.length()) {
+                continue;
+            }
+            if (string.substring(index, index + prefix.length()).equals(prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 从当前位置读取到最后 (如果当前位置已在最后将返回null) **/
     public String readToEnd() {
         String substring = doPeekToEnd(this.index);
@@ -334,6 +534,16 @@ public class StringAccess {
         }
     }
 
+    /**
+     * 读取括号中的内容<br>
+     * 返回内容不会包含外层括号<br>
+     * 如果没有找到匹配的括号, 将还原位置/设置lastReadSuccess=false/返回null<br>
+     * 支持括号嵌套, 如 new StringAccess("(1/(a+b))").readInBracket('(', ')')将返回1/(a+b)
+     * 
+     * @param leftBracket 左括号
+     * @param rightBracket 右括号
+     * @return 括号中的内容
+     */
     public String readInBracket(char leftBracket, char rightBracket) {
         if (index >= length) {
             this.lastReadSuccess = true;
@@ -359,27 +569,6 @@ public class StringAccess {
             return null;
         }
         return result.substring(1, result.length() - 1).trim(); // pinyin
-    }
-
-    /**
-     * 读取一个单项内容
-     * 
-     * @param stopChar 停止符
-     * @param multiline 是否支持多行
-     * @return 单项内容
-     * @deprecated 改为{@link #readUniterm(char...)}
-     */
-    @Deprecated
-    public String readUniterm(char stopChar, boolean multiline) {
-        if (this.multiline == multiline) {
-            return readUniterm(stopChar);
-        } else {
-            boolean originalMultiline = this.multiline;
-            this.multiline = multiline;
-            String result = readUniterm(stopChar);
-            this.multiline = originalMultiline;
-            return result;
-        }
     }
 
     /**
@@ -420,27 +609,6 @@ public class StringAccess {
             this.index = originIndex;
             this.lastReadSuccess = false;
             return null;
-        }
-    }
-
-    /**
-     * 读取后续所有的单项内容
-     * 
-     * @param separator 分隔符
-     * @param multiline 是否支持多行
-     * @return 多个单项内容列表
-     * @deprecated 改为{@link #readUniterms(boolean, char...)}
-     */
-    @Deprecated
-    public List<String> readUniterms(char separator, boolean multiline) {
-        if (this.multiline == multiline) {
-            return readUniterms(separator);
-        } else {
-            boolean originalMultiline = this.multiline;
-            this.multiline = multiline;
-            List<String> result = readUniterms(separator);
-            this.multiline = originalMultiline;
-            return result;
         }
     }
 
