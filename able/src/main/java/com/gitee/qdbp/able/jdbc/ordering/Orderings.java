@@ -82,20 +82,20 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
             container.add(ordering);
             String word = sa.readWord();
             if (!sa.isLastReadSuccess()) {
-                throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                throw new IllegalArgumentException("OrderBy format error: " + sa.peekToEnd(index));
             }
             sa.skipWhitespace();
             char nextChar = sa.peekChar();
             if (nextChar == '.') { // t.userName
                 String temp = sa.skipChar().readWord();
                 if (!sa.isLastReadSuccess()) {
-                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.peekToEnd(index));
                 }
                 ordering.setOrderBy(word + '.' + temp);
             } else if (nextChar == '(') { // pinyin(userName)
                 List<String> params = sa.readMethodParams();
                 if (!sa.isLastReadSuccess()) {
-                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.peekToEnd(index));
                 }
                 ordering.setFunctionName(word);
                 // 查找第1个没有单引号包围且不是数字/Boolean/null的字段
@@ -119,34 +119,34 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
             }
             sa.skipWhitespace();
             if (!sa.isReadable()) {
-                ordering.setOriginal(sa.readFrom(index).trim());
+                ordering.setOriginal(sa.peekFrom(index).trim());
             } else {
                 if (sa.peekChar() == ',') {
-                    ordering.setOriginal(sa.readFrom(index).trim());
+                    ordering.setOriginal(sa.peekFrom(index).trim());
                     sa.skipChar();
                     continue;
                 }
                 String orderType = sa.readWord();
                 if (!sa.isLastReadSuccess()) {
                     // 既不是逗号也不是单词
-                    throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.peekToEnd(index));
                 }
                 if ("ASC".equalsIgnoreCase(orderType)) {
                     ordering.setOrderType(OrderType.ASC);
                 } else if ("DESC".equalsIgnoreCase(orderType)) {
                     ordering.setOrderType(OrderType.DESC);
                 } else { // 既不是ASC也不是DESC
-                    throw new IllegalArgumentException("OrderBy format error: " + sa.readFrom(index));
+                    throw new IllegalArgumentException("OrderBy format error: " + sa.peekFrom(index));
                 }
                 sa.skipWhitespace();
                 if (!sa.isReadable()) {
-                    ordering.setOriginal(sa.readFrom(index).trim());
+                    ordering.setOriginal(sa.peekFrom(index).trim());
                 } else {
                     if (sa.peekChar() == ',') {
-                        ordering.setOriginal(sa.readFrom(index).trim());
+                        ordering.setOriginal(sa.peekFrom(index).trim());
                         sa.skipChar();
                     } else {
-                        throw new IllegalArgumentException("OrderBy format error: " + sa.readToEnd(index));
+                        throw new IllegalArgumentException("OrderBy format error: " + sa.peekToEnd(index));
                     }
                 }
             }
