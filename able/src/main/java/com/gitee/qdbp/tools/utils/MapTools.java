@@ -56,7 +56,7 @@ public class MapTools {
     }
 
     /**
-     * 解析请求参数
+     * 解析请求参数: name=zhh&phone=139xxxx8888
      * 
      * @param params 请求参数
      * @return Map
