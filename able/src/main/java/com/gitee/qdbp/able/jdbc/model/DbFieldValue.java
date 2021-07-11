@@ -18,6 +18,7 @@ public class DbFieldValue implements Serializable {
     private Object fieldValue;
 
     public DbFieldValue() {
+        this.fieldValue = null;
     }
 
     public DbFieldValue(Object fieldValue) {
