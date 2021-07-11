@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.io.Serializable;
 import java.net.URL;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.tools.property.PropertyContainer;
@@ -41,6 +42,29 @@ public class Config implements PropertyContainer, Serializable {
             this.properties = new Properties();
         } else {
             this.properties = properties;
+        }
+    }
+
+    public Config(Properties properties, String filters) {
+        if (properties == null) {
+            this.properties = new Properties();
+        } else {
+            this.properties = PropertyTools.filter(properties, filters);
+        }
+    }
+
+    public Config(Properties properties, char cutMode, String filters) {
+        if (properties == null) {
+            this.properties = new Properties();
+        } else {
+            this.properties = PropertyTools.filter(properties, cutMode, filters);
+        }
+    }
+
+    public Config(Map<String, String> maps) {
+        this.properties = new Properties();
+        for (Map.Entry<String, String> entry : maps.entrySet()) {
+            properties.put(entry.getKey(), entry.getValue());
         }
     }
 
