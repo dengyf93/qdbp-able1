@@ -36,7 +36,7 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression) throws FormatException {
-        return evaluate(expression, false, null);
+        return evaluate(expression, RESULT_SCALE, CALC_SCALE, null);
     }
 
     /**
@@ -48,7 +48,35 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression, Object root) throws FormatException {
-        return evaluate(expression, false, root);
+        return evaluate(expression, RESULT_SCALE, CALC_SCALE, root);
+    }
+
+    /**
+     * 计算Ognl表达式的值
+     * 
+     * @param expression 表达式
+     * @param scale 结果保留几位小数 (只在结果是数字时生效)
+     * @param root 变量根容器
+     * @return 计算结果
+     * @throws FormatException 表达式语法错误, 表达式取值错误
+     */
+    public static Object evaluate(String expression, int scale, Object root) throws FormatException {
+        return evaluate(expression, scale, CALC_SCALE, root);
+    }
+
+    /**
+     * 计算Ognl表达式的值
+     * 
+     * @param expression 表达式
+     * @param resultScale 结果保留几位小数 (只在结果是数字时生效)
+     * @param calcScale 计算过程中的数字保留几位小数
+     * @param root 变量根容器
+     * @return 计算结果
+     * @throws FormatException 表达式语法错误, 表达式取值错误
+     */
+    public static Object evaluate(String expression, int resultScale, int calcScale, Object root)
+            throws FormatException {
+        return evaluate(expression, resultScale, calcScale, root);
     }
 
     /**
@@ -61,18 +89,37 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression, boolean useBigDecimal, Object root) throws FormatException {
+        return evaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
+    }
+
+    private static final int RESULT_SCALE = 2;
+    private static final int CALC_SCALE = 18;
+
+    /**
+     * 计算Ognl表达式的值
+     * 
+     * @param expression 表达式
+     * @param resultScale 结果保留几位小数 (只在结果是数字时生效)
+     * @param calcScale 计算过程中的数字保留几位小数
+     * @param root 变量根容器
+     * @return 计算结果
+     * @throws FormatException 表达式语法错误, 表达式取值错误
+     */
+    private static Object evaluate(String expression, Integer resultScale, Integer calcScale, Object root)
+            throws FormatException {
         if (expression == null || expression.trim().length() == 0) {
             throw new FormatException("ExpressionCanNotBeEmpty");
         }
 
         Object vars = root;
-        if (useBigDecimal && root != null) {
-            vars = convertFieldToBigDecimal(root);
+        if (root != null && calcScale != null) {
+            vars = convertFieldToBigDecimal(root, calcScale);
         }
 
         OgnlContext context = new OgnlContext(null, null, OgnlMemberAccess.ALLOW_ALL_ACCESS);
         try {
-            return Ognl.getValue(expression, context, vars);
+            Object result = Ognl.getValue(expression, context, vars);
+            return resultScale == null ? result : setResultScale(result, resultScale);
         } catch (ExpressionSyntaxException e) {
             throw new FormatException("ExpressionSyntaxException: " + expression, e);
         } catch (MethodFailedException e) {
@@ -92,36 +139,63 @@ public class OgnlTools {
         }
     }
 
-    private static Object convertFieldToBigDecimal(Object object) {
+    private static Object setResultScale(Object result, int scale) {
+        if (result instanceof BigDecimal) {
+            BigDecimal number = (BigDecimal) result;
+            if (number.scale() > scale) {
+                return number.setScale(scale);
+            }
+        } else if (result instanceof Double) {
+            BigDecimal number = new BigDecimal(String.valueOf(result));
+            if (number.scale() > scale) {
+                return number.setScale(scale).doubleValue();
+            }
+        } else if (result instanceof Float) {
+            BigDecimal number = new BigDecimal(String.valueOf(result));
+            if (number.scale() > scale) {
+                return number.setScale(scale).floatValue();
+            }
+        }
+        return result;
+    }
+
+    private static Object convertFieldToBigDecimal(Object object, int scale) {
         if (object == null) {
             return null;
         }
-        if (object instanceof BigDecimal || object instanceof BigInteger) {
-            return object;
+        if (object instanceof BigDecimal) {
+            BigDecimal number = (BigDecimal) object;
+            if (number.scale() >= scale) {
+                return number;
+            } else {
+                return number.setScale(scale);
+            }
+        } else if (object instanceof BigInteger) {
+            return new BigDecimal(((BigInteger) object).toString()).setScale(scale);
         } else if (object instanceof Number) {
-            return new BigDecimal(String.valueOf(object));
+            return new BigDecimal(String.valueOf(object)).setScale(scale);
         } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
             return object;
         } else if (object instanceof Map) {
             Map<?, ?> map = (Map<?, ?>) object;
             Map<Object, Object> result = new HashMap<>();
             for (Map.Entry<?, ?> entry : map.entrySet()) {
-                result.put(entry.getKey(), convertFieldToBigDecimal(entry.getValue()));
+                result.put(entry.getKey(), convertFieldToBigDecimal(entry.getValue(), scale));
             }
             return result;
         } else if (object.getClass().isArray()) {
             List<Object> result = new ArrayList<>();
             int size = Array.getLength(object);
-            for (int i = 0; i < size; i ++) {
+            for (int i = 0; i < size; i++) {
                 Object item = Array.get(object, i);
-                result.add(convertFieldToBigDecimal(item));
+                result.add(convertFieldToBigDecimal(item, scale));
             }
             return result.toArray();
         } else if (object instanceof Iterable) {
             Iterable<?> iterable = (Iterable<?>) object;
             List<Object> result = new ArrayList<>();
             for (Object item : iterable) {
-                result.add(convertFieldToBigDecimal(item));
+                result.add(convertFieldToBigDecimal(item, scale));
             }
             return result;
         } else {

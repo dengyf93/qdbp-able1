@@ -808,10 +808,14 @@ public abstract class ReflectTools {
         VerifyTools.requireNotBlank(methodName, "methodName");
 
         StringBuilder buffer = new StringBuilder();
-        buffer.append(clazz.getSimpleName());
-        buffer.append(".");
-        buffer.append(methodName);
-        buffer.append("(");
+        String className = clazz.getSimpleName();
+        if (className.equals(methodName)) {
+            // 构造函数
+            buffer.append(className).append('.').append("<init>");
+        } else {
+            buffer.append(className).append('.').append(methodName);
+        }
+        buffer.append('(');
         int size = types == null ? 0 : types.length;
         for (int i = 0; i < size; i++) {
             if (i > 0) {
@@ -823,8 +827,31 @@ public abstract class ReflectTools {
                 buffer.append(types[i].getSimpleName());
             }
         }
-        buffer.append(")");
+        buffer.append(')');
         return buffer.toString();
+    }
+
+    /**
+     * 查找无参数的方法
+     * 
+     * @param clazz 类
+     * @param methodName 方法名
+     * @return 方法对象, 如果未找到则返回null
+     */
+    public static Method findMethod(Class<?> clazz, String methodName) {
+        return findMethod(clazz, methodName, false, new Class<?>[0]);
+    }
+
+    /**
+     * 查找无参数的方法
+     * 
+     * @param clazz 类
+     * @param methodName 方法名
+     * @param throwOnNotFound 如果方法不存在是否抛出异常
+     * @return 方法对象
+     */
+    public static Method findMethod(Class<?> clazz, String methodName, boolean throwOnNotFound) {
+        return findMethod(clazz, methodName, throwOnNotFound, new Class<?>[0]);
     }
 
     /**
@@ -867,7 +894,16 @@ public abstract class ReflectTools {
         try {
             return clazz.getMethod(methodName, types);
         } catch (NoSuchMethodException e) {
-            return eachFindMethod(clazz, methodName, throwOnNotFound, types);
+            if (types != null && types.length > 0) {
+                return eachFindMethod(clazz, methodName, throwOnNotFound, types);
+            } else {
+                if (throwOnNotFound) {
+                    String signature = getMethodLogSignature(clazz, methodName, types);
+                    throw new IllegalArgumentException(signature + " not found.");
+                } else {
+                    return null;
+                }
+            }
         }
     }
 

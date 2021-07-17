@@ -12,6 +12,10 @@ public class BufferedDebugger extends BaseDebugger {
 
     private StringBuffer buffer = new StringBuffer();
 
+    public BufferedDebugger() {
+        super();
+    }
+
     public BufferedDebugger(String timePattern) {
         super(timePattern);
     }

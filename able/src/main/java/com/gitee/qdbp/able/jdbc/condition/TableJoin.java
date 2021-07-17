@@ -258,6 +258,7 @@ public class TableJoin implements Serializable {
             this.joinType = joinType;
             this.where = where;
         }
+
         /**
          * 设置数据保存字段名
          * 
@@ -367,22 +368,28 @@ public class TableJoin implements Serializable {
 
     }
 
-    public static String buildCacheKey(TableJoin tables, boolean simpleName) {
+    /**
+     * 获取表关联特征字符串
+     * 
+     * @param useClassFullName 是否使用类名全称
+     * @return 表关联特征字符串
+     */
+    public String getTableFeatures(boolean useClassFullName) {
         StringBuilder buffer = new StringBuilder();
-        TableItem major = tables.getMajor();
+        TableItem major = this.getMajor();
         Class<?> majorType = major.getTableType();
-        buffer.append(simpleName ? majorType.getSimpleName() : majorType.getName());
+        buffer.append(useClassFullName ? majorType.getName() : majorType.getSimpleName());
         if (VerifyTools.isNotBlank(major.getTableAlias())) {
             buffer.append(':').append(major.getTableAlias());
         }
         if (VerifyTools.isNotBlank(major.getResultField())) {
             buffer.append(':').append(major.getResultField());
         }
-        List<JoinItem> joins = tables.getJoins();
+        List<JoinItem> joins = this.getJoins();
         if (VerifyTools.isNotBlank(joins)) {
             for (JoinItem item : joins) {
                 Class<?> itemType = item.getTableType();
-                buffer.append('+').append(simpleName ? itemType.getSimpleName() : itemType.getName());
+                buffer.append('+').append(useClassFullName ? itemType.getName() : itemType.getSimpleName());
                 if (VerifyTools.isNotBlank(item.getTableAlias())) {
                     buffer.append(':').append(item.getTableAlias());
                 }
@@ -396,20 +403,20 @@ public class TableJoin implements Serializable {
 
     @Override
     public String toString() {
-        return buildCacheKey(this, true);
+        return getTableFeatures(false);
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1) {
         return new TableJoin(clazz1, alias1);
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2) {
         return new TableJoin(clazz1, alias1).innerJoin(clazz2, alias2).end();
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -418,7 +425,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -428,7 +435,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5) {
         TableJoin tables = new TableJoin(clazz1, alias1);
@@ -439,7 +446,7 @@ public class TableJoin implements Serializable {
         return tables;
     }
 
-    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlBuilder(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
+    /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1, Class<?> clazz2, String alias2, Class<?> clazz3,
             String alias3, Class<?> clazz4, String alias4, Class<?> clazz5, String alias5, Class<?> clazz6,
             String alias6) {
