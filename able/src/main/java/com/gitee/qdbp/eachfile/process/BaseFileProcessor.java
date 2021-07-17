@@ -45,6 +45,14 @@ public abstract class BaseFileProcessor implements FileProcessor, Debugger.Aware
         this.skipFile = skipFile;
     }
 
+    @Override
+    public void init() {
+    }
+
+    @Override
+    public void destroy() {
+    }
+
     protected void setIncludeFolders(String... includeFolders) {
         this.includeFolders = toKeyMaps(includeFolders);
     }

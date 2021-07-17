@@ -10,6 +10,12 @@ import java.io.File;
  */
 public interface FileProcessor {
 
+    /** 初始化 **/
+    void init();
+
+    /** 销毁 **/
+    void destroy();
+
     /**
      * 处理文件
      * 

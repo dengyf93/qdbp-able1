@@ -51,7 +51,12 @@ public class FileEachRunner extends Thread {
             return;
         }
 
-        each(folder);
+        processor.init();
+        try {
+            each(folder);
+        } finally {
+            processor.destroy();
+        }
 
         if (lock != null) {
             lock.signal();
@@ -111,7 +116,6 @@ public class FileEachRunner extends Thread {
     public Debugger getDebugger() {
         return debugger;
     }
-
 
     /**
      * 获取指定类所在的classpath
