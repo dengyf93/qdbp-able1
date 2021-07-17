@@ -52,7 +52,7 @@ public class PropertyTools {
     private static final Pattern REFERENCED = Pattern.compile("\\{(?:property|config)\\:(.*?)\\}");
 
     /** 默认的文件编码格式 **/
-    public static String DEFAULT_CHARSET = "UTF-8";
+    public static final String DEFAULT_CHARSET = "UTF-8";
     /** XML文件扩展名 **/
     private static final String XML = ".xml";
     /** TXT文件扩展名 **/
@@ -614,11 +614,13 @@ public class PropertyTools {
      * 根据前缀查找, 得到一个子集
      * 
      * @param original 原集合
-     * @param prefixes 前缀, 如果不带分隔符, 会自动加上点(如prefix=prefix.)
+     * @param prefixes 前缀, 如 qdbc.recursive|qdbc.supports, 子集的key会去掉前缀<br>
+     *            可以使用冒号指定前缀截取模式, 0表示不截取, 1表示去掉第1段, 2表示去掉前2段, *表示去掉整个前缀<br>
+     *            如 qdbc.recursive:1|qdbc.supports:1, 子集的key分别以recursive和supports开头<br>
      * @return 子集
      */
     public static Properties filter(Properties original, String... prefixes) {
-        return filter(original, true, prefixes);
+        return filter(original, '*', prefixes);
     }
 
     /**
@@ -626,10 +628,26 @@ public class PropertyTools {
      * 
      * @param original 原集合
      * @param cutPrefix 是否截掉前缀
-     * @param prefixes 前缀, 带分隔符(如prefix.)
+     * @param prefixes 前缀, 如 qdbc.recursive|qdbc.supports, 子集的key会由cutPrefix决定是否去掉前缀<br>
+     *            可以使用冒号指定前缀截取模式, 0表示不截取, 1表示去掉第1段, 2表示去掉前2段, *表示去掉整个前缀<br>
+     *            如 qdbc.recursive:1|qdbc.supports:1, 子集的key分别以recursive和supports开头<br>
      * @return 子集
      */
     public static Properties filter(Properties original, boolean cutPrefix, String... prefixes) {
+        return filter(original, cutPrefix ? '*' : '0', prefixes);
+    }
+
+    /**
+     * 根据前缀查找, 得到一个子集
+     * 
+     * @param original 原集合
+     * @param defaultCutMode 默认前缀截取模式, 0表示不截取, 1表示去掉第1段, 2表示去掉前2段, *表示去掉整个前缀
+     * @param prefixes 前缀, 如 qdbc.recursive|qdbc.supports, 子集的key会由cutPrefix决定是否去掉前缀<br>
+     *            可以使用冒号指定前缀截取模式, 0表示不截取, 1表示去掉第1段, 2表示去掉前2段, *表示去掉整个前缀<br>
+     *            如 qdbc.recursive:1|qdbc.supports:1, 子集的key分别以recursive和supports开头<br>
+     * @return 子集
+     */
+    public static Properties filter(Properties original, char defaultCutMode, String... prefixes) {
         if (original == null) {
             return null;
         }
@@ -637,24 +655,94 @@ public class PropertyTools {
         if (original.isEmpty() || VerifyTools.isBlank(prefixes)) {
             return p;
         }
-        if (prefixes.length == 1) {
-            String prefix = prefixes[0].endsWith(".") ? prefixes[0] : prefixes[0] + '.';
+        List<PrefixMode> rules = parsePrefixMode(defaultCutMode, prefixes);
+        if (rules.size() == 1) {
+            PrefixMode rule = rules.get(0);
             for (String key : original.stringPropertyNames()) {
+                String prefix = rule.getPrefix();
                 if (key.startsWith(prefix)) {
-                    p.setProperty(cutPrefix ? key.substring(prefix.length()) : key, original.getProperty(key));
+                    String realKey = cutPrefix(key, prefix, rule.getCutMode());
+                    p.setProperty(realKey, original.getProperty(key));
                 }
             }
         } else {
-            for (String key : original.stringPropertyNames()) {
-                for (String item : prefixes) {
-                    String prefix = item.endsWith(".") ? item : item + '.';
+            for (PrefixMode rule : rules) {
+                for (String key : original.stringPropertyNames()) {
+                    String prefix = rule.getPrefix();
                     if (key.startsWith(prefix)) {
-                        p.setProperty(cutPrefix ? key.substring(prefix.length()) : key, original.getProperty(key));
+                        String realKey = cutPrefix(key, prefix, rule.getCutMode());
+                        p.setProperty(realKey, original.getProperty(key));
                     }
                 }
             }
         }
         return p;
+    }
+
+    private static String cutPrefix(String key, String prefix, int cutMode) {
+        if (cutMode == 0) {
+            return key;
+        } else if (cutMode < 0) {
+            return key.substring(prefix.length());
+        } else {
+            String[] array = StringTools.split(key, '.');
+            if (cutMode >= array.length - 1) {
+                // 至少保留最后一段
+                return array[array.length - 1];
+            } else {
+                List<String> keys = new ArrayList<>();
+                for (int i = cutMode; i < array.length; i++) {
+                    keys.add(array[i]);
+                }
+                return ConvertTools.joinToString(keys, '.');
+            }
+        }
+    }
+
+    private static List<PrefixMode> parsePrefixMode(char defaults, String... prefixes) {
+        List<PrefixMode> result = new ArrayList<>();
+        for (String temp : prefixes) {
+            String[] array = StringTools.split(temp, ',', '|', '\n');
+            for (String prefix : array) {
+                int colonIndex = prefix.lastIndexOf(':');
+                String realPrefix = prefix;
+                char cutMode = defaults;
+                if (colonIndex > 0) {
+                    realPrefix = prefix.substring(0, colonIndex).trim();
+                    cutMode = prefix.substring(colonIndex + 1).trim().charAt(0);
+                }
+                char lastChar = realPrefix.charAt(realPrefix.length() - 1);
+                if (lastChar != '.' && lastChar != '_') {
+                    realPrefix = realPrefix + '.';
+                }
+                int cutNumber = cutMode == '*' ? -1 : cutMode - '0';
+                result.add(new PrefixMode(realPrefix, cutNumber));
+            }
+        }
+        return result;
+    }
+
+    private static class PrefixMode {
+
+        private final String prefix;
+        private final int cutMode;
+
+        public PrefixMode(String prefix, int cutMode) {
+            this.prefix = prefix;
+            this.cutMode = cutMode;
+        }
+
+        public String getPrefix() {
+            return prefix;
+        }
+
+        public int getCutMode() {
+            return cutMode;
+        }
+        
+        public String toString() {
+            return prefix + ':' + cutMode;
+        }
     }
 
     /**
@@ -799,8 +887,8 @@ public class PropertyTools {
      */
     public static Properties loadByString(String text) {
         Properties properties = new Properties();
-        try (InputStream is = new ByteArrayInputStream(text.getBytes("UTF-8"));
-                InputStreamReader reader = new InputStreamReader(is, "UTF-8")) {
+        try (InputStream is = new ByteArrayInputStream(text.getBytes(DEFAULT_CHARSET));
+                InputStreamReader reader = new InputStreamReader(is, DEFAULT_CHARSET)) {
             properties.load(reader);
         } catch (IOException e) {
             throw new IllegalArgumentException("load properties error", e);
