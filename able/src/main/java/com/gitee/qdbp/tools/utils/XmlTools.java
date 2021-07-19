@@ -18,6 +18,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.i18n.LocaleTools;
 import com.gitee.qdbp.able.result.IResultMessage;
 
 /**
@@ -259,21 +260,9 @@ public class XmlTools {
     private enum XmlErrorCode implements IResultMessage {
 
         /** XML解析错误 **/
-        XML_PARSE_ERROR("XML解析错误"),
+        XML_PARSE_ERROR,
         /** 文件读取失败 **/
-        XML_READ_ERROR("XML读取失败");
-
-        /** 返回码描述 **/
-        private final String message;
-
-        /**
-         * 构造函数
-         *
-         * @param message 返回码描述
-         */
-        private XmlErrorCode(String message) {
-            this.message = message;
-        }
+        XML_READ_ERROR;
 
         /** {@inheritDoc} **/
         @Override
@@ -284,7 +273,7 @@ public class XmlTools {
         /** {@inheritDoc} **/
         @Override
         public String getMessage() {
-            return message;
+            return LocaleTools.getMessage(this);
         }
     }
 

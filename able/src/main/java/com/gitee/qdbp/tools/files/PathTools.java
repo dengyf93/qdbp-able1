@@ -201,7 +201,7 @@ public abstract class PathTools {
         }
     }
 
-    private static ClassLoader getDefaultClassLoader() {
+    public static ClassLoader getDefaultClassLoader() {
         ClassLoader cl = null;
         try {
             cl = Thread.currentThread().getContextClassLoader();
@@ -560,7 +560,7 @@ public abstract class PathTools {
      * 2. xxx.jar!/mmm/nnn.txt<br>
      * 3. yyy.jar!/mmm/nnn.txt<br>
      * <br>
-     * findResource("file:mmm/nnn.txt", com.xxx.XxxTest.class, com.yyy.YyyTest.class)<br>
+     * findResource("classpath:mmm/nnn.txt", com.xxx.XxxTest.class, com.yyy.YyyTest.class)<br>
      * 不管后面的classes参数, 只会查找{classpath}/mmm/nnn.txt<br>
      * 
      * @param resourceLocation 资源位置
@@ -1308,6 +1308,11 @@ public abstract class PathTools {
             return urlPath.substring(classesIndex + "/classes/".length());
         }
         return urlPath;
+    }
+
+    /** 资源排序: file协议大于jar协议, 相同类型的按更新时间降序 **/
+    public static void sortResources(List<URL> urls) {
+        Collections.sort(urls, RESOURCE_COMPARATOR);
     }
 
     protected static ResourceComparator RESOURCE_COMPARATOR = new ResourceComparator();
