@@ -1,13 +1,13 @@
 package com.gitee.qdbp.able.i18n;
 
-import java.net.URL;
-import java.util.List;
 import java.util.Locale;
-import com.gitee.qdbp.able.exception.ResourceNotFoundException;
-import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.Config;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
+/**
+ * 区域设置的线程池
+ *
+ * @author zhaohuihua
+ * @version 20210718
+ */
 public class LocaleHolder {
 
     private static final ThreadLocal<Locale> localeHolder = new ThreadLocal<Locale>();
@@ -37,43 +37,13 @@ public class LocaleHolder {
         }
     }
 
-    private static Locale configDefaultLocale;
-
-    private static synchronized void loadConfigDefaultLocale() {
-        if (configDefaultLocale != null) {
-            return;
-        }
-        String configPath = "settings/i18n/base.properties";
-        List<URL> urls;
-        try {
-            urls = PathTools.scanResources(configPath);
-        } catch (ResourceNotFoundException e) {
-            configDefaultLocale = Locale.getDefault();
-            return;
-        }
-        if (urls.isEmpty()) {
-            configDefaultLocale = Locale.getDefault();
-            return;
-        }
-        Config config = new Config(urls.get(0));
-        String configValue = config.getString("locale.default", false);
-        if (VerifyTools.isBlank(configValue)) {
-            configDefaultLocale = Locale.getDefault();
-        } else {
-            configDefaultLocale = Locale.forLanguageTag(configValue);
-        }
-    }
-
     public static Locale getLocale() {
         Locale locale = localeHolder.get();
         if (locale == null) {
             locale = inheritableLocaleHolder.get();
         }
         if (locale == null) {
-            if (configDefaultLocale == null) {
-                loadConfigDefaultLocale();
-            }
-            locale = configDefaultLocale;
+            locale = LocaleTools.getDefaultLocale();
         }
         return locale != null ? locale : Locale.getDefault();
     }

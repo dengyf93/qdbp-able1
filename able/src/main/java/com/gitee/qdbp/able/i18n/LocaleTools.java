@@ -16,16 +16,45 @@ import java.util.MissingResourceException;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 import java.util.ResourceBundle.Control;
+import com.gitee.qdbp.able.exception.ResourceNotFoundException;
 import com.gitee.qdbp.tools.files.PathTools;
+import com.gitee.qdbp.tools.utils.Config;
 import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * 本地化工具类
+ * 本地化工具类<br>
+ * <br>
+ * https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
+ * <br>
+ * language 语言: zh | en<br>
+ * script 书写形式: Hans-简体中文 | Hant-繁体中文<br>
+ * region(country) 国家或地区: CN-中国 | HK-香港<br>
+ * variant 方言或变体: pinyin<br>
+ * <br>
+ * zh-cmn-Hans: Mandarin Chinese (Simplified) 汉语普通话(简体)<br>
+ * zh-cmn-Hant: Mandarin Chinese (Traditional) 汉语普通话(繁体)<br>
+ * zh-Hans-CN: PRC Mainland Chinese in simplified script 中国汉语普通话(简体)<br>
+ * zh-Hant-HK: Hong Kong Chinese in traditional script 香港汉语(繁体)<br>
+ * zh-Hant-TW: Taiwan Chinese in traditional script 台湾汉语(繁体)<br>
  *
  * @author zhaohuihua
  * @version 20210718
  */
 public class LocaleTools {
+
+    /**
+     * 获取默认的区域信息<br>
+     * 从settings/i18n/base.properties配置文件读取
+     * 
+     * @return 区域信息
+     */
+    public static Locale getDefaultLocale() {
+        if (configDefaultLocale == null) {
+            loadConfigDefaultLocale();
+        }
+        return configDefaultLocale;
+    }
 
     /**
      * 根据枚举文件名和枚举name()获取本地化消息
@@ -74,6 +103,33 @@ public class LocaleTools {
         return StringTools.replace(key.toLowerCase(), "_", " ", ".", "");
     }
 
+    private static Locale configDefaultLocale;
+
+    private static synchronized void loadConfigDefaultLocale() {
+        if (configDefaultLocale != null) {
+            return;
+        }
+        String configPath = "settings/i18n/base.properties";
+        List<URL> urls;
+        try {
+            urls = PathTools.scanResources(configPath);
+        } catch (ResourceNotFoundException e) {
+            configDefaultLocale = Locale.getDefault();
+            return;
+        }
+        if (urls.isEmpty()) {
+            configDefaultLocale = Locale.getDefault();
+            return;
+        }
+        Config config = new Config(urls.get(0));
+        String configValue = config.getString("locale.default", false);
+        if (VerifyTools.isBlank(configValue)) {
+            configDefaultLocale = Locale.getDefault();
+        } else {
+            configDefaultLocale = Locale.forLanguageTag(configValue);
+        }
+    }
+
     private static class Utf8Control extends Control {
 
         private static Charset UTF8 = Charset.forName("UTF-8");
@@ -87,6 +143,12 @@ public class LocaleTools {
             }
         }
 
+        @Override
+        public Locale getFallbackLocale(String baseName, Locale locale) {
+            return null;
+        }
+
+        @Override
         public ResourceBundle newBundle(String baseName, Locale locale, String format, ClassLoader loader,
                 boolean reload) throws IllegalAccessException, InstantiationException, IOException {
             String bundleName = toBundleName(baseName, locale);
@@ -169,7 +231,7 @@ public class LocaleTools {
                 }
             }
             if (urls.isEmpty()) {
-                
+
                 return null;
             }
             URL url = urls.get(0);
