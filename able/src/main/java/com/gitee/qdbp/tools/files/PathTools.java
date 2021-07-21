@@ -20,9 +20,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.Enumeration;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.jar.JarEntry;
@@ -1296,12 +1298,10 @@ public abstract class PathTools {
         // jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties
         // file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties
         String lowerCase = urlPath.toLowerCase();
-        int jarIndex = lowerCase.indexOf(".jar!/");
+        String jarFlag = ".jar!/";
+        int jarIndex = lowerCase.indexOf(jarFlag);
         if (jarIndex > 0) {
-            int startIndex = lowerCase.lastIndexOf('/', jarIndex);
-            if (startIndex > 0) {
-                return urlPath.substring(startIndex + 1);
-            }
+            return urlPath.substring(jarIndex + jarFlag.length());
         }
         int classesIndex = lowerCase.indexOf("/classes/");
         if (classesIndex > 0) {
@@ -1310,14 +1310,53 @@ public abstract class PathTools {
         return urlPath;
     }
 
-    /** 资源排序: file协议大于jar协议, 相同类型的按更新时间降序 **/
+    /**
+     * 资源排序: 先按相对路径排序, 其次file协议大于jar协议, 相同类型的按更新时间降序
+     * 
+     * @param urls 待排序的资源
+     */
     public static void sortResources(List<URL> urls) {
         Collections.sort(urls, RESOURCE_COMPARATOR);
     }
 
-    protected static ResourceComparator RESOURCE_COMPARATOR = new ResourceComparator();
+    /**
+     * 资源排序: 先按相对路径排序, 其次file协议大于jar协议, 再次按类型升序, 最后相同类型的按更新时间降序
+     * 
+     * @param urls 待排序的资源
+     * @param types 类型映射表 (应传入LinkedHashMap, 使用contains判断类型)
+     */
+    public static void sortResources(List<URL> urls, Map<String, Integer> types) {
+        Collections.sort(urls, new ResourceComparator(types));
+    }
+
+    protected static final ResourceComparator RESOURCE_COMPARATOR = new QdbpResourceComparator();
+
+    protected static class QdbpResourceComparator extends ResourceComparator {
+
+        public QdbpResourceComparator() {
+            super(getQdbcTypeMaps());
+        }
+
+        private static Map<String, Integer> getQdbcTypeMaps() {
+            Map<String, Integer> types = new LinkedHashMap<>();
+            types.put("qdbp-able", 9000);
+            types.put("qdbp-jdbc", 8000);
+            types.put("qdbp-core", 7000);
+            types.put("qdbp-base", 6000);
+            types.put("qdbp", 5000);
+            types.put("base", 900);
+            types.put("core", 800);
+            return types;
+        }
+    }
 
     protected static class ResourceComparator implements Comparator<URL> {
+
+        private final Map<String, Integer> types;
+
+        public ResourceComparator(Map<String, Integer> types) {
+            this.types = types;
+        }
 
         @Override
         public int compare(URL curr, URL that) {
@@ -1328,11 +1367,14 @@ public abstract class PathTools {
                 return -1;
             }
 
-            String currRelativePath = getClasspathRelativePath(curr);
-            String thatRelativePath = getClasspathRelativePath(that);
-            // 相对路径升序
+            String currAbsolutePath = curr.toString();
+            String thatAbsolutePath = that.toString();
+
+            String currRelativePath = getClasspathRelativePath(currAbsolutePath);
+            String thatRelativePath = getClasspathRelativePath(thatAbsolutePath);
+            // 优先按相对路径排序 (同一相对路径的资源排在一起)
             int relativePathValue;
-            if (thatRelativePath == null && currRelativePath == null) {
+            if (currRelativePath == null && thatRelativePath == null) {
                 relativePathValue = 0;
             } else if (currRelativePath == null) {
                 relativePathValue = 1;
@@ -1362,11 +1404,31 @@ public abstract class PathTools {
                 return absolutePathValue;
             }
 
+            String currFolder = currAbsolutePath.substring(0, currAbsolutePath.length() - currRelativePath.length());
+            String thatFolder = thatAbsolutePath.substring(0, thatAbsolutePath.length() - thatRelativePath.length());
+
+            Integer currType = getType(currFolder);
+            Integer thatType = getType(thatFolder);
+            // 按类型排序
+            int typeValue;
+            if (currType == null && thatType == null) {
+                typeValue = 0;
+            } else if (currType == null) {
+                typeValue = -1;
+            } else if (thatType == null) {
+                typeValue = 1;
+            } else {
+                typeValue = currType.compareTo(thatType);
+            }
+            if (typeValue != 0) {
+                return typeValue;
+            }
+
             // 更新时间降序
             Date currLastModified = getLastModified(curr);
             Date thatLastModified = getLastModified(that);
             int updateTimeValue;
-            if (thatLastModified == null && currLastModified == null) {
+            if (currLastModified == null && thatLastModified == null) {
                 updateTimeValue = 0;
             } else if (currLastModified == null) {
                 updateTimeValue = 1;
@@ -1377,6 +1439,18 @@ public abstract class PathTools {
                 updateTimeValue = thatLastModified.compareTo(currLastModified);
             }
             return updateTimeValue;
+        }
+
+        private Integer getType(String url) {
+            if (types == null) {
+                return null;
+            }
+            for (Map.Entry<String, Integer> entry : types.entrySet()) {
+                if (url.contains(entry.getKey())) {
+                    return entry.getValue();
+                }
+            }
+            return null;
         }
     }
 
