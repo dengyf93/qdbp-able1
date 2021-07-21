@@ -24,7 +24,7 @@ public class OgnlExpressionTest {
             Map<String, BigDecimal> map = new HashMap<>();
             map.put("x", new BigDecimal("1"));
             map.put("y", new BigDecimal("3"));
-            Object result = OgnlTools.evaluate(expression, map);
+            Object result = OgnlTools.evaluate(expression, 4, map);
             System.out.printf("%-10s %s%n", "除法:", result);
         }
         { // 复杂表达式: 速动比率=(流动资产-存货-预付账款)/流动负债
@@ -34,7 +34,7 @@ public class OgnlExpressionTest {
             map.put("存货", new BigDecimal("545.0"));
             map.put("预付账款", new BigDecimal("98.0"));
             map.put("流动负债", new BigDecimal("289.0"));
-            Object result = OgnlTools.evaluate(expression, map);
+            Object result = OgnlTools.evaluate(expression, 4, map);
             System.out.printf("%-10s %s%n", "速动比率:", result);
         }
     }
