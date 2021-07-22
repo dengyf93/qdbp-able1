@@ -5,7 +5,6 @@ import java.util.List;
 import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.able.enums.LogicType;
 import com.gitee.qdbp.able.jdbc.base.DbCondition;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 数据库Where条件容器<br>
@@ -68,19 +67,34 @@ public class DbWhere extends DbItems implements Copyable {
     private static final long serialVersionUID = 1L;
 
     /** 没有查询条件的空Where **/
-    public static final DbWhere NONE = new ReadonlyWhere();
+    public static final DbWhere NONE = new DbWhere(true, true);
+
+    /** 是否允许条件为空 **/
+    protected final boolean emptiable;
 
     public DbWhere() {
-        super();
+        super(false);
+        this.emptiable = false;
     }
 
     protected DbWhere(List<DbCondition> conditions) {
-        super(conditions);
+        super(false, conditions);
+        this.emptiable = false;
+    }
+
+    protected DbWhere(boolean readonly, boolean emptiable) {
+        super(readonly);
+        this.emptiable = emptiable;
+    }
+
+    /** 是否允许条件为空 **/
+    public boolean isEmptiable() {
+        return emptiable;
     }
 
     /**
      * 查询条件
-     * 
+     *
      * @param fieldName 字段名称
      * @return 返回后续流式操作对象
      */
@@ -91,7 +105,7 @@ public class DbWhere extends DbItems implements Copyable {
 
     /**
      * 查询条件
-     * 
+     *
      * @return 返回后续流式操作对象
      */
     public DbWhereForOnFieldless<DbWhere> on() {
@@ -101,7 +115,7 @@ public class DbWhere extends DbItems implements Copyable {
 
     /**
      * 克隆为新对象(如果子类有新增字段或没有默认构造函数就应该覆盖该方法)
-     * 
+     *
      * @return 新对象
      * @since 5.0.0
      */
@@ -135,7 +149,7 @@ public class DbWhere extends DbItems implements Copyable {
 
     /**
      * 创建副本对象(如果子类没有默认构造函数就应该覆盖该方法)
-     * 
+     *
      * @return 副本对象
      * @since 5.0.0
      */
@@ -151,24 +165,19 @@ public class DbWhere extends DbItems implements Copyable {
         }
     }
 
+    public static DbWhere newEmptiableWhere() {
+        return new DbWhere(false, true);
+    }
+
     /**
      * 通过字段对象列表构造DbWhere对象
-     * 
-     * @param <T> DbWhere泛型
+     *
      * @param fields 字段对象
-     * @param instanceType 实例类型
+     * @param emptiable 条件是否为空
      * @return DbWhere对象
      */
-    public static <T extends DbWhere> T ofFields(List<DbField> fields, Class<T> instanceType) {
-        VerifyTools.requireNonNull(instanceType, "class");
-        T instance;
-        try {
-            instance = instanceType.newInstance();
-        } catch (InstantiationException e) {
-            throw new IllegalStateException("Failed to new instance for " + instanceType.getName(), e);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Failed to new instance for " + instanceType.getName(), e);
-        }
+    public static DbWhere ofFields(List<DbField> fields, boolean emptiable) {
+        DbWhere instance = new DbWhere(false, emptiable);
         if (fields != null && !fields.isEmpty()) {
             for (DbField field : fields) {
                 instance.put(field);
@@ -180,67 +189,5 @@ public class DbWhere extends DbItems implements Copyable {
     public static interface SubCondition {
 
         void build(DbWhere where);
-    }
-
-    /**
-     * 允许为空的查询条件
-     *
-     * @author zhaohuihua
-     * @version 20200206
-     */
-    public static class EmptiableWhere extends DbWhere {
-
-        /** serialVersionUID **/
-        private static final long serialVersionUID = 1L;
-    }
-
-    /**
-     * 只读Where条件
-     *
-     * @author zhaohuihua
-     * @version 190310
-     */
-    private static class ReadonlyWhere extends EmptiableWhere {
-
-        /** serialVersionUID **/
-        private static final long serialVersionUID = 1L;
-
-        private ReadonlyWhere() {
-        }
-
-        @Override
-        public ReadonlyWhere copy() {
-            return this;
-        }
-
-        @Override
-        protected void put(String fieldName, Object fieldValue) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        protected void put(String operateType, String fieldName, Object fieldValue) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        protected void put(DbField condition) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        protected void put(DbConditions fields) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        protected void put(DbCondition condition) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void clear() {
-            throw new UnsupportedOperationException("read only");
-        }
     }
 }

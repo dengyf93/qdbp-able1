@@ -1,6 +1,5 @@
 package com.gitee.qdbp.able.jdbc.ordering;
 
-import java.util.List;
 import com.gitee.qdbp.able.jdbc.paging.Paging;
 
 /**
@@ -22,13 +21,22 @@ public class OrderPaging extends Paging {
     private static final long serialVersionUID = 1L;
 
     /** 不分页也不排序的查询条件 **/
-    public static final OrderPaging NONE = new ReadOnlyOrderPaging(Paging.NONE);
+    public static final OrderPaging NONE = new OrderPaging(Paging.NONE, true);
 
     /** 只统计结果的查询条件 **/
-    public static final OrderPaging COUNT = new ReadOnlyOrderPaging(Paging.COUNT);
+    public static final OrderPaging COUNT = new OrderPaging(Paging.COUNT, true);
 
+    /** 是否只读 **/
     /** 排序字段和排序类型 **/
     private Orderings orderings;
+
+    public OrderPaging() {
+        super(false);
+    }
+
+    protected OrderPaging(Paging p, boolean readonly) {
+        super(p.getPage(), p.getRows(), p.getOffset(), p.isPaging(), p.isNeedCount(), readonly);
+    }
 
     /** 获取排序字段列表 **/
     public Orderings getOrderings() {
@@ -37,12 +45,20 @@ public class OrderPaging extends Paging {
 
     /** 设置排序字段列表 **/
     public void setOrderings(Orderings orderings) {
-        this.orderings = orderings;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.orderings = orderings;
+        }
     }
 
     /** 以文本形式设置排序字段 **/
     public void setOrdering(String text) {
-        this.orderings = Orderings.of(text);
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.orderings = Orderings.of(text);
+        }
     }
 
     /**
@@ -128,57 +144,5 @@ public class OrderPaging extends Paging {
         condition.setNeedCount(paging.isNeedCount());
         condition.setOrderings(orderings);
         return condition;
-    }
-
-    protected static class ReadOnlyOrderPaging extends OrderPaging {
-
-        /** 版本序列号 **/
-        private static final long serialVersionUID = 1L;
-
-        protected ReadOnlyOrderPaging(Paging paging) {
-            this(paging, null);
-        }
-
-        protected ReadOnlyOrderPaging(Paging paging, Orderings orderings) {
-            super.setPage(paging.getPage());
-            super.setRows(paging.getRows());
-            super.setTotal(paging.getTotal());
-            super.setOffset(paging.getOffset());
-            super.setPaging(paging.isPaging());
-            super.setNeedCount(paging.isNeedCount());
-            super.orderings = orderings;
-        }
-
-        public void setSkip(Integer skip) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setRows(Integer rows) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setTotal(Integer total) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setPage(Integer page) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setNeedCount(boolean needCount) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setPaging(boolean paging) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setOrderings(List<Ordering> orderings) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setOrdering(String text) {
-            throw new UnsupportedOperationException("read only");
-        }
     }
 }

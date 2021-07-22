@@ -25,10 +25,12 @@ public class Paging implements Serializable {
     /** 每页行数最小值(行数为0时只统计总数不查询列表) **/
     private static final int ROWS_MIN = 0;
     /** 不分页(查询全部,paging=false,rows参数无效) **/
-    public static final Paging NONE = new ReadOnlyPaging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, false, false);
+    public static final Paging NONE = new Paging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, false, false, true);
     /** 只统计(不查询列表,通过rows=0控制) **/
-    public static final Paging COUNT = new ReadOnlyPaging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, true, true);
+    public static final Paging COUNT = new Paging(PAGE_DEFAULT, ROWS_MIN, OFFSET_DEFAULT, true, true, true);
 
+    /** 是否只读 **/
+    protected final boolean readonly;
     /** 跳过多少行 **/
     private Integer offset;
     /** 每页显示行数(行数为0时只统计总数不查询列表) **/
@@ -44,6 +46,12 @@ public class Paging implements Serializable {
 
     /** 默认构造函数 **/
     public Paging() {
+        this.readonly = false;
+    }
+
+    /** 构造函数 **/
+    protected Paging(boolean readonly) {
+        this.readonly = readonly;
     }
 
     /**
@@ -53,7 +61,7 @@ public class Paging implements Serializable {
      * @param rows 每页显示行数
      */
     public Paging(int page, int rows) {
-        this(page, rows, OFFSET_DEFAULT, true, true);
+        this(page, rows, OFFSET_DEFAULT, true, true, false);
     }
 
     /**
@@ -64,7 +72,7 @@ public class Paging implements Serializable {
      * @param total 总行数(用于提前查询总行数的情况)
      */
     public Paging(int page, int rows, int total) {
-        this(page, rows, OFFSET_DEFAULT, total, true);
+        this(page, rows, OFFSET_DEFAULT, total, true, false);
     }
 
     /**
@@ -75,7 +83,7 @@ public class Paging implements Serializable {
      * @param needCount 是否统计总数
      */
     public Paging(int page, int rows, boolean needCount) {
-        this(page, rows, OFFSET_DEFAULT, true, needCount);
+        this(page, rows, OFFSET_DEFAULT, true, needCount, false);
     }
 
     /**
@@ -86,14 +94,16 @@ public class Paging implements Serializable {
      * @param offset 跳过多少行
      * @param paging 是否分页
      * @param needCount 是否统计总数
+     * @param readonly 是否只读
      */
-    protected Paging(Integer page, Integer rows, Integer offset, boolean paging, boolean needCount) {
+    protected Paging(Integer page, Integer rows, Integer offset, boolean paging, boolean needCount, boolean readonly) {
         this.page = page;
         this.rows = rows;
         this.offset = offset;
         this.total = null;
         this.paging = paging;
         this.needCount = needCount;
+        this.readonly = readonly;
     }
 
     /**
@@ -105,14 +115,16 @@ public class Paging implements Serializable {
      * @param total 总行数(用于提前查询总行数的情况)
      * @param paging 是否分页
      * @param needCount 是否统计总数
+     * @param readonly 是否只读
      */
-    protected Paging(Integer page, Integer rows, Integer offset, Integer total, boolean paging) {
+    protected Paging(Integer page, Integer rows, Integer offset, Integer total, boolean paging, boolean readonly) {
         this.page = page;
         this.rows = rows;
         this.offset = offset;
         this.total = total;
         this.paging = paging;
         this.needCount = false;
+        this.readonly = readonly;
     }
 
     /**
@@ -130,7 +142,11 @@ public class Paging implements Serializable {
      * @param offset 要设置的跳过多少行
      */
     public void setOffset(Integer offset) {
-        this.offset = offset;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.offset = offset;
+        }
     }
 
     /**
@@ -148,7 +164,11 @@ public class Paging implements Serializable {
      * @param rows 要设置的每页显示行数
      */
     public void setRows(Integer rows) {
-        this.rows = rows;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.rows = rows;
+        }
     }
 
     /**
@@ -166,8 +186,12 @@ public class Paging implements Serializable {
      * @param total 要设置的总行数
      */
     public void setTotal(Integer total) {
-        this.total = total;
-        this.needCount = total == null ? true : false;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.total = total;
+            this.needCount = total == null ? true : false;
+        }
     }
 
     /**
@@ -185,7 +209,11 @@ public class Paging implements Serializable {
      * @param page 要设置的当前页数
      */
     public void setPage(Integer page) {
-        this.page = page;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.page = page;
+        }
     }
 
     /**
@@ -221,7 +249,11 @@ public class Paging implements Serializable {
      * @param needCount 是否统计总数
      */
     public void setNeedCount(boolean needCount) {
-        this.needCount = needCount;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.needCount = needCount;
+        }
     }
 
     /**
@@ -239,7 +271,11 @@ public class Paging implements Serializable {
      * @param needCount 是否分页
      */
     public void setPaging(boolean paging) {
-        this.paging = paging;
+        if (this.readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.paging = paging;
+        }
     }
 
     /**
@@ -273,7 +309,7 @@ public class Paging implements Serializable {
      * @return 分页对象
      */
     public static Paging offset(int offset, int rows) {
-        return new Paging(1, rows, offset, true, true);
+        return new Paging(1, rows, offset, true, true, false);
     }
 
     /**
@@ -285,7 +321,7 @@ public class Paging implements Serializable {
      * @return 分页对象
      */
     public static Paging offset(int offset, int rows, int total) {
-        return new Paging(1, rows, offset, total, true);
+        return new Paging(1, rows, offset, total, true, false);
     }
 
     /**
@@ -297,45 +333,6 @@ public class Paging implements Serializable {
      * @return 分页对象
      */
     public static Paging offset(int offset, int rows, boolean needCount) {
-        return new Paging(1, rows, offset, true, needCount);
-    }
-
-    protected static class ReadOnlyPaging extends Paging {
-
-        /** 版本序列号 **/
-        private static final long serialVersionUID = 1L;
-
-        protected ReadOnlyPaging(Integer page, Integer rows, Integer offset, boolean paging, boolean needCount) {
-            super(page, rows, offset, paging, needCount);
-        }
-
-        @Override
-        public void setOffset(Integer offset) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        public void setTotal(Integer total) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void setRows(Integer rows) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void setPage(Integer page) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void setNeedCount(boolean needCount) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void setPaging(boolean paging) {
-            throw new UnsupportedOperationException("read only");
-        }
+        return new Paging(1, rows, offset, true, needCount, false);
     }
 }

@@ -36,7 +36,7 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression) throws FormatException {
-        return evaluate(expression, RESULT_SCALE, CALC_SCALE, null);
+        return doEvaluate(expression, RESULT_SCALE, CALC_SCALE, null);
     }
 
     /**
@@ -48,7 +48,7 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression, Object root) throws FormatException {
-        return evaluate(expression, RESULT_SCALE, CALC_SCALE, root);
+        return doEvaluate(expression, RESULT_SCALE, CALC_SCALE, root);
     }
 
     /**
@@ -61,7 +61,7 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression, int scale, Object root) throws FormatException {
-        return evaluate(expression, scale, CALC_SCALE, root);
+        return doEvaluate(expression, scale, CALC_SCALE, root);
     }
 
     /**
@@ -76,7 +76,7 @@ public class OgnlTools {
      */
     public static Object evaluate(String expression, int resultScale, int calcScale, Object root)
             throws FormatException {
-        return evaluate(expression, resultScale, calcScale, root);
+        return doEvaluate(expression, resultScale, calcScale, root);
     }
 
     /**
@@ -89,7 +89,7 @@ public class OgnlTools {
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
     public static Object evaluate(String expression, boolean useBigDecimal, Object root) throws FormatException {
-        return evaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
+        return doEvaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
     }
 
     private static final int RESULT_SCALE = 2;
@@ -105,7 +105,7 @@ public class OgnlTools {
      * @return 计算结果
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
-    private static Object evaluate(String expression, Integer resultScale, Integer calcScale, Object root)
+    private static Object doEvaluate(String expression, Integer resultScale, Integer calcScale, Object root)
             throws FormatException {
         if (expression == null || expression.trim().length() == 0) {
             throw new FormatException("ExpressionCanNotBeEmpty");
@@ -143,17 +143,17 @@ public class OgnlTools {
         if (result instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) result;
             if (number.scale() > scale) {
-                return number.setScale(scale);
+                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (result instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
             if (number.scale() > scale) {
-                return number.setScale(scale).doubleValue();
+                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
             }
         } else if (result instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
             if (number.scale() > scale) {
-                return number.setScale(scale).floatValue();
+                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
             }
         }
         return result;
@@ -168,12 +168,12 @@ public class OgnlTools {
             if (number.scale() >= scale) {
                 return number;
             } else {
-                return number.setScale(scale);
+                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (object instanceof BigInteger) {
-            return new BigDecimal(((BigInteger) object).toString()).setScale(scale);
+            return new BigDecimal(((BigInteger) object).toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (object instanceof Number) {
-            return new BigDecimal(String.valueOf(object)).setScale(scale);
+            return new BigDecimal(String.valueOf(object)).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
             return object;
         } else if (object instanceof Map) {

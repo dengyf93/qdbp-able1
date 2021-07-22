@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.List;
 import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.able.jdbc.base.DbCondition;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 数据库更新条件容器<br>
@@ -32,6 +31,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @version 181221
  */
 public class DbUpdate extends DbItems implements Copyable {
+
+    public DbUpdate() {
+        super(false);
+    }
 
     /** SerialVersionUID **/
     private static final long serialVersionUID = 1L;
@@ -129,21 +132,11 @@ public class DbUpdate extends DbItems implements Copyable {
     /**
      * 通过字段对象列表构造DbUpdate对象
      * 
-     * @param <T> DbUpdate泛型
      * @param fields 字段对象
-     * @param instanceType 实例类型
      * @return DbUpdate对象
      */
-    public static <T extends DbUpdate> T ofFields(List<DbField> fields, Class<T> instanceType) {
-        VerifyTools.requireNonNull(instanceType, "class");
-        T instance;
-        try {
-            instance = instanceType.newInstance();
-        } catch (InstantiationException e) {
-            throw new IllegalStateException("Failed to new instance for " + instanceType.getName(), e);
-        } catch (IllegalAccessException e) {
-            throw new IllegalStateException("Failed to new instance for " + instanceType.getName(), e);
-        }
+    public static DbUpdate ofFields(List<DbField> fields) {
+        DbUpdate instance = new DbUpdate();
         if (fields != null && !fields.isEmpty()) {
             for (DbField field : fields) {
                 instance.put(field);

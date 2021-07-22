@@ -18,15 +18,18 @@ abstract class DbItems implements DbConditions, Serializable {
     /** SerialVersionUID **/
     private static final long serialVersionUID = 1L;
 
+    protected final boolean readonly;
     private List<DbCondition> items;
 
     /** 默认构造函数 **/
-    protected DbItems() {
+    protected DbItems(boolean readonly) {
+        this.readonly = readonly;
         this.items = new ArrayList<>();
     }
 
     /** 带条件的构造函数 **/
-    protected DbItems(List<DbCondition> conditions) {
+    protected DbItems(boolean readonly, List<DbCondition> conditions) {
+        this.readonly = readonly;
         this.items = conditions;
     }
 
@@ -41,7 +44,11 @@ abstract class DbItems implements DbConditions, Serializable {
      * @param fieldValue 字段值
      */
     protected void put(String fieldName, Object fieldValue) {
-        this.items.add(new DbField(fieldName, fieldValue));
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.items.add(new DbField(fieldName, fieldValue));
+        }
     }
 
     /**
@@ -52,7 +59,11 @@ abstract class DbItems implements DbConditions, Serializable {
      * @param fieldValue 字段值
      */
     protected void put(String operateType, String fieldName, Object fieldValue) {
-        this.items.add(new DbField(operateType, fieldName, fieldValue));
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.items.add(new DbField(operateType, fieldName, fieldValue));
+        }
     }
 
     /**
@@ -61,8 +72,12 @@ abstract class DbItems implements DbConditions, Serializable {
      * @param condition 条件
      */
     protected void put(DbField condition) {
-        VerifyTools.requireNonNull(condition, "condition");
-        this.items.add(condition);
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            VerifyTools.requireNonNull(condition, "condition");
+            this.items.add(condition);
+        }
     }
 
     /**
@@ -71,8 +86,12 @@ abstract class DbItems implements DbConditions, Serializable {
      * @param condition 容器类型的条件, 如SubWhere
      */
     protected void put(DbConditions condition) {
-        VerifyTools.requireNonNull(condition, "condition");
-        this.items.add(condition);
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            VerifyTools.requireNonNull(condition, "condition");
+            this.items.add(condition);
+        }
     }
 
     /**
@@ -81,8 +100,12 @@ abstract class DbItems implements DbConditions, Serializable {
      * @param condition 自定义条件
      */
     protected void put(DbCondition condition) {
-        VerifyTools.requireNonNull(condition, "condition");
-        this.items.add(condition);
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            VerifyTools.requireNonNull(condition, "condition");
+            this.items.add(condition);
+        }
     }
 
     /** 遍历条件 **/
@@ -108,7 +131,11 @@ abstract class DbItems implements DbConditions, Serializable {
 
     /** 清空内容 **/
     public void clear() {
-        this.items.clear();
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            this.items.clear();
+        }
     }
 
     /**
@@ -211,6 +238,9 @@ abstract class DbItems implements DbConditions, Serializable {
      * @return 已被删除的条件
      */
     public List<DbCondition> remove(String fieldName) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        }
         VerifyTools.requireNotBlank(fieldName, "fieldName");
         Iterator<DbCondition> iterator = this.items.iterator();
         List<DbCondition> removed = new ArrayList<>();
@@ -249,6 +279,9 @@ abstract class DbItems implements DbConditions, Serializable {
      * @return 已被删除的条件
      */
     public List<DbCondition> remove(String fieldName, Object fieldValue) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        }
         VerifyTools.requireNotBlank(fieldName, "fieldName");
         Iterator<DbCondition> iterator = this.items.iterator();
         List<DbCondition> removed = new ArrayList<>();
