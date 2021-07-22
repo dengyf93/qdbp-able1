@@ -4,9 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
-import java.util.ListIterator;
 import com.gitee.qdbp.tools.parse.StringAccess;
 
 /**
@@ -40,33 +38,157 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 不排序 **/
-    public static final Orderings NONE = new EmptyOrderings();
+    public static final Orderings NONE = new Orderings(true);
+
+    private final boolean readonly;
 
     /** 默认构造函数 **/
     public Orderings() {
+        this.readonly = false;
+    }
+
+    private Orderings(boolean readonly) {
+        this.readonly = readonly;
     }
 
     /** 构造函数, orderings=排序字段 **/
     public Orderings(String orderings) {
+        this.readonly = false;
         this.addAll(of(orderings));
     }
 
     /** 增加升序排序字段 **/
     public Orderings asc(String orderBy) {
-        Ordering ordering = new Ordering();
-        ordering.setOrderBy(orderBy);
-        ordering.setOrderType(OrderType.ASC);
-        this.add(ordering);
-        return this;
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            Ordering ordering = new Ordering();
+            ordering.setOrderBy(orderBy);
+            ordering.setOrderType(OrderType.ASC);
+            this.add(ordering);
+            return this;
+        }
     }
 
     /** 增加降序排序字段 **/
     public Orderings desc(String orderBy) {
-        Ordering ordering = new Ordering();
-        ordering.setOrderBy(orderBy);
-        ordering.setOrderType(OrderType.DESC);
-        this.add(ordering);
-        return this;
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            Ordering ordering = new Ordering();
+            ordering.setOrderBy(orderBy);
+            ordering.setOrderType(OrderType.DESC);
+            this.add(ordering);
+            return this;
+        }
+    }
+
+    @Override
+    public void trimToSize() {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            super.trimToSize();
+        }
+    }
+
+    @Override
+    public void ensureCapacity(int minCapacity) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            super.ensureCapacity(minCapacity);
+        }
+    }
+
+    @Override
+    public Ordering set(int index, Ordering e) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.set(index, e);
+        }
+    }
+
+    @Override
+    public boolean add(Ordering e) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.add(e);
+        }
+    }
+
+    @Override
+    public void add(int index, Ordering e) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            super.add(index, e);
+        }
+    }
+
+    @Override
+    public Ordering remove(int index) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.remove(index);
+        }
+    }
+
+    @Override
+    public boolean remove(Object o) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.remove(o);
+        }
+    }
+
+    @Override
+    public void clear() {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            super.clear();
+        }
+    }
+
+    @Override
+    public boolean addAll(Collection<? extends Ordering> c) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.addAll(c);
+        }
+    }
+
+    @Override
+    public boolean addAll(int index, Collection<? extends Ordering> c) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.addAll(index, c);
+        }
+    }
+
+    @Override
+    protected void removeRange(int fromIndex, int toIndex) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            super.removeRange(fromIndex, toIndex);
+        }
+    }
+
+    @Override
+    public boolean removeAll(Collection<?> c) {
+        if (readonly) {
+            throw new UnsupportedOperationException("read only");
+        } else {
+            return super.removeAll(c);
+        }
     }
 
     /** 解析排序字段 **/
@@ -152,137 +274,5 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
             }
         }
         return container;
-    }
-
-    private static class EmptyOrderings extends Orderings {
-
-        private static final long serialVersionUID = 8842843931221139166L;
-
-        @Override
-        public Iterator<Ordering> iterator() {
-            return Collections.emptyIterator();
-        }
-
-        @Override
-        public ListIterator<Ordering> listIterator() {
-            return Collections.emptyListIterator();
-        }
-
-        @Override
-        public int size() {
-            return 0;
-        }
-
-        @Override
-        public boolean isEmpty() {
-            return true;
-        }
-
-        @Override
-        public boolean contains(Object o) {
-            return false;
-        }
-
-        @Override
-        public boolean containsAll(Collection<?> c) {
-            return c.isEmpty();
-        }
-
-        @Override
-        public Object[] toArray() {
-            return new Object[0];
-        }
-
-        @Override
-        public <T> T[] toArray(T[] a) {
-            if (a.length > 0) a[0] = null;
-            return a;
-        }
-
-        @Override
-        public Ordering get(int index) {
-            throw new IndexOutOfBoundsException("Index: " + index);
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            return (o instanceof List) && ((List<?>) o).isEmpty();
-        }
-
-        @Override
-        public int hashCode() {
-            return 1;
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public List<Ordering> subList(int fromIndex, int toIndex) {
-            return (List<Ordering>) Collections.EMPTY_LIST;
-        }
-
-        @Override
-        public void trimToSize() {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void ensureCapacity(int minCapacity) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public Ordering set(int index, Ordering e) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public boolean add(Ordering e) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void add(int index, Ordering e) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public Ordering remove(int index) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public boolean remove(Object o) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public void clear() {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public boolean addAll(Collection<? extends Ordering> c) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public boolean addAll(int index, Collection<? extends Ordering> c) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        protected void removeRange(int fromIndex, int toIndex) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        @Override
-        public boolean removeAll(Collection<?> c) {
-            throw new UnsupportedOperationException("read only");
-        }
-
-        // Preserves singleton property
-        private Object readResolve() {
-            return Collections.EMPTY_LIST;
-        }
     }
 }

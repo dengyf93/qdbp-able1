@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.excel;
 
+import com.gitee.qdbp.able.i18n.LocaleTools;
 import com.gitee.qdbp.able.result.IResultMessage;
 
 /**
@@ -11,37 +12,25 @@ import com.gitee.qdbp.able.result.IResultMessage;
 public enum ExcelErrorCode implements IResultMessage {
 
     /** 数据格式错误 **/
-    EXCEL_DATA_FORMAT_ERROR("数据格式错误"),
+    EXCEL_DATA_FORMAT_ERROR,
 
     /** Sheet不存在 **/
-    EXCEL_SHEET_NOT_FOUND("Sheet不存在"),
+    EXCEL_SHEET_NOT_FOUND,
 
     /** 文件不存在 **/
-    FILE_NOT_FOUND("文件不存在"),
+    FILE_NOT_FOUND,
 
     /** 文件读取失败 **/
-    FILE_READ_ERROR("文件读取失败"),
+    FILE_READ_ERROR,
 
     /** 文件写入失败 **/
-    FILE_WRITE_ERROR("文件写入失败"),
+    FILE_WRITE_ERROR,
 
     /** 文件格式错误 **/
-    FILE_FORMAT_ERROR("文件格式错误"),
+    FILE_FORMAT_ERROR,
 
     /** 文件模板格式错误 **/
-    FILE_TEMPLATE_ERROR("文件模板格式错误");
-
-    /** 返回码描述 **/
-    private final String message;
-
-    /**
-     * 构造函数
-     *
-     * @param message 返回码描述
-     */
-    private ExcelErrorCode(String message) {
-        this.message = message;
-    }
+    FILE_TEMPLATE_ERROR;
 
     /** {@inheritDoc} **/
     @Override
@@ -52,6 +41,6 @@ public enum ExcelErrorCode implements IResultMessage {
     /** {@inheritDoc} **/
     @Override
     public String getMessage() {
-        return message;
+        return LocaleTools.getMessage(this);
     }
 }

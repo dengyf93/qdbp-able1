@@ -405,6 +405,19 @@ public class TableJoin implements Serializable {
     public String toString() {
         return getTableFeatures(false);
     }
+    
+    /**
+     * 生成缓存KEY
+     * 
+     * @param tables 表关联对象
+     * @param simpleName 是否使用短类名
+     * @return CacheKey
+     * @deprecated 改为tables.getTableFeatures(useClassFullName)
+     */
+    @Deprecated
+    public static String buildCacheKey(TableJoin tables, boolean simpleName) {
+        return tables.getTableFeatures(!simpleName);
+    }
 
     /** 构造多表关联关系, 由于缺少on语句, 只能用于qdbcBoot.sqlHelper(tables), 不能用于qdbcBoot.joinQueryer(tables) **/
     public static TableJoin of(Class<?> clazz1, String alias1) {

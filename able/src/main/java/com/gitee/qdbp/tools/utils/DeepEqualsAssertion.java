@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -209,8 +210,35 @@ class DeepEqualsAssertion {
             List<Object> aList = iterableToList((Iterable<?>) actual);
             List<Object> eList = iterableToList((Iterable<?>) expected);
             assertListValueEquals(aList, eList, owner);
+        } else if (eClass == aClass && hasEqualsMethod(eClass)) { // 使用原生equals方法比较
+            assertOriginEquals(actual, expected, owner);
         } else { // 其他类型, 比较字段值
             assertFieldValueEquals(actual, expected, owner);
+        }
+    }
+
+    private static boolean hasEqualsMethod(Class<?> clazz) {
+        try {
+            Method method = clazz.getDeclaredMethod("equals", Object.class);
+            return method != null;
+        } catch (NoSuchMethodException e) {
+            return false;
+        } catch (SecurityException e) {
+            return false;
+        }
+    }
+
+    private void assertOriginEquals(Object actual, Object expected, String owner) {
+        if (VerifyTools.equals(actual, expected)) {
+            return;
+        }
+        String aString = objectToString(actual);
+        String eString = objectToString(expected);
+        if (aString.length() <= 10 && eString.length() <= 10) {
+            errors.add(owner + " exception, expected = " + eString + ", actual = " + aString);
+        } else {
+            errors.add(owner + " exception, expected = " + eString);
+            errors.add(owner + " exception, actual   = " + aString);
         }
     }
 
@@ -254,7 +282,7 @@ class DeepEqualsAssertion {
 
     private void assertFieldValueEquals(Object actual, Object expected, String owner) {
         // 先比对class是否相同
-        if (assertClassEquals(actual.getClass(), expected.getClass(), owner) != Exit.YES) {
+        if (assertClassEquals(actual.getClass(), expected.getClass(), owner) == Exit.YES) {
             return;
         }
         // 遍历所有字段
