@@ -12,7 +12,7 @@ public class LocaleTest {
 
     @Test(priority = 1)
     public void testDefaultLocale() throws Exception {
-        Locale locale = LocaleHolder.getLocale();
+        Locale locale = LocaleTools.getCurrentLocale();
         Assert.assertEquals(locale.getLanguage(), "en");
     }
 
@@ -43,7 +43,7 @@ public class LocaleTest {
         }
 
         // 设置区域为英文
-        LocaleHolder.setLocale(Locale.forLanguageTag("zh-CN"));
+        LocaleTools.setCurrentLocale(Locale.forLanguageTag("zh-CN"));
         try {
             throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR);
         } catch (ServiceException e) {

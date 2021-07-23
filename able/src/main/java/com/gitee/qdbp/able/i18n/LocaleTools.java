@@ -25,8 +25,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 /**
  * 本地化工具类<br>
  * <br>
- * https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry
- * <br>
+ * https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry <br>
  * language 语言: zh | en<br>
  * script 书写形式: Hans-简体中文 | Hant-繁体中文<br>
  * region(country) 国家或地区: CN-中国 | HK-香港<br>
@@ -43,9 +42,50 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class LocaleTools {
 
+    public static void setCurrentLocale(Locale locale) {
+        LocaleHolder.setLocale(locale, false);
+    }
+
+    public static void setCurrentLocale(Locale locale, boolean inheritable) {
+        LocaleHolder.setLocale(locale, inheritable);
+    }
+
+    /** Reset the Locale for the current thread. **/
+    public static void resetCurrentLocale() {
+        LocaleHolder.resetLocale();
+    }
+
+    /**
+     * 获取当前的区域信息<br>
+     * <br>
+     * 取值顺序<br>
+     * 1. ThreadLocale<br>
+     * 2. classes/settings/i18n/base.properties<br>
+     * 3. xxx.jar/settings/i18n/base.properties<br>
+     * 4. qdbp-able.jar/settings/i18n/base.properties<br>
+     * 如果多个jar包中都有该文件, 则取更新时间最近的<br>
+     * 
+     * @return 区域信息
+     */
+    public static Locale getCurrentLocale() {
+        Locale locale = LocaleHolder.getLocale();
+        if (locale == null) {
+            locale = getDefaultLocale();
+        }
+        return locale != null ? locale : Locale.getDefault();
+    }
+
     /**
      * 获取默认的区域信息<br>
-     * 从settings/i18n/base.properties配置文件读取
+     * 从settings/i18n/base.properties配置文件读取<br>
+     * 这样做是为了应对不希望遵循系统locale的情况<br>
+     * 例如, 无论部署在什么环境下, 都希望以中文作为默认的locale<br>
+     * <br>
+     * 取值顺序<br>
+     * 1. classes/settings/i18n/base.properties<br>
+     * 2. xxx.jar/settings/i18n/base.properties<br>
+     * 3. qdbp-able.jar/settings/i18n/base.properties<br>
+     * 如果多个jar包中都有该文件, 则取更新时间最近的<br>
      * 
      * @return 区域信息
      */
@@ -78,7 +118,7 @@ public class LocaleTools {
      */
     public static String getMessage(String resource, String key) {
         try {
-            Locale locale = LocaleHolder.getLocale();
+            Locale locale = getCurrentLocale();
             ResourceBundle bundle = ResourceBundle.getBundle(resource, locale, new Utf8Control());
             return bundle.getString(key);
         } catch (MissingResourceException e) {
@@ -123,7 +163,7 @@ public class LocaleTools {
         }
         Config config = new Config(urls.get(0));
         String configValue = config.getString("locale.default", false);
-        if (VerifyTools.isBlank(configValue)) {
+        if (VerifyTools.isBlank(configValue) || "AUTO".equals(configValue)) {
             configDefaultLocale = Locale.getDefault();
         } else {
             configDefaultLocale = Locale.forLanguageTag(configValue);

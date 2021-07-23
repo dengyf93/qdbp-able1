@@ -8,7 +8,7 @@ import java.util.Locale;
  * @author zhaohuihua
  * @version 20210718
  */
-public class LocaleHolder {
+class LocaleHolder {
 
     private static final ThreadLocal<Locale> localeHolder = new ThreadLocal<Locale>();
     private static final ThreadLocal<Locale> inheritableLocaleHolder = new InheritableThreadLocal<Locale>();
@@ -42,9 +42,6 @@ public class LocaleHolder {
         if (locale == null) {
             locale = inheritableLocaleHolder.get();
         }
-        if (locale == null) {
-            locale = LocaleTools.getDefaultLocale();
-        }
-        return locale != null ? locale : Locale.getDefault();
+        return locale;
     }
 }
