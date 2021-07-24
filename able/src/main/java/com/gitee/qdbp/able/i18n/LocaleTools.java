@@ -128,7 +128,7 @@ public class LocaleTools {
 
     /**
      * 根据资源名和KEY获取本地化消息, 并替换占位符<br>
-     * 消息中的占位符以{userName}形式定义
+     * 消息中的占位符以{fieldName}形式定义, 以解决中英文参数顺序有可能不一致的问题
      * 
      * @param resource 资源名
      * @param key KEY
