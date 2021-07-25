@@ -55,11 +55,39 @@ public class StringTools {
      * @param string 字符串
      * @return 是不是手机号码, 如果字符串等于null或空字符串, 返回false
      */
+    public static boolean isPhone(String string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return string.length() == 11 && string.charAt(0) == '1' && isDigit(string);
+    }
+
+    /**
+     * 判断字符串是不是手机号码
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是手机号码, 如果字符串等于null或空字符串, 返回false
+     */
     public static boolean isPhone(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return PHONE.matcher(string).matches();
+        return isPhone(string.toString());
+    }
+
+    /**
+     * 判断字符串是不是邮箱地址
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是邮箱地址, 如果字符串等于null或空字符串, 返回false
+     */
+    public static boolean isEmail(String string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return EMAIL.matcher(string).matches();
     }
 
     /**
@@ -83,13 +111,26 @@ public class StringTools {
      * @param string 字符串
      * @return 是不是网址, 如果字符串等于null或空字符串, 返回false
      */
+    public static boolean isUrl(String string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return string.startsWith("http://") || string.startsWith("https://") || string.startsWith("HTTP://")
+                || string.startsWith("HTTPS://");
+    }
+
+    /**
+     * 判断字符串是不是网址
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是网址, 如果字符串等于null或空字符串, 返回false
+     */
     public static boolean isUrl(CharSequence string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        String s = string.toString();
-        return s.startsWith("http://") || s.startsWith("https://") || s.startsWith("HTTP://")
-                || s.startsWith("HTTPS://");
+        return isUrl(string.toString());
     }
 
     /**
@@ -99,7 +140,7 @@ public class StringTools {
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isDigit(CharSequence string) {
+    public static boolean isDigit(String string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -113,17 +154,31 @@ public class StringTools {
     }
 
     /**
+     * 判断字符串是不是纯数字
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
+     */
+    public static boolean isDigit(CharSequence string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return isDigit(string.toString());
+    }
+
+    /**
      * 判断字符串是不是数字 (可带+-号/小数点/逗号)
      *
      * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isNumber(CharSequence string) {
+    public static boolean isNumber(String string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        String number = trim(string.toString());
+        String number = trim(string);
         int dot = 0;
         int flag = 0;
         int digit = 0;
@@ -175,13 +230,27 @@ public class StringTools {
     }
 
     /**
+     * 判断字符串是不是数字 (可带+-号/小数点/逗号)
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
+     */
+    public static boolean isNumber(CharSequence string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return isNumber(string.toString());
+    }
+
+    /**
      * 判断字符串是不是英文字符
      *
      * @author zhaohuihua
      * @param string 字符串
      * @return 是不是英文字符, 如果字符串等于null或空字符串, 返回false
      */
-    public static boolean isAscii(CharSequence string) {
+    public static boolean isAscii(String string) {
         if (string == null || string.length() == 0) {
             return false;
         }
@@ -192,6 +261,20 @@ public class StringTools {
             }
         }
         return true;
+    }
+
+    /**
+     * 判断字符串是不是英文字符
+     *
+     * @author zhaohuihua
+     * @param string 字符串
+     * @return 是不是英文字符, 如果字符串等于null或空字符串, 返回false
+     */
+    public static boolean isAscii(CharSequence string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return isAscii(string.toString());
     }
 
     /**
@@ -210,7 +293,10 @@ public class StringTools {
      * @param string 字符串
      * @return 是不是单词
      */
-    public static boolean isWordString(CharSequence string) {
+    public static boolean isWordString(String string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
         char[] chars = string.toString().toCharArray();
         char fc = chars[0];
         if (fc >= '0' && fc <= '9') {
@@ -222,6 +308,19 @@ public class StringTools {
             }
         }
         return true;
+    }
+
+    /**
+     * 是不是单词
+     * 
+     * @param string 字符串
+     * @return 是不是单词
+     */
+    public static boolean isWordString(CharSequence string) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return isWordString(string.toString());
     }
 
     /**
