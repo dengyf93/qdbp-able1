@@ -85,7 +85,11 @@ public class WrapFileMatcher implements FileMatcher {
             if (buffer.length() > 0) {
                 buffer.append(' ').append(logicType).append(' ');
             }
-            buffer.append(matcher.toString());
+            if (matcher instanceof WrapFileMatcher) {
+                buffer.append(" ( ").append(matcher.toString()).append(" ) ");
+            } else {
+                buffer.append(matcher.toString());
+            }
         }
         return buffer.toString();
     }
