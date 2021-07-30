@@ -74,7 +74,11 @@ public class WrapStringMatcher implements StringMatcher {
             if (buffer.length() > 0) {
                 buffer.append(' ').append(logicType).append(' ');
             }
-            buffer.append(matcher.toString());
+            if (matcher instanceof WrapStringMatcher) {
+                buffer.append(" ( ").append(matcher.toString()).append(" ) ");
+            } else {
+                buffer.append(matcher.toString());
+            }
         }
         return buffer.toString();
     }
