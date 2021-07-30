@@ -92,8 +92,8 @@ public class OgnlTools {
         return doEvaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
     }
 
-    private static final int RESULT_SCALE = 2;
-    private static final int CALC_SCALE = 18;
+    private static final Integer RESULT_SCALE = null;
+    private static final Integer CALC_SCALE = 18;
 
     /**
      * 计算Ognl表达式的值
@@ -119,7 +119,7 @@ public class OgnlTools {
         OgnlContext context = new OgnlContext(null, null, OgnlMemberAccess.ALLOW_ALL_ACCESS);
         try {
             Object result = Ognl.getValue(expression, context, vars);
-            return resultScale == null ? result : setResultScale(result, resultScale);
+            return setResultScale(result, resultScale);
         } catch (ExpressionSyntaxException e) {
             throw new FormatException("ExpressionSyntaxException: " + expression, e);
         } catch (MethodFailedException e) {
@@ -139,20 +139,26 @@ public class OgnlTools {
         }
     }
 
-    private static Object setResultScale(Object result, int scale) {
+    private static Object setResultScale(Object result, Integer scale) {
         if (result instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) result;
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return number.stripTrailingZeros();
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (result instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return number.stripTrailingZeros();
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
             }
         } else if (result instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return number.stripTrailingZeros();
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
             }
         }

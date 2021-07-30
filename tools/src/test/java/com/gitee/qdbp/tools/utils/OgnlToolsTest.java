@@ -3,18 +3,22 @@ package com.gitee.qdbp.tools.utils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSONObject;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
+@Test
 public class OgnlToolsTest {
 
-    public static void main(String[] args) {
-        System.out.println("20*30=" + OgnlTools.evaluate("20*30"));
-        
+    @Test
+    public void test() {
+        Object n = OgnlTools.evaluate("20*30");
+        System.out.println("20*30=" + n);
+        Assert.assertEquals(n, 600);
 
-
-        String s = "@com.gitee.qdbp.able.jdbc.model.LikeValue@LikeValue('111').patternString";
+        String s = "@com.gitee.qdbp.able.jdbc.model.LikeValue@valueOf('111').patternString";
         Object a = OgnlTools.evaluate(s);
         System.out.println(a);
+        Assert.assertEquals(a, "111");
 
         Address home = new Address();
         home.setId("A0001");
@@ -24,11 +28,15 @@ public class OgnlToolsTest {
         Map<String, Object> map = new HashMap<>();
         map.put("userBean", userBean);
 
-        System.out.println(JSONObject.toJSONString(map));
+        String result1 = JsonTools.toLogString(map);
+        System.out.println(result1);
+        Assert.assertEquals(result1, "{userBean:{address:{id:\"A0001\",name:\"Home\"}}}");
         OgnlTools.setValue(map, "userBean.address.details", "Beijing China");
         OgnlTools.setValue(map, "test.address.id", "A0009");
         OgnlTools.setValue(map, "test.address.details", "Nanjing China");
-        System.out.println(JSONObject.toJSONString(map));
+        String result2 = JsonTools.toLogString(map);
+        System.out.println(result2);
+        Assert.assertEquals(result2, "{test:{address:{id:\"A0009\",details:\"Nanjing China\"}},userBean:{address:{details:\"Beijing China\",id:\"A0001\",name:\"Home\"}}}");
     }
 
     protected static class Address {
