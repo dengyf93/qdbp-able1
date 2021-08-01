@@ -18,9 +18,9 @@ import com.gitee.qdbp.tools.utils.StringTools;
 public abstract class BaseFileProcessor implements FileProcessor, Debugger.Aware {
 
     /** 是否跳过文件夹 **/
-    private boolean skipFolder;
+    private final boolean skipFolder;
     /** 是否跳过文件 **/
-    private boolean skipFile;
+    private final boolean skipFile;
     /** 包含的文件夹 **/
     private Map<String, Void> includeFolders;
     /** 排除的文件夹 **/

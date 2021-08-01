@@ -10,8 +10,8 @@ import java.util.Locale;
  */
 class LocaleHolder {
 
-    private static final ThreadLocal<Locale> localeHolder = new ThreadLocal<Locale>();
-    private static final ThreadLocal<Locale> inheritableLocaleHolder = new InheritableThreadLocal<Locale>();
+    private static final ThreadLocal<Locale> localeHolder = new ThreadLocal<>();
+    private static final ThreadLocal<Locale> inheritableLocaleHolder = new InheritableThreadLocal<>();
 
     /** Reset the Locale for the current thread. **/
     public static void resetLocale() {

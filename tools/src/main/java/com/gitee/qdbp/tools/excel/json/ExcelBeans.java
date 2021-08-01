@@ -45,7 +45,7 @@ public class ExcelBeans {
 
     private static final Logger log = LoggerFactory.getLogger(ExcelBeans.class);
 
-    private static enum RowType {
+    private enum RowType {
         start, rule, field, title, bean
     }
 
@@ -56,7 +56,7 @@ public class ExcelBeans {
     /** 最终结果 **/
     private BeanContainer container;
     /** 锁 **/
-    private Lock lock = new ReentrantLock();
+    private final Lock lock = new ReentrantLock();
 
     // 运算中间结果
     /** 当前对象信息(一个对象有可能需要分多行读取) **/
@@ -434,7 +434,7 @@ public class ExcelBeans {
         String field = matcher.group(2);
         String suffix = matcher.group(3);
         // 查找占位符对应的变量值
-        Object newValue = null;
+        Object newValue;
         if (VerifyTools.isNotBlank(alias)) {
             newValue = findSpecVarValue(alias, field);
         } else {
@@ -570,7 +570,7 @@ public class ExcelBeans {
      * 根据columnIndex生成完整的列信息表<br>
      * 注意: 不会跳过中间列(如果中间某列为空, 则list项为null)
      * 
-     * @param list
+     * @param list Collection
      * @return 完整的列信息表
      */
     private static <T extends FieldInfo> List<T> newSortedColumnInfos(Collection<T> list) {

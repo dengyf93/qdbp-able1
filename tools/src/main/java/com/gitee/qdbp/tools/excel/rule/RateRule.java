@@ -13,7 +13,7 @@ public class RateRule implements CellRule, Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
 
-    private double rate;
+    private final double rate;
 
     public RateRule() {
         this.rate = 1;
@@ -31,7 +31,7 @@ public class RateRule implements CellRule, Serializable {
         }
         if (value instanceof String) {
             Double number = TypeUtils.castToDouble(value);
-            cellInfo.setValue(number == null ? null : number.doubleValue() * rate);
+            cellInfo.setValue(number == null ? null : number * rate);
         } else if (value instanceof Number) {
             Number number = (Number) value;
             cellInfo.setValue(number.doubleValue() * rate);
@@ -51,7 +51,7 @@ public class RateRule implements CellRule, Serializable {
             cellInfo.setValue(((Number) value).doubleValue() / rate);
         } else {
             Double number = TypeUtils.castToDouble(value);
-            cellInfo.setValue(number == null ? null : number.doubleValue() / rate);
+            cellInfo.setValue(number == null ? null : number / rate);
         }
         return null;
     }

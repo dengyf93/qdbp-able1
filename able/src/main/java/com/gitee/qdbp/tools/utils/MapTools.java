@@ -47,7 +47,7 @@ public class MapTools {
             } else if (value instanceof Collection) {
                 Collection<?> collection = (Collection<?>) value;
                 for (Object item : collection) {
-                    if (value instanceof Map) {
+                    if (item instanceof Map) {
                         clearBlankValue((Map<String, Object>) item);
                     }
                 }
@@ -204,7 +204,7 @@ public class MapTools {
     @SuppressWarnings("unchecked")
     public static <T> List<T> getList(Map<?, ?> map, String key, boolean nullToEmpty, Class<T> clazz) {
         Object value = getValue(map, key);
-        if (value == null || !(value instanceof Iterable)) {
+        if (!(value instanceof Iterable)) {
             return nullToEmpty ? new ArrayList<T>() : null;
         }
         Iterable<?> collection = (Iterable<?>) value;

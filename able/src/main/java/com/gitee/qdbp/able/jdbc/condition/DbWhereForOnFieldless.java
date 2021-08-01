@@ -21,7 +21,7 @@ public class DbWhereForOnFieldless<T> extends DbWhereForFieldless<T> {
      * @return 返回后续流式操作对象
      */
     public DbWhereForFieldCore<T> and(String fieldName) {
-        return new DbWhereForFieldCore<T>(start, skipType, LogicType.AND, fieldName);
+        return new DbWhereForFieldCore<>(start, skipType, LogicType.AND, fieldName);
     }
 
     /**
@@ -31,7 +31,7 @@ public class DbWhereForOnFieldless<T> extends DbWhereForFieldless<T> {
      * @return 返回后续流式操作对象
      */
     public DbWhereForFieldCore<T> or(String fieldName) {
-        return new DbWhereForFieldCore<T>(start, skipType, LogicType.OR, fieldName);
+        return new DbWhereForFieldCore<>(start, skipType, LogicType.OR, fieldName);
     }
 
     /**
@@ -41,7 +41,7 @@ public class DbWhereForOnFieldless<T> extends DbWhereForFieldless<T> {
      * @return 返回后续流式操作对象
      */
     public DbWhereForStartContinue<T> ifTrue(boolean ifValue) {
-        return new DbWhereForStartContinue<T>(start, ifValue ? SkipType.NONE : SkipType.SKIP);
+        return new DbWhereForStartContinue<>(start, ifValue ? SkipType.NONE : SkipType.SKIP);
     }
 
     /**

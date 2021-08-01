@@ -90,9 +90,9 @@ public class ImageTools {
      * 如3000x2000生成100x100的缩略图<br>
      * 先截取中间的2000x2000的部分, 再缩小为100x100
      *
-     * @param width
-     * @param height
-     * @throws IOException
+     * @param width 宽度
+     * @param height 高度
+     * @throws IOException 处理失败
      */
     public static byte[] thumbnail(byte[] bytes, int width, int height) throws IOException {
         ByteArrayInputStream is = new ByteArrayInputStream(bytes);
@@ -105,9 +105,9 @@ public class ImageTools {
      * 如3000x2000生成100x100的缩略图<br>
      * 先截取中间的2000x2000的部分, 再缩小为100x100
      *
-     * @param width
-     * @param height
-     * @throws IOException
+     * @param width 宽度
+     * @param height 高度
+     * @throws IOException 处理失败
      */
     public static byte[] thumbnail(InputStream is, int width, int height) throws IOException {
         ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -123,7 +123,7 @@ public class ImageTools {
      *
      * @param width 缩放后的宽度, 0表示自动计算
      * @param height 缩放后的宽度, 0表示自动计算
-     * @throws IOException
+     * @throws IOException 处理失败
      */
     public static void thumbnail(InputStream is, OutputStream os, int width, int height) throws IOException {
         ImageInputStream iis = ImageIO.createImageInputStream(is);
@@ -181,7 +181,7 @@ public class ImageTools {
      */
     public static void generateQrCode(String content, int size, int margin, OutputStream os) {
         try {
-            Hashtable<EncodeHintType, Object> hints = new Hashtable<EncodeHintType, Object>();
+            Hashtable<EncodeHintType, Object> hints = new Hashtable<>();
             hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.H);
             hints.put(EncodeHintType.CHARACTER_SET, "UTF8");
 
@@ -204,9 +204,9 @@ public class ImageTools {
     /**
      * 重设白边框宽度
      * 
-     * @param matrix
-     * @param margin
-     * @return
+     * @param matrix BitMatrix
+     * @param margin 边框宽度
+     * @return 新的BitMatrix
      */
     private static BitMatrix updateBit(BitMatrix matrix, int margin) {
         int m = margin * 2;

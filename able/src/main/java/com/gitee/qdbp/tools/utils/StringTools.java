@@ -1728,6 +1728,31 @@ public class StringTools {
     }
 
     /**
+     * 获取UTF8编码格式的长度<br>
+     * 0-127长度为1, 如英文字符; 128~2047长度为2, 如ð; emoji为4, 如😎; 其他为3, 如中文字符
+     * 
+     * @param string 字符串
+     * @return 长度
+     */
+    public static int getUtf8Length(CharSequence string) {
+        int count = 0;
+        for (int i = 0, length = string.length(); i < length; i++) {
+            char c = string.charAt(i);
+            if (c <= 0x7F) {
+                count++;
+            } else if (c <= 0x7FF) {
+                count += 2;
+            } else if (Character.isHighSurrogate(c)) {
+                count += 4;
+                i++;
+            } else {
+                count += 3;
+            }
+        }
+        return count;
+    }
+
+    /**
      * 如果全是大写字母, 则转换为小写字母
      * 
      * @param name 待转换的名称

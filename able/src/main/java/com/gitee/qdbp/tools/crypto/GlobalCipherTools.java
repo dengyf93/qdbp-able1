@@ -88,7 +88,7 @@ public class GlobalCipherTools {
         return doFindService(type).decrypt(password);
     }
 
-    private static Map<String, CipherService> CIPHER_SERVICE = new HashMap<>();
+    private static final Map<String, CipherService> CIPHER_SERVICE = new HashMap<>();
 
     public static void register(String types, CipherService service) {
         doRegisterService(types, service);

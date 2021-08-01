@@ -64,10 +64,6 @@ public class WithMatcherFileFilter implements FileFilter, Serializable {
         } else {
             // 路径转换为/分隔符, 方便windows/linux统一处理
             path = PathTools.formatPath(file.getAbsolutePath());
-            // 如果是文件夹, 固定以/结尾
-            if (isFolder && !path.endsWith("/")) {
-                path += "/";
-            }
             if (!path.startsWith("/") && path.charAt(1) == ':') {
                 // windows文件, 去掉盘符, 如D:/home/files, 只取/home/files
                 // 如果保留盘符, ant规则不好处理
@@ -103,7 +99,7 @@ public class WithMatcherFileFilter implements FileFilter, Serializable {
             return "matcher=null";
         }
         StringBuilder buffer = new StringBuilder();
-        buffer.append("matcher").append('=').append(matcher.toString());
+        buffer.append("matcher").append('=').append(matcher);
         buffer.append(',').append(' ');
         buffer.append("usePath").append('=').append(usePath);
         return buffer.toString();

@@ -100,7 +100,7 @@ public class Config implements PropertyContainer, Serializable {
      * 构造函数
      *
      * @param paths 配置文件路径列表
-     * @param encoding 编码格式
+     * @param options 选项
      */
     public Config(String[] paths, Options options) {
         this.properties = PropertyTools.load(paths, options);

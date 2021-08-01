@@ -26,10 +26,10 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class KeywordHandler {
 
-    private Set<String> container = new TreeSet<>();
+    private final Set<String> container = new TreeSet<>();
 
-    private static JcsegTaskConfig CONFIG = new JcsegTaskConfig(true);
-    private static ADictionary DICTIONARY = DictionaryFactory.createDefaultDictionary(CONFIG, true);
+    private static final JcsegTaskConfig CONFIG = new JcsegTaskConfig(true);
+    private static final ADictionary DICTIONARY = DictionaryFactory.createDefaultDictionary(CONFIG, true);
 
     protected KeywordHandler() {
     }
@@ -57,7 +57,10 @@ public class KeywordHandler {
         }
         for (String string : keywords) {
             if (VerifyTools.isNotBlank(string)) {
-                container.addAll(doSegmentate(string));
+                List<String> list = doSegmentate(string);
+                if (list != null && !list.isEmpty()) {
+                    container.addAll(list);
+                }
             }
         }
     }
@@ -84,7 +87,7 @@ public class KeywordHandler {
         try {
             int mode = JcsegTaskConfig.NLP_MODE;
             Reader reader = new StringReader(string);
-            segment = SegmentFactory.createJcseg(mode, new Object[] { reader, CONFIG, DICTIONARY });
+            segment = SegmentFactory.createJcseg(mode, reader, CONFIG, DICTIONARY);
         } catch (JcsegException e) {
             throw new IllegalStateException("JcsegSegmentInitError", e);
         }
@@ -101,7 +104,7 @@ public class KeywordHandler {
 
         List<String> buffer = new ArrayList<>();
         try {
-            for (IWord word = null; (word = segment.next()) != null;) {
+            for (IWord word; (word = segment.next()) != null;) {
                 if (word.getType() != IWord.T_PUNCTUATION) {
                     buffer.add(word.getValue());
                 }
@@ -115,7 +118,7 @@ public class KeywordHandler {
 
     public static String[] segmentate(String string) {
         List<String> buffer = doSegmentate(string);
-        return buffer.isEmpty() ? null : ConvertTools.toArray(buffer, String.class);
+        return buffer == null || buffer.isEmpty() ? null : ConvertTools.toArray(buffer, String.class);
     }
 
     public static String format(String string) {

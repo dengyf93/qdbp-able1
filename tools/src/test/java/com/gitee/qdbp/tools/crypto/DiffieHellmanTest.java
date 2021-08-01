@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.crypto;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import com.gitee.qdbp.tools.codec.bytes.ByteCodec;
 import com.gitee.qdbp.tools.codec.bytes.HexCodec;
@@ -27,7 +28,7 @@ public class DiffieHellmanTest {
     }
 
     protected static void testTools(String string) {
-        Charset charset = Charset.forName("UTF-8");
+        Charset charset = StandardCharsets.UTF_8;
         System.out.println("原字符串: " + string);
         ByteCodec encoder = new HexCodec();
         KeyPair aKeyPair = DiffieHellmanTools.generateKeyPair();

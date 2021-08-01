@@ -177,7 +177,7 @@ public class OgnlTools {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (object instanceof BigInteger) {
-            return new BigDecimal(((BigInteger) object).toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
+            return new BigDecimal(object.toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (object instanceof Number) {
             return new BigDecimal(String.valueOf(object)).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (ReflectTools.isPrimitive(object.getClass(), false)) {

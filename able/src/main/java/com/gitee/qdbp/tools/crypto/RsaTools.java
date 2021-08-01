@@ -71,7 +71,6 @@ public class RsaTools {
      * 
      * @param data 待解密的数据
      * @param privateKeyBytes 私钥
-     * @param algorithm 对称算法
      * @return 解密后的数据
      */
     public static byte[] decrypt(byte[] data, byte[] privateKeyBytes) {
@@ -121,7 +120,7 @@ public class RsaTools {
     /**
      * 根据私钥数据生成私钥对象
      * 
-     * @param privateKeyBytes 私钥数据
+     * @param publicKeyBytes 公钥数据
      * @return PrivateKey对象
      */
     private static PrivateKey generatePrivateKey(byte[] publicKeyBytes) {

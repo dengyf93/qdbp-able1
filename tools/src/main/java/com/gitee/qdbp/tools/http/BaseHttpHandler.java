@@ -77,9 +77,9 @@ public class BaseHttpHandler implements IHttpHandler {
      * 
      * @param hurl 请求地址
      * @param string 返回报文
-     * @return
-     * @throws RemoteServiceException
-     * @throws Exception
+     * @return ResponseMessage
+     * @throws RemoteServiceException 远程服务异常
+     * @throws Exception 解析异常
      */
     public ResponseMessage parseResult(HttpUrl hurl, String string) throws RemoteServiceException, Exception {
         JSONObject json = JSON.parseObject(string);

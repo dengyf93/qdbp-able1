@@ -29,42 +29,37 @@ public class SortTest {
         System.out.println(JsonTools.toJsonString(list));
 
         {
-            List<Map<String, Object>> temp = new ArrayList<>();
-            temp.addAll(list);
-            Collections.sort(temp, new MapFieldComparator<String, Object>("id"));
+            List<Map<String, Object>> temp = new ArrayList<>(list);
+            Collections.sort(temp, new MapFieldComparator<>("id"));
             System.out.println(JsonTools.toJsonString(temp));
         }
 
         {
-            List<Map<String, Object>> temp = new ArrayList<>();
-            temp.addAll(list);
-            Collections.sort(temp, new MapFieldComparator<String, Object>("birthday"));
+            List<Map<String, Object>> temp = new ArrayList<>(list);
+            Collections.sort(temp, new MapFieldComparator<>("birthday"));
             System.out.println(JsonTools.toJsonString(temp));
         }
 
         {
-            List<Map<String, Object>> temp = new ArrayList<>();
-            temp.addAll(list);
-            Collections.sort(temp, new MapFieldComparator<String, Object>("birthday", false));
+            List<Map<String, Object>> temp = new ArrayList<>(list);
+            Collections.sort(temp, new MapFieldComparator<>("birthday", false));
             System.out.println(JsonTools.toJsonString(temp));
         }
 
         {
-            List<Map<String, Object>> temp = new ArrayList<>();
-            temp.addAll(list);
+            List<Map<String, Object>> temp = new ArrayList<>(list);
 
             // dept desc, birthday asc, name desc
             ComplexComparator<Map<String, Object>> comparator = new ComplexComparator<>();
-            comparator.addComparator(new MapFieldComparator<String, Object>("dept", false));
-            comparator.addComparator(new MapFieldComparator<String, Object>("birthday"));
-            comparator.addComparator(new MapFieldComparator<String, Object>("name", false));
+            comparator.addComparator(new MapFieldComparator<>("dept", false));
+            comparator.addComparator(new MapFieldComparator<>("birthday"));
+            comparator.addComparator(new MapFieldComparator<>("name", false));
 
             Collections.sort(temp, comparator);
             System.out.println(JsonTools.toJsonString(temp));
         }
         {
-            List<Map<String, Object>> temp = new ArrayList<>();
-            temp.addAll(list);
+            List<Map<String, Object>> temp = new ArrayList<>(list);
 
             QueryTools.sort(temp, new Orderings("dept desc, birthday asc, name desc"));
             System.out.println(JsonTools.toJsonString(temp));

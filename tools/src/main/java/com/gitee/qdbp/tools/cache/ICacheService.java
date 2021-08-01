@@ -102,7 +102,6 @@ public interface ICacheService {
      *
      * @param key 关键字
      * @param subkey 子关键字
-     * @param field 字段
      */
     boolean exist(String key, String subkey);
 
@@ -118,7 +117,6 @@ public interface ICacheService {
      *
      * @param key 关键字
      * @param subkey 子关键字
-     * @param field 字段
      */
     void del(String key, String subkey);
 
@@ -220,7 +218,6 @@ public interface ICacheService {
      *
      * @param key 关键字
      * @param field 字段
-     * @param clazz 对象类型
      * @return 是否存在
      */
     boolean hexist(String key, String field);
@@ -231,7 +228,6 @@ public interface ICacheService {
      * @param key 关键字
      * @param subkey 子关键字
      * @param field 字段
-     * @param clazz 对象类型
      * @return 是否存在
      */
     boolean hexist(String key, String subkey, String field);
@@ -240,7 +236,6 @@ public interface ICacheService {
      * 删除哈希表指定字段
      *
      * @param key 关键字
-     * @param subkey 子关键字
      * @param field 字段
      */
     void hdel(String key, String field);
@@ -315,8 +310,7 @@ public interface ICacheService {
      * 删除哈希表指定字段值
      *
      * @param key 关键字
-     * @param field 字段
-     * @param fields 同时删除多个字段
+     * @param fields 字段 (可同时删除多个字段)
      * @return 成功删除的数量
      */
     long hmdel(String key, List<String> fields);
@@ -326,8 +320,7 @@ public interface ICacheService {
      *
      * @param key 关键字
      * @param subkey 子关键字
-     * @param field 字段
-     * @param fields 同时删除多个字段
+     * @param fields 字段 (可同时删除多个字段)
      * @return 成功删除的数量
      */
     long hmdel(String key, String subkey, List<String> fields);
@@ -372,7 +365,7 @@ public interface ICacheService {
      * 保存哈希表对象(将整个对象按字段分别存储到缓存中, 之后以hget/hset/hdel的方式分别对字段操作)
      *
      * @param key 关键字
-     * @param value 值
+     * @param object 值
      */
     <T> void hoset(String key, T object);
 
@@ -381,7 +374,7 @@ public interface ICacheService {
      *
      * @param key 关键字
      * @param subkey 子关键字
-     * @param value 值
+     * @param object 值
      */
     <T> void hoset(String key, String subkey, T object);
 
@@ -444,7 +437,7 @@ public interface ICacheService {
      * @author zhaohuihua
      * @version 170527
      */
-    public static interface Aware {
+    interface Aware {
 
         void setCacheService(ICacheService cache);
     }

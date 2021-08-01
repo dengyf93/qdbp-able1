@@ -27,7 +27,6 @@ public class DbWhereForFieldless<T> extends DbWhereBase<T> {
     /**
      * 子查询条件
      * 
-     * @param logicType 逻辑类型 AND还是OR
      * @param matchType 匹配类型 正向匹配还是反向匹配
      * @param condition 条件构造器
      * @return 返回后续流式操作对象
@@ -43,7 +42,6 @@ public class DbWhereForFieldless<T> extends DbWhereBase<T> {
      * 自定义查询条件
      * 
      * @param condition 条件对象
-     * @param logicType 逻辑类型 AND还是OR
      * @param matchType 匹配类型 正向匹配还是反向匹配
      * @return 返回后续流式操作对象
      */

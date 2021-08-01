@@ -8,9 +8,9 @@ package com.gitee.qdbp.able.jdbc.condition;
  */
 public class DbUpdateForFieldBase<T> extends DbUpdateBase<T> {
 
-    protected DbUpdateForStartCore<T> start;
-    private SkipType skipType;
-    private String fieldName;
+    protected final DbUpdateForStartCore<T> start;
+    private final SkipType skipType;
+    private final String fieldName;
 
     protected DbUpdateForFieldBase(DbUpdateForStartCore<T> start, SkipType skipType, String fieldName) {
         super(start.root, start.items);

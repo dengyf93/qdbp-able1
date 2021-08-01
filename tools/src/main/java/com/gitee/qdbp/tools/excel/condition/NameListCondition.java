@@ -59,9 +59,9 @@ public class NameListCondition implements Serializable {
         } else if (names == null) {
             return false;
         } else if (exclude) {
-            return names.indexOf(name.trim()) < 0;
+            return !names.contains(name.trim());
         } else {
-            return names.indexOf(name.trim()) >= 0;
+            return names.contains(name.trim());
         }
     }
 

@@ -70,7 +70,7 @@ public class DateTools {
     public static final String PATTERN_COMPACT_NORMATIVE_GMT_ZONE = "yyyyMMddHHmmssSSSZ";
 
     // 解析日期时支持的格式
-    private static DateParsers PARSERS = new DateParsers(PATTERN_GENERAL_NORMATIVE, PATTERN_COMPACT_NORMATIVE,
+    private static final DateParsers PARSERS = new DateParsers(PATTERN_GENERAL_NORMATIVE, PATTERN_COMPACT_NORMATIVE,
             PATTERN_GENERAL_DATE, PATTERN_COMPACT_DATE, PATTERN_GENERAL_TIME, PATTERN_COMPACT_TIME,
             PATTERN_GENERAL_DATETIME, PATTERN_COMPACT_DATETIME,
             // ISO时区
@@ -87,7 +87,7 @@ public class DateTools {
     private static class DateParser {
 
         /** 正则表达式转义字符 **/
-        private static final Pattern REG_CHAR = Pattern.compile("([\\{\\}\\[\\]\\(\\)\\^\\$\\.\\*\\?\\-\\+\\\\])");
+        private static final Pattern REG_CHAR = Pattern.compile("([{}\\[\\]()^$.*?\\-+\\\\])");
         /** 数字字符(替换为[0-9]) **/
         private static final Pattern NUMBER_CHAR = Pattern.compile("[yMdHmsS]");
         /** 常量字符(去掉两边的单引号) **/
@@ -96,8 +96,8 @@ public class DateTools {
         private static final Pattern SINGLE_QUOTE_CHAR = Pattern.compile("''");
 
         private int length;
-        private Pattern regexp;
-        private String pattern;
+        private final Pattern regexp;
+        private final String pattern;
 
         public DateParser(String pattern) {
             this.length = pattern.length();
@@ -159,7 +159,7 @@ public class DateTools {
      */
     private static class DateParsers {
 
-        private List<DateParser> parsers = new ArrayList<>();
+        private final List<DateParser> parsers = new ArrayList<>();
 
         public DateParsers(String... patterns) {
             for (String s : patterns) {
@@ -177,9 +177,9 @@ public class DateTools {
         }
     }
 
-    private static Map<Character, ?> CHINESE_DATE_UNITS = ConvertTools.toCharMaps("年月日");
-    private static Map<Character, ?> CHINESE_TIME_UNITS = ConvertTools.toCharMaps("时分秒毫秒");
-    private static Pattern CHINESE_PART = Pattern.compile("(\\d+)(年|月|日|时|分|秒|毫秒)");
+    private static final Map<Character, ?> CHINESE_DATE_UNITS = ConvertTools.toCharMaps("年月日");
+    private static final Map<Character, ?> CHINESE_TIME_UNITS = ConvertTools.toCharMaps("时分秒毫秒");
+    private static final Pattern CHINESE_PART = Pattern.compile("(\\d+)(年|月|日|时|分|秒|毫秒)");
 
     /**
      * 智能解析日期<br>
@@ -384,9 +384,9 @@ public class DateTools {
         int first = parseInt(array[0], "Date", date);
         int second = parseInt(array[1], "Date", date);
         int third = parseInt(array[2], "Date", date);
-        Integer year = null;
-        Integer month = null;
-        Integer day = null;
+        int year;
+        int month;
+        int day;
         if (array[0].length() > 2 || first > 31) { // 年/月/日, 例如: 2018/7/8; 0006/7/8(公元6年)
             year = array[0].length() > 2 ? first : parseYear(first);
             month = second;
@@ -902,8 +902,8 @@ public class DateTools {
     /**
      * 获取当天的毫秒数
      *
-     * @param date
-     * @return
+     * @param date 日期
+     * @return 毫秒数
      */
     public static long getMillisOfDay(Date date) {
         Date start = toStartTime(date);
@@ -1122,7 +1122,7 @@ public class DateTools {
     }
 
     /** 计算表达式 **/
-    private static Pattern CALC_EXP = Pattern.compile("([+\\-]?\\d+)\\s*([a-zA-Z])");
+    private static final Pattern CALC_EXP = Pattern.compile("([+\\-]?\\d+)\\s*([a-zA-Z])");
 
     /**
      * 计算相对日期<br>

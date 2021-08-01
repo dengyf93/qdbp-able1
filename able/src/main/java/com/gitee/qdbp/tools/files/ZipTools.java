@@ -13,6 +13,7 @@ import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -43,7 +44,7 @@ public class ZipTools {
         }
         String fileName = PathTools.removeExtension(new File(srcPath).getName()) + '/';
         // 开始解压
-        try (ZipFile zipFile = new ZipFile(srcFile);) {
+        try (ZipFile zipFile = new ZipFile(srcFile)) {
             Enumeration<?> entries = zipFile.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = (ZipEntry) entries.nextElement();
@@ -64,7 +65,7 @@ public class ZipTools {
                 FileTools.mkdirsIfNotExists(file, true);
                 // 将压缩文件内容写入文件中
                 try (InputStream is = zipFile.getInputStream(entry);
-                        FileOutputStream os = new FileOutputStream(file);) {
+                        FileOutputStream os = new FileOutputStream(file)) {
                     FileTools.copy(is, os);
                 }
             }
@@ -133,12 +134,11 @@ public class ZipTools {
      *
      * @param items 待压缩的文件信息
      * @param savePath 保存路径
-     * @throws IOException
      */
     //
     public static <T extends ZipItem> void compression(List<T> items, String savePath) throws IOException {
         FileTools.mkdirsIfNotExists(savePath);
-        try (FileOutputStream fos = new FileOutputStream(savePath);) {
+        try (FileOutputStream fos = new FileOutputStream(savePath)) {
             compression(items, fos);
         }
     }
@@ -148,10 +148,9 @@ public class ZipTools {
      *
      * @param items 待压缩的文件信息
      * @return 压缩文件的二进制数据
-     * @throws IOException
      */
     public static <T extends ZipItem> byte[] compression(List<T> items) throws IOException {
-        try (ByteArrayOutputStream baos = new ByteArrayOutputStream();) {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             compression(items, baos);
             return baos.toByteArray();
         }
@@ -162,16 +161,15 @@ public class ZipTools {
      *
      * @param items 待压缩的文件信息
      * @param original OutputStream
-     * @throws IOException
      */
     private static <T extends ZipItem> void compression(List<T> items, OutputStream original) throws IOException {
         try (ZipOutputStream zos = new ZipOutputStream(original);
-                BufferedOutputStream output = new BufferedOutputStream(zos);) {
+                BufferedOutputStream output = new BufferedOutputStream(zos)) {
             for (ZipItem i : items) {
                 ZipEntry entry = new ZipEntry(i.getPath());
                 zos.putNextEntry(entry);
-                try (BufferedInputStream input = new BufferedInputStream(i.getInputStream());) {
-                    FileTools.copy(input, zos);
+                try (BufferedInputStream input = new BufferedInputStream(i.getInputStream())) {
+                    FileTools.copy(input, output);
                 }
             }
         }
@@ -333,8 +331,8 @@ public class ZipTools {
         }
 
         @Override
-        public InputStream getInputStream() throws IOException {
-            Charset charset = this.charset != null ? this.charset : Charset.forName("UTF-8");
+        public InputStream getInputStream() {
+            Charset charset = this.charset != null ? this.charset : StandardCharsets.UTF_8;
             return new ByteArrayInputStream(content.getBytes(charset));
         }
     }
@@ -369,7 +367,7 @@ public class ZipTools {
         }
 
         @Override
-        public InputStream getInputStream() throws IOException {
+        public InputStream getInputStream() {
             return new ByteArrayInputStream(content);
         }
     }

@@ -23,7 +23,7 @@ public class ReflectToolsTest {
             String key = "domain.name";
             String text = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + text);
-            Assert.assertEquals(text, null, key);
+            Assert.assertNull(text, key);
         }
         {
             String key = "domain.name || domain.text";
@@ -49,7 +49,7 @@ public class ReflectToolsTest {
             String key = "[2].domain.text";
             String text = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + text);
-            Assert.assertEquals(text, null, key);
+            Assert.assertNull(text, key);
         }
     }
 
@@ -63,6 +63,7 @@ public class ReflectToolsTest {
             String key = "data[1].domain";
             Map<String, Object> domain = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + JsonTools.toLogString(domain));
+            assert domain != null;
             Assert.assertEquals(domain.get("text"), "bing", key + ".get('text')");
             Assert.assertEquals(domain.get("url"), "http://cn.bing.com", key + ".get('url')");
         }
@@ -70,7 +71,7 @@ public class ReflectToolsTest {
             String key = "data[2].domain";
             Map<String, Object> domain = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + JsonTools.toLogString(domain));
-            Assert.assertEquals(domain, null, key);
+            Assert.assertNull(domain, key);
         }
     }
 
@@ -90,7 +91,7 @@ public class ReflectToolsTest {
             String key = "data[1].domain.name";
             String text = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + text);
-            Assert.assertEquals(text, null, key);
+            Assert.assertNull(text, key);
         }
         {
             String key = "data[1].domain.name || data[1].domain.text";
@@ -102,7 +103,7 @@ public class ReflectToolsTest {
             String key = ".data[1].domain.name";
             String text = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + text);
-            Assert.assertEquals(text, null, key);
+            Assert.assertNull(text, key);
         }
     }
 
@@ -145,13 +146,13 @@ public class ReflectToolsTest {
             String key = "data[+7]";
             Integer result = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + result);
-            Assert.assertEquals(result, null, key);
+            Assert.assertNull(result, key);
         }
         {
             String key = "data[-7]";
             Integer result = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + result);
-            Assert.assertEquals(result, null, key);
+            Assert.assertNull(result, key);
         }
     }
 
@@ -164,43 +165,43 @@ public class ReflectToolsTest {
             String key = "data[0]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[5]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[-1]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[-2]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[-6]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[+7]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, false, key);
+            Assert.assertFalse(contains, key);
         }
         {
             String key = "data[-7]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, false, key);
+            Assert.assertFalse(contains, key);
         }
     }
 
@@ -214,31 +215,31 @@ public class ReflectToolsTest {
             String key = "data[1].domain";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[2].domain";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, false, key);
+            Assert.assertFalse(contains, key);
         }
         {
             String key = "data[1].domain.name";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, false, key);
+            Assert.assertFalse(contains, key);
         }
         {
             String key = "data[1].domain.text";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
         {
             String key = "data[1].domain.name || data[1].domain.text";
             boolean contains = ReflectTools.containsDepthFields(object, key);
             System.out.println(key + " contains: " + contains);
-            Assert.assertEquals(contains, true, key);
+            Assert.assertTrue(contains, key);
         }
     }
 }

@@ -227,8 +227,9 @@ public class BeanGroup implements Serializable {
      * @param datas 数据集
      */
     private static void dataFillTo(String idx, Map<String, Object> data, List<DataEntry> datas) {
+        VerifyTools.requireNonNull(datas, "datas");
         if (VerifyTools.isBlank(idx)) {
-            idx = datas == null ? "1" : String.valueOf(datas.size() + 1);
+            idx = String.valueOf(datas.size() + 1);
         }
         DataEntry entry = new DataEntry(idx, data);
 

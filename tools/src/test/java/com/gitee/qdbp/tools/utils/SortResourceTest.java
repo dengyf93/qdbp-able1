@@ -13,7 +13,7 @@ import com.gitee.qdbp.tools.files.PathTools;
 @Test
 public class SortResourceTest {
     
-    private static Logger log = LoggerFactory.getLogger(SortResourceTest.class);
+    private static final Logger log = LoggerFactory.getLogger(SortResourceTest.class);
 
     @Test
     public void testGetClasspathRelativePath() throws MalformedURLException {
@@ -21,7 +21,7 @@ public class SortResourceTest {
         log.debug("-- getClasspathRelativePath");
         for (URL url : urls) {
             String relativePath = PathTools.getClasspathRelativePath(url);
-            log.debug(relativePath + '\t' + url.toString());
+            log.debug(relativePath + '\t' + url);
             if (relativePath.contains("resultCode")) {
                 Assert.assertEquals(relativePath, "settings/i18n/resultCode.properties");
             } else {

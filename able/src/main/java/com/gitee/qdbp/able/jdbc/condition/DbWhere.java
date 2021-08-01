@@ -1,6 +1,5 @@
 package com.gitee.qdbp.able.jdbc.condition;
 
-import java.util.Iterator;
 import java.util.List;
 import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.able.enums.LogicType;
@@ -127,9 +126,7 @@ public class DbWhere extends DbItems implements Copyable {
     }
 
     protected void copyTo(DbWhere copies) {
-        Iterator<DbCondition> iterator = this.iterator();
-        while (iterator.hasNext()) {
-            DbCondition item = iterator.next();
+        for (DbCondition item : this) {
             if (item instanceof LogicField) {
                 copies.put(((LogicField) item).copy());
             } else if (item instanceof DbField) {
@@ -186,7 +183,7 @@ public class DbWhere extends DbItems implements Copyable {
         return instance;
     }
 
-    public static interface SubCondition {
+    public interface SubCondition {
 
         void build(DbWhere where);
     }

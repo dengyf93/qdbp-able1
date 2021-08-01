@@ -69,7 +69,7 @@ public abstract class ReflectTools {
         String[] list = StringParser.splitFields(fields);
         // 逐层取值
         Object value = target;
-        for (int j = 0; value != null && j < list.length; j++) {
+        for (int j = 0, z = list == null ? 0 : list.length; value != null && j < z; j++) {
             String field = list[j];
             if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
                 if (value instanceof List) {
@@ -130,9 +130,7 @@ public abstract class ReflectTools {
         if (number >= 0) {
             int index = number;
             int i = 0;
-            Iterator<?> iterator = iterable.iterator();
-            while (iterator.hasNext()) {
-                Object value = iterator.next();
+            for (Object value : iterable) {
                 if (i++ == index) {
                     return value;
                 }
@@ -248,7 +246,7 @@ public abstract class ReflectTools {
         // 将表达式以.或[]拆分为数组
         String[] list = StringParser.splitFields(fieldNames);
         // 逐层取值
-        for (int j = 0; value != null && j < list.length; j++) {
+        for (int j = 0, z = list == null ? 0 : list.length; value != null && j < z; j++) {
             String field = list[j];
             if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
                 if (value instanceof List) {
@@ -265,7 +263,7 @@ public abstract class ReflectTools {
                     }
                 } else if (value.getClass().isArray()) {
                     if (containsArrayInex((Object[]) value, field)) {
-                        value = getArrayFieldValue((Object[]) value, field);
+                        value = getArrayFieldValue(value, field);
                     } else {
                         return false;
                     }

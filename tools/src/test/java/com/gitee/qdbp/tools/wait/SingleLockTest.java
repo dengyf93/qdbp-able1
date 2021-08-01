@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
  */
 public class SingleLockTest {
 
-    private static Logger log = LoggerFactory.getLogger(SingleLockTest.class);
+    private static final Logger log = LoggerFactory.getLogger(SingleLockTest.class);
 
     public static void main(String[] args) {
         SingleLock lock = new SingleLock();
@@ -29,10 +29,10 @@ public class SingleLockTest {
 
     private static class Factory extends Thread {
 
-        private static Logger log = LoggerFactory.getLogger(SingleLockTest.class);
+        private static final Logger log = LoggerFactory.getLogger(SingleLockTest.class);
 
-        private SingleLock lock;
-        private Integer wait;
+        private final SingleLock lock;
+        private final Integer wait;
 
         public Factory(SingleLock lock, int wait) {
             this.lock = lock;

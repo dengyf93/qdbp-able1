@@ -14,7 +14,7 @@ public class RemoteServiceException extends HttpException implements IResultMess
     private static final long serialVersionUID = 3860478565220222032L;
 
     /** 错误返回码 **/
-    private String code;
+    private final String code;
 
     /**
      * 构造函数

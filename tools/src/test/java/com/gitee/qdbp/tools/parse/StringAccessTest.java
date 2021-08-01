@@ -207,7 +207,7 @@ public class StringAccessTest {
                 System.out.println("\t" + item);
             }
         }
-        Assert.assertEquals(uiterms, null, source);
+        Assert.assertNull(uiterms, source);
     }
 
     @Test
@@ -216,14 +216,14 @@ public class StringAccessTest {
         Assert.assertEquals(sa.readChars(2), "AB");
         Assert.assertEquals(sa.readChars(3), "CDE");
         Assert.assertEquals(sa.readChars(2), "FG");
-        Assert.assertEquals(sa.readChars(3), null);
+        Assert.assertNull(sa.readChars(3));
     }
 
     @Test
     public void testReadChars16() {
         StringAccess sa = new StringAccess("ABCABCDEFG");
         Assert.assertEquals(sa.readChars('A', 'B', 'C'), "ABCABC");
-        Assert.assertEquals(sa.readChars('A', 'B', 'C'), null);
+        Assert.assertNull(sa.readChars('A', 'B', 'C'));
     }
 
     @Test

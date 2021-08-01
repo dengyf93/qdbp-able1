@@ -1,6 +1,5 @@
 package com.gitee.qdbp.able.jdbc.utils;
 
-import java.util.Iterator;
 import java.util.List;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -50,9 +49,7 @@ public abstract class FieldTools {
     public static boolean contains(List<String> fields, String tableFieldName) {
         VerifyTools.requireNotBlank(tableFieldName, "fieldName");
         // 遍历查找匹配项
-        Iterator<String> itr = fields.iterator();
-        while (itr.hasNext()) {
-            String item = itr.next();
+        for (String item : fields) {
             if (matches(item, tableFieldName)) {
                 return true;
             }

@@ -10,8 +10,8 @@ import com.gitee.qdbp.able.enums.LogicType;
  */
 public class DbWhereForStartByField<T> extends DbWhereBase<T> {
 
-    protected DbWhereForStartCore<T> start;
-    private SkipType skipType;
+    protected final DbWhereForStartCore<T> start;
+    private final SkipType skipType;
 
     protected DbWhereForStartByField(DbWhereForStartCore<T> start, SkipType skipType) {
         super(start.root, start.items);

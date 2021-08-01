@@ -25,7 +25,7 @@ public class ThrowableToStrings {
     }
 
     public static List<String> convert(Throwable t, StringMatcher matcher) {
-        List<String> strList = new LinkedList<String>();
+        List<String> strList = new LinkedList<>();
         extract(strList, t, null, matcher);
         return strList;
     }

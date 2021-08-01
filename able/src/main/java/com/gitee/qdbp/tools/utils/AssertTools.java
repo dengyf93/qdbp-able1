@@ -127,11 +127,11 @@ public class AssertTools {
             if (desc != null) {
                 msg.append(desc).append(' ');
             }
-            msg.append("The text on line " + (i + 1) + " is not equals");
+            msg.append("The text on line ").append(i + 1).append(" is not equals");
             if (aString.length() <= 10 && eString.length() <= 10) {
-                msg.append(", expected = " + eString + ", actual = " + aString);
+                msg.append(", expected = ").append(eString).append(", actual = ").append(aString);
             } else {
-                msg.append("\n\texpected = " + eString + "\n\tactual   = " + aString);
+                msg.append("\n\texpected = ").append(eString).append("\n\tactual   = ").append(aString);
             }
             throw new AssertionError(msg);
         }

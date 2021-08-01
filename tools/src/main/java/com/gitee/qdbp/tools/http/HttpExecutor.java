@@ -1,9 +1,14 @@
 package com.gitee.qdbp.tools.http;
 
+import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.tools.property.PropertyContainer;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.utils.URIBuilder;
 
 /**
  * 接口请求工具类<br>
@@ -34,10 +39,53 @@ public class HttpExecutor {
 
     protected HttpExecutor(HostUrlConfig config, HttpTools tools, IHttpHandler handler) {
         this.config = config;
-        this.tools = tools;
-        this.tools.setHttpHandler(handler);
+        this.tools = new HttpTools(tools.responseCharset, handler, new ParamSetterWrapper(tools), tools.requestConfig);
         if (handler instanceof PropertyContainer.Aware) {
             ((PropertyContainer.Aware) handler).setPropertyContainer(config);
+        }
+    }
+
+    protected HttpExecutor(HostUrlConfig config, IHttpHandler handler, IParamSetter paramSetter) {
+        this.config = config;
+        Charset charset = Charset.forName(config.getStringUseDefValue("response.charset", "UTF-8"));
+        RequestConfig requestConfig = newRequestConfig(config);
+        this.tools = new HttpTools(charset, handler, paramSetter, requestConfig);
+        if (handler instanceof PropertyContainer.Aware) {
+            ((PropertyContainer.Aware) handler).setPropertyContainer(config);
+        }
+    }
+
+    protected static RequestConfig newRequestConfig(PropertyContainer config) {
+        int connectionRequestTimeout = config.getIntegerUseDefValue("connection.request.timeout", 1000);
+        int connectTimeout = config.getIntegerUseDefValue("connect.timeout", 2*1000);
+        int socketTimeout = config.getIntegerUseDefValue("socket.timeout", 10*1000);
+        return RequestConfig.custom() // 自定义配置
+                .setConnectionRequestTimeout(connectionRequestTimeout) // 从连接池获取连接的超时时间
+                .setConnectTimeout(connectTimeout) // 客户端和服务器建立连接的超时时间
+                .setSocketTimeout(socketTimeout) // 客户端从服务器读取数据的超时时间
+                .build();
+    }
+
+    private static class ParamSetterWrapper implements IParamSetter {
+
+        private final HttpTools tools;
+        public ParamSetterWrapper(HttpTools tools) {
+            this.tools = tools;
+        }
+
+        @Override
+        public <P> void setGetParams(URIBuilder builder, Map<String, P> params, List<KeyString> logs) {
+            tools.setGetParams(builder, params, logs);
+        }
+
+        @Override
+        public <P> void setPostParams(HttpPost method, Map<String, P> params, List<KeyString> logs) {
+            tools.setPostParams(method, params, logs);
+        }
+
+        @Override
+        public <P> void setUploadParams(HttpPost method, Map<String, P> params, List<KeyString> logs) {
+            tools.setUploadParams(method, params, logs);
         }
     }
 
@@ -46,7 +94,7 @@ public class HttpExecutor {
      *
      * @param key 请求地址的KEY
      * @return 响应结果
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public ResponseMessage execute(String key) throws HttpException {
         return tools.execute(config.getUrl(key));
@@ -58,7 +106,7 @@ public class HttpExecutor {
      * @param key 请求地址的KEY
      * @param params 请求参数
      * @return 响应结果
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public ResponseMessage execute(String key, Map<String, Object> params) throws HttpException {
         return tools.execute(config.getUrl(key), params);
@@ -70,7 +118,7 @@ public class HttpExecutor {
      * @param key 请求地址的KEY
      * @param type 结果类型
      * @return 响应结果对象
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public <T> T query(String key, Class<T> type) throws HttpException {
         return tools.query(config.getUrl(key), type);
@@ -83,7 +131,7 @@ public class HttpExecutor {
      * @param params 请求参数
      * @param type 结果类型
      * @return 响应结果对象
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public <T> T query(String key, Map<String, Object> params, Class<T> type) throws HttpException {
         return tools.query(config.getUrl(key), params, type);
@@ -95,7 +143,7 @@ public class HttpExecutor {
      * @param key 请求地址的KEY
      * @param type 结果类型
      * @return 对象列表
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public <T> List<T> list(String key, Class<T> type) throws HttpException {
         return tools.list(config.getUrl(key), type);
@@ -108,7 +156,7 @@ public class HttpExecutor {
      * @param params 请求参数
      * @param type 结果类型
      * @return 对象列表
-     * @throws HttpException
+     * @throws HttpException 远程请求异常
      */
     public <T> List<T> list(String key, Map<String, Object> params, Class<T> type) throws HttpException {
         return tools.list(config.getUrl(key), params, type);

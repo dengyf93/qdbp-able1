@@ -152,13 +152,7 @@ public class VersionCodeTools {
 
     private static int compareVersionAlphabet(String source, String target) {
         int diff = source.compareTo(target);
-        if (diff > 0) {
-            return 1;
-        } else if (diff < 0) {
-            return -1;
-        } else {
-            return 0;
-        }
+        return Integer.compare(diff, 0);
     }
 
     // 拆分带数字和字母的版本号, 将数字和字母分开

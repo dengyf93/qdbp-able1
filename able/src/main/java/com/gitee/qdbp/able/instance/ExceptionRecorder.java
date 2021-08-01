@@ -68,7 +68,7 @@ public class ExceptionRecorder implements ExceptionWatcher {
     public static class CountLogWatcher extends ExceptionRecorder {
 
         /** 计数器 **/
-        private AtomicInteger adder = new AtomicInteger();
+        private final AtomicInteger adder = new AtomicInteger();
 
         /**
          * 构造函数

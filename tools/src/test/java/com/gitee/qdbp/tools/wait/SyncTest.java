@@ -7,9 +7,9 @@ public class SyncTest {
 
     private static class SingleService {
 
-        private boolean sync;
+        private final boolean sync;
 
-        private Map<String, Boolean> handled = new HashMap<>();
+        private final Map<String, Boolean> handled = new HashMap<>();
 
         public SingleService(boolean sync) {
             this.sync = sync;
@@ -35,7 +35,7 @@ public class SyncTest {
             System.out.println(id + "-" + times + " before handle ...");
             try {
                 Thread.sleep(10);
-            } catch (InterruptedException e) {
+            } catch (InterruptedException ignore) {
             }
             System.out.println(id + "-" + times + " after handle ...");
             handled.put(id, true);
@@ -44,9 +44,9 @@ public class SyncTest {
 
     private static class Runner extends Thread {
 
-        private SingleService service;
-        private String id;
-        private int times;
+        private final SingleService service;
+        private final String id;
+        private final int times;
 
         public Runner(SingleService service, String id, int times) {
             this.service = service;

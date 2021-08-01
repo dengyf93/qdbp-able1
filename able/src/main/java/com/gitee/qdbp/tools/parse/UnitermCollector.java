@@ -19,7 +19,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 class UnitermCollector {
 
     /** 单项内容 **/
-    private StringBuilder buffer = new StringBuilder();
+    private final StringBuilder buffer = new StringBuilder();
     /** 是否支持多行模式 **/
     private final boolean multiline;
     /** 停止符 **/
@@ -52,11 +52,11 @@ class UnitermCollector {
 
     /**
      * 构造函数
-     * 
-     * @param stopChar 停止符<br>
-     *            如 readUniterms(' ', ';')表示读取至空格或分号结束
+     *
      * @param multiline 是否支持多行模式: false=最多读取至行尾; true=最多读取至文本结束<br>
      *            如 (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
+     * @param stopChars 停止符<br>
+     *            如 readUniterms(' ', ';')表示读取至空格或分号结束
      */
     public UnitermCollector(boolean multiline, char... stopChars) {
         VerifyTools.requireNotBlank(stopChars, "stopChars");
@@ -159,10 +159,8 @@ class UnitermCollector {
         }
 
         if (isStopChar(c)) {
-            if (bracketLevel == 0) {
-                return false; // 表达式结束
-            }
-            return true;
+            // 判断是否回到0级
+            return bracketLevel != 0;
         }
 
         if (c == '(' || c == '[' || c == '{') {

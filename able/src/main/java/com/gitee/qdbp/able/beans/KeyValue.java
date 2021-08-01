@@ -71,7 +71,7 @@ public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
             return null;
         }
 
-        Map<String, V> map = new HashMap<String, V>();
+        Map<String, V> map = new HashMap<>();
         for (KeyValue<C> i : list) {
             map.put(i.key, i.value);
         }
@@ -92,7 +92,7 @@ public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
         for (Map.Entry<String, C> entry : original) {
             String key = entry.getKey();
             V value = entry.getValue();
-            entries.add(new KeyValue<V>(key, value));
+            entries.add(new KeyValue<>(key, value));
         }
         return entries;
     }

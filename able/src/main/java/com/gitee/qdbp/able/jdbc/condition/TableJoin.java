@@ -175,7 +175,7 @@ public class TableJoin implements Serializable {
         return new JoinStart(this);
     }
 
-    public static enum JoinType {
+    public enum JoinType {
 
         InnerJoin, LeftJoin, RightJoin, FullJoin;
 

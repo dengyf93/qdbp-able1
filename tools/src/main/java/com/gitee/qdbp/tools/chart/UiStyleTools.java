@@ -24,7 +24,7 @@ public class UiStyleTools {
     }
     /** 默认黑体字体表 **/
     // @formatter:off
-    private static String[] DEFAULT_HEITI_FONT_FAMILY = new String[] {
+    private static final String[] DEFAULT_HEITI_FONT_FAMILY = new String[] {
             // windows
             "YaHei:Microsoft YaHei; SimSun; NSimSun; STXihei",
             // linux
@@ -41,7 +41,7 @@ public class UiStyleTools {
 
     private static class DefaultHeitiFont {
 
-        private static String NAME = findAvailableFontName(null, DEFAULT_HEITI_FONT_FAMILY);
+        private static final String NAME = findAvailableFontName(null, DEFAULT_HEITI_FONT_FAMILY);
     }
 
     /** 查找可用的字体名称 **/

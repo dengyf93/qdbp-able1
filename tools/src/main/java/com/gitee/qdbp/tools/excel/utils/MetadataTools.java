@@ -53,7 +53,7 @@ public class MetadataTools {
     private MetadataTools() {
     }
 
-    private static Logger log = LoggerFactory.getLogger(MetadataTools.class);
+    private static final Logger log = LoggerFactory.getLogger(MetadataTools.class);
 
     /**
      * 解析XMetadata<br>
@@ -432,7 +432,7 @@ public class MetadataTools {
      * 星号开头或(*)结尾的字段为必填字段: [*name] or [name(*)]
      * 
      * @param text 配置内容
-     * @return
+     * @return 字段配置对象
      */
     public static List<FieldInfo> parseFieldInfoByText(String text) {
         if (VerifyTools.isBlank(text)) {
@@ -449,7 +449,7 @@ public class MetadataTools {
                 columns.add(new FieldInfo(i + 1, required.getName(), required.isRequired()));
             }
         }
-        return columns == null ? null : columns;
+        return columns;
     }
 
     /**
@@ -458,7 +458,7 @@ public class MetadataTools {
      * 
      * @param sheet Sheet
      * @param fieldRows 字段数据所在的行
-     * @return
+     * @return 字段配置对象
      */
     public static List<FieldInfo> parseFieldInfoByRows(Sheet sheet, IndexRangeCondition fieldRows) {
         if (sheet == null || fieldRows == null) {
@@ -510,12 +510,15 @@ public class MetadataTools {
      * @param sheet Sheet
      * @param headerRows 表头数据所在的行
      * @param fieldInfos 字段数据
-     * @return
+     * @return 表头数据
      */
     public static List<ColumnInfo> parseHeaders(Sheet sheet, IndexRangeCondition headerRows,
             List<FieldInfo> fieldInfos) {
         // 生成单元格信息
         List<ColumnInfo> columns = new ArrayList<>();
+        if (fieldInfos == null) {
+            return columns;
+        }
         // 读取标题文本
         for (FieldInfo fieldInfo : fieldInfos) {
             if (fieldInfo == null) {
@@ -618,7 +621,7 @@ public class MetadataTools {
         /** serialVersionUID **/
         private static final long serialVersionUID = 1L;
 
-        private Map<String, CellRule> rules = new HashMap<>();
+        private final Map<String, CellRule> rules = new HashMap<>();
 
         @Override
         public void callback(Map<String, Object> map, RowInfo row) throws ServiceException {

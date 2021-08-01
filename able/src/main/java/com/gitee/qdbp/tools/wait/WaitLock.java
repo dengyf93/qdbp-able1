@@ -14,12 +14,12 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public class WaitLock<T> {
 
-    private Lock lock = new ReentrantLock();
-    private Condition condition = lock.newCondition();
+    private final Lock lock = new ReentrantLock();
+    private final Condition condition = lock.newCondition();
 
     private T result;
 
-    private Checker<? extends T> checker;
+    private final Checker<? extends T> checker;
 
     public WaitLock(Class<? extends T> clazz) {
         this.checker = new DefaultChecker<>(clazz);
@@ -49,7 +49,7 @@ public class WaitLock<T> {
      *
      * @param time 超时时间
      * @return 结果
-     * @throws TimeoutException
+     * @throws TimeoutException 等待超时
      */
     public T await(long time) throws TimeoutException {
         try {
@@ -99,7 +99,7 @@ public class WaitLock<T> {
      * @author zhaohuihua
      * @version 170406
      */
-    public static interface Checker<T> {
+    public interface Checker<T> {
 
         T check(Object result);
     }
@@ -112,7 +112,7 @@ public class WaitLock<T> {
      */
     private static class DefaultChecker<T> implements Checker<T> {
 
-        private Class<T> clazz;
+        private final Class<T> clazz;
 
         public DefaultChecker(Class<T> clazz) {
             this.clazz = clazz;

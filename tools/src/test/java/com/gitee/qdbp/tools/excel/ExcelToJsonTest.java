@@ -34,6 +34,7 @@ public class ExcelToJsonTest {
             Map<String, List<Map<String, Object>>> result = ExcelToJson.convert(folder, metadata);
             System.out.println(JsonTools.toJsonString(result));
             System.out.println(System.currentTimeMillis() - start);
+            assert result != null;
 
             {
                 System.out.println("paging: 5");

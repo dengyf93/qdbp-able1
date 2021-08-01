@@ -34,8 +34,8 @@ public class SnowFlakeIdWorker {
     private static final Logger log = LoggerFactory.getLogger(SnowFlakeIdWorker.class);
 
     private final long epoch;
-    private int workerId;
-    private int datacenterId;
+    private final int workerId;
+    private final int datacenterId;
     private long sequence;
 
     /**
@@ -88,16 +88,16 @@ public class SnowFlakeIdWorker {
         this.datacenterId = datacenterId;
     }
 
-    private long workerIdBits = 5L;
-    private long datacenterIdBits = 5L;
-    private long maxWorkerId = -1L ^ (-1L << workerIdBits);
-    private long maxDatacenterId = -1L ^ (-1L << datacenterIdBits);
-    private long sequenceBits = 12L;
+    private final long workerIdBits = 5L;
+    private final long datacenterIdBits = 5L;
+    private final long sequenceBits = 12L;
+    private final long maxWorkerId = -1L ^ (-1L << workerIdBits);
+    private final long maxDatacenterId = -1L ^ (-1L << datacenterIdBits);
 
-    private long workerIdShift = sequenceBits;
-    private long datacenterIdShift = sequenceBits + workerIdBits;
-    private long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
-    private long sequenceMask = -1L ^ (-1L << sequenceBits);
+    private final long workerIdShift = sequenceBits;
+    private final long datacenterIdShift = sequenceBits + workerIdBits;
+    private final long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
+    private final long sequenceMask = -1L ^ (-1L << sequenceBits);
 
     private long lastTimestamp = -1L;
 
@@ -133,8 +133,8 @@ public class SnowFlakeIdWorker {
         }
 
         lastTimestamp = timestamp;
-        return ((timestamp - epoch) << timestampLeftShift) | (datacenterId << datacenterIdShift)
-                | (workerId << workerIdShift) | sequence;
+        return ((timestamp - epoch) << timestampLeftShift) | ((long) datacenterId << datacenterIdShift)
+                | ((long) workerId << workerIdShift) | sequence;
     }
 
     private long tilNextMillis(long lastTimestamp) {

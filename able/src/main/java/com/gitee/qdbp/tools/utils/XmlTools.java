@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,7 +54,7 @@ public class XmlTools {
     public static Map<String, Object> xmlToJson(String xml, XmlToJsonOptions options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         Document document;
-        try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8));) {
+        try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8))) {
             DocumentBuilder builder = factory.newDocumentBuilder();
             document = builder.parse(is);
         } catch (ParserConfigurationException e) {
@@ -335,9 +336,9 @@ public class XmlTools {
 
     }
 
-    private static Charset UTF8 = Charset.forName("UTF-8");
-    private static String ATTR_NAME = "$attrs";
-    private static String TEXT_NAME = "$text";
+    private final static Charset UTF8 = StandardCharsets.UTF_8;
+    private final static String ATTR_NAME = "$attrs";
+    private final static String TEXT_NAME = "$text";
 
     /** 静态工具类私有构造方法 **/
     private XmlTools() {

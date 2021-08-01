@@ -23,9 +23,9 @@ public class MapRule implements CellRule, Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
 
-    private Map<String, String> imports = new HashMap<>();
+    private final Map<String, String> imports = new HashMap<>();
 
-    private Map<String, String> exports = new HashMap<>();
+    private final Map<String, String> exports = new HashMap<>();
 
     /**
      * 构造函数

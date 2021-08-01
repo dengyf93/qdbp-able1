@@ -1,11 +1,13 @@
 package com.gitee.qdbp.tools.excel;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.List;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.tools.excel.utils.ExcelHelper;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.poi.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -13,9 +15,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.tools.excel.utils.ExcelHelper;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * Excel导出
@@ -27,7 +26,7 @@ public class XExcelExporter {
 
     private static final Logger log = LoggerFactory.getLogger(XExcelExporter.class);
 
-    private XMetadata metadata;
+    private final XMetadata metadata;
 
     private ExportCallback callback;
 
@@ -42,7 +41,7 @@ public class XExcelExporter {
      * @param data 待导出的数据
      * @param templatePath 模板文件的路径
      * @param output 输出流
-     * @throws ServiceException
+     * @throws ServiceException 处理失败
      */
     public void export(List<?> data, String templatePath, OutputStream output) throws ServiceException {
         this.export(data, templatePath, output, null);
@@ -54,7 +53,7 @@ public class XExcelExporter {
 
     public void export(List<?> data, String templatePath, OutputStream output, ExportCallback cb)
             throws ServiceException {
-        try (InputStream input = new FileInputStream(new File(templatePath))) {
+        try (InputStream input = new FileInputStream(templatePath)) {
             export(data, input, output, cb);
         } catch (IOException e) {
             log.error("read excel error.", e);

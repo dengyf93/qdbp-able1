@@ -1,6 +1,5 @@
 package com.gitee.qdbp.tools.utils;
 
-import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
 import org.testng.Assert;
@@ -102,14 +101,14 @@ public class DateToolsTest {
     }
 
     @Test
-    public void testTime() throws ParseException {
+    public void testTime() {
         testTime("2015-02-08 20:30:40.500");
         testTime("2016-02-08 20:30:40.500");
         testTime("2016-03-08 20:30:40.500");
         testTime("2016-04-08 20:30:40.500");
     }
 
-    private static void testTime(String string) throws ParseException {
+    private static void testTime(String string) {
         System.out.println(string);
         System.out.println();
         Date date = DateTools.parse(string);

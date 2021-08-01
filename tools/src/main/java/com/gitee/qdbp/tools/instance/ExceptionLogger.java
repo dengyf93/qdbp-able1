@@ -42,9 +42,9 @@ public class ExceptionLogger implements ExceptionWatcher {
 
     /**
      * 生成一个只记录警告日志的实例
-     * 
-     * @param details
-     * @param loggerName
+     *
+     * @param details 是否记录StackTrace
+     * @param loggerName 日志类名
      * @return 异常处理类
      */
     public static ExceptionLogger newLogWatcher(boolean details, String loggerName) {
@@ -74,9 +74,9 @@ public class ExceptionLogger implements ExceptionWatcher {
 
     /**
      * 生成一个记录警告日志并统计失败次数的实例
-     * 
-     * @param details
-     * @param loggerName
+     *
+     * @param details 是否记录StackTrace
+     * @param loggerName 日志类名
      * @return 异常处理类
      */
     public static CountLogWatcher newCountWatcher(boolean details, String loggerName) {
@@ -149,7 +149,7 @@ public class ExceptionLogger implements ExceptionWatcher {
     public static class CountLogWatcher extends ExceptionLogger {
 
         /** 计数器 **/
-        private AtomicInteger adder = new AtomicInteger();
+        private final AtomicInteger adder = new AtomicInteger();
 
         /**
          * 构造函数

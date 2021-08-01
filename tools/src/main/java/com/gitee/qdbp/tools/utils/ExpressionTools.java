@@ -251,6 +251,9 @@ public class ExpressionTools {
     }
 
     private static Number calculateNumberOgnlExpression(String expression, Number defaults) {
+        if (expression == null) {
+            return defaults;
+        }
         Object result;
         try {
             result = OgnlTools.evaluate(expression);
