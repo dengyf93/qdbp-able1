@@ -192,7 +192,7 @@ public class MapTools {
 
     /**
      * 获取指定类型的Map值列表<br>
-     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
+     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable且不是clazz对象, 将返回null或空列表<br>
      * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
      * 
      * @param map Map容器
@@ -204,8 +204,16 @@ public class MapTools {
     @SuppressWarnings("unchecked")
     public static <T> List<T> getList(Map<?, ?> map, String key, boolean nullToEmpty, Class<T> clazz) {
         Object value = getValue(map, key);
-        if (!(value instanceof Iterable)) {
+        if (value == null) {
             return nullToEmpty ? new ArrayList<T>() : null;
+        } else if (!(value instanceof Iterable)) {
+            if (clazz.isAssignableFrom(value.getClass())) {
+                List<T> list = new ArrayList<>();
+                list.add((T) value);
+                return list;
+            } else {
+                return nullToEmpty ? new ArrayList<T>() : null;
+            }
         }
         Iterable<?> collection = (Iterable<?>) value;
         List<T> list = new ArrayList<>();

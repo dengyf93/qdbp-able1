@@ -76,6 +76,24 @@ public class XmlToolsTest {
         testXmlToJson(xml, json, options);
     }
 
+    @Test
+    public void testXmlToJson8() {
+        String xml = "<parent> <array> <aa>1</aa> </array> </parent>";
+        String json = "{parent:[{aa:'1'}]}";
+        XmlToJsonOptions options = new XmlToJsonOptions();
+        options.setUseAttrContainer(true);
+        testXmlToJson(xml, json, options);
+    }
+
+    @Test
+    public void testXmlToJson9() {
+        String xml = "<parent> <array> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </array> </parent>";
+        String json = "{parent:[{aa:'1'},{aa:'2'},{bb:'3'},{aa:'4'},{bb:'5'},{aa:'6'}]}";
+        XmlToJsonOptions options = new XmlToJsonOptions();
+        options.setUseAttrContainer(true);
+        testXmlToJson(xml, json, options);
+    }
+
     private void testXmlToJson(String xml, String json) {
         testXmlToJson(xml, json, null);
     }

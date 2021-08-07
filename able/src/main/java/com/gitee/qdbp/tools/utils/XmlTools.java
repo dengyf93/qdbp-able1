@@ -83,14 +83,15 @@ public class XmlTools {
 
     private static Object doReadElement(Element element, XmlToJsonOptions options) {
         if (element.getNodeType() == Node.TEXT_NODE) {
-            return StringTools.trim(element.getTextContent());
+            return element.getTextContent().trim();
         } else if (element.getNodeType() != Node.ELEMENT_NODE) {
             return null;
         }
 
         Map<String, Object> content = new LinkedHashMap<>();
-        // 所有属性保存在$attrs中
+
         NamedNodeMap attrs = element.getAttributes();
+        // 所有属性保存在$attrs中
         if (attrs != null && attrs.getLength() > 0) {
             // useAttrContainer: 是否使用属性容器
             // 如果为true, 属性都集中放在一个容器中;
@@ -113,7 +114,7 @@ public class XmlTools {
         int elemNodes = 0;
         List<Node> nodes = new ArrayList<>();
         NodeList nodeList = element.getChildNodes();
-        for (int i = 0; i < nodeList.getLength(); i++) {
+        for (int i = 0, z = nodeList == null ? 0 : nodeList.getLength(); i < z; i++) {
             Node node = nodeList.item(i);
             if (node.getNodeType() == Node.ELEMENT_NODE) {
                 elemNodes++;
@@ -124,7 +125,7 @@ public class XmlTools {
                     continue;
                 }
                 nodes.add(node);
-                if (StringTools.trim(string).length() > 0) {
+                if (string.trim().length() > 0) {
                     textNodes++;
                 }
             }
@@ -147,7 +148,7 @@ public class XmlTools {
                 continue;
             }
             String string = node.getTextContent();
-            if (string == null || StringTools.trim(string).length() == 0) {
+            if (string == null || string.trim().length() == 0) {
                 nodes.remove(i);
             }
         }
@@ -171,13 +172,31 @@ public class XmlTools {
             }
             if (content.isEmpty()) {
                 // <node>111</node> --> { node:111 } 
-                return StringTools.trim(buffer.toString());
+                return buffer.toString().trim();
             } else {
                 // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
-                content.put(options.getTextContentName(), StringTools.trim(buffer.toString()));
+                content.put(options.getTextContentName(), buffer.toString().trim());
                 return content;
             }
-        } else { // 存在element节点
+        } else if (elemNodes == 1 && textNodes == 0) {
+            Node arrayNode = null;
+            for (Node node : nodes) {
+                if (node.getNodeType() == Node.ELEMENT_NODE) {
+                    arrayNode = node;
+                    break;
+                }
+            }
+            if (arrayNode != null) {
+                NamedNodeMap arrayAttrs = arrayNode.getAttributes();
+                int arrayAttrSize = arrayAttrs == null ? 0 : arrayAttrs.getLength();
+                // 没有属性, 且节点名称=array
+                if (arrayAttrSize == 0 && arrayNode.getNodeName().equalsIgnoreCase(options.getArrayNodeName())) {
+                    return doReadArray(arrayNode.getChildNodes(), options);
+                }
+            }
+        }
+
+        { // 存在element节点
             String lastName = null;
             String lastType = null;
             List<Node> sameTypeNodes = new ArrayList<>();
@@ -212,6 +231,26 @@ public class XmlTools {
         }
     }
 
+    private static Object doReadArray(NodeList nodeList, XmlToJsonOptions options) {
+        List<Object> list = new ArrayList<>();
+        int nodeSize = nodeList == null ? 0 : nodeList.getLength();
+        for (int i = 0; i < nodeSize; i++) {
+            Node node = nodeList.item(i);
+            if (node.getNodeType() == Node.TEXT_NODE) {
+                String text = node.getTextContent().trim();
+                if (text.length() > 0) {
+                    list.add(text);
+                }
+            } else if (node.getNodeType() == Node.ELEMENT_NODE) {
+                Element element = (Element) node;
+                Map<String, Object> map = new LinkedHashMap<>();
+                map.put(resolveMapKey(element.getNodeName(), options), doReadElement(element, options));
+                list.add(map);
+            }
+        }
+        return list;
+    }
+
     private static void doReadElements(Map<String, Object> content, List<Node> nodes, String lastName, String lastType,
             Map<String, Integer> nodeTypeMaps, XmlToJsonOptions options) {
         if (TEXT_NAME.equals(lastType)) {
@@ -219,7 +258,7 @@ public class XmlTools {
             for (Node temp : nodes) {
                 buffer.append(temp.getTextContent());
             }
-            String string = StringTools.trim(buffer.toString());
+            String string = buffer.toString().trim();
             if (string.length() > 0) {
                 putToContent(content, string, lastName, lastType, nodeTypeMaps);
             }
@@ -288,6 +327,8 @@ public class XmlTools {
         private String attrContainerName = ATTR_NAME;
         /** 文本内容的字段名称 **/
         private String textContentName = TEXT_NAME;
+        /** 数组节点名称 (不区分大小写) **/
+        private String arrayNodeName = ARRAY_NAME;
 
         /** 是否使用驼峰命名 **/
         public boolean isUseCamelNaming() {
@@ -334,11 +375,22 @@ public class XmlTools {
             this.textContentName = VerifyTools.nvl(textContentName, TEXT_NAME);
         }
 
+        /** 数组节点名称 (不区分大小写) **/
+        public String getArrayNodeName() {
+            return arrayNodeName;
+        }
+
+        /** 数组节点名称 (不区分大小写) **/
+        public void setArrayNodeName(String arrayNodeName) {
+            this.arrayNodeName = arrayNodeName;
+        }
+
     }
 
     private final static Charset UTF8 = StandardCharsets.UTF_8;
     private final static String ATTR_NAME = "$attrs";
     private final static String TEXT_NAME = "$text";
+    private final static String ARRAY_NAME = "array";
 
     /** 静态工具类私有构造方法 **/
     private XmlTools() {
