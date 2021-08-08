@@ -64,8 +64,7 @@ public class ZipTools {
                 File file = new File(PathTools.concat(saveFolder, relativePath));
                 FileTools.mkdirsIfNotExists(file, true);
                 // 将压缩文件内容写入文件中
-                try (InputStream is = zipFile.getInputStream(entry);
-                        FileOutputStream os = new FileOutputStream(file)) {
+                try (InputStream is = zipFile.getInputStream(entry); FileOutputStream os = new FileOutputStream(file)) {
                     FileTools.copy(is, os);
                 }
             }
@@ -135,11 +134,22 @@ public class ZipTools {
      * @param items 待压缩的文件信息
      * @param savePath 保存路径
      */
-    //
     public static <T extends ZipItem> void compression(List<T> items, String savePath) throws IOException {
+        compression(items, savePath, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 通过URL下载文件并压缩保存到指定位置
+     *
+     * @param items 待压缩的文件信息
+     * @param savePath 保存路径
+     * @param charset 编码格式
+     */
+    public static <T extends ZipItem> void compression(List<T> items, String savePath, Charset charset)
+            throws IOException {
         FileTools.mkdirsIfNotExists(savePath);
         try (FileOutputStream fos = new FileOutputStream(savePath)) {
-            compression(items, fos);
+            compression(items, fos, charset);
         }
     }
 
@@ -150,8 +160,19 @@ public class ZipTools {
      * @return 压缩文件的二进制数据
      */
     public static <T extends ZipItem> byte[] compression(List<T> items) throws IOException {
+        return compression(items, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * 通过URL下载文件并压缩
+     *
+     * @param items 待压缩的文件信息
+     * @return 压缩文件的二进制数据
+     * @param charset 编码格式
+     */
+    public static <T extends ZipItem> byte[] compression(List<T> items, Charset charset) throws IOException {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            compression(items, baos);
+            compression(items, baos, charset);
             return baos.toByteArray();
         }
     }
@@ -161,9 +182,11 @@ public class ZipTools {
      *
      * @param items 待压缩的文件信息
      * @param original OutputStream
+     * @param charset 编码格式
      */
-    private static <T extends ZipItem> void compression(List<T> items, OutputStream original) throws IOException {
-        try (ZipOutputStream zos = new ZipOutputStream(original);
+    private static <T extends ZipItem> void compression(List<T> items, OutputStream original, Charset charset)
+            throws IOException {
+        try (ZipOutputStream zos = new ZipOutputStream(original, charset);
                 BufferedOutputStream output = new BufferedOutputStream(zos)) {
             for (ZipItem i : items) {
                 ZipEntry entry = new ZipEntry(i.getPath());
