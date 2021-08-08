@@ -53,5 +53,14 @@ public class OgnlExpressionTest {
             System.out.printf("%-10s %s%n", "速动比率:", result);
             Assert.assertEquals(result, new BigDecimal("2.2042"));
         }
+        { // 结果不能是科学计数法
+            String expression = "x*y";
+            Map<String, BigDecimal> map = new HashMap<>();
+            map.put("x", new BigDecimal("2000000"));
+            map.put("y", new BigDecimal("30000000000"));
+            Object result = OgnlTools.evaluate(expression, map);
+            System.out.printf("%-10s %s=%s%n", "十倍数:", "x*y", result);
+            Assert.assertEquals(result.toString(), "60000000000000000");
+        }
     }
 }
