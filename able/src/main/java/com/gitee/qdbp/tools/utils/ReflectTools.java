@@ -794,6 +794,18 @@ public abstract class ReflectTools {
     }
 
     /**
+     * 获取构造函数签名的简要描述
+     * 
+     * @param constructor 构造函数
+     * @return 方法签名描述
+     */
+    public static String getConstructorLogSignature(Constructor<?> constructor) {
+        VerifyTools.requireNonNull(constructor, "constructor");
+        Class<?> clazz = constructor.getDeclaringClass();
+        return getMethodLogSignature(clazz, clazz.getSimpleName(), constructor.getParameterTypes());
+    }
+
+    /**
      * 获取方法签名的简要描述
      * 
      * @param clazz 类名

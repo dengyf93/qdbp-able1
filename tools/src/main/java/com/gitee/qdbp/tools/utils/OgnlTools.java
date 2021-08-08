@@ -92,8 +92,8 @@ public class OgnlTools {
         return doEvaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
     }
 
-    private static final Integer RESULT_SCALE = null;
-    private static final Integer CALC_SCALE = 18;
+    static final Integer RESULT_SCALE = null;
+    static final Integer CALC_SCALE = 18;
 
     /**
      * 计算Ognl表达式的值
@@ -105,7 +105,7 @@ public class OgnlTools {
      * @return 计算结果
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
-    private static Object doEvaluate(String expression, Integer resultScale, Integer calcScale, Object root)
+    static Object doEvaluate(String expression, Integer resultScale, Integer calcScale, Object root)
             throws FormatException {
         if (expression == null || expression.trim().length() == 0) {
             throw new FormatException("ExpressionCanNotBeEmpty");

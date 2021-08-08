@@ -1594,6 +1594,47 @@ public class StringTools {
         }
     }
 
+    /**
+     * 判断指定字符串是不是字段名称
+     * 
+     * @param string 字符串
+     * @return 是不是字段名称
+     */
+    public static boolean isFieldNames(String string) {
+        if (string.charAt(0) == '.' || string.charAt(string.length() - 1) == '.') {
+            return false;
+        }
+        String[] array = StringParser.splitFields(string);
+        for (String item : array) {
+            if (item.length() == 0 || !isFieldString(item)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isFieldString(CharSequence string) {
+        char[] chars = string.toString().toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            if (!isFieldChar(chars[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 是不是单词字符
+     * 
+     * @param c 字符
+     * @return 是不是单词字符
+     */
+    private static boolean isFieldChar(char c) {
+        return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
+        // 支持这些特殊字符
+                || c == '$' || c == '_' || c == '-' || c == ':' || c == '.';
+    }
+
     /** 判断字符串是否存在数组中 **/
     public static boolean isExists(String string, String... strings) {
         return isExists(false, string, strings);
