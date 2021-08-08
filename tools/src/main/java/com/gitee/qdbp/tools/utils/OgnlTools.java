@@ -143,26 +143,36 @@ public class OgnlTools {
         if (result instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) result;
             if (scale == null) {
-                return number.stripTrailingZeros();
+                return clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (result instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
             if (scale == null) {
-                return number.stripTrailingZeros();
+                return clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
             }
         } else if (result instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
             if (scale == null) {
-                return number.stripTrailingZeros();
+                return clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
             }
         }
         return result;
+    }
+
+    private static BigDecimal clearTrailingZeros(BigDecimal number) {
+        number = number.stripTrailingZeros();
+        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
+        // 此时precision=1,scale=-4; 需要将scale设置为0
+        if (number.scale() < 0) {
+            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+        }
+        return number;
     }
 
     private static Object convertFieldToBigDecimal(Object object, int scale) {
