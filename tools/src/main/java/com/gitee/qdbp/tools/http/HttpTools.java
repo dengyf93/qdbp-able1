@@ -79,7 +79,7 @@ public class HttpTools {
     }
 
     protected HttpTools(IParamSetter paramSetter) {
-        this(new BaseHttpHandler(), null, newRequestConfig());
+        this(new BaseHttpHandler(), paramSetter, newRequestConfig());
     }
 
     public HttpTools(IHttpHandler httpHandler) {
