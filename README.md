@@ -14,6 +14,8 @@
         <artifactId>qdbp-able</artifactId>
         <version>5.4.2</version>
     </dependency>
+```
+```xml
     <dependency>
         <groupId>com.gitee.qdbp</groupId>
         <artifactId>qdbp-tools</artifactId>
