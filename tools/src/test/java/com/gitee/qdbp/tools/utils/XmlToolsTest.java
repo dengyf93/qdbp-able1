@@ -77,21 +77,52 @@ public class XmlToolsTest {
     }
 
     @Test
-    public void testXmlToJson8() {
+    public void testXmlToJson91() {
         String xml = "<parent> <array> <aa>1</aa> </array> </parent>";
-        String json = "{parent:[{aa:'1'}]}";
-        XmlToJsonOptions options = new XmlToJsonOptions();
-        options.setUseAttrContainer(true);
-        testXmlToJson(xml, json, options);
+        String json = "{parent:{aa:['1']}}";
+        testXmlToJson(xml, json);
     }
 
     @Test
-    public void testXmlToJson9() {
+    public void testXmlToJson92() {
+        String xml = "<parent> <array> <aa>1</aa> <aa>2</aa> </array> </parent>";
+        String json = "{parent:{aa:['1','2']}}";
+        testXmlToJson(xml, json);
+    }
+
+    @Test
+    public void testXmlToJson93() {
+        String xml = "<parent> <array> <aa>1</aa> <bb>2</bb> 333 </array> </parent>";
+        String json = "{parent:{array:[{aa:'1'},{bb:'2'},'333']}}";
+        testXmlToJson(xml, json);
+    }
+
+    @Test
+    public void testXmlToJson94() {
+        String xml = "<parent> <array> 111 222 </array> </parent>";
+        String json = "{parent:{array:['111 222']}}";
+        testXmlToJson(xml, json);
+    }
+
+    @Test
+    public void testXmlToJson95() {
+        String xml = "<parent> <array> <aa><array><a1>11</a1><a1>12</a1></array></aa> <aa>2</aa> </array> </parent>";
+        String json = "{parent:{aa:[{a1:['11','12']},'2']}}";
+        testXmlToJson(xml, json);
+    }
+
+    @Test
+    public void testXmlToJson96() {
+        String xml = "<parent> <array> <user><name>zhh</name><array><city>Nanjing</city><city>Hefei</city></array></user> <user>2</user> </array> </parent>";
+        String json = "{parent:{user:[{name:'zhh',city:['Nanjing','Hefei']},'2']}}";
+        testXmlToJson(xml, json);
+    }
+
+    @Test
+    public void testXmlToJson10() {
         String xml = "<parent> <array> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </array> </parent>";
-        String json = "{parent:[{aa:'1'},{aa:'2'},{bb:'3'},{aa:'4'},{bb:'5'},{aa:'6'}]}";
-        XmlToJsonOptions options = new XmlToJsonOptions();
-        options.setUseAttrContainer(true);
-        testXmlToJson(xml, json, options);
+        String json = "{parent:{array:[{aa:'1'},{aa:'2'},{bb:'3'},{aa:'4'},{bb:'5'},{aa:'6'}]}}";
+        testXmlToJson(xml, json);
     }
 
     private void testXmlToJson(String xml, String json) {
