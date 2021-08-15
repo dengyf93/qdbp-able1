@@ -90,14 +90,14 @@ public class SnowFlakeIdWorker {
         this.datacenterId = datacenterId;
     }
 
-    private final long workerIdBits = 5L;
-    private final long datacenterIdBits = 5L;
-    private final long sequenceBits = 12L;
+    private static final long workerIdBits = 5L;
+    private static final long datacenterIdBits = 5L;
+    private static final long sequenceBits = 12L;
 
-    private final long workerIdShift = sequenceBits;
-    private final long datacenterIdShift = sequenceBits + workerIdBits;
-    private final long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
-    private final long sequenceMask = ~(-1L << sequenceBits);
+    private static final long workerIdShift = sequenceBits;
+    private static final long datacenterIdShift = sequenceBits + workerIdBits;
+    private static final long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
+    private static final long sequenceMask = ~(-1L << sequenceBits);
 
     private long lastTimestamp = -1L;
 
