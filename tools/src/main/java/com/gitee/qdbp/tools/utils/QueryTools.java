@@ -345,7 +345,7 @@ public class QueryTools {
         for (Ordering ordering : orderings) {
             String fieldName = ordering.getOrderBy();
             boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<String, Object>(fieldName, ascending));
+            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
         }
         if (comparator.getComparatorCount() > 0) {
             Collections.sort(list, comparator);
@@ -369,7 +369,7 @@ public class QueryTools {
         for (Ordering ordering : orderings) {
             String fieldName = ordering.getOrderBy();
             boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<String, Object>(fieldName, ascending));
+            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
         }
         if (comparator.getComparatorCount() > 0) {
             Collections.sort(copied, comparator);

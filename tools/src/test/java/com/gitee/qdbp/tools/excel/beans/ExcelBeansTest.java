@@ -4,18 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.poi.POIXMLException;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testng.annotations.Test;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.ExcelErrorCode;
 import com.gitee.qdbp.tools.excel.exception.ResultSetMismatchException;
@@ -28,6 +21,13 @@ import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
+import org.apache.poi.POIXMLException;
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.annotations.Test;
 
 public class ExcelBeansTest {
 
@@ -111,7 +111,7 @@ public class ExcelBeansTest {
             // 7000 0000        #returnDate+2M              #returnDate
             // 7000 0000        #returnDate+2M              #returnDate
             // 7000 0000        #returnDate+2M              #returnDate+5d
-            Date returnDate = null;
+            Date returnDate;
             List<Map<String, Object>> schedules = new ArrayList<>();
             {
                 Map<String, Object> item = new HashMap<>();
@@ -155,7 +155,7 @@ public class ExcelBeansTest {
                 item.put("payDate", DateTools.calculate(returnDate, "+5d"));
                 schedules.add(item);
             }
-            container.compareDatas(schedules, "还本计划", Arrays.asList("idx"));
+            container.compareDatas(schedules, "还本计划", Collections.singletonList("idx"));
         } catch (ResultSetMismatchException e) {
             log.error(e.getMessage());
         }

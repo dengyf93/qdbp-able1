@@ -10,7 +10,7 @@ public class ReflectToolsTest {
 
     @Test
     public void testGetDepthValue1() {
-        String json = "{domain:{text:'baidu',url:'http://baidu.com'}}";
+        String json = "{domain:{text:'baidu',url:'https://baidu.com'}}";
         System.out.println(json);
         Object object = JSON.parse(json);
         {
@@ -36,7 +36,7 @@ public class ReflectToolsTest {
     @Test
     public void testGetDepthValue2() {
         String json =
-                "[{domain:{text:'baidu',url:'http://baidu.com'}},{domain:{text:'bing',url:'http://cn.bing.com'}}]";
+                "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
         System.out.println(json);
         Object object = JSON.parse(json);
         {
@@ -55,8 +55,8 @@ public class ReflectToolsTest {
 
     @Test
     public void testGetDepthValue3() {
-        String json = "{data:[{domain:{text:'baidu',url:'http://baidu.com'}},"
-                + "{domain:{text:'bing',url:'http://cn.bing.com'}}]}";
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
         Object object = JSON.parse(json);
         {
@@ -65,7 +65,7 @@ public class ReflectToolsTest {
             System.out.println(key + " = " + JsonTools.toLogString(domain));
             assert domain != null;
             Assert.assertEquals(domain.get("text"), "bing", key + ".get('text')");
-            Assert.assertEquals(domain.get("url"), "http://cn.bing.com", key + ".get('url')");
+            Assert.assertEquals(domain.get("url"), "https://cn.bing.com", key + ".get('url')");
         }
         {
             String key = "data[2].domain";
@@ -77,8 +77,8 @@ public class ReflectToolsTest {
 
     @Test
     public void testGetDepthValue4() {
-        String json = "{data:[{domain:{text:'baidu',url:'http://baidu.com'}},"
-                + "{domain:{text:'bing',url:'http://cn.bing.com'}}]}";
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
         Object object = JSON.parse(json);
         {
@@ -207,8 +207,8 @@ public class ReflectToolsTest {
 
     @Test
     public void testContainsDepthFields2() {
-        String json = "{data:[{domain:{text:'baidu',url:'http://baidu.com'}},"
-                + "{domain:{text:'bing',url:'http://cn.bing.com'}}]}";
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
         Object object = JSON.parse(json);
         {

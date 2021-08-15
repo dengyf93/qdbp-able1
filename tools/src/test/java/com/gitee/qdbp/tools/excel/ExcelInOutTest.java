@@ -137,7 +137,7 @@ public class ExcelInOutTest {
     }
 
     public enum Gender {
-        UNKNOWN, MALE, FEMALE;
+        UNKNOWN, MALE, FEMALE
     }
 
     public static class EmployeeInfo {

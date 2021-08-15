@@ -69,10 +69,12 @@ public class SnowFlakeIdWorker {
             throw new IllegalArgumentException("epoch can't be greater than current timestamp");
         }
         // sanity check for workerId
+        long maxWorkerId = ~(-1L << workerIdBits);
         if (workerId > maxWorkerId || workerId < 0) {
             String msg = String.format("worker Id can't be greater than %d or less than 0", maxWorkerId);
             throw new IllegalArgumentException(msg);
         }
+        long maxDatacenterId = ~(-1L << datacenterIdBits);
         if (datacenterId > maxDatacenterId || datacenterId < 0) {
             String msg = String.format("datacenter Id can't be greater than %d or less than 0", maxDatacenterId);
             throw new IllegalArgumentException(msg);
@@ -91,13 +93,11 @@ public class SnowFlakeIdWorker {
     private final long workerIdBits = 5L;
     private final long datacenterIdBits = 5L;
     private final long sequenceBits = 12L;
-    private final long maxWorkerId = -1L ^ (-1L << workerIdBits);
-    private final long maxDatacenterId = -1L ^ (-1L << datacenterIdBits);
 
     private final long workerIdShift = sequenceBits;
     private final long datacenterIdShift = sequenceBits + workerIdBits;
     private final long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
-    private final long sequenceMask = -1L ^ (-1L << sequenceBits);
+    private final long sequenceMask = ~(-1L << sequenceBits);
 
     private long lastTimestamp = -1L;
 

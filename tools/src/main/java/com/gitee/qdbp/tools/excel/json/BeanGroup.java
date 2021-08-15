@@ -135,8 +135,7 @@ public class BeanGroup implements Serializable {
         if (this.datas == null) {
             return null;
         }
-        for (int i = 0; i < this.datas.size(); i++) {
-            DataEntry item = this.datas.get(i);
+        for (DataEntry item : this.datas) {
             if (item != null && idx.equals(item.getIndex())) {
                 return item.clone();
             }

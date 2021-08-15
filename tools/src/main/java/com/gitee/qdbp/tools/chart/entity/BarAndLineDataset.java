@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.chart.entity;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -87,9 +88,7 @@ public class BarAndLineDataset implements Serializable {
     public void setColumnLabels(String... labels) {
         columnLabels.clear();
         if (labels != null && labels.length > 0) {
-            for (String label : labels) {
-                columnLabels.add(label);
-            }
+            Collections.addAll(columnLabels, labels);
         }
     }
 

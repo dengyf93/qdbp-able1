@@ -96,7 +96,7 @@ public class MapRule implements CellRule, Serializable {
 
     public String toString() {
         StringBuilder buffer = new StringBuilder();
-        String keys = this.exports == null ? null : ConvertTools.joinToString(this.exports.keySet());
+        String keys = ConvertTools.joinToString(this.exports.keySet());
         buffer.append("{map:").append(keys).append("}");
         return buffer.toString();
     }

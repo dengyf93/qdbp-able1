@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.excel.model;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 
@@ -62,9 +63,7 @@ public class CopyConcat implements Serializable {
         if (this.sourceFields == null) {
             this.sourceFields = new ArrayList<>();
         }
-        for (String i : sourceFields) {
-            this.sourceFields.add(i);
-        }
+        this.sourceFields.addAll(Arrays.asList(sourceFields));
     }
 
     public String toString() {

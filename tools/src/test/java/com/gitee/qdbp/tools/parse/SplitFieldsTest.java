@@ -131,7 +131,7 @@ public class SplitFieldsTest {
         // @formatter:on
     }
 
-    private static void testSplitFields(String source, String... expected) {
+    private static void testSplitFields(String source, String[] expected) {
         List<String> results = StringParser.splitsFields(source);
         System.out.println("\"" + source + "\" --> " + ConvertTools.joinToString(results, "|"));
         AssertTools.assertDeepEquals(results, Arrays.asList(expected), "Fields: \"" + source + "\" ");
