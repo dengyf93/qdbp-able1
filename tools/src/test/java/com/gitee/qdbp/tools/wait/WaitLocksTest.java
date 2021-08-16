@@ -72,8 +72,8 @@ public class WaitLocksTest {
 
     private static class Wait extends Thread {
 
-        private WaitLocks locks;
-        private Integer index;
+        private final WaitLocks locks;
+        private final Integer index;
 
         public Wait(WaitLocks locks, int index) {
             this.locks = locks;
@@ -95,7 +95,7 @@ public class WaitLocksTest {
 
     private static class Equals implements WaitLock.Checker<Integer> {
 
-        private Integer result;
+        private final Integer result;
 
         public Equals(Integer result) {
             this.result = result;

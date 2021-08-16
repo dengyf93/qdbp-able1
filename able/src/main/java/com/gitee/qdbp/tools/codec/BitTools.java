@@ -30,8 +30,10 @@ public abstract class BitTools {
      * 按位解析字符串<br>
      * BitUtils.formString("11110000", "00001111", "11111111");
      *
-     * @param string 二进制字符串
-     * @return byte[]
+     * @param one 参数1
+     * @param two 参数2
+     * @param more 更多参数
+     * @return byte数组
      */
     public static byte[] formString(String one, String two, String... more) {
         List<String> list = new ArrayList<>();

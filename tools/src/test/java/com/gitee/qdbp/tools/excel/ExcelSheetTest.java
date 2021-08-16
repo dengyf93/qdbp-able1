@@ -25,7 +25,7 @@ public class ExcelSheetTest {
         URL xlsx = PathTools.findClassResource(ExcelInOutTest.class, "员工信息导入.1.xlsx");
 
         try (InputStream is = xlsx.openStream(); OutputStream os = new FileOutputStream(outFile);
-                Workbook src = WorkbookFactory.create(is); Workbook wb = new XSSFWorkbook();) {
+                Workbook src = WorkbookFactory.create(is); Workbook wb = new XSSFWorkbook()) {
             Sheet srcSheet = src.getSheetAt(0);
             Sheet targetSheet = wb.createSheet(srcSheet.getSheetName());
             ExcelTools.copySheet(srcSheet, targetSheet, true);

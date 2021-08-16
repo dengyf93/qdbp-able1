@@ -84,7 +84,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class ExcelToJson {
 
-    private static Logger log = LoggerFactory.getLogger(ExcelToJson.class);
+    private static final Logger log = LoggerFactory.getLogger(ExcelToJson.class);
 
     /**
      * 执行数据转换 <br>
@@ -94,7 +94,7 @@ public class ExcelToJson {
      * @param folder 文件夹路径
      * @param metadata 数据转换参数
      * @return JSON数据列表
-     * @throws ServiceException
+     * @throws ServiceException 处理失败
      */
     public static Map<String, List<Map<String, Object>>> convert(String folder, List<ToJsonMetadata> metadata)
             throws ServiceException {
@@ -126,7 +126,7 @@ public class ExcelToJson {
      * @param folder 文件夹路径
      * @param metadata 数据转换参数
      * @return JSON数据列表
-     * @throws ServiceException
+     * @throws ServiceException 处理失败
      */
     public static List<Map<String, Object>> convert(String folder, ToJsonMetadata metadata) throws ServiceException {
         // fileName为必填参数, idField如果为空就不合并子数据
@@ -224,7 +224,7 @@ public class ExcelToJson {
         /** 版本序列号 **/
         private static final long serialVersionUID = 1L;
 
-        private List<Map<String, Object>> rows = new ArrayList<>();
+        private final List<Map<String, Object>> rows = new ArrayList<>();
 
         @Override
         public void callback(Map<String, Object> map, RowInfo row) throws ServiceException {
@@ -238,15 +238,15 @@ public class ExcelToJson {
     }
 
     /** 数据缓存 **/
-    private static Map<String, ExcelRowsItem> EXCEL_ROWS_CACHE = new HashMap<>();
+    private static final Map<String, ExcelRowsItem> EXCEL_ROWS_CACHE = new HashMap<>();
 
     private static class ExcelRowsItem implements Serializable {
 
         /** serialVersionUID **/
         private static final long serialVersionUID = 1L;
 
-        private long lastModified;
-        private List<Map<String, Object>> rows;
+        private final long lastModified;
+        private final List<Map<String, Object>> rows;
 
         public ExcelRowsItem(long lastModified, List<Map<String, Object>> rows) {
             this.lastModified = lastModified;
@@ -255,7 +255,7 @@ public class ExcelToJson {
 
     }
 
-    private static SerializeConfig SERIALIZE_CONFIG = new SerializeConfig();
+    private static final SerializeConfig SERIALIZE_CONFIG = new SerializeConfig();
     static {
         SERIALIZE_CONFIG.put(FieldInfo.class, ToStringSerializer.instance);
         SERIALIZE_CONFIG.put(CellValueCondition.class, ToStringSerializer.instance);
@@ -285,7 +285,7 @@ public class ExcelToJson {
             serializer.config(SerializerFeature.QuoteFieldNames, false);
             serializer.config(SerializerFeature.WriteDateUseDateFormat, true);
             if (metadata instanceof ToJsonMetadata) {
-                ToJsonMetadata copy = ((ToJsonMetadata) metadata).to(ToJsonMetadata.class);
+                ToJsonMetadata copy = metadata.to(ToJsonMetadata.class);
                 copy.setMergers(null);
                 serializer.write(copy);
             } else {
@@ -381,7 +381,7 @@ public class ExcelToJson {
             for (Map<String, Object> mainItem : mainRows) {
                 Object id = mainItem.get(mainIdField);
                 if (VerifyTools.isNotBlank(id)) {
-                    List<Map<String, Object>> subItems = subData.get(id);
+                    List<Map<String, Object>> subItems = subData.get(id.toString());
                     for (Map<String, Object> subItem : subItems) {
                         Object selfName = subItem.get(merge.getSelfWith());
                         if (VerifyTools.isNotBlank(selfName)) {

@@ -16,7 +16,7 @@ public interface Debugger {
      */
     void debug(String message, Object... args);
 
-    public static interface Aware {
+    interface Aware {
 
         void setDebugger(Debugger debugger);
     }

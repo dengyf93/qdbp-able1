@@ -23,7 +23,7 @@ public class InMemoryCache extends BaseCacheService {
     /** 静态实例 **/
     public static final InMemoryCache me = new InMemoryCache();
 
-    private Map<String, VolatileData<?>> container;
+    private final Map<String, VolatileData<?>> container;
 
     public InMemoryCache() {
         super();
@@ -278,10 +278,7 @@ public class InMemoryCache extends BaseCacheService {
         MapItem item = getMapItem(key, subkey);
         if (item == null) return null;
 
-        Map<String, String> hash = item.getValue();
-        Map<String, String> values = new HashMap<>();
-        values.putAll(hash);
-        return values;
+        return new HashMap<>(item.getValue());
     }
 
     /** {@inheritDoc} **/

@@ -1,13 +1,11 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,16 +21,16 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 class DeepEqualsAssertion {
 
-    private static enum Exit {
+    private enum Exit {
         YES, NO
     }
 
     private static class NotExist {
 
-        public static NotExist instance = new NotExist();
+        public static final NotExist instance = new NotExist();
     }
 
-    private List<String> errors = new ArrayList<>();
+    private final List<String> errors = new ArrayList<>();
 
     protected List<String> getErrors() {
         return errors;
@@ -74,7 +72,9 @@ class DeepEqualsAssertion {
         if (actual == null && expected == null) {
             return Exit.NO;
         }
-        if (actual.getClass() == expected.getClass()) {
+        Class<?> aClass = actual == null ? null : actual.getClass();
+        Class<?> eClass = expected == null ? null : expected.getClass();
+        if (aClass == eClass) {
             return Exit.YES;
         }
         String aString = objectToString(actual);
@@ -125,7 +125,7 @@ class DeepEqualsAssertion {
         if (!actual.isEmpty() && !expected.isEmpty()) {
             return Exit.NO;
         }
-        if (expected == null) {
+        if (expected.isEmpty()) {
             errors.add(owner + ", expected is empty map, but actual is " + objectToString(actual));
         } else {
             errors.add(owner + ", actual is empty map, but expected is " + objectToString(expected));
@@ -141,7 +141,7 @@ class DeepEqualsAssertion {
         if (!actual.isEmpty() && !expected.isEmpty()) {
             return Exit.NO;
         }
-        if (expected == null) {
+        if (expected.isEmpty()) {
             errors.add(owner + ", expected is empty collection, but actual is " + objectToString(actual));
         } else {
             errors.add(owner + ", actual is empty collection, but expected is " + objectToString(expected));
@@ -200,10 +200,8 @@ class DeepEqualsAssertion {
             }
         } else if (Collection.class.isAssignableFrom(eClass) && Collection.class.isAssignableFrom(aClass)) {
             // 集合类
-            List<Object> aList = new ArrayList<>();
-            aList.addAll((Collection<?>) actual);
-            List<Object> eList = new ArrayList<>();
-            eList.addAll((Collection<?>) expected);
+            List<Object> aList = new ArrayList<>((Collection<?>) actual);
+            List<Object> eList = new ArrayList<>((Collection<?>) expected);
             assertListValueEquals(aList, eList, owner);
         } else if (Iterable.class.isAssignableFrom(eClass) && Iterable.class.isAssignableFrom(aClass)) {
             // 迭代类
@@ -219,8 +217,8 @@ class DeepEqualsAssertion {
 
     private static boolean hasEqualsMethod(Class<?> clazz) {
         try {
-            Method method = clazz.getDeclaredMethod("equals", Object.class);
-            return method != null;
+            clazz.getDeclaredMethod("equals", Object.class);
+            return true;
         } catch (NoSuchMethodException e) {
             return false;
         } catch (SecurityException e) {
@@ -317,9 +315,8 @@ class DeepEqualsAssertion {
 
     private static List<Object> iterableToList(Iterable<?> iterable) {
         List<Object> list = new ArrayList<>();
-        Iterator<?> iterator = iterable.iterator();
-        while (iterator.hasNext()) {
-            list.add(iterator.next());
+        for (Object o : iterable) {
+            list.add(o);
         }
         return list;
     }

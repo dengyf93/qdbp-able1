@@ -1,6 +1,5 @@
 package com.gitee.qdbp.tools.files;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -17,7 +16,7 @@ public class ImageToolsTest {
     private static void testQrCode() throws Exception {
         String content = "http://www.baidu.com";
         int size = 100;
-        try (OutputStream os = new FileOutputStream(new File("D:/baidu." + size + ".png"))) {
+        try (OutputStream os = new FileOutputStream("D:/baidu." + size + ".png")) {
             ImageTools.generateQrCode(content, size, os);
         }
     }
@@ -33,8 +32,8 @@ public class ImageToolsTest {
             int index = src.lastIndexOf('.');
             String dest = src.substring(0, index) + "." + width + "x" + height + src.substring(index);
 
-            try (InputStream is = new FileInputStream(new File(folder + src));
-                    OutputStream os = new FileOutputStream(new File(folder + dest))) {
+            try (InputStream is = new FileInputStream(folder + src);
+                 OutputStream os = new FileOutputStream(folder + dest)) {
                 ImageTools.thumbnail(is, os, width, height);
             }
         }

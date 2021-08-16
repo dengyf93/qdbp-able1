@@ -30,8 +30,8 @@ public class ExcelInOutTest {
         /** 版本序列号 **/
         private static final long serialVersionUID = 1L;
 
-        private int index;
-        private List<EmployeeInfo> employees = new ArrayList<>();
+        private final int index;
+        private final List<EmployeeInfo> employees = new ArrayList<>();
 
         public Callback(int index) {
             this.index = index;
@@ -104,11 +104,11 @@ public class ExcelInOutTest {
 
     private static class Runner extends Thread {
 
-        private int index;
-        private XExcelExporter exporter;
-        private List<?> data;
-        private URL template;
-        private String savepath;
+        private final int index;
+        private final XExcelExporter exporter;
+        private final List<?> data;
+        private final URL template;
+        private final String savepath;
 
         public Runner(int index, XExcelExporter exporter, List<?> data, URL template, String savepath) {
             this.index = index;
@@ -136,8 +136,8 @@ public class ExcelInOutTest {
         }
     }
 
-    public static enum Gender {
-        UNKNOWN, MALE, FEMALE;
+    public enum Gender {
+        UNKNOWN, MALE, FEMALE
     }
 
     public static class EmployeeInfo {

@@ -47,14 +47,14 @@ import com.gitee.qdbp.tools.chart.HeitiFont.PlainHeiti;
  * 设置X-Y坐标轴样式<br>
  * 
  * @author chenchangwen
- * @since:2014-2-18
+ * @since 2014-2-18
  */
 public class ChartThemeTools {
 
     private static boolean DEFAULT_THEME_INITED = false;
-    private static String NO_DATA_MSG = "数据加载失败";
-    private static Color DEFAULT_LINE_COLOR = Color.decode("0xCCCCCC");
-    private static Color[] CHART_COLORS = UiStyleTools.parseHexColors(
+    private static final String NO_DATA_MSG = "数据加载失败";
+    private static final Color DEFAULT_LINE_COLOR = Color.decode("0xCCCCCC");
+    private static final Color[] CHART_COLORS = UiStyleTools.parseHexColors(
         "2EC7C9,9A7FD1,5AB1EF,07A2A4,DC69AA,97B552,F5994E,C9AB00,FFB980,D87A80,6BE6C1,7EB00A,E5CF0D,95706D,588DD5,B6A2DE,C05050,8D98B3,59678C,6F5553,C14089");
 
     public static Color getDefaultColor(int index) {
@@ -64,7 +64,7 @@ public class ChartThemeTools {
     /** 中文主题样式 解决乱码 **/
     // 参考自: https://my.oschina.net/abian/blog/278448
     public static void setDefaultChartTheme() {
-        if (DEFAULT_THEME_INITED == true) {
+        if (DEFAULT_THEME_INITED) {
             return;
         }
         DEFAULT_THEME_INITED = true;

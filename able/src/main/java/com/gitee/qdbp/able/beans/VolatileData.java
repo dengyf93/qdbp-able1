@@ -48,6 +48,6 @@ public class VolatileData<T> implements Serializable {
     }
 
     public boolean expired() {
-        return this.expireTime == null ? false : this.expireTime < System.currentTimeMillis();
+        return this.expireTime != null && this.expireTime < System.currentTimeMillis();
     }
 }

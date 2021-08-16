@@ -69,9 +69,7 @@ abstract class BaseFields implements Fields, Serializable {
     protected boolean contains(String fieldName) {
         VerifyTools.requireNotBlank(fieldName, "fieldName");
         // 遍历查找匹配项
-        Iterator<String> itr = this.fields.iterator();
-        while (itr.hasNext()) {
-            String item = itr.next();
+        for (String item : this.fields) {
             if (FieldTools.matches(item, fieldName)) {
                 return true;
             }
@@ -118,9 +116,7 @@ abstract class BaseFields implements Fields, Serializable {
         VerifyTools.requireNotBlank(fieldName, "fieldName");
         // 遍历查找匹配项
         List<String> matched = new ArrayList<>();
-        Iterator<String> itr = this.fields.iterator();
-        while (itr.hasNext()) {
-            String item = itr.next();
+        for (String item : this.fields) {
             if (FieldTools.matches(item, fieldName)) {
                 matched.add(item);
             }

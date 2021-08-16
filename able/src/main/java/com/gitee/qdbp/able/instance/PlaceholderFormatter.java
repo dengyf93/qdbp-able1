@@ -1,10 +1,7 @@
 package com.gitee.qdbp.able.instance;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.RandomTools;
@@ -21,7 +18,7 @@ public class PlaceholderFormatter {
     private String startFlag = "{";
     private String endFlag = "}";
     private Replacer exceptional;
-    private List<Replacer> replacers;
+    private final List<Replacer> replacers;
 
     public PlaceholderFormatter() {
         this(new ArrayList<Replacer>());
@@ -60,7 +57,7 @@ public class PlaceholderFormatter {
                 break;
             }
             if (startIndex > index) {
-                buffer.append(string.substring(index, startIndex));
+                buffer.append(string, index, startIndex);
             }
             String placeholder = string.substring(startIndex + startFlag.length(), endIndex);
             if (realData.containsKey(placeholder)) {
@@ -97,9 +94,7 @@ public class PlaceholderFormatter {
 
     /** 增加替换规则 **/
     public void addReplacer(Replacer... replacers) {
-        for (Replacer item : replacers) {
-            this.replacers.add(item);
-        }
+        this.replacers.addAll(Arrays.asList(replacers));
     }
 
     /** 设置例外处理器 **/
@@ -113,7 +108,7 @@ public class PlaceholderFormatter {
         this.endFlag = endFlag;
     }
 
-    public static interface Replacer {
+    public interface Replacer {
 
         String replace(String placeholder, Map<String, Object> data, Map<String, Object> context);
     }
@@ -147,7 +142,7 @@ public class PlaceholderFormatter {
     /** 时间占位符处理类, 例如{yyyy}替换为当前年份, {yyyyMMdd}替换为当前年月日 **/
     public static class TimeReplacer implements Replacer {
 
-        private List<String> formats = new ArrayList<>();
+        private final List<String> formats = new ArrayList<>();
 
         public TimeReplacer() {
         }
@@ -161,10 +156,7 @@ public class PlaceholderFormatter {
         }
 
         public void addFormat(String string) {
-            String[] array = StringTools.split(string, ',');
-            for (String item : array) {
-                this.formats.add(item);
-            }
+            this.formats.addAll(StringTools.splits(string, ','));
         }
 
         protected boolean supports(String placeholder) {
@@ -214,7 +206,7 @@ public class PlaceholderFormatter {
 
     public abstract static class SubstringReplacer implements Replacer {
 
-        private String keyword;
+        private final String keyword;
 
         public SubstringReplacer(String keyword) {
             this.keyword = keyword;

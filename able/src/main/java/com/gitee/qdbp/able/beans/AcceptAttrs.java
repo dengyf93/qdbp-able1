@@ -2,8 +2,8 @@ package com.gitee.qdbp.able.beans;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -75,7 +75,7 @@ public class AcceptAttrs<T> implements Serializable {
     }
 
     /** 判断是否被允许 **/
-    public boolean accept(Object value) {
+    public boolean accept(T value) {
         if (all) {
             return true;
         } else if (VerifyTools.isBlank(value)) {
@@ -99,9 +99,7 @@ public class AcceptAttrs<T> implements Serializable {
 
     /** 获取允许值 **/
     public List<T> getAcceptValues() {
-        List<T> list = new ArrayList<>();
-        list.addAll(this.acceptValues);
-        return list;
+        return new ArrayList<>(this.acceptValues);
     }
 
     /** 设置允许值 **/
@@ -112,7 +110,7 @@ public class AcceptAttrs<T> implements Serializable {
 
     /** 增加允许值 **/
     public void addAcceptValue(T value) {
-        this.addAcceptValues(Arrays.asList(value));
+        this.addAcceptValues(Collections.singletonList(value));
     }
 
     /** 增加允许值 **/

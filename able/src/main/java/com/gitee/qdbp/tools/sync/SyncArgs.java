@@ -18,9 +18,9 @@ public interface SyncArgs {
 
     Object[] values();
 
-    public static class Arg<T> {
+    class Arg<T> {
 
-        private Class<T> type;
+        private final Class<T> type;
         private T value;
 
         public Arg(Class<T> type) {
@@ -42,7 +42,7 @@ public interface SyncArgs {
 
     }
 
-    public static class AnyArgs implements SyncArgs {
+    class AnyArgs implements SyncArgs {
 
         private final Arg<?>[] args;
 
@@ -59,7 +59,7 @@ public interface SyncArgs {
                 } else {
                     @SuppressWarnings("unchecked")
                     Class<Object> type = (Class<Object>) o.getClass();
-                    this.args[i] = new Arg<Object>(type, o);
+                    this.args[i] = new Arg<>(type, o);
                 }
             }
         }

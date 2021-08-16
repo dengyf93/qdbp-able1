@@ -64,8 +64,8 @@ public abstract class PathTools {
      * /image/abcdef/png --&gt; null<br>
      * /image/abc.def/png --&gt; null<br>
      *
-     * @param fileName
-     * @return
+     * @param fileName 文件名或文件路径
+     * @return 文件扩展名
      */
     public static String getExtension(String fileName) {
         return getExtension(fileName, true);
@@ -74,9 +74,9 @@ public abstract class PathTools {
     /**
      * 获取文件扩展名
      *
-     * @param path
+     * @param path 文件路径
      * @param dot 带不带点, 如true=.png, false=png
-     * @return
+     * @return 文件扩展名
      */
     public static String getExtension(String path, boolean dot) {
         if (path == null) {
@@ -316,7 +316,7 @@ public abstract class PathTools {
             try {
                 return uri.toURL();
             } catch (MalformedURLException e) {
-                String desc = "Resource location [" + uri.toString() + "]";
+                String desc = "Resource location [" + uri + "]";
                 throw new ResourceNotFoundException(desc + " is not a well-formed path");
             }
         }
@@ -435,12 +435,14 @@ public abstract class PathTools {
             if ("file".equalsIgnoreCase(url.getProtocol())) {
                 String rootFolder = toUriPath(url);
                 List<File> files = FileTools.treelist(rootFolder, matcher);
-                for (File file : files) {
-                    try {
-                        urls.add(file.toURI().toURL());
-                    } catch (MalformedURLException e) {
-                        String desc = "Resource location [" + formatPath(file.getAbsolutePath()) + "]";
-                        throw new ResourceNotFoundException(desc + " is not a well-formed path");
+                if (files != null && !files.isEmpty()) {
+                    for (File file : files) {
+                        try {
+                            urls.add(file.toURI().toURL());
+                        } catch (MalformedURLException e) {
+                            String desc = "Resource location [" + formatPath(file.getAbsolutePath()) + "]";
+                            throw new ResourceNotFoundException(desc + " is not a well-formed path");
+                        }
                     }
                 }
             } else if (VerifyTools.isExists(url.getProtocol(), "jar", "zip", "wsjar", "vfszip")) {
@@ -449,7 +451,7 @@ public abstract class PathTools {
                     Set<URL> entries = doScanJarResources(url, matcher);
                     urls.addAll(entries);
                 } catch (IOException e) {
-                    String desc = "Resource location [" + url.toString() + "]";
+                    String desc = "Resource location [" + url + "]";
                     throw new ResourceNotFoundException(desc + " is not a well-formed path");
                 }
             }
@@ -463,7 +465,6 @@ public abstract class PathTools {
     private static Set<URL> doScanJarResources(URL rootFolder, FileMatcher matcher) throws IOException {
         URLConnection connection = rootFolder.openConnection();
         JarFile jarFile;
-        String jarFileUrl;
         String rootEntryPath;
         boolean closeJarFile;
 
@@ -472,7 +473,6 @@ public abstract class PathTools {
             JarURLConnection jarConnection = (JarURLConnection) connection;
             jarConnection.setUseCaches(connection.getClass().getSimpleName().startsWith("JNLP"));
             jarFile = jarConnection.getJarFile();
-            jarFileUrl = jarConnection.getJarFileURL().toExternalForm();
             JarEntry jarEntry = jarConnection.getJarEntry();
             rootEntryPath = (jarEntry != null ? jarEntry.getName() : "");
             closeJarFile = !jarConnection.getUseCaches();
@@ -493,10 +493,9 @@ public abstract class PathTools {
                 }
                 if (separatorIndex < 0) {
                     jarFile = new JarFile(urlFile);
-                    jarFileUrl = urlFile;
                     rootEntryPath = "";
                 } else {
-                    jarFileUrl = urlFile.substring(0, separatorIndex);
+                    String jarFileUrl = urlFile.substring(0, separatorIndex);
                     rootEntryPath = urlFile.substring(separatorIndex + 2); // both separators are 2 chars
                     String fileUrlPrefix = "file:";
                     if (jarFileUrl.startsWith(fileUrlPrefix)) {
@@ -539,7 +538,7 @@ public abstract class PathTools {
             if (closeJarFile) {
                 try {
                     jarFile.close();
-                } catch (IOException e) {
+                } catch (IOException ignore) {
                 }
             }
         }
@@ -587,7 +586,7 @@ public abstract class PathTools {
                 try {
                     return uri.toURL();
                 } catch (MalformedURLException e) {
-                    String desc = "Resource location [" + uri.toString() + "]";
+                    String desc = "Resource location [" + uri + "]";
                     throw new ResourceNotFoundException(desc + " is not a well-formed path");
                 }
             } else {
@@ -700,7 +699,7 @@ public abstract class PathTools {
      */
     private static String resolveClassPath(Class<?> clazz, String path) {
         if (path == null) {
-            return path;
+            return null;
         }
         if (path.startsWith("/")) {
             // 绝对路径
@@ -767,8 +766,7 @@ public abstract class PathTools {
 
             // com.xxx.abc.Test.class, mmm/nnn.txt --> com/xxx/abc/mmm/nnn.txt
             String temp = resolveClassPath(clazz, path);
-            URL newurl = findClasspathResource(temp, clazz);
-            return newurl;
+            return findClasspathResource(temp, clazz);
         } else if (prefix.equals(CLASSPATH_URL_PREFIX)) {
             // classpath:/mmm/nnn.txt or classpath:mmm/nnn.txt
             String temp = resourceLocation.substring(CLASSPATH_URL_PREFIX.length());
@@ -803,7 +801,11 @@ public abstract class PathTools {
         // 当前class的路径
         // A -- jar:file:/D:/path/file.jar!/com/package/SimpleName.class
         // B -- file:/D:/path/classpath/com/package/SimpleName.class
-        String fullPath = clazz.getResource(simpleName).toString();
+        URL resource = clazz.getResource(simpleName);
+        if (resource == null) {
+            return null;
+        }
+        String fullPath = resource.toString();
         // 当前类的全名
         // -- com.package.SimpleName.class
         String fullName = clazz.getName() + ".class";
@@ -1026,7 +1028,7 @@ public abstract class PathTools {
         }
 
         StringTokenizer tokenizer = new StringTokenizer(path, "\\/");
-        LinkedList<String> list = new LinkedList<String>();
+        LinkedList<String> list = new LinkedList<>();
         while (tokenizer.hasMoreTokens()) {
             String string = tokenizer.nextToken();
             if (VerifyTools.isBlank(string)) {
@@ -1133,8 +1135,8 @@ public abstract class PathTools {
         return buffer.toString();
     }
 
-    private static Pattern separator = Pattern.compile("/+");
-    private static Pattern trim = Pattern.compile("^\\s*/+|/+\\s*$");
+    private static final Pattern separator = Pattern.compile("/+");
+    private static final Pattern trim = Pattern.compile("^\\s*/+|/+\\s*$");
 
     private static String[] splitPath(String path) {
         path = formatPath(path);
@@ -1156,11 +1158,9 @@ public abstract class PathTools {
         char[] chars = path.toCharArray();
         for (int i = 0, len = chars.length; i < len; i++) {
             if (chars[i] == SLASH || chars[i] == BSLASH) {
-                if (i == 0) { // /mmm/nnn.txt
-                    return true;
-                } else { // mmm/nnn.txt
-                    return false;
-                }
+                // /mmm/nnn.txt return true
+                // mmm/nnn.txt  return false
+                return i == 0;
             } else if (chars[i] == ':') {
                 if (i == 0) { // :/mmm/nnn.txt ?
                     return false;
@@ -1194,7 +1194,7 @@ public abstract class PathTools {
      * @throws IOException 失败
      */
     public static byte[] download(URL url) throws IOException {
-        try (InputStream input = url.openStream(); ByteArrayOutputStream output = new ByteArrayOutputStream();) {
+        try (InputStream input = url.openStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             // Files.copy不支持HTTP协议
             // Files.copy(Paths.get(URI.create(url)), output);
             FileTools.copy(input, output);
@@ -1271,7 +1271,7 @@ public abstract class PathTools {
      * @throws IOException 失败
      */
     public static void downloadSave(URL url, String saveAs) throws IOException {
-        try (InputStream input = url.openStream(); OutputStream output = new FileOutputStream(new File(saveAs))) {
+        try (InputStream input = url.openStream(); OutputStream output = new FileOutputStream(saveAs)) {
             // Files.copy不支持HTTP协议
             // Files.copy(Paths.get(URI.create(url)), output);
             FileTools.copy(input, output);

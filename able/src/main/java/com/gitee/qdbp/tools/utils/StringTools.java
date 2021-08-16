@@ -1594,6 +1594,47 @@ public class StringTools {
         }
     }
 
+    /**
+     * 判断指定字符串是不是字段名称
+     * 
+     * @param string 字符串
+     * @return 是不是字段名称
+     */
+    public static boolean isFieldNames(String string) {
+        if (string.charAt(0) == '.' || string.charAt(string.length() - 1) == '.') {
+            return false;
+        }
+        String[] array = StringParser.splitFields(string);
+        for (String item : array) {
+            if (item.length() == 0 || !isFieldString(item)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isFieldString(CharSequence string) {
+        char[] chars = string.toString().toCharArray();
+        for (int i = 0; i < chars.length; i++) {
+            if (!isFieldChar(chars[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 是不是单词字符
+     * 
+     * @param c 字符
+     * @return 是不是单词字符
+     */
+    private static boolean isFieldChar(char c) {
+        return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
+        // 支持这些特殊字符
+                || c == '$' || c == '_' || c == '-' || c == ':' || c == '.';
+    }
+
     /** 判断字符串是否存在数组中 **/
     public static boolean isExists(String string, String... strings) {
         return isExists(false, string, strings);
@@ -1725,6 +1766,31 @@ public class StringTools {
         } else {
             return string + hide + string;
         }
+    }
+
+    /**
+     * 获取UTF8编码格式的长度<br>
+     * 0-127长度为1, 如英文字符; 128~2047长度为2, 如ð; emoji为4, 如😎; 其他为3, 如中文字符
+     * 
+     * @param string 字符串
+     * @return 长度
+     */
+    public static int getUtf8Length(CharSequence string) {
+        int count = 0;
+        for (int i = 0, length = string.length(); i < length; i++) {
+            char c = string.charAt(i);
+            if (c <= 0x7F) {
+                count++;
+            } else if (c <= 0x7FF) {
+                count += 2;
+            } else if (Character.isHighSurrogate(c)) {
+                count += 4;
+                i++;
+            } else {
+                count += 3;
+            }
+        }
+        return count;
     }
 
     /**

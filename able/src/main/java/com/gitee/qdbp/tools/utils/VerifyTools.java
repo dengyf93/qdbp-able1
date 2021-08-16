@@ -141,8 +141,8 @@ public class VerifyTools {
     /**
      * 只有一个为空就返回true
      *
-     * @param objects
-     * @return
+     * @param objects 参数
+     * @return 是否存在空值
      */
     public static boolean isAnyBlank(Object... objects) {
         if (objects == null || objects.length == 0) {
@@ -236,7 +236,7 @@ public class VerifyTools {
             return true;
         } else if (isBlank(o) && isBlank(n)) {
             return true;
-        } else if (o == null && n != null || o != null && n == null) {
+        } else if (o == null || n == null) {
             return false;
         } else {
             return o.equals(n);

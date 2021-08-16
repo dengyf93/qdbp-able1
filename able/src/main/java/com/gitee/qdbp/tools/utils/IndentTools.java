@@ -319,10 +319,8 @@ public class IndentTools {
             char c = string.charAt(i);
             if (c == ' ' || c == '\t') {
                 continue;
-            } else if (c == '\r' || c == '\n') {
-                return true;
             } else {
-                return false;
+                return c == '\r' || c == '\n';
             }
         }
         return true;
@@ -331,7 +329,7 @@ public class IndentTools {
     /**
      * 判断是不是以空行开头, 即判断前几个字符是不是换行符加空白
      * 
-     * @param sql SQL语句
+     * @param string SQL语句
      * @return 是不是以空行开头
      */
     public static boolean startsWithBlankline(CharSequence string) {
@@ -354,11 +352,8 @@ public class IndentTools {
             char c = string.charAt(s);
             if (c == ' ' || c == '\t') {
                 continue;
-            }
-            if (c == '\r' || c == '\n') {
-                return true;
             } else {
-                return false;
+                return c == '\r' || c == '\n';
             }
         }
         return allBlankValue; // 从前到后都是空白
@@ -390,11 +385,8 @@ public class IndentTools {
             char c = string.charAt(s);
             if (c == ' ' || c == '\t') {
                 continue;
-            }
-            if (c == '\r' || c == '\n') {
-                return true;
             } else {
-                return false;
+                return c == '\r' || c == '\n';
             }
         }
         return allBlankValue; // 从后一直找到第1个字符都是空白
@@ -402,7 +394,7 @@ public class IndentTools {
 
     public static class Operator {
 
-        private boolean useTab;
+        private final boolean useTab;
 
         protected Operator(boolean useTab) {
             this.useTab = useTab;

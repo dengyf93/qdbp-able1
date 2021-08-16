@@ -16,10 +16,10 @@ public class SplitRule implements CellRule, Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 正则表达式转义字符 **/
-    private static final Pattern REG_CHAR = Pattern.compile("([\\{\\}\\[\\]\\(\\)\\^\\$\\.\\*\\?\\-\\+\\\\])");
+    private static final Pattern REG_CHAR = Pattern.compile("([{}\\[\\]()^$.*?\\-+\\\\])");
 
-    private String separator;
-    private Pattern regexp;
+    private final String separator;
+    private final Pattern regexp;
 
     public SplitRule(char... separator) {
         String string = REG_CHAR.matcher(new String(separator)).replaceAll("\\\\$1");

@@ -92,8 +92,8 @@ public class OgnlTools {
         return doEvaluate(expression, null, useBigDecimal ? CALC_SCALE : null, root);
     }
 
-    private static final int RESULT_SCALE = 2;
-    private static final int CALC_SCALE = 18;
+    static final Integer RESULT_SCALE = null;
+    static final Integer CALC_SCALE = 18;
 
     /**
      * 计算Ognl表达式的值
@@ -105,7 +105,7 @@ public class OgnlTools {
      * @return 计算结果
      * @throws FormatException 表达式语法错误, 表达式取值错误
      */
-    private static Object doEvaluate(String expression, Integer resultScale, Integer calcScale, Object root)
+    static Object doEvaluate(String expression, Integer resultScale, Integer calcScale, Object root)
             throws FormatException {
         if (expression == null || expression.trim().length() == 0) {
             throw new FormatException("ExpressionCanNotBeEmpty");
@@ -119,7 +119,7 @@ public class OgnlTools {
         OgnlContext context = new OgnlContext(null, null, OgnlMemberAccess.ALLOW_ALL_ACCESS);
         try {
             Object result = Ognl.getValue(expression, context, vars);
-            return resultScale == null ? result : setResultScale(result, resultScale);
+            return setResultScale(result, resultScale);
         } catch (ExpressionSyntaxException e) {
             throw new FormatException("ExpressionSyntaxException: " + expression, e);
         } catch (MethodFailedException e) {
@@ -139,24 +139,40 @@ public class OgnlTools {
         }
     }
 
-    private static Object setResultScale(Object result, int scale) {
+    private static Object setResultScale(Object result, Integer scale) {
         if (result instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) result;
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return clearTrailingZeros(number);
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (result instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return clearTrailingZeros(number);
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
             }
         } else if (result instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (number.scale() > scale) {
+            if (scale == null) {
+                return clearTrailingZeros(number);
+            } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
             }
         }
         return result;
+    }
+
+    private static BigDecimal clearTrailingZeros(BigDecimal number) {
+        number = number.stripTrailingZeros();
+        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
+        // 此时precision=1,scale=-4; 需要将scale设置为0
+        if (number.scale() < 0) {
+            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+        }
+        return number;
     }
 
     private static Object convertFieldToBigDecimal(Object object, int scale) {
@@ -171,7 +187,7 @@ public class OgnlTools {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (object instanceof BigInteger) {
-            return new BigDecimal(((BigInteger) object).toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
+            return new BigDecimal(object.toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (object instanceof Number) {
             return new BigDecimal(String.valueOf(object)).setScale(scale, BigDecimal.ROUND_HALF_UP);
         } else if (ReflectTools.isPrimitive(object.getClass(), false)) {

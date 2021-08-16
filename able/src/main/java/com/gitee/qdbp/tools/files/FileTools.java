@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.CopyOption;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitResult;
@@ -44,7 +45,7 @@ public abstract class FileTools {
     /** buffer size used for reading and writing **/
     private static final int BUFFER_SIZE = 8192;
     /** 默认的文件编码格式 **/
-    private static Charset CHARSET = Charset.forName("UTF-8");
+    private static final Charset CHARSET = StandardCharsets.UTF_8;
 
     /**
      * 读取文件的文本内容
@@ -68,7 +69,7 @@ public abstract class FileTools {
         }
         byte[] bytes;
         try (FileInputStream fis = new FileInputStream(file);
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
             copy(fis, bos);
             bytes = bos.toByteArray();
         }
@@ -89,7 +90,7 @@ public abstract class FileTools {
         }
         byte[] bytes;
         try (FileInputStream fis = new FileInputStream(file);
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();) {
+                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
             copy(fis, bos, maxSize);
             bytes = bos.toByteArray();
         }
@@ -245,7 +246,7 @@ public abstract class FileTools {
      */
     private static void saveFile(String data, Path path, Charset charset) throws IOException {
         mkdirsIfNotExists(path);
-        try (InputStream in = new ByteArrayInputStream(data.getBytes(charset));) {
+        try (InputStream in = new ByteArrayInputStream(data.getBytes(charset))) {
             Files.copy(in, path, StandardCopyOption.REPLACE_EXISTING);
         }
     }
@@ -253,7 +254,7 @@ public abstract class FileTools {
     /**
      * 将InputStream数据保存到文件
      *
-     * @param data 数据
+     * @param input 输入流
      * @param path 文件路径
      * @return 复制的字节数
      * @throws IOException IO异常
@@ -267,7 +268,7 @@ public abstract class FileTools {
     /**
      * 将InputStream数据保存到文件
      *
-     * @param data 数据
+     * @param input 输入流
      * @param file 文件路径
      * @return 复制的字节数
      * @throws IOException IO异常
@@ -281,7 +282,7 @@ public abstract class FileTools {
     /**
      * 将InputStream数据保存到文件
      *
-     * @param data 数据
+     * @param input 输入流
      * @param path 文件路径
      * @param maxSize 允许的最大字节数
      * @return 复制的字节数
@@ -298,7 +299,7 @@ public abstract class FileTools {
     /**
      * 将InputStream数据保存到文件
      *
-     * @param data 数据
+     * @param input 输入流
      * @param file 文件路径
      * @param maxSize 允许的最大字节数
      * @return 复制的字节数
@@ -312,7 +313,7 @@ public abstract class FileTools {
     }
 
     // code copy from Files.copy(InputStream, Path, CopyOption)
-    private static long copy(InputStream in, Path target, long maxSize, CopyOption... options) throws IOException {
+    private static long copy(InputStream in, Path target, long maxSize, CopyOption... options) throws FileOversizeException, IOException {
         // ensure not null before opening file
         VerifyTools.requireNonNull(in, "inputStream");
 
@@ -402,7 +403,6 @@ public abstract class FileTools {
      * 如果文件夹不存在则创建
      * 
      * @param path 文件路径
-     * @param toParent 是判断file自身还是判断file的父级文件夹
      */
     private static void mkdirsIfNotExists(Path path) {
         mkdirsIfNotExists(path, true);
@@ -515,15 +515,20 @@ public abstract class FileTools {
             // 是文件夹, 目标路径已经存在或目标路径在源路径之中(移到源路径下面), 则只能遍历一个个的移动
             File sfile = spath.toFile();
             File[] files = sfile.listFiles();
-            for (File next : files) {
-                boolean continues = move(next.toPath(), dpath.resolve(next.getName()), exceptionWatcher);
-                if (!continues) {
-                    return false;
+            if (files != null && files.length > 0) {
+                for (File next : files) {
+                    boolean continues = move(next.toPath(), dpath.resolve(next.getName()), exceptionWatcher);
+                    if (!continues) {
+                        return false;
+                    }
                 }
             }
-            if (sfile.exists() && sfile.listFiles().length == 0) {
-                // 删除空文件夹
-                sfile.delete();
+            if (sfile.exists()) {
+                File[] filelist = sfile.listFiles();
+                if (filelist == null || filelist.length == 0) {
+                    // 删除空文件夹
+                    sfile.delete();
+                }
             }
             return true;
         } else {
@@ -750,11 +755,11 @@ public abstract class FileTools {
      * 统计失败次数的Watcher
      *
      * @author zhaohuihua
-     * @version 190622
+     * @since 190622
      */
     private static class CountWatcher implements ExceptionWatcher {
 
-        private AtomicInteger counter = new AtomicInteger();
+        private final AtomicInteger counter = new AtomicInteger();
 
         public boolean onCaughtException(String message, Throwable e) {
             counter.getAndIncrement();
@@ -779,7 +784,7 @@ public abstract class FileTools {
      * 文件Visitor
      *
      * @author zhaohuihua
-     * @version 161224
+     * @since 161224
      */
     public static abstract class AllFileVisitor implements FileVisitor<Path> {
 
@@ -837,8 +842,8 @@ public abstract class FileTools {
 
     private static class CopyFileVisitor extends AllFileVisitor {
 
-        private Path source;
-        private Path destination;
+        private final Path source;
+        private final Path destination;
 
         public CopyFileVisitor(Path source, Path destination, ExceptionWatcher exceptionWatcher) {
             super(exceptionWatcher);
@@ -950,7 +955,7 @@ public abstract class FileTools {
             if (file.isFile()) {
                 items.add(file);
             } else if (file.isDirectory()) {
-                List<File> buffer = treelist(absolutePath, false, (StringMatcher) null);
+                List<File> buffer = treelist(absolutePath, false, null);
                 if (buffer != null && !buffer.isEmpty()) {
                     items.addAll(buffer);
                 }
@@ -963,13 +968,13 @@ public abstract class FileTools {
      * 从文件夹下递归查找符合规则的文件
      *
      * @author zhaohuihua
-     * @version 20200519
+     * @since 20200519
      */
     private static class CollectFileVisitor extends AllFileVisitor {
 
         /** 匹配规则 **/
-        private FileMatcher matcher;
-        private List<File> items = new ArrayList<>();
+        private final FileMatcher matcher;
+        private final List<File> items = new ArrayList<>();
 
         public CollectFileVisitor(FileMatcher matcher, ExceptionWatcher exceptionWatcher) {
             super(exceptionWatcher);
@@ -1001,7 +1006,7 @@ public abstract class FileTools {
      * 
      * @param file 指定文件
      * @return 编码格式
-     * @version 2010-10-05
+     * @since 2010-10-05
      */
     public static String getEncoding(File file) {
         try (BufferedInputStream input = new BufferedInputStream(new FileInputStream(file))) {
@@ -1017,9 +1022,9 @@ public abstract class FileTools {
      * 来源: http://www.chsi.com.cn/xy/com/200902/20090218/17570775.html<br>
      * BOM参考: http://www.unicode.org/faq/utf_bom.html#bom4
      * 
-     * @param file 指定文件
+     * @param input 输入流
      * @return 编码格式
-     * @version 2010-10-05
+     * @since 2010-10-05
      */
     public static String getEncoding(InputStream input) {
         CharsetAndBomIndex result = parseEncoding(input, CHARSET);
@@ -1079,7 +1084,7 @@ public abstract class FileTools {
                     }
                 }
                 // 也有可能出错, 但是几率较小
-                else if (0xE0 <= read && read <= 0xEF) {
+                else if (0xE0 <= read) {
                     read = input.read();
                     if (0x80 <= read && read <= 0xBF) {
                         read = input.read();
@@ -1102,8 +1107,8 @@ public abstract class FileTools {
 
     private static class CharsetAndBomIndex {
 
-        private Charset charset;
-        private int bomLength;
+        private final Charset charset;
+        private final int bomLength;
 
         public CharsetAndBomIndex(String charset, int bomLength) {
             this(Charset.forName(charset), bomLength);

@@ -178,7 +178,7 @@ public abstract class HexTools {
         long number = 0;
         int length = bytes.length;
         for (int i = 0; i < length; i++) {
-            number += (bytes[i] & 0xFF) << (length - i - 1) * 8;
+            number += (long) (bytes[i] & 0xFF) << (length - i - 1) * 8;
         }
         return number;
     }

@@ -22,7 +22,7 @@ public class DateRule implements CellRule, Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
 
-    private String pattern;
+    private final String pattern;
 
     /**
      * 构造函数

@@ -18,7 +18,7 @@ public interface Duration {
 
     long toMillis();
 
-    public abstract class BaseDuration implements Duration {
+    abstract class BaseDuration implements Duration {
 
         protected static final long DAY = 24 * 60 * 60 * 1000;
 
@@ -65,42 +65,42 @@ public interface Duration {
         }
     }
 
-    public static final class Day extends BaseDuration {
+    final class Day extends BaseDuration {
 
         public Day(long value) {
             super(DAY, value);
         }
     }
 
-    public static final class Hour extends BaseDuration {
+    final class Hour extends BaseDuration {
 
         public Hour(long value) {
             super(HOUR, value);
         }
     }
 
-    public static final class Minute extends BaseDuration {
+    final class Minute extends BaseDuration {
 
         public Minute(long value) {
             super(MINUTE, value);
         }
     }
 
-    public static final class Second extends BaseDuration {
+    final class Second extends BaseDuration {
 
         public Second(long value) {
             super(SECOND, value);
         }
     }
 
-    public static final class Millis extends BaseDuration {
+    final class Millis extends BaseDuration {
 
         public Millis(long value) {
             super(MILLIS, value);
         }
     }
 
-    public static final class None extends BaseDuration {
+    final class None extends BaseDuration {
 
         public None() {
             super(0, 0);

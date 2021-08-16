@@ -19,7 +19,7 @@ public class BatchResult implements IBatchResult, Serializable {
     private Integer total = 0;
 
     /** 失败列表 **/
-    private List<Failed> failed = new ArrayList<>();
+    private final List<Failed> failed = new ArrayList<>();
 
     /** 整条记录失败 **/
     public void addFailed(int row, IResultMessage result) {

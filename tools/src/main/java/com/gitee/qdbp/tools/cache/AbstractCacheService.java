@@ -133,7 +133,7 @@ public abstract class AbstractCacheService implements ICacheService {
         return this.hlen(key, null);
     }
 
-    public static interface Aware {
+    public interface Aware {
 
         void setCacheService(AbstractCacheService cache);
     }

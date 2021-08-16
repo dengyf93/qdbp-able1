@@ -62,8 +62,8 @@ public abstract class EditableException extends RuntimeException {
 
     /**
      * 设置消息
-     * 
-     * @param message
+     *
+     * @param message 消息
      */
     public void setMessage(String message) {
         this.message = message;

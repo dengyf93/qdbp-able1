@@ -15,9 +15,9 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 public class RsaCipher implements CipherService {
 
     /** 输入输出文本的编解码方式 **/
-    private TextCodec textCodec;
+    private final TextCodec textCodec;
     /** 输入输出Byte的编解码方式 **/
-    private ByteCodec byteCodec;
+    private final ByteCodec byteCodec;
     /** 私钥 **/
     private byte[] privateKey;
     /** 公钥 **/

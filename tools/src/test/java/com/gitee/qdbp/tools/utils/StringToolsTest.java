@@ -8,139 +8,139 @@ public class StringToolsTest {
 
     @Test
     public void testIsAscii() {
-        Assert.assertEquals(StringTools.isAscii("1234567890"), true);
-        Assert.assertEquals(StringTools.isAscii("qwertyuiopasdfghjklzxcvbnm"), true);
-        Assert.assertEquals(StringTools.isAscii("~!@#$%^&*()_+-=`[]\\{}|;':\",./<>?"), true);
-        Assert.assertEquals(StringTools.isAscii("中"), false);
-        Assert.assertEquals(StringTools.isAscii("。"), false);
+        Assert.assertTrue(StringTools.isAscii("1234567890"));
+        Assert.assertTrue(StringTools.isAscii("qwertyuiopasdfghjklzxcvbnm"));
+        Assert.assertTrue(StringTools.isAscii("~!@#$%^&*()_+-=`[]\\{}|;':\",./<>?"));
+        Assert.assertFalse(StringTools.isAscii("中"));
+        Assert.assertFalse(StringTools.isAscii("。"));
     }
 
     @Test
     public void testIsNumber() {
-        Assert.assertEquals(StringTools.isNumber("1"), true);
-        Assert.assertEquals(StringTools.isNumber("1."), true);
-        Assert.assertEquals(StringTools.isNumber(".1"), true);
-        Assert.assertEquals(StringTools.isNumber("1.1"), true);
-        Assert.assertEquals(StringTools.isNumber("+1.1"), true);
-        Assert.assertEquals(StringTools.isNumber("-1.1"), true);
-        Assert.assertEquals(StringTools.isNumber("+1,111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("-1,111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("+1,111,111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("-1,111,111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("+1 1111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("-1 1111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("+1 1111 1111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("-1 1111 1111.1111"), true);
-        Assert.assertEquals(StringTools.isNumber("9"), true);
-        Assert.assertEquals(StringTools.isNumber("9."), true);
-        Assert.assertEquals(StringTools.isNumber(".9"), true);
-        Assert.assertEquals(StringTools.isNumber("9.9"), true);
-        Assert.assertEquals(StringTools.isNumber("+9.9"), true);
-        Assert.assertEquals(StringTools.isNumber("-9.9"), true);
-        Assert.assertEquals(StringTools.isNumber("+9,999,999.9999"), true);
-        Assert.assertEquals(StringTools.isNumber("-9,999,999.9999"), true);
-        Assert.assertEquals(StringTools.isNumber("+9 9999.9999"), true);
-        Assert.assertEquals(StringTools.isNumber("-9 9999.9999"), true);
-        Assert.assertEquals(StringTools.isNumber("+9 9999 9999.9999"), true);
-        Assert.assertEquals(StringTools.isNumber("-9 9999 9999.9999"), true);
+        Assert.assertTrue(StringTools.isNumber("1"));
+        Assert.assertTrue(StringTools.isNumber("1."));
+        Assert.assertTrue(StringTools.isNumber(".1"));
+        Assert.assertTrue(StringTools.isNumber("1.1"));
+        Assert.assertTrue(StringTools.isNumber("+1.1"));
+        Assert.assertTrue(StringTools.isNumber("-1.1"));
+        Assert.assertTrue(StringTools.isNumber("+1,111.1111"));
+        Assert.assertTrue(StringTools.isNumber("-1,111.1111"));
+        Assert.assertTrue(StringTools.isNumber("+1,111,111.1111"));
+        Assert.assertTrue(StringTools.isNumber("-1,111,111.1111"));
+        Assert.assertTrue(StringTools.isNumber("+1 1111.1111"));
+        Assert.assertTrue(StringTools.isNumber("-1 1111.1111"));
+        Assert.assertTrue(StringTools.isNumber("+1 1111 1111.1111"));
+        Assert.assertTrue(StringTools.isNumber("-1 1111 1111.1111"));
+        Assert.assertTrue(StringTools.isNumber("9"));
+        Assert.assertTrue(StringTools.isNumber("9."));
+        Assert.assertTrue(StringTools.isNumber(".9"));
+        Assert.assertTrue(StringTools.isNumber("9.9"));
+        Assert.assertTrue(StringTools.isNumber("+9.9"));
+        Assert.assertTrue(StringTools.isNumber("-9.9"));
+        Assert.assertTrue(StringTools.isNumber("+9,999,999.9999"));
+        Assert.assertTrue(StringTools.isNumber("-9,999,999.9999"));
+        Assert.assertTrue(StringTools.isNumber("+9 9999.9999"));
+        Assert.assertTrue(StringTools.isNumber("-9 9999.9999"));
+        Assert.assertTrue(StringTools.isNumber("+9 9999 9999.9999"));
+        Assert.assertTrue(StringTools.isNumber("-9 9999 9999.9999"));
         // 没有出现数字
-        Assert.assertEquals(StringTools.isNumber("+"), false);
-        Assert.assertEquals(StringTools.isNumber("-"), false);
+        Assert.assertFalse(StringTools.isNumber("+"));
+        Assert.assertFalse(StringTools.isNumber("-"));
         // 出现多个+-
-        Assert.assertEquals(StringTools.isNumber("++1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("+-1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("--1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("++9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("+-9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("--9.9999"), false);
+        Assert.assertFalse(StringTools.isNumber("++1.1111"));
+        Assert.assertFalse(StringTools.isNumber("+-1.1111"));
+        Assert.assertFalse(StringTools.isNumber("--1.1111"));
+        Assert.assertFalse(StringTools.isNumber("++9.9999"));
+        Assert.assertFalse(StringTools.isNumber("+-9.9999"));
+        Assert.assertFalse(StringTools.isNumber("--9.9999"));
         // 数字中间的+-号
-        Assert.assertEquals(StringTools.isNumber("1,111+1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("1,111-1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("1,111-1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9,999+9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("9,999-9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("9,999-9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("+1,111+1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("+1,111-1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("-1,111-1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("+9,999+9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("+9,999-9.9999"), false);
-        Assert.assertEquals(StringTools.isNumber("-9,999-9.9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1,111+1.1111"));
+        Assert.assertFalse(StringTools.isNumber("1,111-1.1111"));
+        Assert.assertFalse(StringTools.isNumber("1,111-1.1111"));
+        Assert.assertFalse(StringTools.isNumber("9,999+9.9999"));
+        Assert.assertFalse(StringTools.isNumber("9,999-9.9999"));
+        Assert.assertFalse(StringTools.isNumber("9,999-9.9999"));
+        Assert.assertFalse(StringTools.isNumber("+1,111+1.1111"));
+        Assert.assertFalse(StringTools.isNumber("+1,111-1.1111"));
+        Assert.assertFalse(StringTools.isNumber("-1,111-1.1111"));
+        Assert.assertFalse(StringTools.isNumber("+9,999+9.9999"));
+        Assert.assertFalse(StringTools.isNumber("+9,999-9.9999"));
+        Assert.assertFalse(StringTools.isNumber("-9,999-9.9999"));
         // 出现多个点
-        Assert.assertEquals(StringTools.isNumber(".1."), false);
-        Assert.assertEquals(StringTools.isNumber(".1.1"), false);
-        Assert.assertEquals(StringTools.isNumber(".1.1."), false);
-        Assert.assertEquals(StringTools.isNumber("1.1.1"), false);
-        Assert.assertEquals(StringTools.isNumber(".9."), false);
-        Assert.assertEquals(StringTools.isNumber(".9.9"), false);
-        Assert.assertEquals(StringTools.isNumber(".9.9."), false);
-        Assert.assertEquals(StringTools.isNumber("9.9.9"), false);
+        Assert.assertFalse(StringTools.isNumber(".1."));
+        Assert.assertFalse(StringTools.isNumber(".1.1"));
+        Assert.assertFalse(StringTools.isNumber(".1.1."));
+        Assert.assertFalse(StringTools.isNumber("1.1.1"));
+        Assert.assertFalse(StringTools.isNumber(".9."));
+        Assert.assertFalse(StringTools.isNumber(".9.9"));
+        Assert.assertFalse(StringTools.isNumber(".9.9."));
+        Assert.assertFalse(StringTools.isNumber("9.9.9"));
         // 点后面出现空格
-        Assert.assertEquals(StringTools.isNumber("1. 1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111. 1"), false);
-        Assert.assertEquals(StringTools.isNumber("1. 1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9. 9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999. 9"), false);
-        Assert.assertEquals(StringTools.isNumber("9. 9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1. 1"));
+        Assert.assertFalse(StringTools.isNumber("1111. 1"));
+        Assert.assertFalse(StringTools.isNumber("1. 1111"));
+        Assert.assertFalse(StringTools.isNumber("9. 9"));
+        Assert.assertFalse(StringTools.isNumber("9999. 9"));
+        Assert.assertFalse(StringTools.isNumber("9. 9999"));
         // 点后面出现逗号
-        Assert.assertEquals(StringTools.isNumber("1.,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111.,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1.,1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9.,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999.,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9.,9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1.,1"));
+        Assert.assertFalse(StringTools.isNumber("1111.,1"));
+        Assert.assertFalse(StringTools.isNumber("1.,1111"));
+        Assert.assertFalse(StringTools.isNumber("9.,9"));
+        Assert.assertFalse(StringTools.isNumber("9999.,9"));
+        Assert.assertFalse(StringTools.isNumber("9.,9999"));
         // 空格后出现空格
-        Assert.assertEquals(StringTools.isNumber("1  1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111  1"), false);
-        Assert.assertEquals(StringTools.isNumber("1  1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9  9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999  9"), false);
-        Assert.assertEquals(StringTools.isNumber("9  9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1  1"));
+        Assert.assertFalse(StringTools.isNumber("1111  1"));
+        Assert.assertFalse(StringTools.isNumber("1  1111"));
+        Assert.assertFalse(StringTools.isNumber("9  9"));
+        Assert.assertFalse(StringTools.isNumber("9999  9"));
+        Assert.assertFalse(StringTools.isNumber("9  9999"));
         // 空格后出现逗号
-        Assert.assertEquals(StringTools.isNumber("1 ,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111 ,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1 ,1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9 ,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999 ,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9 ,9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1 ,1"));
+        Assert.assertFalse(StringTools.isNumber("1111 ,1"));
+        Assert.assertFalse(StringTools.isNumber("1 ,1111"));
+        Assert.assertFalse(StringTools.isNumber("9 ,9"));
+        Assert.assertFalse(StringTools.isNumber("9999 ,9"));
+        Assert.assertFalse(StringTools.isNumber("9 ,9999"));
         // 空格后出现点
-        Assert.assertEquals(StringTools.isNumber("1 .1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111 .1"), false);
-        Assert.assertEquals(StringTools.isNumber("1 .1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9 .9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999 .9"), false);
-        Assert.assertEquals(StringTools.isNumber("9 .9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1 .1"));
+        Assert.assertFalse(StringTools.isNumber("1111 .1"));
+        Assert.assertFalse(StringTools.isNumber("1 .1111"));
+        Assert.assertFalse(StringTools.isNumber("9 .9"));
+        Assert.assertFalse(StringTools.isNumber("9999 .9"));
+        Assert.assertFalse(StringTools.isNumber("9 .9999"));
         // 数字前出现逗号
-        Assert.assertEquals(StringTools.isNumber(",1.1111"), false);
-        Assert.assertEquals(StringTools.isNumber(",9.9999"), false);
+        Assert.assertFalse(StringTools.isNumber(",1.1111"));
+        Assert.assertFalse(StringTools.isNumber(",9.9999"));
         // 最后出现逗号
-        Assert.assertEquals(StringTools.isNumber("1.1111,"), false);
-        Assert.assertEquals(StringTools.isNumber("9.9999,"), false);
+        Assert.assertFalse(StringTools.isNumber("1.1111,"));
+        Assert.assertFalse(StringTools.isNumber("9.9999,"));
         // 点后面出现逗号
-        Assert.assertEquals(StringTools.isNumber("+1,111,111.111,1"), false);
-        Assert.assertEquals(StringTools.isNumber("-1,111,111.111,1"), false);
-        Assert.assertEquals(StringTools.isNumber("+9,999,999.999,9"), false);
-        Assert.assertEquals(StringTools.isNumber("-9,999,999.999,9"), false);
+        Assert.assertFalse(StringTools.isNumber("+1,111,111.111,1"));
+        Assert.assertFalse(StringTools.isNumber("-1,111,111.111,1"));
+        Assert.assertFalse(StringTools.isNumber("+9,999,999.999,9"));
+        Assert.assertFalse(StringTools.isNumber("-9,999,999.999,9"));
         // 逗号后出现逗号
-        Assert.assertEquals(StringTools.isNumber("1,,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111,,1"), false);
-        Assert.assertEquals(StringTools.isNumber("1,,1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9,,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999,,9"), false);
-        Assert.assertEquals(StringTools.isNumber("9,,9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1,,1"));
+        Assert.assertFalse(StringTools.isNumber("1111,,1"));
+        Assert.assertFalse(StringTools.isNumber("1,,1111"));
+        Assert.assertFalse(StringTools.isNumber("9,,9"));
+        Assert.assertFalse(StringTools.isNumber("9999,,9"));
+        Assert.assertFalse(StringTools.isNumber("9,,9999"));
         // 逗号后出现空格
-        Assert.assertEquals(StringTools.isNumber("1, 1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111, 1"), false);
-        Assert.assertEquals(StringTools.isNumber("1, 1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9, 9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999, 9"), false);
-        Assert.assertEquals(StringTools.isNumber("9, 9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1, 1"));
+        Assert.assertFalse(StringTools.isNumber("1111, 1"));
+        Assert.assertFalse(StringTools.isNumber("1, 1111"));
+        Assert.assertFalse(StringTools.isNumber("9, 9"));
+        Assert.assertFalse(StringTools.isNumber("9999, 9"));
+        Assert.assertFalse(StringTools.isNumber("9, 9999"));
         // 逗号后出现点
-        Assert.assertEquals(StringTools.isNumber("1,.1"), false);
-        Assert.assertEquals(StringTools.isNumber("1111,.1"), false);
-        Assert.assertEquals(StringTools.isNumber("1,.1111"), false);
-        Assert.assertEquals(StringTools.isNumber("9,.9"), false);
-        Assert.assertEquals(StringTools.isNumber("9999,.9"), false);
-        Assert.assertEquals(StringTools.isNumber("9,.9999"), false);
+        Assert.assertFalse(StringTools.isNumber("1,.1"));
+        Assert.assertFalse(StringTools.isNumber("1111,.1"));
+        Assert.assertFalse(StringTools.isNumber("1,.1111"));
+        Assert.assertFalse(StringTools.isNumber("9,.9"));
+        Assert.assertFalse(StringTools.isNumber("9999,.9"));
+        Assert.assertFalse(StringTools.isNumber("9,.9999"));
     }
 }

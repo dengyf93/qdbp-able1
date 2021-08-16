@@ -1,6 +1,5 @@
 package com.gitee.qdbp.able.jdbc.condition;
 
-import java.util.Iterator;
 import java.util.List;
 import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.able.jdbc.base.DbCondition;
@@ -95,9 +94,7 @@ public class DbUpdate extends DbItems implements Copyable {
     }
 
     protected void copyTo(DbUpdate copies) {
-        Iterator<DbCondition> iterator = this.iterator();
-        while (iterator.hasNext()) {
-            DbCondition item = iterator.next();
+        for (DbCondition item : this) {
             if (item instanceof DbField) {
                 copies.put(((DbField) item).copy());
             } else if (item instanceof DbUpdate) {

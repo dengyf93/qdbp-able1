@@ -41,9 +41,7 @@ public class Required implements Serializable {
     }
 
     public static Required of(String text) {
-        if (VerifyTools.isBlank(text)) {
-            return null;
-        }
+        VerifyTools.requireNotBlank(text, "text");
 
         String string = text.trim();
         // 星号开头或(*)结尾的字段为必填字段

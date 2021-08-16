@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.excel.json;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.tools.excel.XMetadata;
 
@@ -72,9 +73,7 @@ public class ToJsonMetadata extends XMetadata {
         if (this.mergers == null) {
             this.mergers = new ArrayList<>();
         }
-        for (MergeMetadata item : mergers) {
-            this.mergers.add(item);
-        }
+        Collections.addAll(this.mergers, mergers);
     }
 
 }

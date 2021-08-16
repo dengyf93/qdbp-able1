@@ -32,12 +32,12 @@ public abstract class SheetParseCallback implements IBatchResult, Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 日志对象 **/
-    private Logger log = LoggerFactory.getLogger(this.getClass());
+    private final Logger log = LoggerFactory.getLogger(this.getClass());
 
     /** 记录总数 **/
     private Integer total = 0;
     /** 失败列表 **/
-    private List<Failed> failed = new ArrayList<>();
+    private final List<Failed> failed = new ArrayList<>();
 
     /** 整行失败 **/
     public void addFailed(String sheetName, int row, IResultMessage result) {
@@ -113,7 +113,7 @@ public abstract class SheetParseCallback implements IBatchResult, Serializable {
                     } else {
                         if (log.isWarnEnabled()) {
                             String msg = ExcelTools.newConvertErrorMessage(cellInfo, rule);
-                            log.warn(msg + ", " + e.toString());
+                            log.warn(msg + ", " + e);
                         }
                         cellInfo.setValue(null);
                     }

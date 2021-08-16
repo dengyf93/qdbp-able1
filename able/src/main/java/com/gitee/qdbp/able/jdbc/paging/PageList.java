@@ -76,17 +76,7 @@ public class PageList<T> implements Iterable<T>, Serializable {
     }
 
     public T get(int index) {
-        if (this.list instanceof List) {
-            return ((List<T>) this.list).get(index);
-        } else {
-            int i = 0;
-            for (T item : this.list) {
-                if (i++ == index) {
-                    return item;
-                }
-            }
-            return null;
-        }
+        return this.list.get(index);
     }
 
     public T set(int index, T element) {

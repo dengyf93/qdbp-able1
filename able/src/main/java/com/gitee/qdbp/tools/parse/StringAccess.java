@@ -15,8 +15,8 @@ import java.util.List;
 public class StringAccess {
 
     private int index;
-    private int length;
-    private String string;
+    private final int length;
+    private final String string;
     /** 是否支持多行模式 **/
     private boolean multiline;
     /** 最后一次操作是否成功 **/
@@ -446,7 +446,7 @@ public class StringAccess {
         if (c == '\r') {
             // 如果是\r, 只要chars中包含\n也返回true
             for (int i = 0; i < chars.length; i++) {
-                if (c == '\n') {
+                if (chars[i] == '\n') {
                     return true;
                 }
             }
@@ -459,7 +459,7 @@ public class StringAccess {
             if (index + prefix.length() > string.length()) {
                 continue;
             }
-            if (string.substring(index, index + prefix.length()).equals(prefix)) {
+            if (string.startsWith(prefix, index)) {
                 return true;
             }
         }

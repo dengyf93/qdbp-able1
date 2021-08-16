@@ -1,6 +1,5 @@
 package com.gitee.qdbp.tools.wait;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
 import java.util.concurrent.TimeoutException;
@@ -14,7 +13,7 @@ import com.gitee.qdbp.tools.wait.WaitLock.Checker;
  */
 public class WaitLocks {
 
-    protected List<WaitLock<?>> waiters;
+    protected final List<WaitLock<?>> waiters;
 
     public WaitLocks() {
         this.waiters = new Vector<>();
@@ -26,10 +25,10 @@ public class WaitLocks {
      * @param clazz 结果的类型
      * @param time 超时时间
      * @return 结果
-     * @throws TimeoutException
+     * @throws TimeoutException 等待超时
      */
     public <T> T await(Class<? extends T> clazz, long time) throws TimeoutException {
-        return this.await(new WaitLock<T>(clazz), time);
+        return this.await(new WaitLock<>(clazz), time);
     }
 
     /**
@@ -38,10 +37,10 @@ public class WaitLocks {
      * @param checker 检查结果的检查器
      * @param time 超时时间
      * @return 结果
-     * @throws TimeoutException
+     * @throws TimeoutException 等待超时
      */
     public <T> T await(Checker<T> checker, long time) throws TimeoutException {
-        return this.await(new WaitLock<T>(checker), time);
+        return this.await(new WaitLock<>(checker), time);
     }
 
     protected <T> T await(WaitLock<T> waiter, long time) throws TimeoutException {
@@ -60,9 +59,7 @@ public class WaitLocks {
      */
     public void trySignal(Object result) {
         synchronized (waiters) {
-            Iterator<WaitLock<?>> iterator = waiters.iterator();
-            while (iterator.hasNext()) {
-                WaitLock<?> i = iterator.next();
+            for (WaitLock<?> i : waiters) {
                 i.trySignal(result);
             }
         }

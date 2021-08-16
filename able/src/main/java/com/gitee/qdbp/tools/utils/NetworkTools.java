@@ -100,7 +100,7 @@ public class NetworkTools {
     /** 尝试获取本机IP地址, 如果有多个将返回第1个, 如果获取失败将返回127.0.0.1 **/
     public static String getLocalIpv4Address() {
         List<String> list = getLocalIpv4Addresses();
-        if (list != null && !list.isEmpty()) {
+        if (!list.isEmpty()) {
             return list.get(0);
         } else {
             try {

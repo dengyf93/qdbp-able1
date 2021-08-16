@@ -9,5 +9,5 @@ package com.gitee.qdbp.able.enums;
  */
 public enum WeekDay {
 
-    Monday, Tuesday, Wednesday, Thursday, Friday, Staurday, Sunday;
+    Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday;
 }
