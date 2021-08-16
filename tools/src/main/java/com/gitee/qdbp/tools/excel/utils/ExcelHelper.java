@@ -198,7 +198,6 @@ public class ExcelHelper {
                 // 页脚不能小于开始行+1, 也就是说表头与页脚之间最少要有一行
                 String m = "Sheet[{}], Footer must be greater than begin row + 1. FooterMinRow={}, BeginRow={}.";
                 log.warn(m, sheetName, footerRows.getMin() + 1, begin + 1);
-                footerRows = null;
             } else {
                 int footerMin = Math.max(footerRows.getMin(), begin + 1);
                 // 计算需要插入多少行, = 需要多少行 - (footer至begin之间已有多少行)

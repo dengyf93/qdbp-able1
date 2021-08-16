@@ -224,7 +224,7 @@ public abstract class ExcelTools {
                 StringBuilder buffer = new StringBuilder();
                 while (matcher.find()) {
                     if (index < matcher.start()) {
-                        buffer.append(formula.substring(index, matcher.start()));
+                        buffer.append(formula, index, matcher.start());
                     }
                     buffer.append(matcher.group(1)); // 列标
                     String row = matcher.group(2); // 行标
@@ -451,7 +451,7 @@ public abstract class ExcelTools {
             doSetCellValue(cell, value);
             return true;
         } catch (Exception e) {
-            log.error("SetCellValueError, " + e.toString());
+            log.error("SetCellValueError, " + e);
             if (setToStringOnConvertError) {
                 cell.setCellValue(value == null ? "" : value.toString()); // 执行到这里value不可能为空了
             }

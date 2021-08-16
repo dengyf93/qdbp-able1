@@ -56,7 +56,7 @@ public class HttpExecutorTest extends HttpExecutor {
             String versionSecretKey = config.getString("cim.interface.version.secret.key");
 
             String createTime = new SimpleDateFormat(createTimePattern).format(new Date());
-            long ts = Long.valueOf(RandomTools.generateNumber(5));
+            long ts = Long.parseLong(RandomTools.generateNumber(5));
             String info = account + ts + imeiuuid + appcode + versionSecretKey;
 
             map.put("appCode", appcode);
@@ -81,7 +81,7 @@ public class HttpExecutorTest extends HttpExecutor {
         }
 
         @Override
-        public ResponseMessage parseResult(HttpUrl hurl, String string) throws RemoteServiceException, Exception {
+        public ResponseMessage parseResult(HttpUrl hurl, String string) throws Exception {
             // { resultCode:int, resultJson:{ msgCode:string, message:string, data:json } }
             JSONObject json = JSON.parseObject(string);
             ResponseMessage result = new ResponseMessage();

@@ -16,15 +16,15 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 public class AesEcbCipher implements CipherService {
 
     /** 输入输出文本的编解码方式 **/
-    private TextCodec textCodec;
+    private final TextCodec textCodec;
     /** 输入输出Byte的编解码方式 **/
-    private ByteCodec byteCodec;
+    private final ByteCodec byteCodec;
     /** 密码字符串 **/
-    private String stringKey;
+    private final String stringKey;
     /** 密钥对象 **/
-    private SecretKey secretKey;
+    private final SecretKey secretKey;
     /** 增加随机字符参与加密 **/
-    private int randomChar = 5;
+    private final int randomChar = 5;
 
     public AesEcbCipher() {
         this(HexCodec.INSTANCE);

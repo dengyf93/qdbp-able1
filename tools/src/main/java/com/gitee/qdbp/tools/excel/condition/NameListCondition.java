@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.excel.condition;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,9 +44,7 @@ public class NameListCondition implements Serializable {
     public NameListCondition(boolean exclude, String... name) {
         this.exclude = exclude;
         this.names = new ArrayList<>();
-        for (String i : name) {
-            this.names.add(i);
-        }
+        Collections.addAll(this.names, name);
     }
 
     /** 解析文本规则 **/
@@ -59,9 +58,9 @@ public class NameListCondition implements Serializable {
         } else if (names == null) {
             return false;
         } else if (exclude) {
-            return names.indexOf(name.trim()) < 0;
+            return !names.contains(name.trim());
         } else {
-            return names.indexOf(name.trim()) >= 0;
+            return names.contains(name.trim());
         }
     }
 

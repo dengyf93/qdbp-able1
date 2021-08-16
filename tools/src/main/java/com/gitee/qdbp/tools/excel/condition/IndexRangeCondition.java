@@ -27,7 +27,7 @@ public class IndexRangeCondition implements Serializable {
     private static final Logger log = LoggerFactory.getLogger(IndexRangeCondition.class);
 
     /** 开始序号至结束序号 **/
-    private static final Pattern BETWEEN = Pattern.compile("^\\s*(\\d+)\\s*\\-\\s*(\\d+)\\s*$");
+    private static final Pattern BETWEEN = Pattern.compile("^\\s*(\\d+)\\s*-\\s*(\\d+)\\s*$");
 
     /** Index列表 **/
     private List<Integer> indexs;
@@ -59,7 +59,7 @@ public class IndexRangeCondition implements Serializable {
         if (indexs == null || indexs.isEmpty()) {
             return false;
         } else {
-            return indexs.indexOf(index) >= 0;
+            return indexs.contains(index);
         }
     }
 
@@ -121,7 +121,7 @@ public class IndexRangeCondition implements Serializable {
         } else if (this.max == null) {
             return "[" + this.min + "]";
         } else {
-            if (this.min == max) {
+            if (this.min.equals(max)) {
                 return "[" + this.min + "]";
             } else {
                 return "[" + this.min + "," + this.max + "]";

@@ -33,7 +33,7 @@ public class IndexListCondition implements Serializable {
     private static final Pattern EXCLUDE = Pattern.compile("^\\s*!\\s*");
 
     /** 开始序号至结束序号 **/
-    private static final Pattern BETWEEN = Pattern.compile("^\\s*(\\d+)\\s*\\-\\s*(\\d+)\\s*$");
+    private static final Pattern BETWEEN = Pattern.compile("^\\s*(\\d+)\\s*-\\s*(\\d+)\\s*$");
 
     /** 是不是全部允许 **/
     private boolean all = false;
@@ -77,9 +77,9 @@ public class IndexListCondition implements Serializable {
         } else if (indexs == null) {
             return false;
         } else if (exclude) {
-            return indexs.indexOf(index) < 0;
+            return !indexs.contains(index);
         } else {
-            return indexs.indexOf(index) >= 0;
+            return indexs.contains(index);
         }
     }
 

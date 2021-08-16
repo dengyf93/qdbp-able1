@@ -318,10 +318,6 @@ class SplitFields {
         }
         buffer.setLength(0);
         quotSuffix.setLength(0);
-        hasValidChars = false;
-        lastIsArray = false;
-        stringStartPointer = stringEndPointer = 0;
-        bracketLevel = 0;
         return result;
     }
 }

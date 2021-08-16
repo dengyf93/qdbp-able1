@@ -22,7 +22,7 @@ public class XExcelParser {
 
     private static final Logger log = LoggerFactory.getLogger(XExcelParser.class);
 
-    private XMetadata metadata;
+    private final XMetadata metadata;
 
     public XExcelParser(XMetadata metadata) {
         this.metadata = metadata;

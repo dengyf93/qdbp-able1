@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -118,28 +119,28 @@ public class ConvertTools {
             Map<?, ?> map = (Map<?, ?>) object;
             return new ArrayList<>(map.values());
         } else if (object instanceof Iterable) {
-            List<Object> values = new ArrayList<Object>();
+            List<Object> values = new ArrayList<>();
             Iterable<?> iterable = (Iterable<?>) object;
             for (Object temp : iterable) {
                 values.add(temp);
             }
             return values;
         } else if (object instanceof Iterator) {
-            List<Object> values = new ArrayList<Object>();
+            List<Object> values = new ArrayList<>();
             Iterator<?> iterator = (Iterator<?>) object;
             while (iterator.hasNext()) {
                 values.add(iterator.next());
             }
             return values;
         } else if (object instanceof Enumeration) {
-            List<Object> values = new ArrayList<Object>();
+            List<Object> values = new ArrayList<>();
             Enumeration<?> enumeration = (Enumeration<?>) object;
             while (enumeration.hasMoreElements()) {
                 values.add(enumeration.nextElement());
             }
             return values;
         } else {
-            return new ArrayList<>(Arrays.asList(object));
+            return new ArrayList<>(Collections.singletonList(object));
         }
     }
 
@@ -233,10 +234,7 @@ public class ConvertTools {
         if (array == null) {
             return null;
         } else {
-            Set<C> list = new HashSet<>();
-            for (C field : array) {
-                list.add(field);
-            }
+            Set<C> list = new HashSet<>(Arrays.asList(array));
             // JDK1.7必须强转, JDK1.8不需要
             return (Set<T>) list;
         }
@@ -256,10 +254,7 @@ public class ConvertTools {
         if (array == null) {
             return new HashSet<>();
         } else {
-            Set<C> list = new HashSet<>();
-            for (C field : array) {
-                list.add(field);
-            }
+            Set<C> list = new HashSet<>(Arrays.asList(array));
             // JDK1.7必须强转, JDK1.8不需要
             return (Set<T>) list;
         }
@@ -287,7 +282,7 @@ public class ConvertTools {
      * 将key的字符转换为map<br>
      * Map&lt;Character, ?&gt; maps = ConvertTools.toKeyMaps("abc");
      * 
-     * @param keys KEY
+     * @param strings KEY
      * @return Map
      */
     public static Map<Character, ?> toCharMaps(String... strings) {
@@ -453,9 +448,9 @@ public class ConvertTools {
             try {
                 long n = Long.parseLong(value);
                 if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) {
-                    return new Long(n);
+                    return n;
                 } else {
-                    return new Integer((int) n);
+                    return (int) n;
                 }
             } catch (NumberFormatException e) {
                 return defaults;
@@ -806,15 +801,14 @@ public class ConvertTools {
     }
 
     // KB/MB/GB/TB/PB/EB/ZB/YB
-    private static long kibibyte = 1024;
-    private static long mebibyte = kibibyte * kibibyte;
-    private static long gibibyte = mebibyte * kibibyte;
-    private static long tebibyte = gibibyte * kibibyte;
-    private static long pebibyte = tebibyte * kibibyte;
-    private static long exbibyte = pebibyte * kibibyte;
-    private static long zebibyte = exbibyte * kibibyte;
-    private static long yobibyte = zebibyte * kibibyte;
-    private static Map<String, Long> BYTE_UNITS = new HashMap<>();
+    // zebibyte/yobibyte已超出long范围
+    private static final long kibibyte = 1024;
+    private static final long mebibyte = kibibyte * kibibyte;
+    private static final long gibibyte = mebibyte * kibibyte;
+    private static final long tebibyte = gibibyte * kibibyte;
+    private static final long pebibyte = tebibyte * kibibyte;
+    private static final long exbibyte = pebibyte * kibibyte;
+    private static final Map<String, Long> BYTE_UNITS = new HashMap<>();
     static { // 单位对应的倍数
         BYTE_UNITS.put("B", 1L);
         BYTE_UNITS.put("KB", kibibyte);
@@ -823,16 +817,12 @@ public class ConvertTools {
         BYTE_UNITS.put("TB", tebibyte);
         BYTE_UNITS.put("PB", pebibyte);
         BYTE_UNITS.put("EB", exbibyte);
-        BYTE_UNITS.put("ZB", zebibyte);
-        BYTE_UNITS.put("YB", yobibyte);
         BYTE_UNITS.put("KiB".toUpperCase(), kibibyte);
         BYTE_UNITS.put("MiB".toUpperCase(), mebibyte);
         BYTE_UNITS.put("GiB".toUpperCase(), gibibyte);
         BYTE_UNITS.put("TiB".toUpperCase(), tebibyte);
         BYTE_UNITS.put("PiB".toUpperCase(), pebibyte);
         BYTE_UNITS.put("EiB".toUpperCase(), exbibyte);
-        BYTE_UNITS.put("ZiB".toUpperCase(), zebibyte);
-        BYTE_UNITS.put("YiB".toUpperCase(), yobibyte);
     }
 
     /**
@@ -855,12 +845,8 @@ public class ConvertTools {
             return df.format(1.0 * size / tebibyte) + "TB";
         } else if (size < exbibyte) {
             return df.format(1.0 * size / pebibyte) + "PB";
-        } else if (size < zebibyte) {
-            return df.format(1.0 * size / exbibyte) + "EB";
-        } else if (size < yobibyte) {
-            return df.format(1.0 * size / zebibyte) + "ZB";
         } else {
-            return df.format(1.0 * size / yobibyte) + "YB";
+            return df.format(1.0 * size / exbibyte) + "EB";
         }
     }
 
@@ -1235,7 +1221,6 @@ public class ConvertTools {
      * 
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
-     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
      * @param clazz 指定类型
      * @return Map值列表
      * @deprecated move to {@link MapTools#getList(Map, String, Class)}

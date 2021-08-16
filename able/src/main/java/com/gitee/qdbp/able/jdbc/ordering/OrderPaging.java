@@ -26,7 +26,6 @@ public class OrderPaging extends Paging {
     /** 只统计结果的查询条件 **/
     public static final OrderPaging COUNT = new OrderPaging(Paging.COUNT, true);
 
-    /** 是否只读 **/
     /** 排序字段和排序类型 **/
     private Orderings orderings;
 

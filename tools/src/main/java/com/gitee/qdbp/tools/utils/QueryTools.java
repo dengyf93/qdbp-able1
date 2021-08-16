@@ -129,8 +129,8 @@ public class QueryTools {
         }
     }
 
-    private static Pattern NUMBER = Pattern.compile("^[\\+\\-]?[\\d,]*(\\.\\d+)?$");
-    private static Pattern DATE = Pattern.compile("^[\\d\\-:\\. ]+$");
+    private static final Pattern NUMBER = Pattern.compile("^[+\\-]?[\\d,]*(\\.\\d+)?$");
+    private static final Pattern DATE = Pattern.compile("^[\\d\\-:. ]+$");
 
     /**
      * 判断数据是否匹配条件
@@ -258,8 +258,8 @@ public class QueryTools {
                     continue;
                 }
                 if (realActualValue instanceof Number || realActualValue instanceof Date) {
-                    Object minValue = null;
-                    Object maxValue = null;
+                    Object minValue;
+                    Object maxValue;
                     // Between需要解析minValue和maxValue两个参数
                     if (expectValue instanceof CharSequence) {
                         String[] array = StringTools.split(expectValue.toString(), true, ',', '|');
@@ -284,7 +284,7 @@ public class QueryTools {
                         if (!between((Number) realActualValue, minValue, maxValue)) {
                             return false;
                         }
-                    } else if (realActualValue instanceof Date) {
+                    } else {
                         if (!between((Date) realActualValue, minValue, maxValue)) {
                             return false;
                         }
@@ -297,7 +297,7 @@ public class QueryTools {
                     return false;
                 }
                 // Exists的actualValue需要解析为数组
-                Collection<?> actualValues = null;
+                Collection<?> actualValues;
                 if (actualValue instanceof CharSequence) {
                     String[] array = StringTools.split(actualValue.toString(), true, ',', '|');
                     actualValues = ConvertTools.toList(array);
@@ -345,7 +345,7 @@ public class QueryTools {
         for (Ordering ordering : orderings) {
             String fieldName = ordering.getOrderBy();
             boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<String, Object>(fieldName, ascending));
+            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
         }
         if (comparator.getComparatorCount() > 0) {
             Collections.sort(list, comparator);
@@ -369,7 +369,7 @@ public class QueryTools {
         for (Ordering ordering : orderings) {
             String fieldName = ordering.getOrderBy();
             boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<String, Object>(fieldName, ascending));
+            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
         }
         if (comparator.getComparatorCount() > 0) {
             Collections.sort(copied, comparator);
@@ -453,15 +453,18 @@ public class QueryTools {
             return false;
         } else {
             try {
-                double actuval = actualValue.doubleValue();
+                double actual = actualValue.doubleValue();
                 Number minNumber = VerifyTools.isBlank(minValue) ? null : TypeUtils.castToDouble(minValue);
                 Number maxNumber = VerifyTools.isBlank(maxValue) ? null : TypeUtils.castToDouble(maxValue);
-                if (minNumber == null) {
-                    return actuval < maxNumber.doubleValue();
-                } else if (maxNumber == null) {
-                    return actuval >= minNumber.doubleValue();
+                if (minNumber != null && maxNumber != null) {
+                    return actual >= minNumber.doubleValue() && actual < maxNumber.doubleValue();
+                } else if (maxNumber != null) {
+                    return actual < maxNumber.doubleValue();
+                } else if (minNumber != null) {
+                    return actual >= minNumber.doubleValue();
                 } else {
-                    return actuval >= minNumber.doubleValue() && actuval < maxNumber.doubleValue();
+                    // 最大值和最小值都没有, 表示没有限制, 返回true
+                    return true;
                 }
             } catch (Exception e) {
                 return false;
@@ -487,12 +490,15 @@ public class QueryTools {
                 long actuval = actualValue.getTime();
                 Date minDate = VerifyTools.isBlank(minValue) ? null : TypeUtils.castToDate(minValue);
                 Date maxDate = VerifyTools.isBlank(maxValue) ? null : TypeUtils.castToDate(maxValue);
-                if (minDate == null) {
+                if (minDate != null && maxDate != null) {
+                    return actuval >= minDate.getTime() && actuval < maxDate.getTime();
+                } else if (maxDate != null) {
                     return actuval < maxDate.getTime();
-                } else if (maxDate == null) {
+                } else if (minDate != null) {
                     return actuval >= minDate.getTime();
                 } else {
-                    return actuval >= minDate.getTime() && actuval < maxDate.getTime();
+                    // 最大值和最小值都没有, 表示没有限制, 返回true
+                    return true;
                 }
             } catch (Exception e) {
                 return false;

@@ -23,9 +23,9 @@ public class MapRule implements CellRule, Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
 
-    private Map<String, String> imports = new HashMap<>();
+    private final Map<String, String> imports = new HashMap<>();
 
-    private Map<String, String> exports = new HashMap<>();
+    private final Map<String, String> exports = new HashMap<>();
 
     /**
      * 构造函数
@@ -96,7 +96,7 @@ public class MapRule implements CellRule, Serializable {
 
     public String toString() {
         StringBuilder buffer = new StringBuilder();
-        String keys = this.exports == null ? null : ConvertTools.joinToString(this.exports.keySet());
+        String keys = ConvertTools.joinToString(this.exports.keySet());
         buffer.append("{map:").append(keys).append("}");
         return buffer.toString();
     }

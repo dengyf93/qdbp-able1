@@ -74,9 +74,6 @@ public abstract class BaseCacheService extends AbstractCacheService {
     }
 
     protected <T> T deserializeFeilds(Map<String, String> map, Class<T> clazz) {
-        // JSONObject json = new JSONObject();
-        // json.putAll(map);
-        // return JSON.toJavaObject(json, clazz);
         StringBuilder buffer = new StringBuilder();
         for (Entry<String, String> entry : map.entrySet()) {
             if (VerifyTools.isAnyBlank(entry.getKey(), entry.getValue())) continue;
@@ -91,12 +88,12 @@ public abstract class BaseCacheService extends AbstractCacheService {
                 buffer.append(JSON.toJSONString(value)); // 替换字符串中的引号反斜杠
             }
         }
-        String string = "{" + buffer.toString() + "}";
+        String string = "{" + buffer + "}";
 
         try {
             return JSON.parseObject(string, clazz);
         } catch (Exception e) {
-            log.error("JsonParseError:{}, class={}, text={}", e.toString(), clazz.getSimpleName(), string);
+            log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
             throw e;
         }
     }
@@ -123,7 +120,7 @@ public abstract class BaseCacheService extends AbstractCacheService {
             try {
                 return JSON.parseObject(string, clazz);
             } catch (Exception e) {
-                log.error("JsonParseError:{}, class={}, text={}", e.toString(), clazz.getSimpleName(), string);
+                log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
                 throw e;
             }
         }
@@ -136,7 +133,7 @@ public abstract class BaseCacheService extends AbstractCacheService {
             try {
                 return JSON.parseArray(string, clazz);
             } catch (Exception e) {
-                log.error("JsonParseError:{}, class={}, text={}", e.toString(), clazz.getSimpleName(), string);
+                log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
                 throw e;
             }
         }

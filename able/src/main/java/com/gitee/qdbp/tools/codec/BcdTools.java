@@ -23,8 +23,8 @@ public abstract class BcdTools {
      * byte[(byte)0x12, (byte)0x34, (byte)0x56] --&gt; 123456<br>
      * byte[0, 0, (byte)0x08, (byte)0x34, (byte)0x56] --&gt; 83456<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return long
      */
     public static long toLongOfBigEndian(byte... bytes) {
         long number = 0;
@@ -42,8 +42,8 @@ public abstract class BcdTools {
      * byte[(byte)0x12, (byte)0x34, (byte)0x56] --&gt; 123456<br>
      * byte[0, 0, (byte)0x08, (byte)0x34, (byte)0x56] --&gt; 83456<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return int
      */
     public static int toIntegerOfBigEndian(byte... bytes) {
         return (int) toLongOfBigEndian(bytes);
@@ -54,8 +54,8 @@ public abstract class BcdTools {
      * byte[(byte)0x12, (byte)0x34, (byte)0x56] --&gt; "123456"<br>
      * byte[0, 0, (byte)0x08, (byte)0x34, (byte)0x56] --&gt; "083456"<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return 字符串
      */
     public static String toStringOfBigEndian(byte... bytes) {
         return toStringOfBigEndian(true, bytes);
@@ -68,9 +68,9 @@ public abstract class BcdTools {
      * clearUselessZero=false --&gt; "0000083456"<br>
      * clearUselessZero=true --&gt; "083456"
      *
-     * @param bytes
+     * @param bytes byte数组
      * @param clearUselessZero 是否清除前置的0
-     * @return
+     * @return 字符串
      */
     public static String toStringOfBigEndian(boolean clearUselessZero, byte[] bytes) {
         if (VerifyTools.isBlank(bytes)) {
@@ -95,8 +95,8 @@ public abstract class BcdTools {
      * 数字型字形串按BCD编码转换为byte数组<br>
      * "123456" --&gt; byte[(byte)0x12, (byte)0x34, (byte)0x56]<br>
      *
-     * @param bytes
-     * @return
+     * @param number 数字型字形串
+     * @return byte数组
      */
     public static byte[] toBytesOfBigEndian(String number) {
         return toBytesOfBigEndian(number, 0);
@@ -110,7 +110,7 @@ public abstract class BcdTools {
      *
      * @param number 数字型字形串
      * @param length 填充为多少byte位, 不足该长度时低位补0, 超过该长度时忽略超长部分
-     * @return
+     * @return byte数组
      */
     public static byte[] toBytesOfBigEndian(String number, int length) {
         if (VerifyTools.isBlank(number)) {
@@ -140,8 +140,8 @@ public abstract class BcdTools {
      * byte[(byte)0x56, (byte)0x34, (byte)0x12] --&gt; 123456<br>
      * byte[(byte)0x56, (byte)0x34, (byte)0x08, 0, 0] --&gt; 83456<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return long
      */
     public static long toLongOfLittleEndian(byte... bytes) {
         return toLongOfBigEndian(reverse(bytes));
@@ -152,8 +152,8 @@ public abstract class BcdTools {
      * byte[(byte)0x56, (byte)0x34, (byte)0x12] --&gt; 123456<br>
      * byte[(byte)0x56, (byte)0x34, (byte)0x08, 0, 0] --&gt; 83456<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return int
      */
     public static int toIntegerOfLittleEndian(byte... bytes) {
         return (int) toLongOfLittleEndian(bytes);
@@ -164,8 +164,8 @@ public abstract class BcdTools {
      * byte[(byte)0x56, (byte)0x34, (byte)0x12] --&gt; "123456"<br>
      * byte[(byte)0x56, (byte)0x34, (byte)0x08, 0, 0] --&gt; "083456"<br>
      *
-     * @param bytes
-     * @return
+     * @param bytes byte数组
+     * @return 字符串
      */
     public static String toStringOfLittleEndian(byte... bytes) {
         return toStringOfLittleEndian(true, bytes);
@@ -178,9 +178,9 @@ public abstract class BcdTools {
      * clearUselessZero=false --&gt; "0000083456"<br>
      * clearUselessZero=true --&gt; "083456"<br>
      *
-     * @param bytes
+     * @param bytes byte数组
      * @param clearUselessZero 是否清除前置的0
-     * @return
+     * @return 字符串
      */
     public static String toStringOfLittleEndian(boolean clearUselessZero, byte[] bytes) {
         if (VerifyTools.isBlank(bytes)) {
@@ -193,8 +193,8 @@ public abstract class BcdTools {
      * 数字型字形串按BCD编码转换为byte数组<br>
      * "123456" --&gt; byte[(byte)0x56, (byte)0x34, (byte)0x12]<br>
      *
-     * @param bytes
-     * @return
+     * @param number 数字型字形串
+     * @return byte数组
      */
     public static byte[] toBytesOfLittleEndian(String number) {
         return toBytesOfLittleEndian(number, 0);
@@ -208,7 +208,7 @@ public abstract class BcdTools {
      *
      * @param number 数字型字形串
      * @param length 填充为多少byte位, 不足该长度时高位补0, 超过该长度时忽略超长部分
-     * @return
+     * @return byte数组
      */
     public static byte[] toBytesOfLittleEndian(String number, int length) {
         if (VerifyTools.isBlank(number)) {

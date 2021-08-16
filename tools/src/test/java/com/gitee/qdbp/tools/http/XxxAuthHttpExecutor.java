@@ -73,7 +73,7 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
             // 组装基础参数
             String account = config.getString("xxx.auth.account"); // 本平台在xxx平台申请的账号
             String password = config.getString("xxx.auth.password"); // 对应的密码
-            long ts = Long.valueOf(RandomTools.generateNumber(5)); // xxx平台要求用一个5位随机数加密
+            long ts = Long.parseLong(RandomTools.generateNumber(5)); // xxx平台要求用一个5位随机数加密
             long time = System.currentTimeMillis();
 
             map.put("account", account);
@@ -95,7 +95,7 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
         }
 
         @Override
-        public ResponseMessage parseResult(HttpUrl hurl, String string) throws RemoteServiceException, Exception {
+        public ResponseMessage parseResult(HttpUrl hurl, String string) throws Exception {
             // xxx平台的响应报文是一个两层结构
             // { code:int, json:{ resultCode:string, resultMessage:string, resultData:json } }
             // code是系统异常, 0=成功; returnCode是业务异常, 000000=成功

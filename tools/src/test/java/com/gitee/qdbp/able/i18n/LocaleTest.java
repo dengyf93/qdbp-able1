@@ -11,13 +11,13 @@ import com.gitee.qdbp.tools.excel.ExcelErrorCode;
 public class LocaleTest {
 
     @Test(priority = 1)
-    public void testDefaultLocale() throws Exception {
+    public void testDefaultLocale() {
         Locale locale = LocaleTools.getCurrentLocale();
         Assert.assertEquals(locale.getLanguage(), "en");
     }
 
     @Test(priority = 2)
-    public void testMessage1() throws Exception {
+    public void testMessage1() {
         try {
             throw new ServiceException(ResultCode.REMOTE_SERVICE_ERROR);
         } catch (ServiceException e) {
@@ -26,7 +26,7 @@ public class LocaleTest {
     }
 
     @Test(priority = 3)
-    public void testMessage2() throws Exception {
+    public void testMessage2() {
         try {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR);
         } catch (ServiceException e) {
@@ -35,7 +35,7 @@ public class LocaleTest {
     }
 
     @Test(priority = 4)
-    public void testMessage3() throws Exception {
+    public void testMessage3() {
         try {
             throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR);
         } catch (ServiceException e) {

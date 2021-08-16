@@ -14,10 +14,10 @@ import com.gitee.qdbp.able.jdbc.model.LikeValue;
  */
 public class DbWhereForFieldBase<T> extends DbWhereBase<T> {
 
-    private DbWhereForStartCore<T> start;
-    private SkipType skipType;
-    private LogicType logicType;
-    private String fieldName;
+    private final DbWhereForStartCore<T> start;
+    private final SkipType skipType;
+    private final LogicType logicType;
+    private final String fieldName;
 
     protected DbWhereForFieldBase(DbWhereForStartCore<T> start, SkipType skipType, LogicType logicType,
             String fieldName) {

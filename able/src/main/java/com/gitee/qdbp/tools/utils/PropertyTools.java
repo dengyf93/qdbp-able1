@@ -49,7 +49,7 @@ public class PropertyTools {
     /** 导入其他配置文件 **/
     private static final Pattern INCLUDE = Pattern.compile("^<<(include(\\.\\w+)*)>>$");
     /** 关联配置项的正则表达式(配置项指向另一个配置项) **/
-    private static final Pattern REFERENCED = Pattern.compile("\\{(?:property|config)\\:(.*?)\\}");
+    private static final Pattern REFERENCED = Pattern.compile("\\{(?:property|config):(.*?)\\}");
 
     /** 默认的文件编码格式 **/
     public static final String DEFAULT_CHARSET = "UTF-8";
@@ -789,7 +789,7 @@ public class PropertyTools {
                 String skey = (String) key;
                 String svalue = (String) value;
                 if (StringTools.isDigit(skey)) {
-                    list.add(new ListItem(Integer.valueOf(skey), svalue));
+                    list.add(new ListItem(Integer.parseInt(skey), svalue));
                 }
             }
         }
@@ -797,7 +797,7 @@ public class PropertyTools {
             if (throwOnNotFound) {
                 throw new IllegalArgumentException("Property of starts with '" + keyPrefix + "' not found.");
             }
-            return new ArrayList<String>();
+            return new ArrayList<>();
         }
 
         // 排序后返回
@@ -849,11 +849,11 @@ public class PropertyTools {
         StringBuilder buffer = new StringBuilder();
         int index = 0;
         while (matcher.find()) {
-            buffer.append(value.substring(index, matcher.start()));
+            buffer.append(value, index, matcher.start());
             // 配置项内容指向另一个配置项
             String subkey = matcher.group(1).trim();
             if (keys.contains(subkey)) { // 循环引用
-                throw new IllegalArgumentException("Cyclic referenced keys: " + keys.toString());
+                throw new IllegalArgumentException("Cyclic referenced keys: " + keys);
             } else {
                 Object subvalue = properties.get(subkey);
                 if (subvalue != null) {
@@ -1092,8 +1092,8 @@ public class PropertyTools {
     /** 加载TXT文件, 按原文读取,带斜杠的字符不作转义处理 **/
     private static void doLoadFromTxt(Reader reader, Properties properties) throws IOException {
 
-        try (BufferedReader br = new BufferedReader(reader);) {
-            String line = null;
+        try (BufferedReader br = new BufferedReader(reader)) {
+            String line;
             while ((line = br.readLine()) != null) {
                 if (line.length() == 0) {
                     continue; // 空行
@@ -1128,7 +1128,7 @@ public class PropertyTools {
     }
 
     /** 配置文件内容过滤器 **/
-    public static interface Filter {
+    public interface Filter {
 
         /** 过滤操作, 返回null表示丢弃 **/
         KeyString filter(KeyString entry);

@@ -19,7 +19,7 @@ abstract class DbItems implements DbConditions, Serializable {
     private static final long serialVersionUID = 1L;
 
     protected final boolean readonly;
-    private List<DbCondition> items;
+    private final List<DbCondition> items;
 
     /** 默认构造函数 **/
     protected DbItems(boolean readonly) {
@@ -119,9 +119,7 @@ abstract class DbItems implements DbConditions, Serializable {
         if (this.items.isEmpty()) {
             return true;
         }
-        Iterator<DbCondition> iterator = this.items.iterator();
-        while (iterator.hasNext()) {
-            DbCondition item = iterator.next();
+        for (DbCondition item : this.items) {
             if (!item.isEmpty()) {
                 return false;
             }
@@ -147,10 +145,8 @@ abstract class DbItems implements DbConditions, Serializable {
      */
     public List<DbCondition> find(String fieldName) {
         VerifyTools.requireNotBlank(fieldName, "fieldName");
-        Iterator<DbCondition> iterator = this.items.iterator();
         List<DbCondition> list = new ArrayList<>();
-        while (iterator.hasNext()) {
-            DbCondition item = iterator.next();
+        for (DbCondition item : this.items) {
             if (item instanceof DbField) {
                 if (((DbField) item).matchesWithField(fieldName)) {
                     list.add(item);
@@ -195,7 +191,7 @@ abstract class DbItems implements DbConditions, Serializable {
             } else if (item instanceof DbItems) {
                 List<DbCondition> subFound = ((DbItems) item).find(fieldName, fieldValue);
                 list.addAll(subFound);
-            } else { // DbCondition/DbConditions, 暂不支持按字段值查找
+            // } else { // DbCondition/DbConditions, 暂不支持按字段值查找
             }
         }
         return list;
@@ -205,7 +201,7 @@ abstract class DbItems implements DbConditions, Serializable {
      * 根据字段名称替换条件
      * 
      * @param field 字段
-     * @param int 被替换的次数
+     * @return 被替换的次数
      */
     protected int replace(DbField field) {
         VerifyTools.requireNotBlank(field, "field");
@@ -225,7 +221,7 @@ abstract class DbItems implements DbConditions, Serializable {
                 }
             } else if (item instanceof DbItems) {
                 count += ((DbItems) item).replace(field);
-            } else { // DbCondition/DbConditions, 暂不支持替换
+            // } else { // DbCondition/DbConditions, 暂不支持替换
             }
         }
         return count;
@@ -296,7 +292,7 @@ abstract class DbItems implements DbConditions, Serializable {
             } else if (item instanceof DbItems) {
                 List<DbCondition> subRemoved = ((DbItems) item).remove(fieldName, fieldValue);
                 removed.addAll(subRemoved);
-            } else { // DbCondition/DbConditions, 暂不支持按字段值删除
+            // } else { // DbCondition/DbConditions, 暂不支持按字段值删除
             }
         }
         return removed;
@@ -305,9 +301,7 @@ abstract class DbItems implements DbConditions, Serializable {
     /** 是否存在指定的字段 **/
     public boolean contains(String fieldName) {
         VerifyTools.requireNotBlank(fieldName, "fieldName");
-        Iterator<DbCondition> iterator = this.items.iterator();
-        while (iterator.hasNext()) {
-            DbCondition item = iterator.next();
+        for (DbCondition item : this.items) {
             if (item instanceof DbField) {
                 if (((DbField) item).matchesWithField(fieldName)) {
                     return true;

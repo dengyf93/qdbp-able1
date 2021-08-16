@@ -34,8 +34,8 @@ public class SnowFlakeIdWorker {
     private static final Logger log = LoggerFactory.getLogger(SnowFlakeIdWorker.class);
 
     private final long epoch;
-    private int workerId;
-    private int datacenterId;
+    private final int workerId;
+    private final int datacenterId;
     private long sequence;
 
     /**
@@ -69,10 +69,12 @@ public class SnowFlakeIdWorker {
             throw new IllegalArgumentException("epoch can't be greater than current timestamp");
         }
         // sanity check for workerId
+        long maxWorkerId = ~(-1L << workerIdBits);
         if (workerId > maxWorkerId || workerId < 0) {
             String msg = String.format("worker Id can't be greater than %d or less than 0", maxWorkerId);
             throw new IllegalArgumentException(msg);
         }
+        long maxDatacenterId = ~(-1L << datacenterIdBits);
         if (datacenterId > maxDatacenterId || datacenterId < 0) {
             String msg = String.format("datacenter Id can't be greater than %d or less than 0", maxDatacenterId);
             throw new IllegalArgumentException(msg);
@@ -88,16 +90,14 @@ public class SnowFlakeIdWorker {
         this.datacenterId = datacenterId;
     }
 
-    private long workerIdBits = 5L;
-    private long datacenterIdBits = 5L;
-    private long maxWorkerId = -1L ^ (-1L << workerIdBits);
-    private long maxDatacenterId = -1L ^ (-1L << datacenterIdBits);
-    private long sequenceBits = 12L;
+    private static final long workerIdBits = 5L;
+    private static final long datacenterIdBits = 5L;
+    private static final long sequenceBits = 12L;
 
-    private long workerIdShift = sequenceBits;
-    private long datacenterIdShift = sequenceBits + workerIdBits;
-    private long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
-    private long sequenceMask = -1L ^ (-1L << sequenceBits);
+    private static final long workerIdShift = sequenceBits;
+    private static final long datacenterIdShift = sequenceBits + workerIdBits;
+    private static final long timestampLeftShift = sequenceBits + workerIdBits + datacenterIdBits;
+    private static final long sequenceMask = ~(-1L << sequenceBits);
 
     private long lastTimestamp = -1L;
 
@@ -133,8 +133,8 @@ public class SnowFlakeIdWorker {
         }
 
         lastTimestamp = timestamp;
-        return ((timestamp - epoch) << timestampLeftShift) | (datacenterId << datacenterIdShift)
-                | (workerId << workerIdShift) | sequence;
+        return ((timestamp - epoch) << timestampLeftShift) | ((long) datacenterId << datacenterIdShift)
+                | ((long) workerId << workerIdShift) | sequence;
     }
 
     private long tilNextMillis(long lastTimestamp) {

@@ -34,9 +34,9 @@ import com.github.stuxuhai.jpinyin.PinyinHelper;
  */
 public class PinyinChecker {
 
-    private static Logger log = LoggerFactory.getLogger(PinyinChecker.class);
+    private static final Logger log = LoggerFactory.getLogger(PinyinChecker.class);
 
-    private static Pattern SEPARATOR = Pattern.compile("/");
+    private static final Pattern SEPARATOR = Pattern.compile("/");
 
     public static void main(String[] args) throws IOException {
         PinyinChecker checker = new PinyinChecker();
@@ -61,7 +61,7 @@ public class PinyinChecker {
 
         // 逐行读取文件
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(input.openStream()));
-                BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile));) {
+                BufferedWriter writer = new BufferedWriter(new FileWriter(outputFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (!line.contains("/") || line.trim().startsWith("#")) {
@@ -135,7 +135,7 @@ public class PinyinChecker {
     }
 
     // <script>s5f("lü4");</script>
-    private static Pattern FINDER_ZIDIAN = Pattern.compile("<script>s5f\\(\"([^\"]+?)\\d*\"\\);</script>");
+    private static final Pattern FINDER_ZIDIAN = Pattern.compile("<script>s5f\\(\"([^\"]+?)\\d*\"\\);</script>");
 
     /** zidian.51240.com: 此网站某些多音字常用的拼音未排在最前面 **/
     protected String findPinyinByZidian(String word) {
@@ -163,7 +163,7 @@ public class PinyinChecker {
     }
 
     // <span>[lǚ]</span>
-    private static Pattern FINDER_ICIBA = Pattern.compile("<span>\\[([^\\[\\]]+)\\]</span>");
+    private static final Pattern FINDER_ICIBA = Pattern.compile("<span>\\[([^\\[\\]]+)\\]</span>");
 
     /** www.iciba.com: 金山词霸, 此网站很多字没有拼音 **/
     protected String findPinyinByIciba(String word) {
@@ -193,9 +193,9 @@ public class PinyinChecker {
     //     <span> <b>jué</b> <a herf="#" url="http://appcdn.fanyi.baidu.com/zhdict/mp3/jue2.mp3" class="mp3-play">&nbsp;</a> </span>
     //     <span> <b>jiào</b> <a herf="#" url="http://appcdn.fanyi.baidu.com/zhdict/mp3/jiao4.mp3" class="mp3-play">&nbsp;</a> </span>
     // </div>
-    private static Pattern FINDER_BAIDU_HANYU =
+    private static final Pattern FINDER_BAIDU_HANYU =
             Pattern.compile("<div[^<>]+id=\"pinyin\">\\s*<span>\\s*<b>([^<>]+)</b>");
-    private static HttpTools BAIDU_HTTP_TOOLS = new HttpFormImpl(new BaiduHttpHandler());
+    private static final HttpTools BAIDU_HTTP_TOOLS = new HttpFormImpl(new BaiduHttpHandler());
 
     /** hanyu.baidu.com: 百度汉语 **/
     protected String findPinyinByBaiduHanyu(String word) {
@@ -223,8 +223,8 @@ public class PinyinChecker {
         }
     }
 
-    private Map<String, String> yinbiao = new HashMap<>();
-    private Map<String, String> pinyin = new HashMap<>();
+    private final Map<String, String> yinbiao = new HashMap<>();
+    private final Map<String, String> pinyin = new HashMap<>();
 
     private void initYinbiao() {
         yinbiao.put("ḿ", "m"); // 呣

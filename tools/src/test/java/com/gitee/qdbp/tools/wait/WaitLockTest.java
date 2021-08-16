@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
  */
 public class WaitLockTest {
 
-    private static Logger log = LoggerFactory.getLogger(WaitLockTest.class);
+    private static final Logger log = LoggerFactory.getLogger(WaitLockTest.class);
 
     public static void main(String[] args) {
         Object value = 1234.56;
@@ -39,11 +39,11 @@ public class WaitLockTest {
 
     private static class Factory extends Thread {
 
-        private static Logger log = LoggerFactory.getLogger(WaitLockTest.class);
+        private static final Logger log = LoggerFactory.getLogger(WaitLockTest.class);
 
-        private WaitLock<?> lock;
-        private Object result;
-        private Integer wait;
+        private final WaitLock<?> lock;
+        private final Object result;
+        private final Integer wait;
 
         public Factory(WaitLock<?> lock, Object result, int wait) {
             this.lock = lock;

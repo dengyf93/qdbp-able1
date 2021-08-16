@@ -4,10 +4,14 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -44,8 +48,19 @@ public class XmlTools {
 
         // 文本内容的字段名称, 如果节点有属性, 则节点中的文本内容需要有字段名称
         // <node x="111" y="222">333</node> --> { node:{ x:111, y:222, text:333 } }
-        // 此例, 由于node有属性, 于是node变成了一个map节点, 那么这里的333必须要有字段名, 否则无法保存
+        // 上例, 由于node有属性, 于是node变成了一个map节点, 那么这里的333必须要有字段名, 否则无法保存
         options.setTextContentName("text");
+
+        // 数组节点名称
+        // <array> <aa>1</aa> <aa>2</aa> </array>
+        // 上例: array下全是同名节点, 将会合并为数组 { aa:[1,2] }
+        // <array> <aa>1</aa> </array>
+        // 上例: array下只有一个节点, 也会合并为数组 { aa:[1] }
+        // <array> <aa>1</aa> <aa>2</aa> <bb>3</bb> 444 </array>
+        // 上例: array下存在不同名的节点, 将会包装为数组 { array:[ {aa:1}, {aa:2}, {bb:3}, 444 ] }
+        // <array> 1 </array>
+        // 上例: array下只有一个文本节点, 也会包装为数组 { array:[1] }
+        options.setArrayNodeName("array");
 
         return xmlToJson(xml, options);
     }
@@ -53,7 +68,7 @@ public class XmlTools {
     public static Map<String, Object> xmlToJson(String xml, XmlToJsonOptions options) {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         Document document;
-        try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8));) {
+        try (InputStream is = new ByteArrayInputStream(xml.getBytes(UTF8))) {
             DocumentBuilder builder = factory.newDocumentBuilder();
             document = builder.parse(is);
         } catch (ParserConfigurationException e) {
@@ -69,7 +84,65 @@ public class XmlTools {
         Element root = document.getDocumentElement();
         Map<String, Object> container = new LinkedHashMap<>();
         container.put(resolveMapKey(root.getNodeName(), o), doReadElement(root, o));
+        // 提升数组元素下相同的子节点
+        upgradeArraySameNodes(container, o.getArrayNodeName());
         return container;
+    }
+
+    // { parent: { array: [ {aa:1},{aa:2} ] } } 提供为 { parent: { aa:[1,2] } }
+    @SuppressWarnings("unchecked")
+    private static void upgradeArraySameNodes(Map<String, Object> map, String arrayKey) {
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            String nodeName = entry.getKey();
+            Object nodeValue = entry.getValue();
+            if (nodeValue instanceof Map) {
+                upgradeArraySameNodes((Map<String, Object>) nodeValue, arrayKey);
+            } else if (nodeValue instanceof List) {
+                List<Object> list = (List<Object>) nodeValue;
+                if (!nodeName.equalsIgnoreCase(arrayKey)) {
+                    upgradeArraySameNodes(list, arrayKey);
+                } else {
+                    // 遇到数组节点
+                    // 统计是否都是同名节点
+                    boolean isSameNodes = true;
+                    Set<Object> childNames = new HashSet<>();
+                    List<Object> childValues = new ArrayList<>();
+                    for (Object item : list) {
+                        if (item instanceof Map) {
+                            Map<?, ?> child = (Map<?, ?>) item;
+                            if (child.size() != 1) {
+                                isSameNodes = false;
+                                break;
+                            }
+                            childNames.addAll(child.keySet());
+                            childValues.addAll(child.values());
+                        } else {
+                            isSameNodes = false;
+                            break;
+                        }
+                    }
+                    // 只有一个节点
+                    if (isSameNodes && childNames.size() == 1) {
+                        Object childName = null;
+                        for (Object item : childNames) {
+                            childName = item;
+                        }
+                        upgradeArraySameNodes(childValues, arrayKey);
+                        map.remove(nodeName);
+                        map.put(childName.toString(), childValues);
+                    }
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void upgradeArraySameNodes(List<Object> list, String arrayKey) {
+        for (Object item : list) {
+            if (item instanceof Map) {
+                upgradeArraySameNodes((Map<String, Object>) item, arrayKey);
+            }
+        }
     }
 
     private static String resolveMapKey(String nodeName, XmlToJsonOptions options) {
@@ -82,14 +155,15 @@ public class XmlTools {
 
     private static Object doReadElement(Element element, XmlToJsonOptions options) {
         if (element.getNodeType() == Node.TEXT_NODE) {
-            return StringTools.trim(element.getTextContent());
+            return element.getTextContent().trim();
         } else if (element.getNodeType() != Node.ELEMENT_NODE) {
             return null;
         }
 
         Map<String, Object> content = new LinkedHashMap<>();
-        // 所有属性保存在$attrs中
+
         NamedNodeMap attrs = element.getAttributes();
+        // 所有属性保存在$attrs中
         if (attrs != null && attrs.getLength() > 0) {
             // useAttrContainer: 是否使用属性容器
             // 如果为true, 属性都集中放在一个容器中;
@@ -112,7 +186,7 @@ public class XmlTools {
         int elemNodes = 0;
         List<Node> nodes = new ArrayList<>();
         NodeList nodeList = element.getChildNodes();
-        for (int i = 0; i < nodeList.getLength(); i++) {
+        for (int i = 0, z = nodeList == null ? 0 : nodeList.getLength(); i < z; i++) {
             Node node = nodeList.item(i);
             if (node.getNodeType() == Node.ELEMENT_NODE) {
                 elemNodes++;
@@ -123,7 +197,7 @@ public class XmlTools {
                     continue;
                 }
                 nodes.add(node);
-                if (StringTools.trim(string).length() > 0) {
+                if (string.trim().length() > 0) {
                     textNodes++;
                 }
             }
@@ -146,81 +220,131 @@ public class XmlTools {
                 continue;
             }
             String string = node.getTextContent();
-            if (string == null || StringTools.trim(string).length() == 0) {
+            if (string == null || string.trim().length() == 0) {
                 nodes.remove(i);
             }
         }
-        // 连续同名节点解析为数组, 非连续的同名节点增加$2序号
-        // 如: <parent> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </parent>
-        // --> parent: { aa:[1,2], bb:3, aa$2:4, bb$2:5, aa$3:6 }
-        // 如: <parent> 111 <aa>2</aa> 333 <bb>4</bb> </parent>
-        // --> parent: { text:111, aa:2, text$2:333, bb:4 }
-        if (elemNodes == 0 && textNodes == 0) { // 节点内容为空
-            if (content.isEmpty()) {
-                // <node /> --> { node:null } 
-                return null;
-            } else {
-                // <node x="111" y="222" /> --> { node:{ $attrs:{ x:111, y:222 } } } 
-                return content;
-            }
-        } else if (elemNodes == 0 && textNodes > 0) { // 只有文本节点
-            StringBuilder buffer = new StringBuilder();
-            for (Node node : nodes) {
-                buffer.append(node.getTextContent());
-            }
-            if (content.isEmpty()) {
-                // <node>111</node> --> { node:111 } 
-                return StringTools.trim(buffer.toString());
-            } else {
-                // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
-                content.put(options.getTextContentName(), StringTools.trim(buffer.toString()));
-                return content;
-            }
-        } else { // 存在element节点
-            String lastName = null;
-            String lastType = null;
-            List<Node> sameTypeNodes = new ArrayList<>();
-            Map<String, Integer> nodeTypeMaps = new LinkedHashMap<>();
-            for (Node node : nodes) {
-                String nodeType;
-                String nodeName;
-                if (node.getNodeType() == Node.TEXT_NODE) {
-                    nodeName = options.getTextContentName();
-                    nodeType = TEXT_NAME;
-                } else {
-                    nodeName = resolveMapKey(node.getNodeName(), options);
-                    nodeType = "$element$" + nodeName;
+        // 没有属性, 且节点名称=array
+        if (content.isEmpty() && element.getNodeName().equalsIgnoreCase(options.getArrayNodeName())) {
+            if (elemNodes == 0 && textNodes == 0) { // 节点内容为空
+                // <array /> --> []
+                return new ArrayList<>();
+            } else if (elemNodes == 0 && textNodes > 0) { // 只有文本节点
+                StringBuilder buffer = new StringBuilder();
+                for (Node node : nodes) {
+                    buffer.append(node.getTextContent());
                 }
-                if (lastType == null || lastType.equals(nodeType)) {
-                    sameTypeNodes.add(node);
-                    lastName = nodeName;
-                    lastType = nodeType;
+                // <array>111</array> --> { node:111 }
+                List<String> list = new ArrayList<>();
+                list.add(buffer.toString().trim());
+                return list;
+            } else { // 存在element节点
+                List<Object> list = new ArrayList<>();
+                StringBuilder buffer = new StringBuilder();
+                boolean lastIsText = false;
+                for (Node node : nodes) {
+                    if (node.getNodeType() == Node.TEXT_NODE) {
+                        buffer.append(node.getTextContent().trim());
+                        lastIsText = true;
+                    } else if (node.getNodeType() == Node.ELEMENT_NODE) {
+                        if (lastIsText) {
+                            lastIsText = false;
+                            String text = buffer.toString().trim();
+                            buffer.setLength(0);
+                            if (text.length() > 0) {
+                                list.add(text);
+                            }
+                        }
+                        Object nodeValue = doReadElement((Element) node, options);
+                        Map<String, Object> map = new HashMap<>();
+                        map.put(resolveMapKey(node.getNodeName(), options), nodeValue);
+                        list.add(map);
+                    }
+                }
+                if (lastIsText) {
+                    String text = buffer.toString().trim();
+                    if (text.length() > 0) {
+                        list.add(text);
+                    }
+                }
+                return list;
+            }
+        } else {
+            // 连续同名节点解析为数组, 非连续的同名节点增加$2序号
+            // 如: <parent> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </parent>
+            // --> parent: { aa:[1,2], bb:3, aa$2:4, bb$2:5, aa$3:6 }
+            // 如: <parent> 111 <aa>2</aa> 333 <bb>4</bb> </parent>
+            // --> parent: { text:111, aa:2, text$2:333, bb:4 }
+            if (elemNodes == 0 && textNodes == 0) { // 节点内容为空
+                if (content.isEmpty()) {
+                    // <node /> --> { node:null } 
+                    return null;
                 } else {
+                    // <node x="111" y="222" /> --> { node:{ $attrs:{ x:111, y:222 } } } 
+                    return content;
+                }
+            } else if (elemNodes == 0 && textNodes > 0) { // 只有文本节点
+                StringBuilder buffer = new StringBuilder();
+                for (Node node : nodes) {
+                    buffer.append(node.getTextContent());
+                }
+                if (content.isEmpty()) {
+                    // <node>111</node> --> { node:111 } 
+                    return buffer.toString().trim();
+                } else {
+                    // <node x="111" y="222">333</node> --> { node:{ $attrs:{ x:111, y:222 }, $text:333 } } 
+                    content.put(options.getTextContentName(), buffer.toString().trim());
+                    return content;
+                }
+            } else { // 存在element节点
+                String lastName = null;
+                String lastType = null;
+                List<Node> sameTypeNodes = new ArrayList<>();
+                // 连续同名节点, 合并为一组
+                Map<String, Integer> nodeTypeMaps = new LinkedHashMap<>();
+                for (Node node : nodes) {
+                    String nodeType;
+                    String nodeName;
+                    if (node.getNodeType() == Node.TEXT_NODE) {
+                        nodeName = options.getTextContentName();
+                        nodeType = TEXT_NAME;
+                    } else if (node.getNodeType() == Node.ELEMENT_NODE) {
+                        nodeName = resolveMapKey(node.getNodeName(), options);
+                        nodeType = "$element$" + nodeName;
+                    } else {
+                        continue;
+                    }
+                    if (lastType == null || lastType.equals(nodeType)) {
+                        sameTypeNodes.add(node);
+                        lastName = nodeName;
+                        lastType = nodeType;
+                    } else {
+                        doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps, options);
+                        sameTypeNodes.clear();
+                        sameTypeNodes.add(node);
+                        lastName = nodeName;
+                        lastType = nodeType;
+                    }
+                }
+                if (!sameTypeNodes.isEmpty()) {
                     doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps, options);
                     sameTypeNodes.clear();
-                    sameTypeNodes.add(node);
-                    lastName = nodeName;
-                    lastType = nodeType;
                 }
+                return content;
             }
-            if (!sameTypeNodes.isEmpty()) {
-                doReadElements(content, sameTypeNodes, lastName, lastType, nodeTypeMaps, options);
-                sameTypeNodes.clear();
-            }
-            return content;
         }
     }
 
-    private static void doReadElements(Map<String, Object> content, List<Node> nodes, String lastName, String lastType,
+    private static void doReadElements(Map<String, Object> content, List<Node> nodes, String nodeName, String nodeType,
             Map<String, Integer> nodeTypeMaps, XmlToJsonOptions options) {
-        if (TEXT_NAME.equals(lastType)) {
+        if (TEXT_NAME.equals(nodeType)) {
             StringBuilder buffer = new StringBuilder();
             for (Node temp : nodes) {
                 buffer.append(temp.getTextContent());
             }
-            String string = StringTools.trim(buffer.toString());
+            String string = buffer.toString().trim();
             if (string.length() > 0) {
-                putToContent(content, string, lastName, lastType, nodeTypeMaps);
+                putToContent(content, string, nodeName, nodeType, nodeTypeMaps);
             }
         } else {
             List<Object> items = new ArrayList<>();
@@ -232,22 +356,22 @@ public class XmlTools {
             }
             if (items.size() == 1) {
                 Object item = items.get(0);
-                putToContent(content, item, lastName, lastType, nodeTypeMaps);
+                putToContent(content, item, nodeName, nodeType, nodeTypeMaps);
             } else if (items.size() > 0) {
-                putToContent(content, items, lastName, lastType, nodeTypeMaps);
+                putToContent(content, items, nodeName, nodeType, nodeTypeMaps);
             }
         }
     }
 
-    private static void putToContent(Map<String, Object> content, Object item, String lastName, String lastType,
+    private static void putToContent(Map<String, Object> content, Object item, String nodeName, String nodeType,
             Map<String, Integer> nodeTypeMaps) {
-        if (!nodeTypeMaps.containsKey(lastType)) {
-            content.put(lastName, item);
-            nodeTypeMaps.put(lastType, 1);
+        if (!nodeTypeMaps.containsKey(nodeType)) {
+            content.put(nodeName, item);
+            nodeTypeMaps.put(nodeType, 1);
         } else {
-            int nextIndex = nodeTypeMaps.get(lastType) + 1;
-            content.put(lastName + '$' + nextIndex, item);
-            nodeTypeMaps.put(lastType, nextIndex);
+            int nextIndex = nodeTypeMaps.get(nodeType) + 1;
+            content.put(nodeName + '$' + nextIndex, item);
+            nodeTypeMaps.put(nodeType, nextIndex);
         }
     }
 
@@ -287,6 +411,8 @@ public class XmlTools {
         private String attrContainerName = ATTR_NAME;
         /** 文本内容的字段名称 **/
         private String textContentName = TEXT_NAME;
+        /** 数组节点名称 (不区分大小写) **/
+        private String arrayNodeName = ARRAY_NAME;
 
         /** 是否使用驼峰命名 **/
         public boolean isUseCamelNaming() {
@@ -333,11 +459,22 @@ public class XmlTools {
             this.textContentName = VerifyTools.nvl(textContentName, TEXT_NAME);
         }
 
+        /** 数组节点名称 (不区分大小写) **/
+        public String getArrayNodeName() {
+            return arrayNodeName;
+        }
+
+        /** 数组节点名称 (不区分大小写) **/
+        public void setArrayNodeName(String arrayNodeName) {
+            this.arrayNodeName = arrayNodeName;
+        }
+
     }
 
-    private static Charset UTF8 = Charset.forName("UTF-8");
-    private static String ATTR_NAME = "$attrs";
-    private static String TEXT_NAME = "$text";
+    private final static Charset UTF8 = StandardCharsets.UTF_8;
+    private final static String ATTR_NAME = "$attrs";
+    private final static String TEXT_NAME = "$text";
+    private final static String ARRAY_NAME = "array";
 
     /** 静态工具类私有构造方法 **/
     private XmlTools() {

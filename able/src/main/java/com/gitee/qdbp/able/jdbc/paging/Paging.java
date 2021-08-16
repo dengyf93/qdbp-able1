@@ -114,7 +114,6 @@ public class Paging implements Serializable {
      * @param offset 跳过多少行
      * @param total 总行数(用于提前查询总行数的情况)
      * @param paging 是否分页
-     * @param needCount 是否统计总数
      * @param readonly 是否只读
      */
     protected Paging(Integer page, Integer rows, Integer offset, Integer total, boolean paging, boolean readonly) {
@@ -190,7 +189,7 @@ public class Paging implements Serializable {
             throw new UnsupportedOperationException("read only");
         } else {
             this.total = total;
-            this.needCount = total == null ? true : false;
+            this.needCount = total == null;
         }
     }
 
@@ -268,7 +267,7 @@ public class Paging implements Serializable {
     /**
      * 设置是否开启分页(false时不分页,查询全部)
      *
-     * @param needCount 是否分页
+     * @param paging 是否分页
      */
     public void setPaging(boolean paging) {
         if (this.readonly) {

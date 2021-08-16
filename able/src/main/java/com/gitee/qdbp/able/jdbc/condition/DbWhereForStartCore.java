@@ -28,7 +28,7 @@ public class DbWhereForStartCore<T> extends DbWhereForStartAbstract<T> {
      * @return 返回后续流式操作对象
      */
     public DbWhereForStartContinue<T> ifTrue(boolean ifValue) {
-        return new DbWhereForStartContinue<T>(this, ifValue ? SkipType.NONE : SkipType.SKIP);
+        return new DbWhereForStartContinue<>(this, ifValue ? SkipType.NONE : SkipType.SKIP);
     }
 
     /**

@@ -36,8 +36,7 @@ public class JcsegTest {
                 + "特殊数字: ① ⑩ ⑽ ㈩.";
         //依据给定的ADictionary和JcsegTaskConfig来创建ISegment
         //为了Api往后兼容，建议使用SegmentFactory来创建ISegment对象
-        ISegment seg = SegmentFactory.createJcseg(JcsegTaskConfig.NLP_MODE,
-            new Object[] { new StringReader(str), config, dic });
+        ISegment seg = SegmentFactory.createJcseg(JcsegTaskConfig.NLP_MODE, new StringReader(str), config, dic);
 
         //备注：以下代码可以反复调用，seg为非线程安全
 
@@ -45,8 +44,8 @@ public class JcsegTest {
         // seg.reset(new StringReader(str));
 
         //获取分词结果
-        StringBuffer sb = new StringBuffer();
-        IWord word = null;
+        StringBuilder sb = new StringBuilder();
+        IWord word;
         while ((word = seg.next()) != null) {
             if (sb.length() > 0) {
                 sb.append('\n');
@@ -67,6 +66,6 @@ public class JcsegTest {
                 sb.append(ArrayUtil.implode("|", word.getEntity()));
             }
         }
-        System.out.println(sb.toString());
+        System.out.println(sb);
     }
 }

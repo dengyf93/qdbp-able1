@@ -30,7 +30,7 @@ public interface SyncCallback<T> {
 
     void fail(Object object, String method, SyncArgs args, Throwable e);
 
-    public static class Ignore<T> implements SyncCallback<T> {
+    class Ignore<T> implements SyncCallback<T> {
 
         @Override
         public void done(T result) {

@@ -14,10 +14,6 @@ public interface IHttpHandler {
 
     /** 获取全部header参数 **/
     Header[] getAllHeaders();
-    // /** 获取全部header参数 **/
-    // default Header[] getAllHeaders() {
-    //     return null;
-    // }
 
     /**
      * 填充基础参数, 如填充配置信息在的公共参数/计算摘要等操作
@@ -30,11 +26,11 @@ public interface IHttpHandler {
     /**
      * 解析结果
      * 
-     * @param hurl
-     * @param string
-     * @return
-     * @throws RemoteServiceException
-     * @throws Exception
+     * @param hurl URL地址
+     * @param string 响应报文
+     * @return ResponseMessage
+     * @throws RemoteServiceException 远程服务异常
+     * @throws Exception 解析失败
      */
     ResponseMessage parseResult(HttpUrl hurl, String string) throws RemoteServiceException, Exception;
 }

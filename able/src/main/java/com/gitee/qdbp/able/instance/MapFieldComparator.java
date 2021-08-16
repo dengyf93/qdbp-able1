@@ -17,7 +17,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
     private static final long serialVersionUID = 1L;
 
     /** 字段名 **/
-    private final String fieldName;
+    private final K fieldName;
     /** 升序降序 **/
     private final boolean ascending;
     /** 空值优先级 **/
@@ -30,7 +30,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * 
      * @param fieldName 字段名
      */
-    public MapFieldComparator(String fieldName) {
+    public MapFieldComparator(K fieldName) {
         this(fieldName, true, false, null);
     }
 
@@ -40,7 +40,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * @param fieldName 字段名
      * @param ascending 升序降序: true=升序, false=降序
      */
-    public MapFieldComparator(String fieldName, boolean ascending) {
+    public MapFieldComparator(K fieldName, boolean ascending) {
         this(fieldName, ascending, false, null);
     }
 
@@ -51,7 +51,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * @param ascending 升序降序: true=升序, false=降序
      * @param nullsLow 空值优先级: true=空值排最前, false=空值排最后
      */
-    public MapFieldComparator(String fieldName, boolean ascending, boolean nullsLow) {
+    public MapFieldComparator(K fieldName, boolean ascending, boolean nullsLow) {
         this(fieldName, ascending, nullsLow, null);
     }
 
@@ -61,7 +61,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * @param fieldName 字段名
      * @param valueComparator FieldValue比较器
      */
-    public MapFieldComparator(String fieldName, Comparator<V> valueComparator) {
+    public MapFieldComparator(K fieldName, Comparator<V> valueComparator) {
         this(fieldName, true, false, valueComparator);
     }
 
@@ -72,7 +72,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * @param ascending 升序降序: true=升序, false=降序
      * @param valueComparator FieldValue比较器
      */
-    public MapFieldComparator(String fieldName, boolean ascending, Comparator<V> valueComparator) {
+    public MapFieldComparator(K fieldName, boolean ascending, Comparator<V> valueComparator) {
         this(fieldName, ascending, false, valueComparator);
     }
 
@@ -84,7 +84,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
      * @param nullsLow 空值优先级: true=空值排最前, false=空值排最后
      * @param valueComparator FieldValue比较器
      */
-    public MapFieldComparator(String fieldName, boolean ascending, boolean nullsLow, Comparator<V> valueComparator) {
+    public MapFieldComparator(K fieldName, boolean ascending, boolean nullsLow, Comparator<V> valueComparator) {
         this.fieldName = fieldName;
         this.ascending = ascending;
         this.nullsLow = nullsLow;
@@ -166,10 +166,7 @@ public class MapFieldComparator<K, V> implements Comparator<Map<K, V>>, Serializ
         if (this.nullsLow != o.nullsLow) {
             return false;
         }
-        if (VerifyTools.notEquals(this.valueComparator, o.valueComparator)) {
-            return false;
-        }
-        return true;
+        return !VerifyTools.notEquals(this.valueComparator, o.valueComparator);
     }
 
     /** {@inheritDoc} **/

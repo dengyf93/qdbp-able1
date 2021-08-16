@@ -17,7 +17,7 @@ public class ClearRule implements CellRule, Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
 
-    private Pattern clear;
+    private final Pattern clear;
 
     public ClearRule(String regexp) {
         this.clear = Pattern.compile(regexp);

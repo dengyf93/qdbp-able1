@@ -352,8 +352,8 @@ public class ChartBusinessTools {
 
         /** serialVersionUID **/
         private static final long serialVersionUID = 1L;
-        private double unitRate;
-        private DecimalFormat decimalFormat;
+        private final double unitRate;
+        private final DecimalFormat decimalFormat;
 
         public RateNumberFormat(double unitRate, String pattern) {
             this(unitRate, new DecimalFormat(pattern));

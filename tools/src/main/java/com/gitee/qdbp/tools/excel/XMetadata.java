@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.excel;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -273,9 +274,7 @@ public class XMetadata implements Serializable {
         if (this.copyConcatFields == null) {
             this.copyConcatFields = new ArrayList<>();
         }
-        for (CopyConcat item : copyConcatFields) {
-            this.copyConcatFields.add(item);
-        }
+        Collections.addAll(this.copyConcatFields, copyConcatFields);
     }
 
     /**

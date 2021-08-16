@@ -10,7 +10,7 @@ import com.gitee.qdbp.able.matches.StringMatcher;
  */
 public class BufferedDebugger extends BaseDebugger {
 
-    private StringBuffer buffer = new StringBuffer();
+    private final StringBuffer buffer = new StringBuffer();
 
     public BufferedDebugger() {
         super();

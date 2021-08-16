@@ -45,6 +45,6 @@ public class BizCondition implements DbCondition, LogicCondition, MatchCondition
 
     @Override
     public boolean isEmpty() {
-        return condition == null ? true : condition.isEmpty();
+        return condition == null || condition.isEmpty();
     }
 }

@@ -77,9 +77,9 @@ public class VersionCodeToolsTest {
 
     private static class Item {
 
-        private String source;
-        private String target;
-        private int expected;
+        private final String source;
+        private final String target;
+        private final int expected;
 
         public Item(String source, String target, int expected) {
             this.source = source;

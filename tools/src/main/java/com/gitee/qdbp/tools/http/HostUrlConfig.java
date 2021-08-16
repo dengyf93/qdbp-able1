@@ -69,7 +69,7 @@ public class HostUrlConfig extends Config implements Serializable {
      * 获取配置的URL
      *
      * @param key KEY
-     * @return
+     * @return URL
      */
     public HttpUrl getUrl(String key) {
         String value = this.getString(key);
@@ -83,7 +83,7 @@ public class HostUrlConfig extends Config implements Serializable {
                 method = m;
             }
         }
-        if (!value.startsWith("http://")) {
+        if (!value.startsWith("http://") && !value.startsWith("https://")) {
             value = PathTools.concat(host, value);
         }
         return new KeyedHttpUrl(key, method, value);

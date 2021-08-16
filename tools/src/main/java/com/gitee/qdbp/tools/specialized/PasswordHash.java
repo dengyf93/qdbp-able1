@@ -92,10 +92,10 @@ public class PasswordHash {
     /**
      * 加盐处理密码,返回处理后的hash
      *
-     * @param password
+     * @param password 密码
      * @return 加盐处理后的hash
-     * @throws NoSuchAlgorithmException
-     * @throws InvalidKeySpecException
+     * @throws NoSuchAlgorithmException 加密算法未找到
+     * @throws InvalidKeySpecException 加密处理失败
      */
     public String createHash(String password) throws NoSuchAlgorithmException, InvalidKeySpecException {
         return createHash(password.toCharArray());
@@ -104,10 +104,10 @@ public class PasswordHash {
     /**
      * 加盐处理密码,返回处理后的hash
      *
-     * @param password
+     * @param password 密码
      * @return 加盐处理后的hash
-     * @throws NoSuchAlgorithmException
-     * @throws InvalidKeySpecException
+     * @throws NoSuchAlgorithmException 加密算法未找到
+     * @throws InvalidKeySpecException 加密处理失败
      */
     public String createHash(char[] password) throws NoSuchAlgorithmException, InvalidKeySpecException {
         // Generate a random salt
@@ -127,11 +127,11 @@ public class PasswordHash {
      * return true 表示匹配,反之则false
      * </p>
      *
-     * @param password
-     * @param correctHash
-     * @return
-     * @throws NoSuchAlgorithmException
-     * @throws InvalidKeySpecException
+     * @param password 密码
+     * @param correctHash 盐值
+     * @return 是否通过
+     * @throws NoSuchAlgorithmException 加密算法未找到
+     * @throws InvalidKeySpecException 加密处理失败
      */
     public boolean validatePassword(String password, String correctHash) throws NoSuchAlgorithmException,
     InvalidKeySpecException {
@@ -144,11 +144,11 @@ public class PasswordHash {
      * return true 表示匹配,反之则false
      * </p>
      *
-     * @param password
-     * @param correctHash
-     * @return
-     * @throws NoSuchAlgorithmException
-     * @throws InvalidKeySpecException
+     * @param password 密码
+     * @param correctHash 盐值
+     * @return 是否通过
+     * @throws NoSuchAlgorithmException 加密算法未找到
+     * @throws InvalidKeySpecException 加密处理失败
      */
     public boolean validatePassword(char[] password, String correctHash) throws NoSuchAlgorithmException,
     InvalidKeySpecException {
@@ -156,12 +156,11 @@ public class PasswordHash {
             return false;
         }
         // Decode the hash into its parameters
-        int iterations = pbkdf2Iterations;
         byte[] salt = fromHex(correctHash.substring(0, saltSize));
         byte[] hash = fromHex(correctHash.substring(saltSize));
         // Compute the hash of the provided password, using the same salt,
         // iteration count, and hash length
-        byte[] testHash = pbkdf2(password, salt, iterations, hash.length);
+        byte[] testHash = pbkdf2(password, salt, pbkdf2Iterations, hash.length);
         // Compare the hashes in constant time. The password is correct if
         // both hashes match.
         return slowEquals(hash, testHash);

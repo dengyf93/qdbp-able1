@@ -13,7 +13,7 @@ public class DbRawValue implements Serializable {
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
 
-    private String value;
+    private final String value;
 
     public DbRawValue(String value) {
         this.value = value;

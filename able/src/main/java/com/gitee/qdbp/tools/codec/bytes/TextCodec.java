@@ -13,7 +13,7 @@ public class TextCodec implements ByteCodec {
     /** UTF-8实例 **/
     public static final TextCodec UTF8 = new TextCodec("UTF-8");
     /** 编码格式 **/
-    private Charset charset;
+    private final Charset charset;
 
     public TextCodec(String charset) {
         this.charset = Charset.forName(charset);

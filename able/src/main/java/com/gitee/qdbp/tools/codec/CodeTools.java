@@ -13,9 +13,9 @@ import java.util.List;
 public class CodeTools {
 
     /** start 开始位置(前缀长度) */
-    private int start;
+    private final int start;
     /** 每一段的长度 **/
-    private int length;
+    private final int length;
 
     public CodeTools(int start, int length) {
         this.start = start;
@@ -57,7 +57,7 @@ public class CodeTools {
      * @param code 编号
      * @param length 每一段的长度
      * @param self 结果集是否包含编号本身
-     * @return
+     * @return 拆分后的编号数组
      */
     public static List<String> split(String code, int length, boolean self) {
         return split(code, 0, length, self);
@@ -76,7 +76,7 @@ public class CodeTools {
      * @param start 开始位置
      * @param length 每一段的长度
      * @param self 结果集是否包含编号本身
-     * @return
+     * @return 拆分后的编号数组
      */
     public static List<String> split(String code, int start, int length, boolean self) {
         List<String> list = new ArrayList<>();

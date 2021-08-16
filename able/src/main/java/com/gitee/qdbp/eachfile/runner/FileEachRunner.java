@@ -133,6 +133,7 @@ public class FileEachRunner extends Thread {
             // project-path/target/classes/com/gitee/qdbp/.../
             // jar:file:/F:/project-path/xxx.jar!/com/gitee/qdbp/.../
             url = clazz.getResource("");
+            assert url != null;
             String p = PathTools.toUriPath(url);
             p = StringTools.removePrefix(p, "jar://");
             p = StringTools.removePrefix(p, "jar:");
@@ -151,7 +152,7 @@ public class FileEachRunner extends Thread {
                     if (!new File(p).exists()) {
                         p = URLDecoder.decode(p, "GBK");
                     }
-                } catch (UnsupportedEncodingException e) {
+                } catch (UnsupportedEncodingException ignore) {
                 }
             }
             return p;

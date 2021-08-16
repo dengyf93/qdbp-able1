@@ -63,13 +63,13 @@ public class DepthMap implements Serializable {
         Iterator<String> iterator = list.iterator();
 
         Map<String, Object> parent = map;
-        while (iterator.hasNext()) {
+        while (parent != null && iterator.hasNext()) {
             String name = iterator.next();
 
             Object older = parent.get(name);
             if (iterator.hasNext()) {
                 // 有下一级
-                if (older == null || !(older instanceof Map)) {
+                if (!(older instanceof Map)) {
                     // !(older instanceof Map):
                     // 如果之前有a.b.c, 新加一个a.b.c.d, 覆盖掉a.b.c
                     older = new HashMap<>();
@@ -78,7 +78,7 @@ public class DepthMap implements Serializable {
                 parent = (Map<String, Object>) older;
             } else {
                 // 没有下一级
-                if (older != null && older instanceof Map) {
+                if (older instanceof Map) {
                     // 如果之前有a.b.c.d, 新加一个a.b.c, 忽略a.b.c
                     continue;
                 }
@@ -108,7 +108,7 @@ public class DepthMap implements Serializable {
      * 
      * @param setting 资源文件
      * @param prefix 前缀
-     * @return
+     * @return DepthMap
      */
     public static DepthMap load(Properties setting, String prefix) {
 

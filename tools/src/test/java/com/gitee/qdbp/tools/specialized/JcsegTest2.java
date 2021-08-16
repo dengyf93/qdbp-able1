@@ -28,11 +28,10 @@ public class JcsegTest2 {
         ADictionary dic = DictionaryFactory.createDefaultDictionary(config, true);
 
         String str = "罗志高兴奋极了因为老吴送了他一台笔记本。";
-        ISegment seg = SegmentFactory.createJcseg(JcsegTaskConfig.NLP_MODE,
-            new Object[] { new StringReader(str), config, dic });
+        ISegment seg = SegmentFactory.createJcseg(JcsegTaskConfig.NLP_MODE, new StringReader(str), config, dic);
 
-        StringBuffer sb = new StringBuffer();
-        for (IWord word = null; (word = seg.next()) != null;) {
+        StringBuilder sb = new StringBuilder();
+        for (IWord word; (word = seg.next()) != null;) {
             if (sb.length() > 0) {
                 sb.append(';').append(' ');
             }
@@ -41,6 +40,6 @@ public class JcsegTest2 {
                 sb.append('/').append(word.getPartSpeech()[0]);
             }
         }
-        System.out.println(sb.toString());
+        System.out.println(sb);
     }
 }

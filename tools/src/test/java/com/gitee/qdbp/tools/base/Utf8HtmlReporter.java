@@ -41,7 +41,7 @@ public class Utf8HtmlReporter extends HTMLReporter {
         if (closeable != null) {
             try {
                 closeable.close();
-            } catch (Exception e) {
+            } catch (Exception ignore) {
             }
         }
     }

@@ -30,7 +30,7 @@ public class SheetFillCallback implements Serializable {
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
     /** 日志对象 **/
-    private Logger log = LoggerFactory.getLogger(this.getClass());
+    private final Logger log = LoggerFactory.getLogger(this.getClass());
 
     /** 开始填充Row之前的处理逻辑, 返回false跳过该Row **/
     public boolean onRowStart(Row row, RowInfo rowInfo, Map<String, Object> json) {
@@ -87,7 +87,7 @@ public class SheetFillCallback implements Serializable {
                         cellInfo.setValue(null);
                         if (log.isWarnEnabled()) {
                             String msg = ExcelTools.newConvertErrorMessage(cellInfo, rule);
-                            log.warn(msg + ", " + e.toString());
+                            log.warn(msg + ", " + e);
                         }
                     }
                 }

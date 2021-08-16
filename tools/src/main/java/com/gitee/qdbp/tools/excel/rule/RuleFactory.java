@@ -21,7 +21,7 @@ public class RuleFactory {
     public static final RuleFactory global = new RuleFactory();
 
     // @FunctionalInterface
-    public static interface RuleBuilder {
+    public interface RuleBuilder {
 
         CellRule build(Object options);
     }
@@ -30,7 +30,7 @@ public class RuleFactory {
         this.init();
     }
 
-    private Map<String, RuleBuilder> builders = new HashMap<>();
+    private final Map<String, RuleBuilder> builders = new HashMap<>();
 
     public void register(String type, RuleBuilder builder) {
         this.builders.put(type, builder);
@@ -56,7 +56,7 @@ public class RuleFactory {
             public CellRule build(Object options) {
                 if (Boolean.TRUE.equals(options)) {
                     return new IgnoreIllegalValue();
-                } else if (Boolean.TRUE.equals(options)) {
+                } else if (Boolean.FALSE.equals(options)) {
                     return null;
                 }
                 try {
@@ -131,7 +131,7 @@ public class RuleFactory {
 
             public CellRule build(Object options) {
                 if (options == null) {
-                    throw new IllegalArgumentException(illegalArgumentType("map", options));
+                    throw new IllegalArgumentException(illegalArgumentType("map", null));
                 }
                 if (options instanceof Map) {
                     Map<?, ?> map = (Map<?, ?>) options;

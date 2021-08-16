@@ -66,7 +66,7 @@ public class JsonTools {
 
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, boolean nullToEmpty, Class<T> clazz) {
         Object value = map.get(key);
-        if (value == null || !(value instanceof Collection)) {
+        if (!(value instanceof Collection)) {
             return nullToEmpty ? new ArrayList<T>() : null;
         }
         Collection<?> collection = (Collection<?>) value;
@@ -100,7 +100,7 @@ public class JsonTools {
         return buffer.toString();
     }
 
-    private static SerializeConfig JSON_CONFIG = new SerializeConfig();
+    private static final SerializeConfig JSON_CONFIG = new SerializeConfig();
     static {
         JSON_CONFIG.put(Double.class, new DoubleSerializer("#.##################"));
     }

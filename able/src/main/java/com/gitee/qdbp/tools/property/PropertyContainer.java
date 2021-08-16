@@ -17,7 +17,7 @@ public interface PropertyContainer {
      * @author zhaohuihua
      * @version 160831
      */
-    public static interface Aware {
+    interface Aware {
 
         void setPropertyContainer(PropertyContainer config);
     }
