@@ -15,7 +15,7 @@ public class NamingTools {
     /**
      * 如果全是大写字母, 则转换为小写字母
      * 
-     * @param name 待转换的名称
+     * @param string 待转换的名称
      * @return 转换后的名称
      */
     public static String toLowerCaseIfAllUpperCase(String string) {
@@ -137,7 +137,7 @@ public class NamingTools {
     /**
      * Capitalizes a String changing the first letter to title case as per {@link Character#toTitleCase(char)}.<br>
      * No other letters are changed. <br>
-     * For a word based algorithm, see {@link org.apache.commons.lang3.text.WordUtils#capitalize(String)}. <br>
+     * For a word based algorithm, see org.apache.commons.lang3.text.WordUtils.capitalize(String). <br>
      * A {@code null} input String returns {@code null}.
      *
      * <pre>
@@ -149,7 +149,6 @@ public class NamingTools {
      *
      * @param str the String to capitalize, may be null
      * @return the capitalized String, {@code null} if null String input
-     * @see org.apache.commons.lang3.text.WordUtils#capitalize(String)
      * @since 2.0
      */
     public static String capitalize(final String str) {

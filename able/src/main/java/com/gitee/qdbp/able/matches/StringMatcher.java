@@ -25,7 +25,6 @@ package com.gitee.qdbp.able.matches;
  * Different implementations can support different pattern types, for example, Ant style path expressions, or
  * regular expressions, or other types of text based patterns.
  *
- * @see org.apache.shiro.util.PatternMatcher
  * @since 0.9 RC2
  */
 public interface StringMatcher {

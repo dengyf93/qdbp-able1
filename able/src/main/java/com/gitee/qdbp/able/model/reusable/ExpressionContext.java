@@ -98,7 +98,6 @@ public class ExpressionContext {
     /**
      * 创建植栈包装对象
      * 
-     * @param constructor 构造函数
      * @param map Map参数
      * @return StackWrapper对象
      */
@@ -109,7 +108,7 @@ public class ExpressionContext {
     /**
      * 设置值栈自定义函数
      * 
-     * @param stackFunctions 自定义函数
+     * @param clazz 自定义函数
      */
     public void setStackFunction(Class<? extends StackWrapper> clazz) {
         this.stackWrapperConstructor = parseStackWrapperConstructor(clazz);
@@ -140,7 +139,7 @@ public class ExpressionContext {
     /**
      * 设置值栈自定义函数
      * 
-     * @param stackFunctions 自定义函数
+     * @param method 自定义函数
      */
     protected void addStackFunction(Method method) {
         this.stackFunctions.put(method.getName(), null);
@@ -196,14 +195,14 @@ public class ExpressionContext {
             String functionName = getNextFunctionName(expression, nextIndex + 1);
             if (functionName == null) {
                 if (index < nextIndex) {
-                    buffer.append(expression.substring(index, nextIndex));
+                    buffer.append(expression, index, nextIndex);
                 }
                 buffer.append('@');
                 index = nextIndex + 1;
                 continue;
             }
             if (index < nextIndex) {
-                buffer.append(expression.substring(index, nextIndex));
+                buffer.append(expression, index, nextIndex);
             }
             index = nextIndex + 1 + functionName.length();
             if (stackFunctions.containsKey(functionName)) {
