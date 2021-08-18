@@ -13,8 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.tools.files.FileTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.BaseHttpHandler;
@@ -25,6 +23,8 @@ import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 import com.github.stuxuhai.jpinyin.PinyinFormat;
 import com.github.stuxuhai.jpinyin.PinyinHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 拼音正确性检查
@@ -130,8 +130,12 @@ public class PinyinChecker {
 
     /** jpinyin.jar **/
     protected String findPinyinByJpinyin(String word) {
-        String pinyin = PinyinHelper.convertToPinyinString(word, " ", PinyinFormat.WITHOUT_TONE);
-        return VerifyTools.equals(word, pinyin) ? null : pinyin;
+        try {
+            String pinyin = PinyinHelper.convertToPinyinString(word, " ", PinyinFormat.WITHOUT_TONE);
+            return VerifyTools.equals(word, pinyin) ? null : pinyin;
+        } catch (Exception ignore) {
+            return null;
+        }
     }
 
     // <script>s5f("lü4");</script>

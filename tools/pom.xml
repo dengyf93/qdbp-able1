@@ -104,7 +104,7 @@
 		<dependency>
 			<groupId>com.github.stuxuhai</groupId>
 			<artifactId>jpinyin</artifactId>
-			<version>1.1.6</version>
+			<version>1.1.8</version>
 			<optional>true</optional>
 			<scope>test</scope>
 		</dependency>
@@ -212,6 +212,7 @@
 					<include>**/*.properties</include>
 					<include>**/*.json</include>
 					<include>**/*.txt</include>
+					<include>**/*.lex</include>
 					<include>**/*.ftl</include>
 					<include>**/*.xlsx</include>
 					<include>**/*.docx</include>

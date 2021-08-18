@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.specialized;
 
+import com.github.stuxuhai.jpinyin.PinyinException;
 import com.github.stuxuhai.jpinyin.PinyinFormat;
 import com.github.stuxuhai.jpinyin.PinyinHelper;
 
@@ -26,7 +27,7 @@ public class JpinyinTest {
     // 尖沙咀
     // 骠悍
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws PinyinException {
         System.out.println(PinyinHelper.convertToPinyinString("一声不吭", " ", PinyinFormat.WITH_TONE_MARK));
         System.out.println(PinyinHelper.convertToPinyinString("尖沙咀", " ", PinyinFormat.WITH_TONE_MARK));
         System.out.println(PinyinHelper.convertToPinyinString("骠悍", " ", PinyinFormat.WITH_TONE_MARK));
