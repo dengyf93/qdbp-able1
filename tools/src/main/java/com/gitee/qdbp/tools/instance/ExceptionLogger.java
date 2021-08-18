@@ -1,9 +1,9 @@
 package com.gitee.qdbp.tools.instance;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import com.gitee.qdbp.able.exception.ExceptionWatcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.gitee.qdbp.able.exception.ExceptionWatcher;
 
 /**
  * 只记录警告日志的异常处理类<br>

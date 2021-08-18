@@ -4,11 +4,11 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
+import com.gitee.qdbp.tools.files.PathTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import com.gitee.qdbp.tools.files.PathTools;
 
 @Test
 public class SortResourceTest {
