@@ -21,15 +21,15 @@ import com.gitee.qdbp.tools.codec.bytes.TextCodec;
 public class DiffieHellmanCipher {
 
     /** 对称加密算法 **/
-    private String algorithm;
+    private final String algorithm;
     /** 输入输出文本的编解码方式 **/
-    private TextCodec textCodec;
+    private final TextCodec textCodec;
     /** 输入输出Byte的编解码方式 **/
-    private ByteCodec byteCodec;
+    private final ByteCodec byteCodec;
     /** 私钥 **/
-    private byte[] privateKey;
+    private final byte[] privateKey;
     /** 公钥 **/
-    private byte[] publicKey;
+    private final byte[] publicKey;
 
     public DiffieHellmanCipher(int keySize, String algorithm) {
         this(keySize, algorithm, HexCodec.INSTANCE);

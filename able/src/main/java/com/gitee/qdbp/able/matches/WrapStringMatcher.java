@@ -1,6 +1,7 @@
 package com.gitee.qdbp.able.matches;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
@@ -42,7 +43,7 @@ public class WrapStringMatcher implements StringMatcher {
     public boolean matches(String source) {
         if (this.matchers == null) {
             // matchers=null和matchers是空数组效果一致
-            return this.logicType == LogicType.AND ? true : false;
+            return this.logicType == LogicType.AND;
         }
 
         for (StringMatcher matcher : this.matchers) {
@@ -60,7 +61,7 @@ public class WrapStringMatcher implements StringMatcher {
             }
         }
         // 走到这里, 如果是AND, 说明全部匹配了; 如果是OR, 说明全部未匹配
-        return this.logicType == LogicType.AND ? true : false;
+        return this.logicType == LogicType.AND;
     }
 
     @Override
@@ -75,7 +76,7 @@ public class WrapStringMatcher implements StringMatcher {
                 buffer.append(' ').append(logicType).append(' ');
             }
             if (matcher instanceof WrapStringMatcher) {
-                buffer.append(" ( ").append(matcher.toString()).append(" ) ");
+                buffer.append(" ( ").append(matcher).append(" ) ");
             } else {
                 buffer.append(matcher.toString());
             }
@@ -111,9 +112,7 @@ public class WrapStringMatcher implements StringMatcher {
             this.matchers = new ArrayList<>();
         }
         if (matchers != null && matchers.length > 0) {
-            for (StringMatcher matcher : matchers) {
-                this.matchers.add(matcher);
-            }
+            Collections.addAll(this.matchers, matchers);
         }
     }
 
