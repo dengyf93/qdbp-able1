@@ -1,7 +1,6 @@
 package com.gitee.qdbp.tools.files;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -186,13 +185,12 @@ public class ZipTools {
      */
     private static <T extends ZipItem> void compression(List<T> items, OutputStream original, Charset charset)
             throws IOException {
-        try (ZipOutputStream zos = new ZipOutputStream(original, charset);
-                BufferedOutputStream output = new BufferedOutputStream(zos)) {
+        try (ZipOutputStream zos = new ZipOutputStream(original, charset)) {
             for (ZipItem i : items) {
                 ZipEntry entry = new ZipEntry(i.getPath());
                 zos.putNextEntry(entry);
                 try (BufferedInputStream input = new BufferedInputStream(i.getInputStream())) {
-                    FileTools.copy(input, output);
+                    FileTools.copy(input, zos);
                 }
             }
         }
