@@ -13,7 +13,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20200510
  */
-public class AesEcbCipher implements CipherService {
+public class AesEcbCipher {
 
     /** 输入输出文本的编解码方式 **/
     private final TextCodec textCodec;
@@ -24,7 +24,7 @@ public class AesEcbCipher implements CipherService {
     /** 密钥对象 **/
     private final SecretKey secretKey;
     /** 增加随机字符参与加密 **/
-    private final int randomChar = 5;
+    private final int randomChars;
 
     public AesEcbCipher() {
         this(HexCodec.INSTANCE);
@@ -39,10 +39,31 @@ public class AesEcbCipher implements CipherService {
     }
 
     public AesEcbCipher(String secretKey, ByteCodec byteCodec) {
+        this(secretKey, byteCodec, 5);
+    }
+
+    public AesEcbCipher(String secretKey, ByteCodec byteCodec, int randomChar) {
         this.textCodec = TextCodec.UTF8;
         this.byteCodec = byteCodec;
         this.stringKey = secretKey;
         this.secretKey = AesTools.generateSecretKey(textCodec.decode(secretKey), true);
+        this.randomChars = randomChar;
+    }
+
+    public AesEcbCipher(SecretKey secretKey) {
+        this(secretKey, HexCodec.INSTANCE);
+    }
+
+    public AesEcbCipher(SecretKey secretKey, ByteCodec byteCodec) {
+        this(secretKey, byteCodec, 5);
+    }
+
+    public AesEcbCipher(SecretKey secretKey, ByteCodec byteCodec, int randomChar) {
+        this.textCodec = TextCodec.UTF8;
+        this.byteCodec = byteCodec;
+        this.stringKey = null;
+        this.secretKey = secretKey;
+        this.randomChars = randomChar;
     }
 
     public String getSecretKey() {
@@ -51,26 +72,41 @@ public class AesEcbCipher implements CipherService {
 
     /**
      * 加密, 使用密钥加密
-     * 
+     *
      * @param plaintext 待加密的明文
      * @return 加密后的密文
      */
-    @Override
     public String encrypt(String plaintext) {
         VerifyTools.requireNonNull(plaintext, "plaintext");
-        String text = RandomTools.generateString(randomChar) + plaintext + RandomTools.generateString(randomChar);
+        String text = plaintext;
+        if (randomChars > 0) {
+            text = RandomTools.generateString(randomChars) + plaintext + RandomTools.generateString(randomChars);
+        }
         byte[] input = textCodec.decode(text);
         byte[] output = AesTools.ecbEncrypt(input, this.secretKey);
         return byteCodec.encode(output);
     }
 
     /**
+     * 解密, 使用密钥解密
+     *
+     * @param ciphertext 待解密的密文
+     * @return 解密后的明文
+     */
+    public String decrypt(String ciphertext) {
+        VerifyTools.requireNonNull(ciphertext, "ciphertext");
+        byte[] input = byteCodec.decode(ciphertext);
+        byte[] output = AesTools.ecbDecrypt(input, this.secretKey);
+        String text = textCodec.encode(output);
+        return randomChars <= 0 ? text : text.substring(randomChars, text.length() - randomChars);
+    }
+
+    /**
      * 加密, 使用密钥加密
-     * 
+     *
      * @param plaintext 待加密的明文
      * @return 加密后的密文
      */
-    @Override
     public byte[] encrypt(byte[] plaintext) {
         VerifyTools.requireNonNull(plaintext, "plaintext");
         return AesTools.ecbEncrypt(plaintext, this.secretKey);
@@ -78,26 +114,10 @@ public class AesEcbCipher implements CipherService {
 
     /**
      * 解密, 使用密钥解密
-     * 
+     *
      * @param ciphertext 待解密的密文
      * @return 解密后的明文
      */
-    @Override
-    public String decrypt(String ciphertext) {
-        VerifyTools.requireNonNull(ciphertext, "ciphertext");
-        byte[] input = byteCodec.decode(ciphertext);
-        byte[] output = AesTools.ecbDecrypt(input, this.secretKey);
-        String text = textCodec.encode(output);
-        return text.substring(randomChar, text.length() - randomChar);
-    }
-
-    /**
-     * 解密, 使用密钥解密
-     * 
-     * @param ciphertext 待解密的密文
-     * @return 解密后的明文
-     */
-    @Override
     public byte[] decrypt(byte[] ciphertext) {
         VerifyTools.requireNonNull(ciphertext, "ciphertext");
         return AesTools.ecbDecrypt(ciphertext, this.secretKey);
