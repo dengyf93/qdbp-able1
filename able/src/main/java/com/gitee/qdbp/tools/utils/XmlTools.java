@@ -64,7 +64,9 @@ public class XmlTools {
         // 上例: array下存在不同名的节点, 将会包装为数组 { array:[ {aa:1}, {aa:2}, {bb:3}, 444 ] }
         // <array> 1 </array>
         // 上例: array下只有一个文本节点, 也会包装为数组 { array:[1] }
-        options.setArrayNodeName(arrayNodeNames);
+        if (VerifyTools.isNotBlank(arrayNodeNames)) {
+            options.setArrayNodeName(arrayNodeNames);
+        }
 
         return xmlToJson(xml, options);
     }
