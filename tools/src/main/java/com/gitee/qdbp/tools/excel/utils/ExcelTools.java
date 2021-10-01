@@ -73,7 +73,8 @@ public abstract class ExcelTools {
             if (c < 'A' || c > 'Z') {
                 throw new NumberFormatException(columnName);
             }
-            index += (c - 'A' + 1) * Math.pow(26, i);
+            int p = (int) Math.pow(26D, i);
+            index += (c - 'A' + 1) * p;
         }
         return index; // 从1开始
     }

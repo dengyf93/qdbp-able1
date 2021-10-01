@@ -32,7 +32,8 @@ public abstract class BcdTools {
         for (int i = 0; i < length; i++) {
             int high = (bytes[i] & 0xF0) >> 4;
             int low = bytes[i] & 0x0F;
-            number += (high * 10 + low) * Math.pow(10, (length - i - 1) * 2);
+            int p = (int) Math.pow(10D, (length - i - 1) * 2D);
+            number += (high * 10 + low) * p;
         }
         return number;
     }
