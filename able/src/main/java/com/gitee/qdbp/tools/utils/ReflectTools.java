@@ -43,7 +43,7 @@ public abstract class ReflectTools {
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }<br>
      * ] }<br>
      * -- findFieldValue(list, "data[1].domain.text"); 返回 "bing"<br>
-     * 
+     *
      * @param target 目标对象, 支持数组/List/Map/Bean
      * @param fieldNames 字段名, 支持带点的多级字段名和数组下标
      * @return 字段值
@@ -140,10 +140,8 @@ public abstract class ReflectTools {
             // Iterator只能循环一次, 因此需要使用List缓存起来
             int size = 0;
             { // 循环一次获取size
-                Iterator<?> iterator = iterable.iterator();
-                while (iterator.hasNext()) {
+                for (Object ignore : iterable) {
                     size++;
-                    iterator.next();
                 }
             }
             int index = size + number;
@@ -222,7 +220,7 @@ public abstract class ReflectTools {
 
     /**
      * 深度判断对象中是否存在指定的字段, 支持多级字段名
-     * 
+     *
      * @param target 目标对象, 支持数组/List/Map/Bean
      * @param fieldNames 字段名, 支持带点的多级字段名和数组下标
      * @return 是否存在指定字段
@@ -368,14 +366,19 @@ public abstract class ReflectTools {
             return false;
         }
 
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Field field = findField(clazz, fieldName, false);
         return field != null;
     }
 
     /**
      * 通过反射查找字段, 优先查找当前类, 并循继承树向上查找父类
-     * 
+     *
      * @param clazz 目标类
      * @param fieldName 字段名
      * @return 字段对象, 如果未找到则返回null
@@ -386,7 +389,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射查找字段, 优先查找当前类, 并循继承树向上查找父类
-     * 
+     *
      * @param clazz 目标类
      * @param fieldName 字段名
      * @param throwOnNotFound 如果字段不存在是否抛出异常
@@ -416,7 +419,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射设置字段值
-     * 
+     *
      * @param target 目标对象
      * @param field 字段对象
      * @param value 字段值
@@ -438,7 +441,7 @@ public abstract class ReflectTools {
 
     /**
      * 如果原字段值为空则设置新的字段值
-     * 
+     *
      * @param target 目标对象
      * @param field 字段对象
      * @param value 字段值
@@ -459,7 +462,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射获取字段值
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param field 字段对象
@@ -486,7 +489,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射设置字段值
-     * 
+     *
      * @param target 目标对象
      * @param fieldName 字段名称, 如果字段不存在将抛出IllegalArgumentException异常
      * @param value 字段值
@@ -497,7 +500,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射设置字段值
-     * 
+     *
      * @param target 目标对象
      * @param fieldName 字段名称
      * @param value 字段值
@@ -507,7 +510,12 @@ public abstract class ReflectTools {
         VerifyTools.requireNonNull(target, "target");
         VerifyTools.requireNotBlank(fieldName, "fieldName");
 
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Field field = findField(clazz, fieldName, throwOnFieldNotFound);
         if (field == null) {
             return;
@@ -518,7 +526,7 @@ public abstract class ReflectTools {
 
     /**
      * 如果原字段值为空则设置新的字段值
-     * 
+     *
      * @param target 目标对象
      * @param fieldName 字段名称, 如果字段不存在将抛出IllegalArgumentException异常
      * @param value 字段值
@@ -529,7 +537,7 @@ public abstract class ReflectTools {
 
     /**
      * 如果原字段值为空则设置新的字段值
-     * 
+     *
      * @param target 目标对象
      * @param fieldName 字段名称
      * @param value 字段值
@@ -544,7 +552,12 @@ public abstract class ReflectTools {
             return;
         }
 
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Field field = findField(clazz, fieldName, throwOnFieldNotFound);
         if (field == null) {
             return;
@@ -558,7 +571,7 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射获取字段值
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param fieldName 字段名称, 如果字段不存在将抛出IllegalArgumentException异常
@@ -570,17 +583,22 @@ public abstract class ReflectTools {
 
     /**
      * 通过反射获取字段值
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param fieldName 字段名称
-     * @return 字段值
      * @param throwOnFieldNotFound 如果字段不存在是否抛出异常
+     * @return 字段值
      */
     public static <T> T getFieldValue(Object target, String fieldName, boolean throwOnFieldNotFound) {
         VerifyTools.requireNotBlank(fieldName, "fieldName");
 
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Field field = findField(clazz, fieldName, throwOnFieldNotFound);
         if (field == null) {
             return null;
@@ -592,7 +610,7 @@ public abstract class ReflectTools {
     /**
      * 获取指定类的所有字段<br>
      * 将不会包含静态字段, 会包含父类字段, 如果父类和子类有相同名称的字段, 则只取子类的字段
-     * 
+     *
      * @param clazz 目标类
      * @return 字段列表
      * @since 4.1.0
@@ -603,7 +621,7 @@ public abstract class ReflectTools {
 
     /**
      * 获取指定类的所有字段(排序为字段声明顺序, 先父类字段后子类字段)
-     * 
+     *
      * @param clazz 目标类
      * @param includeStatic 是否包含静态字段
      * @param includeSuper 是否包含父类字段
@@ -646,7 +664,7 @@ public abstract class ReflectTools {
 
     /**
      * 获取所有setter方法
-     * 
+     *
      * @param clazz 目标类
      * @return 方法列表
      * @since 5.0.0
@@ -689,7 +707,7 @@ public abstract class ReflectTools {
 
     /**
      * 获取所有getter方法
-     * 
+     *
      * @param clazz 目标类
      * @return 方法列表
      * @since 5.0.0
@@ -746,7 +764,7 @@ public abstract class ReflectTools {
      * Make the given field accessible, explicitly setting it accessible if necessary.<br>
      * The {@code setAccessible(true)} method is only called when actually necessary, <br>
      * to avoid unnecessary conflicts with a JVM SecurityManager (if active).
-     * 
+     *
      * @param field the field to make accessible
      * @see java.lang.reflect.Field#setAccessible
      * @since 5.1.0
@@ -764,7 +782,7 @@ public abstract class ReflectTools {
      * Make the given method accessible, explicitly setting it accessible if necessary.<br>
      * The {@code setAccessible(true)} method is only called when actually necessary, <br>
      * to avoid unnecessary conflicts with a JVM SecurityManager (if active).
-     * 
+     *
      * @param method the method to make accessible
      * @see java.lang.reflect.Method#setAccessible
      * @since 5.1.0
@@ -781,7 +799,7 @@ public abstract class ReflectTools {
      * Make the given constructor accessible, explicitly setting it accessible if necessary.<br>
      * The {@code setAccessible(true)} method is only called when actually necessary, <br>
      * to avoid unnecessary conflicts with a JVM SecurityManager (if active).
-     * 
+     *
      * @param ctor the constructor to make accessible
      * @see java.lang.reflect.Constructor#setAccessible
      * @since 5.1.0
@@ -795,7 +813,7 @@ public abstract class ReflectTools {
 
     /**
      * 获取构造函数签名的简要描述
-     * 
+     *
      * @param constructor 构造函数
      * @return 方法签名描述
      */
@@ -807,7 +825,7 @@ public abstract class ReflectTools {
 
     /**
      * 获取方法签名的简要描述
-     * 
+     *
      * @param clazz 类名
      * @param methodName 方法名
      * @param types 方法参数
@@ -843,7 +861,7 @@ public abstract class ReflectTools {
 
     /**
      * 查找无参数的方法
-     * 
+     *
      * @param clazz 类
      * @param methodName 方法名
      * @return 方法对象, 如果未找到则返回null
@@ -854,7 +872,7 @@ public abstract class ReflectTools {
 
     /**
      * 查找无参数的方法
-     * 
+     *
      * @param clazz 类
      * @param methodName 方法名
      * @param throwOnNotFound 如果方法不存在是否抛出异常
@@ -872,7 +890,7 @@ public abstract class ReflectTools {
      * 通过eachFindMethod(clazz, "xxxMethod", List.class, int.class);能找到<br>
      * 通过eachFindMethod(clazz, "xxxMethod", ArrayList.class, Integer.class);能找到<br>
      * 通过eachFindMethod(clazz, "xxxMethod", ArrayList.class, int.class);也能找到<br>
-     * 
+     *
      * @param clazz 类
      * @param methodName 方法名
      * @param types 参数列表
@@ -890,7 +908,7 @@ public abstract class ReflectTools {
      * 通过eachFindMethod(clazz, "xxxMethod", List.class, int.class);能找到<br>
      * 通过eachFindMethod(clazz, "xxxMethod", ArrayList.class, Integer.class);能找到<br>
      * 通过eachFindMethod(clazz, "xxxMethod", ArrayList.class, int.class);也能找到<br>
-     * 
+     *
      * @param clazz 类
      * @param methodName 方法名
      * @param throwOnNotFound 如果方法不存在是否抛出异常
@@ -978,7 +996,7 @@ public abstract class ReflectTools {
 
     /**
      * 执行无参数的方法
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param method 方法对象
@@ -995,7 +1013,7 @@ public abstract class ReflectTools {
 
     /**
      * 执行对象方法
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param method 方法对象
@@ -1019,7 +1037,7 @@ public abstract class ReflectTools {
 
     /**
      * 执行无参数的方法
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param methodName 方法名, 如果方法不存在将抛出IllegalArgumentException异常
@@ -1031,7 +1049,7 @@ public abstract class ReflectTools {
 
     /**
      * 执行无参数的方法
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param methodName 方法名
@@ -1041,7 +1059,12 @@ public abstract class ReflectTools {
     public static <T> T invokeMethod(Object target, String methodName, boolean throwOnMethodNotFound) {
         VerifyTools.requireNotBlank(methodName, "methodName");
 
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Class<?>[] types = new Class<?>[0];
         Method method = findMethod(clazz, methodName, throwOnMethodNotFound, types);
         if (method == null) {
@@ -1054,7 +1077,7 @@ public abstract class ReflectTools {
      * 执行对象方法<br>
      * 如果根据方法名和参数类型找到多个方法将抛出IllegalArgumentException异常<br>
      * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的方法将有可能因无法确定目标方法而报错
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param methodName 方法名, 如果方法不存在将抛出IllegalArgumentException异常
@@ -1069,7 +1092,7 @@ public abstract class ReflectTools {
      * 执行对象方法<br>
      * 如果根据方法名和参数类型找到多个方法将抛出IllegalArgumentException异常<br>
      * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的方法将有可能因无法确定目标方法而报错
-     * 
+     *
      * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
      * @param target 目标对象
      * @param methodName 方法名, 如果方法不存在将抛出IllegalArgumentException异常
@@ -1086,7 +1109,12 @@ public abstract class ReflectTools {
         for (int i = 0; i < size; i++) {
             types[i] = args[i] == null ? null : args[i].getClass();
         }
-        Class<?> clazz = target.getClass();
+        Class<?> clazz;
+        if (target instanceof Class) {
+            clazz = (Class<?>) target;
+        } else {
+            clazz = target.getClass();
+        }
         Method method = findMethod(clazz, methodName, throwOnMethodNotFound, types);
         if (method == null) {
             return null;
@@ -1147,7 +1175,7 @@ public abstract class ReflectTools {
 
     /**
      * 判断是不是原始类型及其包装类型
-     * 
+     *
      * @param clazz 目标类型
      * @return 判断结果
      * @since 4.1.0
@@ -1159,7 +1187,7 @@ public abstract class ReflectTools {
     /**
      * 判断是不是原始类型及其包装类型<br>
      * 如果strict=false, 则字符串/枚举/日期及一切Number的子类都算原始类型
-     * 
+     *
      * @param clazz 目标类型
      * @param strict 是否严格模式
      * @return 判断结果
