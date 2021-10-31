@@ -431,4 +431,53 @@ public class MapTools {
         }
         return conditions;
     }
+
+    /** 树节点排序, 从顶级节点开始向下排列 **/
+    public static List<Map<String, Object>> sortTreeNodes(List<Map<String, Object>> list, String codeField, String parentField) {
+        // key=codeValue
+        Map<Object, Map<String, Object>> idMaps = new HashMap<>();
+        // key=codeValue, value=children
+        Map<Object, List<Map<String, Object>>> childMaps = new HashMap<>();
+        for (Map<String, Object> item : list) {
+            Object codeValue = item.get(codeField);
+            Object parentValue = item.get(parentField);
+            idMaps.put(codeValue, item);
+            if (VerifyTools.isBlank(parentValue)) {
+                continue;
+            }
+            if (childMaps.containsKey(parentValue)) {
+                childMaps.get(parentValue).add(item);
+            } else {
+                List<Map<String, Object>> temp = ConvertTools.toList(item);
+                childMaps.put(parentValue, temp);
+            }
+        }
+        // 先查找最顶层
+        List<Map<String, Object>> temp = new ArrayList<>();
+        for (Map<String, Object> item : list) {
+            Object parentValue = item.get(parentField);
+            if (!idMaps.containsKey(parentValue)) {
+                temp.add(item);
+            }
+        }
+        Map<Object, ?> codeValues = new HashMap<>();
+        List<Map<String, Object>> sorted = new ArrayList<>();
+        // 逐层向下查找子节点
+        while (!temp.isEmpty()) {
+            List<Map<String, Object>> children = new ArrayList<>();
+            for (Map<String, Object> item : temp) {
+                Object codeValue = item.get(codeField);
+                if (codeValues.containsKey(codeValue)) {
+                    continue; // 防止死循环
+                }
+                codeValues.put(codeValue, null);
+                sorted.add(item);
+                if (childMaps.containsKey(codeValue)) {
+                    children.addAll(childMaps.get(codeValue));
+                }
+            }
+            temp = children;
+        }
+        return sorted;
+    }
 }
