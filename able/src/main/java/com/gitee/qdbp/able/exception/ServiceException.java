@@ -107,6 +107,11 @@ public class ServiceException extends RuntimeException implements IResultMessage
         this.details = details;
     }
 
+    /**
+     * 获取简化的错误消息 (不会包含错误详情)
+     *
+     * @return 错误消息
+     */
     public String getSimpleMessage() {
         return super.getMessage();
     }
