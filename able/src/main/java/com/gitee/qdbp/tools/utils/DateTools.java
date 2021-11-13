@@ -7,6 +7,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +33,8 @@ public class DateTools {
     /** 一天有多少毫秒 **/
     public static final long RATE_DAY = 24 * RATE_HOUR;
 
+    /** CST格式 **/
+    public static final String PATTERN_CST_DATETIME = "EEE MMM dd HH:mm:ss zzz yyyy";
     /** 标准格式 **/
     public static final String PATTERN_GENERAL_NORMATIVE = "yyyy-MM-dd HH:mm:ss.SSS";
     /** 紧凑格式(纯数字没有分隔符) **/
@@ -193,6 +196,7 @@ public class DateTools {
      * parse("20001020");<br>
      * parse("15:25:35");<br>
      * parse("152535");<br>
+     * parse("Fri Oct 20 15:25:35 CST 2000");<br>
      * 解析年月日格式说明<br>
      * 年月日(中式): 2018/8/8, 2018/8/20, 2018/12/12<br>
      * 月日年(美式): 8/8/2018, 8/20/2018, 12/12/2018<br>
@@ -207,6 +211,10 @@ public class DateTools {
     public static Date parse(String string) {
         if (string == null || string.trim().length() == 0) {
             return null;
+        }
+        if (string.contains("CST")) {
+            // 解析CST格式的时间: Fri Oct 20 15:25:35 CST 2000
+            return parse(string, PATTERN_CST_DATETIME, Locale.US);
         }
         String datetime = string.trim();
         int spaceIndex = -1;
@@ -522,6 +530,19 @@ public class DateTools {
             throw new NullPointerException();
         }
         SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        try {
+            return sdf.parse(date);
+        } catch (ParseException e) {
+            throw new IllegalArgumentException("Date format is not supported.", e);
+        }
+    }
+
+    /** 按指定格式解析日期 **/
+    public static Date parse(String date, String pattern, Locale locale) {
+        if (pattern == null) {
+            throw new NullPointerException();
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat(pattern, locale);
         try {
             return sdf.parse(date);
         } catch (ParseException e) {
@@ -891,8 +912,8 @@ public class DateTools {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         int[] fields = new int[] { Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND };
-        for (int i = 0; i < fields.length; i++) {
-            if (calendar.get(fields[i]) != 0) {
+        for (int field : fields) {
+            if (calendar.get(field) != 0) {
                 return date;
             }
         }

@@ -58,6 +58,7 @@ public class DateToolsTest {
         testParse35("2010-10-20T15:25:35.450+00:00", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXXX
         testParse35("2010-10-20T15:25:35.450+0000", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
         testParse35("2010-10-20T15:25:35.450+00", "2010-10-20 23:25:35.450"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
+        testParse35("Wed Oct 20 23:25:35 CST 2010", "2010-10-20 23:25:35.000"); // yyyy-MM-dd'T'HH:mm:ss.SSSXX
         System.out.println("------------------");
         System.out.println();
     }
