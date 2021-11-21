@@ -2,17 +2,12 @@ package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
 import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.able.instance.ComplexComparator;
-import com.gitee.qdbp.able.instance.MapFieldComparator;
-import com.gitee.qdbp.able.jdbc.ordering.OrderType;
-import com.gitee.qdbp.able.jdbc.ordering.Ordering;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
 import com.gitee.qdbp.able.jdbc.paging.PageList;
 import com.gitee.qdbp.able.jdbc.paging.Paging;
@@ -45,7 +40,7 @@ public class QueryTools {
     /**
      * 根据查询条件过滤, 分页<br>
      * list = [ { userId:"10001", nickName:"我是老大", score:150, tags:["T01", "T06", "T08"] } ]<br>
-     * orderings = new Orderings("score desc, userId asc");<br>
+     * orderings = Orderings.of("score desc, userId asc");<br>
      * where = { userIdEquals:"10001", nickNameLike:"大", scoreBetween:"100|200", tagsExists:"T06" }<br>
      * 
      * @param list 原始数据
@@ -91,7 +86,7 @@ public class QueryTools {
     /**
      * 根据查询条件过滤, 分页<br>
      * list = [ { userId:"10001", nickName:"我是老大", score:150, tags:["T01", "T06", "T08"] } ]<br>
-     * orderings = new Orderings("score desc, userId asc");<br>
+     * orderings = Orderings.of("score desc, userId asc");<br>
      * where = { userIdEquals:"10001", nickNameLike:"大", scoreBetween:"100|200", tagsExists:"T06" }<br>
      * 
      * @param list 原始数据
@@ -335,26 +330,17 @@ public class QueryTools {
      * 排序
      * 
      * @param list 数据列表
-     * @param orderings 排序参数, e.g. new Orderings("score desc, userId asc");
+     * @param orderings 排序参数, e.g. Orderings.of("score desc, userId asc");
      */
     public static void sort(List<Map<String, Object>> list, Orderings orderings) {
         if (list == null || list.isEmpty() || orderings == null || orderings.isEmpty()) {
             return;
         }
-        ComplexComparator<Map<String, Object>> comparator = new ComplexComparator<>();
-        for (Ordering ordering : orderings) {
-            String fieldName = ordering.getOrderBy();
-            boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
-        }
-        if (comparator.getComparatorCount() > 0) {
-            Collections.sort(list, comparator);
-        }
+        CompareTools.sort(list, orderings);
     }
 
     /** 复制后排序 **/
     private static List<Map<String, Object>> copyAndSort(List<Map<String, Object>> list, Orderings orderings) {
-
         if (list == null) {
             return null;
         }
@@ -365,15 +351,7 @@ public class QueryTools {
         if (list.isEmpty() || orderings == null || orderings.isEmpty()) {
             return copied;
         }
-        ComplexComparator<Map<String, Object>> comparator = new ComplexComparator<>();
-        for (Ordering ordering : orderings) {
-            String fieldName = ordering.getOrderBy();
-            boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-            comparator.addComparator(new MapFieldComparator<>(fieldName, ascending));
-        }
-        if (comparator.getComparatorCount() > 0) {
-            Collections.sort(copied, comparator);
-        }
+        CompareTools.sort(copied, orderings);
         return copied;
     }
 
@@ -487,15 +465,15 @@ public class QueryTools {
             return false;
         } else {
             try {
-                long actuval = actualValue.getTime();
+                long actual = actualValue.getTime();
                 Date minDate = VerifyTools.isBlank(minValue) ? null : TypeUtils.castToDate(minValue);
                 Date maxDate = VerifyTools.isBlank(maxValue) ? null : TypeUtils.castToDate(maxValue);
                 if (minDate != null && maxDate != null) {
-                    return actuval >= minDate.getTime() && actuval < maxDate.getTime();
+                    return actual >= minDate.getTime() && actual < maxDate.getTime();
                 } else if (maxDate != null) {
-                    return actuval < maxDate.getTime();
+                    return actual < maxDate.getTime();
                 } else if (minDate != null) {
-                    return actuval >= minDate.getTime();
+                    return actual >= minDate.getTime();
                 } else {
                     // 最大值和最小值都没有, 表示没有限制, 返回true
                     return true;
@@ -651,9 +629,9 @@ public class QueryTools {
         } else if (VerifyTools.isBlank(actualValue)) {
             return false;
         } else {
-            double actuvalNumber = actualValue.getTime();
+            double actualNumber = actualValue.getTime();
             double expectNumber = TypeUtils.castToDate(expectValue).getTime();
-            return judgeValue(actuvalNumber, flag, expectNumber);
+            return judgeValue(actualNumber, flag, expectNumber);
         }
     }
 
@@ -670,10 +648,10 @@ public class QueryTools {
         } else if (VerifyTools.isBlank(actualValue)) {
             return false;
         } else {
-            double actuvalNumber = actualValue.getTime();
+            double actualNumber = actualValue.getTime();
             Date expectDate = TypeUtils.castToDate(expectValue);
             double expectNumber = DateTools.toStartTime(expectDate).getTime();
-            return judgeValue(actuvalNumber, flag, expectNumber);
+            return judgeValue(actualNumber, flag, expectNumber);
         }
     }
 
@@ -690,10 +668,10 @@ public class QueryTools {
         } else if (VerifyTools.isBlank(actualValue)) {
             return false;
         } else {
-            double actuvalNumber = actualValue.getTime();
+            double actualNumber = actualValue.getTime();
             Date expectDate = TypeUtils.castToDate(expectValue);
             double expectNumber = DateTools.toEndTime(expectDate).getTime();
-            return judgeValue(actuvalNumber, flag, expectNumber);
+            return judgeValue(actualNumber, flag, expectNumber);
         }
     }
 
@@ -710,29 +688,29 @@ public class QueryTools {
         } else if (VerifyTools.isBlank(actualValue)) {
             return false;
         } else {
-            double actuvalNumber = actualValue.doubleValue();
+            double actualNumber = actualValue.doubleValue();
             double expectNumber = TypeUtils.castToDouble(expectValue);
-            return judgeValue(actuvalNumber, flag, expectNumber);
+            return judgeValue(actualNumber, flag, expectNumber);
         }
     }
 
-    private static boolean judgeValue(double actuvalNumber, String flag, double expectNumber) {
+    private static boolean judgeValue(double actualNumber, String flag, double expectNumber) {
         try {
             switch (flag) {
             case ">":
-                return actuvalNumber > expectNumber;
+                return actualNumber > expectNumber;
             case ">=":
-                return actuvalNumber >= expectNumber;
+                return actualNumber >= expectNumber;
             case "<":
-                return actuvalNumber < expectNumber;
+                return actualNumber < expectNumber;
             case "<=":
-                return actuvalNumber <= expectNumber;
+                return actualNumber <= expectNumber;
             case "=":
             case "==":
-                return actuvalNumber == expectNumber;
+                return actualNumber == expectNumber;
             case "!=":
             case "<>":
-                return actuvalNumber != expectNumber;
+                return actualNumber != expectNumber;
             default:
                 return false;
             }

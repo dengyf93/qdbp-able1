@@ -61,6 +61,12 @@ public class SortTest {
         {
             List<Map<String, Object>> temp = new ArrayList<>(list);
 
+            CompareTools.sort(temp, new Orderings("dept desc, birthday asc, name desc"));
+            System.out.println(JsonTools.toJsonString(temp));
+        }
+        {
+            List<Map<String, Object>> temp = new ArrayList<>(list);
+
             QueryTools.sort(temp, new Orderings("dept desc, birthday asc, name desc"));
             System.out.println(JsonTools.toJsonString(temp));
         }
