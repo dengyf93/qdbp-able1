@@ -19,12 +19,14 @@ import com.gitee.qdbp.tools.utils.DateTools;
 @Test
 public class WorkdayResolverTest {
 
+    @Test
     public void testSimpleWorkdayResolver() {
         WorkdayResolver resolver = new SimpleWorkdayResolver();
         Assert.assertTrue(resolver.isWorkday(DateTools.parse("2021-11-25")));
         Assert.assertTrue(resolver.isWeekend(DateTools.parse("2021-11-27")));
     }
 
+    @Test
     public void testFileWorkdayResolver() {
         URL url = PathTools.findClassResource(WorkdayResolverTest.class, "holidays.txt");
         WorkdayResolver resolver = new FileWorkdayResolver(url);
@@ -54,6 +56,7 @@ public class WorkdayResolverTest {
         testLastWorkdayOfMonth(resolver, "2021-10-20", "2021-10-29");
     }
 
+    @Test
     public void testAddWorkday() {
         URL url = PathTools.findClassResource(WorkdayResolverTest.class, "holidays.txt");
         WorkdayResolver resolver = new FileWorkdayResolver(url);
