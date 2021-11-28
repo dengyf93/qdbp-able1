@@ -2,8 +2,6 @@ package com.gitee.qdbp.tools.excel;
 
 import java.io.IOException;
 import java.io.InputStream;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.tools.excel.utils.ExcelHelper;
 import org.apache.poi.POIXMLException;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -11,6 +9,9 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.gitee.qdbp.able.enums.FileErrorCode;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.tools.excel.utils.ExcelHelper;
 
 /**
  * excel2007版解析器
@@ -33,13 +34,13 @@ public class XExcelParser {
             this.parse(wb, cb);
         } catch (IOException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_READ_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR);
         } catch (POIXMLException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_TEMPLATE_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR);
         } catch (InvalidFormatException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_FORMAT_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
         }
     }
 
@@ -64,7 +65,7 @@ public class XExcelParser {
             cb.finish(wb, metadata);
         } catch (POIXMLException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_TEMPLATE_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR);
         }
     }
 }

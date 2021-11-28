@@ -1373,16 +1373,7 @@ public abstract class PathTools {
             String currRelativePath = getClasspathRelativePath(currAbsolutePath);
             String thatRelativePath = getClasspathRelativePath(thatAbsolutePath);
             // 优先按相对路径排序 (同一相对路径的资源排在一起)
-            int relativePathValue;
-            if (currRelativePath == null && thatRelativePath == null) {
-                relativePathValue = 0;
-            } else if (currRelativePath == null) {
-                relativePathValue = 1;
-            } else if (thatRelativePath == null) {
-                relativePathValue = -1;
-            } else {
-                relativePathValue = currRelativePath.compareTo(thatRelativePath);
-            }
+            int relativePathValue = currRelativePath.compareTo(thatRelativePath);
             if (relativePathValue != 0) {
                 return relativePathValue;
             }
