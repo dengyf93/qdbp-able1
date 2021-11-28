@@ -31,7 +31,7 @@ public class ExtraData implements Serializable {
 
     /** 是否存在指定的附加数据 **/
     public boolean containsExtra(String key) {
-        return this.extra == null ? false : this.extra.containsKey(key);
+        return this.extra != null && this.extra.containsKey(key);
     }
 
     /** 获取指定的附加数据 **/

@@ -15,15 +15,15 @@ import java.util.Set;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.i18n.LocaleTools;
+import com.gitee.qdbp.able.result.IResultMessage;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.able.i18n.LocaleTools;
-import com.gitee.qdbp.able.result.IResultMessage;
 
 /**
  * XML工具类
@@ -34,6 +34,10 @@ import com.gitee.qdbp.able.result.IResultMessage;
 public class XmlTools {
 
     public static Map<String, Object> xmlToJson(String xml) {
+        return xmlToJson(xml, "array,list");
+    }
+
+    public static Map<String, Object> xmlToJson(String xml, String arrayNodeNames) {
         XmlToJsonOptions options = new XmlToJsonOptions();
 
         // 是否使用驼峰命名
@@ -60,7 +64,9 @@ public class XmlTools {
         // 上例: array下存在不同名的节点, 将会包装为数组 { array:[ {aa:1}, {aa:2}, {bb:3}, 444 ] }
         // <array> 1 </array>
         // 上例: array下只有一个文本节点, 也会包装为数组 { array:[1] }
-        options.setArrayNodeName("array");
+        if (VerifyTools.isNotBlank(arrayNodeNames)) {
+            options.setArrayNodeName(arrayNodeNames);
+        }
 
         return xmlToJson(xml, options);
     }
@@ -85,22 +91,22 @@ public class XmlTools {
         Map<String, Object> container = new LinkedHashMap<>();
         container.put(resolveMapKey(root.getNodeName(), o), doReadElement(root, o));
         // 提升数组元素下相同的子节点
-        upgradeArraySameNodes(container, o.getArrayNodeName());
+        upgradeArraySameNodes(container, o);
         return container;
     }
 
     // { parent: { array: [ {aa:1},{aa:2} ] } } 提供为 { parent: { aa:[1,2] } }
     @SuppressWarnings("unchecked")
-    private static void upgradeArraySameNodes(Map<String, Object> map, String arrayKey) {
+    private static void upgradeArraySameNodes(Map<String, Object> map, XmlToJsonOptions o) {
         for (Map.Entry<String, Object> entry : map.entrySet()) {
             String nodeName = entry.getKey();
             Object nodeValue = entry.getValue();
             if (nodeValue instanceof Map) {
-                upgradeArraySameNodes((Map<String, Object>) nodeValue, arrayKey);
+                upgradeArraySameNodes((Map<String, Object>) nodeValue, o);
             } else if (nodeValue instanceof List) {
                 List<Object> list = (List<Object>) nodeValue;
-                if (!nodeName.equalsIgnoreCase(arrayKey)) {
-                    upgradeArraySameNodes(list, arrayKey);
+                if (!o.isArrayNodeName(nodeName)) {
+                    upgradeArraySameNodes(list, o);
                 } else {
                     // 遇到数组节点
                     // 统计是否都是同名节点
@@ -127,7 +133,7 @@ public class XmlTools {
                         for (Object item : childNames) {
                             childName = item;
                         }
-                        upgradeArraySameNodes(childValues, arrayKey);
+                        upgradeArraySameNodes(childValues, o);
                         map.remove(nodeName);
                         map.put(childName.toString(), childValues);
                     }
@@ -137,10 +143,10 @@ public class XmlTools {
     }
 
     @SuppressWarnings("unchecked")
-    private static void upgradeArraySameNodes(List<Object> list, String arrayKey) {
+    private static void upgradeArraySameNodes(List<Object> list, XmlToJsonOptions o) {
         for (Object item : list) {
             if (item instanceof Map) {
-                upgradeArraySameNodes((Map<String, Object>) item, arrayKey);
+                upgradeArraySameNodes((Map<String, Object>) item, o);
             }
         }
     }
@@ -225,7 +231,7 @@ public class XmlTools {
             }
         }
         // 没有属性, 且节点名称=array
-        if (content.isEmpty() && element.getNodeName().equalsIgnoreCase(options.getArrayNodeName())) {
+        if (content.isEmpty() && options.isArrayNodeName(element.getNodeName())) {
             if (elemNodes == 0 && textNodes == 0) { // 节点内容为空
                 // <array /> --> []
                 return new ArrayList<>();
@@ -469,12 +475,22 @@ public class XmlTools {
             this.arrayNodeName = arrayNodeName;
         }
 
+        /** 判断是不是数组节点名称 (不区分大小写) **/
+        public boolean isArrayNodeName(String nodeName) {
+            List<String> arrayNodeNames = StringTools.splits(this.arrayNodeName, ',');
+            for (String item : arrayNodeNames) {
+                if (item.equalsIgnoreCase(nodeName)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private final static Charset UTF8 = StandardCharsets.UTF_8;
     private final static String ATTR_NAME = "$attrs";
     private final static String TEXT_NAME = "$text";
-    private final static String ARRAY_NAME = "array";
+    private final static String ARRAY_NAME = "array,list";
 
     /** 静态工具类私有构造方法 **/
     private XmlTools() {

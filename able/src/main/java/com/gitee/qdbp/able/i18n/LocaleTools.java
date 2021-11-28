@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
@@ -172,14 +173,11 @@ public class LocaleTools {
 
     private static class Utf8Control extends Control {
 
-        private static Charset UTF8 = Charset.forName("UTF-8");
+        private static final Charset UTF8 = StandardCharsets.UTF_8;
 
         protected ResourceBundle newResourceBundle(InputStream stream) throws IOException {
-            InputStreamReader reader = new InputStreamReader(stream, UTF8);
-            try {
+            try (InputStreamReader reader = new InputStreamReader(stream, UTF8)) {
                 return new PropertyResourceBundle(reader);
-            } finally {
-                reader.close();
             }
         }
 
@@ -245,9 +243,9 @@ public class LocaleTools {
 
     private static class InputStreamAction implements PrivilegedExceptionAction<InputStream> {
 
-        private String resource;
-        private boolean reload;
-        private ClassLoader classLoader;
+        private final String resource;
+        private final boolean reload;
+        private final ClassLoader classLoader;
 
         public InputStreamAction(String resourceName, boolean reload, ClassLoader classLoader) {
             super();

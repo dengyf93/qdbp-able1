@@ -35,6 +35,15 @@ public class DbWhereForOnFieldless<T> extends DbWhereForFieldless<T> {
     }
 
     /**
+     * OR查询条件
+     *
+     * @return 返回后续流式操作对象
+     */
+    public DbWhereForFieldless<T> or() {
+        return new DbWhereForFieldless<>(start, skipType, LogicType.OR);
+    }
+
+    /**
      * 只有当判断条件为true时才添加查询条件
      * 
      * @param ifValue 判断条件

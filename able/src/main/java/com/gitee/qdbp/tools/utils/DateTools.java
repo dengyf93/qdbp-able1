@@ -7,6 +7,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +33,8 @@ public class DateTools {
     /** 一天有多少毫秒 **/
     public static final long RATE_DAY = 24 * RATE_HOUR;
 
+    /** 带时区的时间格式 **/
+    public static final String PATTERN_ZONED_DATETIME = "EEE MMM dd HH:mm:ss zzz yyyy";
     /** 标准格式 **/
     public static final String PATTERN_GENERAL_NORMATIVE = "yyyy-MM-dd HH:mm:ss.SSS";
     /** 紧凑格式(纯数字没有分隔符) **/
@@ -69,6 +72,8 @@ public class DateTools {
     // yyyyMMddHHmmssSSSZ
     public static final String PATTERN_COMPACT_NORMATIVE_GMT_ZONE = "yyyyMMddHHmmssSSSZ";
 
+    // 带时区的时间格式: Wed Oct 20 23:25:35 CST 2010
+    private static final DateParser ZONED = new DateParser(PATTERN_ZONED_DATETIME, Locale.US);
     // 解析日期时支持的格式
     private static final DateParsers PARSERS = new DateParsers(PATTERN_GENERAL_NORMATIVE, PATTERN_COMPACT_NORMATIVE,
             PATTERN_GENERAL_DATE, PATTERN_COMPACT_DATE, PATTERN_GENERAL_TIME, PATTERN_COMPACT_TIME,
@@ -80,7 +85,7 @@ public class DateTools {
 
     /**
      * 日期解析类
-     * 
+     *
      * @author zhaohuihua
      * @version 170330
      */
@@ -98,11 +103,21 @@ public class DateTools {
         private int length;
         private final Pattern regexp;
         private final String pattern;
+        private final Locale locale;
 
         public DateParser(String pattern) {
+            this(pattern, null);
+        }
+
+        public DateParser(String pattern, Locale locale) {
             this.length = pattern.length();
             this.pattern = pattern;
+            this.locale = locale;
             String regexp = REG_CHAR.matcher(pattern).replaceAll("\\\\$1");
+            // EEE MMM dd HH:mm:ss zzz yyyy
+            regexp = StringTools.replace(regexp, "MMMM", "(?:\\w+)", "EEEE", "(?:\\w+)", "zzzz", "(?:\\w+)");
+            regexp = StringTools.replace(regexp, "MMM", "(?:\\w{3})", "EEE", "(?:\\w{3})", "zzz", "(?:\\w{3})");
+            // yyyy MM dd HH mm ss SSS
             regexp = NUMBER_CHAR.matcher(regexp).replaceAll("\\\\d");
 
             // 时区字符只支持末尾的字符, 因为不好识别'Z'之类的常量字符
@@ -143,17 +158,13 @@ public class DateTools {
         }
 
         public Date parse(String date) {
-            try {
-                return new SimpleDateFormat(this.pattern).parse(date);
-            } catch (ParseException e) {
-                throw new IllegalArgumentException("Date format is not supported [" + date + "].", e);
-            }
+            return doParse(date, pattern, locale);
         }
     }
 
     /**
      * 循环尝试解析日期
-     * 
+     *
      * @author zhaohuihua
      * @version 170330
      */
@@ -193,6 +204,7 @@ public class DateTools {
      * parse("20001020");<br>
      * parse("15:25:35");<br>
      * parse("152535");<br>
+     * parse("Fri Oct 20 15:25:35 CST 2000");<br>
      * 解析年月日格式说明<br>
      * 年月日(中式): 2018/8/8, 2018/8/20, 2018/12/12<br>
      * 月日年(美式): 8/8/2018, 8/20/2018, 12/12/2018<br>
@@ -200,13 +212,17 @@ public class DateTools {
      * 注意: 大于31的识别为年份; 大于99的为公元年份; 小于等于99的, 30及以上为19XX年, 小于等于29的为20XX年<br>
      * 三个数字都不大于31时, 按年月日顺序处理: 6/7/8=2006/7/8; 29/7/8=2029/7/8; 30/7/8=1930/7/8<br>
      * 大于2位的识别为公元年份: 6/7/8=2006/7/8; 0006/7/8=公元6年7月8日<br>
-     * 
+     *
      * @param string 日期字符串
      * @return 日期
      */
     public static Date parse(String string) {
         if (string == null || string.trim().length() == 0) {
             return null;
+        }
+        if (ZONED.supported(string)) {
+            // 解析带时区的时间, 如: Fri Oct 20 15:25:35 CST 2000
+            return ZONED.parse(string);
         }
         String datetime = string.trim();
         int spaceIndex = -1;
@@ -361,7 +377,7 @@ public class DateTools {
      * 注意: 大于31的识别为年份; 大于99的为公元年份; 小于等于99的, 30及以上为19XX年, 小于等于29的为20XX年<br>
      * 三个数字都不大于31时, 按年月日顺序处理: 6/7/8=2006/7/8; 29/7/8=2029/7/8; 30/7/8=1930/7/8<br>
      * 大于2位的识别为公元年份: 6/7/8=2006/7/8; 0006/7/8=公元6年7月8日<br>
-     * 
+     *
      * @param date 日期字符串
      * @param separator 分隔符
      * @return 解析后的日期
@@ -430,7 +446,7 @@ public class DateTools {
      * 毫秒分隔符支持点或逗号, 10:20:30.999或10:20:30,999(FastJson支持逗号)<br>
      * 带毫秒或不带毫秒, 10:20:30, 10:5:8.360<br>
      * 毫秒如果超过三位只截止前三位, 10:20:30.999999=10:20:30.999
-     * 
+     *
      * @param string 时间字符串
      * @return 时间毫秒数
      */
@@ -518,14 +534,31 @@ public class DateTools {
 
     /** 按指定格式解析日期 **/
     public static Date parse(String date, String pattern) {
-        if (pattern == null) {
-            throw new NullPointerException();
+        if (date == null) {
+            return null;
         }
-        SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        VerifyTools.requireNotBlank(pattern, "pattern");
+
+        return doParse(date, pattern, null);
+    }
+
+    /** 按指定格式解析日期 **/
+    public static Date parse(String date, String pattern, Locale locale) {
+        if (date == null) {
+            return null;
+        }
+        VerifyTools.requireNotBlank(pattern, "pattern");
+
+        return doParse(date, pattern, locale);
+    }
+
+    /** 按指定格式解析日期 **/
+    private static Date doParse(String date, String pattern, Locale locale) {
+        SimpleDateFormat sdf = newSimpleDateFormat(pattern, locale);
         try {
             return sdf.parse(date);
         } catch (ParseException e) {
-            throw new IllegalArgumentException("Date format is not supported.", e);
+            throw new IllegalArgumentException("Date format is not supported [" + date + "].", e);
         }
     }
 
@@ -560,13 +593,39 @@ public class DateTools {
      * @return 日期字符串
      */
     public static String format(Date date, String pattern) {
-        if (pattern == null) {
-            throw new NullPointerException();
-        }
         if (date == null) {
             return null;
         }
-        SimpleDateFormat sdf = new SimpleDateFormat(pattern);
+        VerifyTools.requireNotBlank(pattern, "pattern");
+        return doFormat(date, pattern, null);
+    }
+
+    /**
+     * 将日期格式化为字符串
+     *
+     * @param date 待处理的日期
+     * @param pattern 日期格式
+     * @param locale 本地区域
+     * @return 日期字符串
+     */
+    public static String format(Date date, String pattern, Locale locale) {
+        if (date == null) {
+            return null;
+        }
+        VerifyTools.requireNotBlank(pattern, "pattern");
+        return doFormat(date, pattern, locale);
+    }
+
+    private static SimpleDateFormat newSimpleDateFormat(String pattern, Locale locale) {
+        if (locale == null) {
+            return new SimpleDateFormat(pattern);
+        } else {
+            return new SimpleDateFormat(pattern, locale);
+        }
+    }
+
+    private static String doFormat(Date date, String pattern, Locale locale) {
+        SimpleDateFormat sdf = newSimpleDateFormat(pattern, locale);
         return sdf.format(date);
     }
 
@@ -592,8 +651,7 @@ public class DateTools {
             return null;
         }
         String fmt = compact ? PATTERN_COMPACT_NORMATIVE : PATTERN_GENERAL_NORMATIVE;
-        SimpleDateFormat sdf = new SimpleDateFormat(fmt);
-        return sdf.format(date);
+        return doFormat(date, fmt, null);
     }
 
     /**
@@ -633,8 +691,7 @@ public class DateTools {
             return null;
         }
         String fmt = compact ? PATTERN_COMPACT_DATE : PATTERN_GENERAL_DATE;
-        SimpleDateFormat sdf = new SimpleDateFormat(fmt);
-        return sdf.format(date);
+        return doFormat(date, fmt, null);
     }
 
     /**
@@ -659,8 +716,7 @@ public class DateTools {
             return null;
         }
         String fmt = compact ? PATTERN_COMPACT_TIME : PATTERN_GENERAL_TIME;
-        SimpleDateFormat sdf = new SimpleDateFormat(fmt);
-        return sdf.format(date);
+        return doFormat(date, fmt, null);
     }
 
     /**
@@ -685,8 +741,7 @@ public class DateTools {
             return null;
         }
         String fmt = compact ? PATTERN_COMPACT_DATETIME : PATTERN_GENERAL_DATETIME;
-        SimpleDateFormat sdf = new SimpleDateFormat(fmt);
-        return sdf.format(date);
+        return doFormat(date, fmt, null);
     }
 
     /**
@@ -730,18 +785,18 @@ public class DateTools {
         calendar.setTime(date);
         addCalendarFieldOffset(calendar, field, offset);
         switch (field) {
-        case Calendar.YEAR:
-            calendar.set(Calendar.MONTH, Calendar.JANUARY);
-        case Calendar.MONTH:
-            calendar.set(Calendar.DAY_OF_MONTH, 1);
-        case Calendar.DAY_OF_MONTH:
-            calendar.set(Calendar.HOUR_OF_DAY, 0);
-        case Calendar.HOUR_OF_DAY:
-            calendar.set(Calendar.MINUTE, 0);
-        case Calendar.MINUTE:
-            calendar.set(Calendar.SECOND, 0);
-        case Calendar.SECOND:
-            calendar.set(Calendar.MILLISECOND, 0);
+            case Calendar.YEAR:
+                calendar.set(Calendar.MONTH, Calendar.JANUARY);
+            case Calendar.MONTH:
+                calendar.set(Calendar.DAY_OF_MONTH, 1);
+            case Calendar.DAY_OF_MONTH:
+                calendar.set(Calendar.HOUR_OF_DAY, 0);
+            case Calendar.HOUR_OF_DAY:
+                calendar.set(Calendar.MINUTE, 0);
+            case Calendar.MINUTE:
+                calendar.set(Calendar.SECOND, 0);
+            case Calendar.SECOND:
+                calendar.set(Calendar.MILLISECOND, 0);
         }
         return calendar.getTime();
     }
@@ -786,21 +841,21 @@ public class DateTools {
         calendar.setTime(date);
         addCalendarFieldOffset(calendar, field, offset);
         switch (field) {
-        case Calendar.YEAR:
-            calendar.set(Calendar.MONTH, Calendar.DECEMBER);
-        case Calendar.MONTH:
-            // 下月1日的前一天
-            calendar.add(Calendar.MONTH, 1);
-            calendar.set(Calendar.DAY_OF_MONTH, 1);
-            calendar.add(Calendar.DAY_OF_MONTH, -1);
-        case Calendar.DAY_OF_MONTH:
-            calendar.set(Calendar.HOUR_OF_DAY, 23);
-        case Calendar.HOUR_OF_DAY:
-            calendar.set(Calendar.MINUTE, 59);
-        case Calendar.MINUTE:
-            calendar.set(Calendar.SECOND, 59);
-        case Calendar.SECOND:
-            calendar.set(Calendar.MILLISECOND, 999);
+            case Calendar.YEAR:
+                calendar.set(Calendar.MONTH, Calendar.DECEMBER);
+            case Calendar.MONTH:
+                // 下月1日的前一天
+                calendar.add(Calendar.MONTH, 1);
+                calendar.set(Calendar.DAY_OF_MONTH, 1);
+                calendar.add(Calendar.DAY_OF_MONTH, -1);
+            case Calendar.DAY_OF_MONTH:
+                calendar.set(Calendar.HOUR_OF_DAY, 23);
+            case Calendar.HOUR_OF_DAY:
+                calendar.set(Calendar.MINUTE, 59);
+            case Calendar.MINUTE:
+                calendar.set(Calendar.SECOND, 59);
+            case Calendar.SECOND:
+                calendar.set(Calendar.MILLISECOND, 999);
         }
         return calendar.getTime();
     }
@@ -890,9 +945,9 @@ public class DateTools {
         }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
-        int[] fields = new int[] { Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND };
-        for (int i = 0; i < fields.length; i++) {
-            if (calendar.get(fields[i]) != 0) {
+        int[] fields = new int[] {Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND, Calendar.MILLISECOND};
+        for (int field : fields) {
+            if (calendar.get(field) != 0) {
                 return date;
             }
         }
@@ -1131,7 +1186,7 @@ public class DateTools {
      * DateTools.calculate("2016-03-01", "-3y"); = 2013-03-01<br>
      * DateTools.calculate("2016-03-01", "+2d"); = 2016-03-03<br>
      * DateTools.calculate("2016-03-01", "-2M+3d"); = 2016-01-04<br>
-     * 
+     *
      * @param date 日期
      * @param expression 表达式
      * @return 计算结果
@@ -1161,32 +1216,32 @@ public class DateTools {
                 int number = ConvertTools.toInteger(matcher.group(1));
                 String type = matcher.group(2);
                 switch (type) {
-                case "y":
-                case "Y":
-                    d.set(Calendar.YEAR, d.get(Calendar.YEAR) + number);
-                    break;
-                case "M":
-                    d.set(Calendar.MONTH, d.get(Calendar.MONTH) + number);
-                    break;
-                case "d":
-                    d.set(Calendar.DAY_OF_MONTH, d.get(Calendar.DAY_OF_MONTH) + number);
-                    break;
-                case "h":
-                case "H":
-                    d.set(Calendar.HOUR_OF_DAY, d.get(Calendar.HOUR_OF_DAY) + number);
-                    break;
-                case "m":
-                    d.set(Calendar.MINUTE, d.get(Calendar.MINUTE) + number);
-                    break;
-                case "s":
-                    d.set(Calendar.SECOND, d.get(Calendar.SECOND) + number);
-                    break;
-                case "S":
-                    d.set(Calendar.MILLISECOND, d.get(Calendar.MILLISECOND) + number);
-                    break;
-                default:
-                    String m = "Unsupported type '" + type + "' in expression '" + exp + "'";
-                    throw new IllegalArgumentException(m);
+                    case "y":
+                    case "Y":
+                        d.set(Calendar.YEAR, d.get(Calendar.YEAR) + number);
+                        break;
+                    case "M":
+                        d.set(Calendar.MONTH, d.get(Calendar.MONTH) + number);
+                        break;
+                    case "d":
+                        d.set(Calendar.DAY_OF_MONTH, d.get(Calendar.DAY_OF_MONTH) + number);
+                        break;
+                    case "h":
+                    case "H":
+                        d.set(Calendar.HOUR_OF_DAY, d.get(Calendar.HOUR_OF_DAY) + number);
+                        break;
+                    case "m":
+                        d.set(Calendar.MINUTE, d.get(Calendar.MINUTE) + number);
+                        break;
+                    case "s":
+                        d.set(Calendar.SECOND, d.get(Calendar.SECOND) + number);
+                        break;
+                    case "S":
+                        d.set(Calendar.MILLISECOND, d.get(Calendar.MILLISECOND) + number);
+                        break;
+                    default:
+                        String m = "Unsupported type '" + type + "' in expression '" + exp + "'";
+                        throw new IllegalArgumentException(m);
                 }
                 lastIndex = matcher.end();
             }

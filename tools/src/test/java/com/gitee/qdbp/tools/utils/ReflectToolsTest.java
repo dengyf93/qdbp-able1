@@ -1,9 +1,9 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.util.Map;
+import com.alibaba.fastjson.JSON;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import com.alibaba.fastjson.JSON;
 
 @Test
 public class ReflectToolsTest {

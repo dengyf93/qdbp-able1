@@ -312,8 +312,20 @@ public abstract class FileTools {
         return copy(input, target, maxSize, StandardCopyOption.REPLACE_EXISTING);
     }
 
+    /**
+     * 从输入流复制到输出流
+     *
+     * @param in 输入流
+     * @param target 目标文件
+     * @param maxSize 允许的最大字节数
+     * @param options 选项
+     * @return 复制的字数
+     * @throws FileOversizeException 超出了大小限制
+     * @throws IOException IO异常
+     */
     // code copy from Files.copy(InputStream, Path, CopyOption)
-    private static long copy(InputStream in, Path target, long maxSize, CopyOption... options) throws FileOversizeException, IOException {
+    private static long copy(InputStream in, Path target, long maxSize, CopyOption... options)
+            throws FileOversizeException, IOException {
         // ensure not null before opening file
         VerifyTools.requireNonNull(in, "inputStream");
 

@@ -2,6 +2,7 @@ package com.gitee.qdbp.able.matches;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.able.matches.StringMatcher.LogicType;
 import com.gitee.qdbp.tools.utils.ConvertTools;
@@ -53,7 +54,7 @@ public class WrapFileMatcher implements FileMatcher {
     public boolean matches(File file) {
         if (this.matchers == null) {
             // matchers=null和matchers是空数组效果一致
-            return this.logicType == LogicType.AND ? true : false;
+            return this.logicType == LogicType.AND;
         }
 
         for (FileMatcher matcher : this.matchers) {
@@ -71,7 +72,7 @@ public class WrapFileMatcher implements FileMatcher {
             }
         }
         // 走到这里, 如果是AND, 说明全部匹配了; 如果是OR, 说明全部未匹配
-        return this.logicType == LogicType.AND ? true : false;
+        return this.logicType == LogicType.AND;
     }
 
     @Override
@@ -86,7 +87,7 @@ public class WrapFileMatcher implements FileMatcher {
                 buffer.append(' ').append(logicType).append(' ');
             }
             if (matcher instanceof WrapFileMatcher) {
-                buffer.append(" ( ").append(matcher.toString()).append(" ) ");
+                buffer.append(" ( ").append(matcher).append(" ) ");
             } else {
                 buffer.append(matcher.toString());
             }
@@ -122,9 +123,7 @@ public class WrapFileMatcher implements FileMatcher {
             this.matchers = new ArrayList<>();
         }
         if (matchers != null && matchers.length > 0) {
-            for (FileMatcher matcher : matchers) {
-                this.matchers.add(matcher);
-            }
+            Collections.addAll(this.matchers, matchers);
         }
     }
 
@@ -207,7 +206,7 @@ public class WrapFileMatcher implements FileMatcher {
      */
     public static FileMatcher parseMatcher(String pattern, String defaultTarget, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
-        Target target = Target.FileName;
+        Target target;
         if (pattern.startsWith("name:")) {
             target = Target.FileName;
             pattern = StringTools.removePrefix(pattern, "name:");
