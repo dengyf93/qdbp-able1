@@ -9,8 +9,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.poi.POIXMLException;
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.testng.annotations.Test;
+import com.gitee.qdbp.able.enums.FileErrorCode;
 import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.tools.excel.ExcelErrorCode;
 import com.gitee.qdbp.tools.excel.exception.ResultSetMismatchException;
 import com.gitee.qdbp.tools.excel.json.BeanContainer;
 import com.gitee.qdbp.tools.excel.json.BeanGroup;
@@ -21,13 +28,6 @@ import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.POIXMLException;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.testng.annotations.Test;
 
 public class ExcelBeansTest {
 
@@ -68,13 +68,13 @@ public class ExcelBeansTest {
             comparePrincipalSchedules(container, firstRepayPrincipalDate);
         } catch (IOException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_READ_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR);
         } catch (POIXMLException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_FORMAT_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
         } catch (InvalidFormatException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(ExcelErrorCode.FILE_FORMAT_ERROR);
+            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
         }
     }
 

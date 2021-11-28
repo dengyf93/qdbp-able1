@@ -9,12 +9,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.serializer.JSONSerializer;
 import com.alibaba.fastjson.serializer.SerializeConfig;
 import com.alibaba.fastjson.serializer.SerializeWriter;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.serializer.ToStringSerializer;
+import com.gitee.qdbp.able.enums.FileErrorCode;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.ExcelErrorCode;
 import com.gitee.qdbp.tools.excel.ImportCallback;
@@ -39,8 +42,6 @@ import com.gitee.qdbp.tools.excel.rule.SplitRule;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Excel数据转换为JSON格式数据<br>
@@ -194,7 +195,7 @@ public class ExcelToJson {
         File excelFile = new File(filePath);
         if (!excelFile.exists()) {
             log.error(msg + "file not found, filePath={}", filePath);
-            throw new ServiceException(ExcelErrorCode.FILE_NOT_FOUND);
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND);
         }
         long lastModified = excelFile.lastModified();
         String cacheKey = filePath + generateCacheKey(metadata);
@@ -215,7 +216,7 @@ public class ExcelToJson {
             return rows;
         } catch (IOException e) {
             log.error(msg + "filePath={}\n\t{}", filePath, JsonTools.toJsonString(metadata), e);
-            throw new ServiceException(ExcelErrorCode.FILE_READ_ERROR, e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
         }
     }
 

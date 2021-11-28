@@ -1,4 +1,4 @@
-package com.gitee.qdbp.tools.utils;
+package com.gitee.qdbp.tools.compare;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,6 +8,9 @@ import com.alibaba.fastjson.JSON;
 import com.gitee.qdbp.able.instance.ComplexComparator;
 import com.gitee.qdbp.able.instance.MapFieldComparator;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
+import com.gitee.qdbp.tools.utils.DateTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.QueryTools;
 
 public class SortTest {
 
@@ -56,6 +59,12 @@ public class SortTest {
             comparator.addComparator(new MapFieldComparator<>("name", false));
 
             Collections.sort(temp, comparator);
+            System.out.println(JsonTools.toJsonString(temp));
+        }
+        {
+            List<Map<String, Object>> temp = new ArrayList<>(list);
+
+            CompareTools.sort(temp, new Orderings("dept desc, birthday asc, name desc"));
             System.out.println(JsonTools.toJsonString(temp));
         }
         {
