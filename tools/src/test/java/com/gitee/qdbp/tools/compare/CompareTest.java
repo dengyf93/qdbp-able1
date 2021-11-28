@@ -1,10 +1,11 @@
-package com.gitee.qdbp.tools.utils;
+package com.gitee.qdbp.tools.compare;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.tools.utils.AssertTools;
 
 /**
  * CompareTest

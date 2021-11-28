@@ -11,6 +11,7 @@ import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
 import com.gitee.qdbp.able.jdbc.paging.PageList;
 import com.gitee.qdbp.able.jdbc.paging.Paging;
+import com.gitee.qdbp.tools.compare.CompareTools;
 
 /**
  * 查询工具, 根据查询条件过滤, 分页
