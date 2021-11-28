@@ -296,7 +296,7 @@ public class TableJoin implements Serializable {
 
         /** serialVersionUID **/
         private static final long serialVersionUID = 1L;
-        private TableJoin join;
+        private final TableJoin join;
 
         protected JoinStart(TableJoin join) {
             this.join = join;
@@ -336,7 +336,7 @@ public class TableJoin implements Serializable {
 
         /** serialVersionUID **/
         private static final long serialVersionUID = 1L;
-        private TableJoin join;
+        private final TableJoin join;
 
         public JoinOn(TableJoin join) {
             this.join = join;

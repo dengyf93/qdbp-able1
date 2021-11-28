@@ -53,14 +53,18 @@ public class ResponseMessage implements IResultMessage, Serializable {
      */
     public ResponseMessage(IResultMessage resultMessage) {
         this.code = resultMessage.getCode();
-        this.message = resultMessage.getMessage();
         if (resultMessage instanceof ServiceException) {
-            this.errorDetails = ((ServiceException) resultMessage).getDetails();
-        } else if (resultMessage instanceof ResponseMessage) {
-            ResponseMessage other = (ResponseMessage) resultMessage;
-            this.errorDetails = other.getErrorDetails();
-            this.body = other.getBody();
-            this.extra = other.getExtra();
+            ServiceException se = ((ServiceException) resultMessage);
+            this.message = se.getSimpleMessage();
+            this.errorDetails = se.getDetails();
+        } else {
+            this.message = resultMessage.getMessage();
+            if (resultMessage instanceof ResponseMessage) {
+                ResponseMessage other = (ResponseMessage) resultMessage;
+                this.errorDetails = other.getErrorDetails();
+                this.body = other.getBody();
+                this.extra = other.getExtra();
+            }
         }
     }
 

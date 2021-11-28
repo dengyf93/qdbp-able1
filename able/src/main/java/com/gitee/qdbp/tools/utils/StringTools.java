@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,25 +28,43 @@ public class StringTools {
     private static final Pattern PHONE = Pattern.compile("(1\\d{2})(\\d{4})(\\d{4})");
 
     /** 邮箱正则表达式 **/
-    private static final Pattern EMAIL = Pattern.compile("([-\\.\\w]+)(@)([-\\.\\w]+\\.\\w+)");
+    private static final Pattern EMAIL = Pattern.compile("([-.\\w]+)(@)([-.\\w]+\\.\\w+)");
 
     /** 正则表达式转义字符 **/
-    private static final Pattern REG_CHAR = Pattern.compile("([\\{\\}\\[\\]\\(\\)\\^\\$\\.\\*\\?\\-\\+\\|\\\\])");
+    private static final Pattern REG_CHAR = Pattern.compile("([{}\\[\\]()^$.*?\\-+|\\\\])");
 
-    // \\uD800\\uDC00-\\uDBFF\\uDFFF
-    private static final Pattern UTF8MB4 = Pattern.compile("[\\uD800\\uDC00-\\uDBFF\\uDFFF]");
-
-    /** 是否存在表情字符 **/
+    /** 是否存在表情字符 (Emoji字符使用UTF8编码占4位,可使用Character.isHighSurrogate判断) **/
     public static boolean existsEmoji(String string) {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return UTF8MB4.matcher(string).find();
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (Character.isHighSurrogate(c)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    /** 清除表情字符 **/
+    /** 清除表情字符 (Emoji字符使用UTF8编码占4位,可使用Character.isHighSurrogate判断) **/
     public static String clearEmoji(String string) {
-        return UTF8MB4.matcher(string).replaceAll("?");
+        if (string == null || string.length() == 0) {
+            return string;
+        }
+        StringBuilder buffer = new StringBuilder();
+        boolean changed = false;
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (Character.isHighSurrogate(c)) {
+                buffer.append('?');
+                changed = true;
+                i++;
+            } else {
+                buffer.append(c);
+            }
+        }
+        return changed ? buffer.toString() : string;
     }
 
     /**
@@ -256,7 +275,7 @@ public class StringTools {
         }
         for (int i = 0, z = string.length() - 1; i <= z; i++) {
             char c = string.charAt(i);
-            if (c < 0 || c > 0xFF) {
+            if (c > 0x7F) {
                 return false;
             }
         }
@@ -297,7 +316,7 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] chars = string.toString().toCharArray();
+        char[] chars = string.toCharArray();
         char fc = chars[0];
         if (fc >= '0' && fc <= '9') {
             return false; // 以数字开头的, 不是单词
@@ -532,7 +551,7 @@ public class StringTools {
             return new ArrayList<>();
         }
         if (chars == null || chars.length == 0) {
-            return new ArrayList<>(Arrays.asList(string));
+            return new ArrayList<>(Collections.singletonList(string));
         }
         List<String> list = new ArrayList<>();
         StringBuilder buffer = new StringBuilder();
@@ -612,7 +631,7 @@ public class StringTools {
             return new ArrayList<>();
         }
         if (delimiter == null || delimiter.length() == 0) {
-            return new ArrayList<>(Arrays.asList(string));
+            return new ArrayList<>(Collections.singletonList(string));
         }
         List<String> list = new ArrayList<>();
         int index = 0;
@@ -923,29 +942,28 @@ public class StringTools {
 
     private static String removeLeftRight(String string, boolean left, boolean right, char... chars) {
         char[] value = string.toCharArray();
-        int len = value.length;
-        int st = 0;
-        char[] val = value;
+        int length = value.length;
+        int start = 0;
 
         if (left) {
-            while ((st < len) && inArray(val[st], chars)) {
-                st++;
+            while ((start < length) && inArray(value[start], chars)) {
+                start++;
             }
         }
         if (right) {
-            while ((st < len) && inArray(val[len - 1], chars)) {
-                len--;
+            while ((start < length) && inArray(value[length - 1], chars)) {
+                length--;
             }
         }
-        return ((st > 0) || (len < value.length)) ? string.substring(st, len) : string;
+        return ((start > 0) || (length < value.length)) ? string.substring(start, length) : string;
     }
 
     /**
      * 删除中间的字符
      * 
      * @param string 原文本
-     * @param left 左侧开始删除的数量(左侧保留的数量)
-     * @param right 删除到右侧的位置(右侧保留的数量)
+     * @param start 左侧开始删除的数量(左侧保留的数量)
+     * @param end 删除到右侧的位置(右侧保留的数量)
      * @return 删除后的字符串
      * @deprecated 方法名含义不明确, 改为removeMiddle(String string, int start, int end)
      */
@@ -969,7 +987,7 @@ public class StringTools {
         }
         StringBuilder buffer = new StringBuilder();
         if (start > 0) {
-            buffer.append(string.substring(0, start));
+            buffer.append(string, 0, start);
         }
         if (end < string.length()) {
             buffer.append(string.substring(string.length() - end));
@@ -993,7 +1011,7 @@ public class StringTools {
         if (left > length || right > length) {
             return "";
         }
-        int start = left <= 0 ? 0 : left;
+        int start = Math.max(left, 0);
         int end = right <= 0 ? length : length - right;
         if (start >= end) {
             return "";
@@ -1162,7 +1180,7 @@ public class StringTools {
         int startIndex;
         while ((startIndex = string.indexOf(sub, index)) >= index) {
             if (index < startIndex) {
-                buffer.append(string.substring(index, startIndex));
+                buffer.append(string, index, startIndex);
             }
             index = startIndex + sub.length();
         }
@@ -1214,7 +1232,7 @@ public class StringTools {
         int leftIndex;
         while ((leftIndex = string.indexOf(leftSymbol, index)) >= index) {
             if (index < leftIndex) {
-                buffer.append(string.substring(index, leftIndex));
+                buffer.append(string, index, leftIndex);
             }
             int rightIndex = string.indexOf(rightSymbol, leftIndex);
             if (rightIndex < 0) {
@@ -1268,7 +1286,7 @@ public class StringTools {
         }
 
         List<KeyString> list = parseReplaceKeyValue(patterns);
-        if (list == null || list.isEmpty()) {
+        if (list.isEmpty()) {
             return string;
         }
 
@@ -1292,7 +1310,7 @@ public class StringTools {
         }
 
         List<KeyString> list = parseReplaceKeyValue(patterns);
-        if (list == null || list.isEmpty()) {
+        if (list.isEmpty()) {
             return;
         }
         doReplace(string, list);
@@ -1312,7 +1330,7 @@ public class StringTools {
             return;
         }
         List<KeyString> list = parseReplaceKeyValue(patterns);
-        if (list == null || list.isEmpty()) {
+        if (list.isEmpty()) {
             return;
         }
         doReplace(string, list);
@@ -1601,10 +1619,16 @@ public class StringTools {
      * @return 是不是字段名称
      */
     public static boolean isFieldNames(String string) {
+        if (string == null || string.isEmpty()) {
+            return false;
+        }
         if (string.charAt(0) == '.' || string.charAt(string.length() - 1) == '.') {
             return false;
         }
         String[] array = StringParser.splitFields(string);
+        if (array == null || array.length == 0) {
+            return false;
+        }
         for (String item : array) {
             if (item.length() == 0 || !isFieldString(item)) {
                 return false;
@@ -1661,8 +1685,6 @@ public class StringTools {
                 }
             } else {
                 if (i != null && i.equals(string)) {
-                    return true;
-                } else if (string != null && string.equals(i)) {
                     return true;
                 }
             }
@@ -1762,7 +1784,7 @@ public class StringTools {
         if (string.length() >= 4) {
             return string.substring(0, 2) + hide + string.substring(string.length() - 2);
         } else if (string.length() >= 2) {
-            return string.substring(0, 1) + hide + string.substring(1);
+            return string.charAt(0) + hide + string.substring(1);
         } else {
             return string + hide + string;
         }
@@ -1857,7 +1879,7 @@ public class StringTools {
      * </p>
      *
      * <p>
-     * For a word based algorithm, see {@link org.apache.commons.lang3.text.WordUtils#capitalize(String)}. A
+     * For a word based algorithm, see org.apache.commons.lang3.text.WordUtils.capitalize(String). A
      * {@code null} input String returns {@code null}.
      * </p>
      *
@@ -1870,7 +1892,6 @@ public class StringTools {
      *
      * @param string the String to capitalize, may be null
      * @return the capitalized String, {@code null} if null String input
-     * @see org.apache.commons.lang3.text.WordUtils#capitalize(String)
      * @since 2.0
      * @deprecated 改为{@link NamingTools#capitalize(String)}
      */

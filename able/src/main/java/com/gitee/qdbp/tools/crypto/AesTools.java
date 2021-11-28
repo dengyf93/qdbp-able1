@@ -15,7 +15,7 @@ import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 
 /**
- * AES/ECB加密工具类
+ * AES加密工具类
  *
  * @author zhaohuihua
  * @version 20200510

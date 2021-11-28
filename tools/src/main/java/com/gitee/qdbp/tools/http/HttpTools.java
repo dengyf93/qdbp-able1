@@ -9,6 +9,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.util.TypeUtils;
+import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResponseMessage;
+import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpMessage;
@@ -26,13 +33,6 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.able.beans.KeyString;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.able.result.ResponseMessage;
-import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * HTTP请求工具类<pre>

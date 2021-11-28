@@ -107,12 +107,34 @@ public class ServiceException extends RuntimeException implements IResultMessage
         this.details = details;
     }
 
+    /**
+     * 获取简化的错误消息 (不会包含错误详情)
+     *
+     * @return 错误消息
+     */
+    public String getSimpleMessage() {
+        return super.getMessage();
+    }
+
+    @Override
+    public String getMessage() {
+        StringBuilder buffer = new StringBuilder();
+        buffer.append(getSimpleMessage());
+        appendDetails(buffer, details);
+        return buffer.toString();
+    }
+
     @Override
     public String toString() {
         StringBuilder buffer = new StringBuilder();
         buffer.append(getClass().getSimpleName());
         buffer.append('[').append(code).append(']');
-        buffer.append(getMessage());
+        buffer.append(getSimpleMessage());
+        appendDetails(buffer, details);
+        return buffer.toString();
+    }
+
+    private void appendDetails(StringBuilder buffer, String details) {
         if (details != null && details.length() > 0) {
             int nlIndex = details.indexOf('\n');
             if (nlIndex < 0) {
@@ -121,7 +143,6 @@ public class ServiceException extends RuntimeException implements IResultMessage
                 buffer.append(' ').append(details);
             }
         }
-        return buffer.toString();
     }
 
     /** 从exception.cause中查找ServiceException **/

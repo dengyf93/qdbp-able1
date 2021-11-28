@@ -7,6 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.alibaba.fastjson.util.TypeUtils;
+import com.gitee.qdbp.tools.excel.model.CellInfo;
+import com.gitee.qdbp.tools.excel.model.CopyConcat;
+import com.gitee.qdbp.tools.excel.rule.CellRule;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
@@ -21,13 +28,6 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.PaneInformation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.tools.excel.model.CellInfo;
-import com.gitee.qdbp.tools.excel.model.CopyConcat;
-import com.gitee.qdbp.tools.excel.rule.CellRule;
-import com.gitee.qdbp.tools.utils.ConvertTools;
-import com.gitee.qdbp.tools.utils.JsonTools;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * Excel工具类
@@ -73,7 +73,8 @@ public abstract class ExcelTools {
             if (c < 'A' || c > 'Z') {
                 throw new NumberFormatException(columnName);
             }
-            index += (c - 'A' + 1) * Math.pow(26, i);
+            int p = (int) Math.pow(26D, i);
+            index += (c - 'A' + 1) * p;
         }
         return index; // 从1开始
     }

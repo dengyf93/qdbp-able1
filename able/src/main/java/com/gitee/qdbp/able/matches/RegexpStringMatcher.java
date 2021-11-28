@@ -21,7 +21,7 @@ public class RegexpStringMatcher implements StringMatcher {
     /**
      * 构造函数
      * 
-     * @param 匹配规则
+     * @param pattern 匹配规则
      */
     public RegexpStringMatcher(String pattern) {
         this(pattern, Matches.Positive);
@@ -30,7 +30,7 @@ public class RegexpStringMatcher implements StringMatcher {
     /**
      * 构造函数
      * 
-     * @param 匹配规则
+     * @param pattern 匹配规则
      */
     public RegexpStringMatcher(Pattern pattern) {
         this(pattern, Matches.Positive);

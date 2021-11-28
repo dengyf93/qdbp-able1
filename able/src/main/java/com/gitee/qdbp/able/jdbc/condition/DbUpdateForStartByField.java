@@ -8,8 +8,8 @@ package com.gitee.qdbp.able.jdbc.condition;
  */
 public class DbUpdateForStartByField<T> extends DbUpdateBase<T> {
 
-    private DbUpdateForStartCore<T> start;
-    protected SkipType skipType;
+    private final DbUpdateForStartCore<T> start;
+    protected final SkipType skipType;
 
     protected DbUpdateForStartByField(DbUpdateForStartCore<T> start, SkipType skipType) {
         super(start.root, start.items);

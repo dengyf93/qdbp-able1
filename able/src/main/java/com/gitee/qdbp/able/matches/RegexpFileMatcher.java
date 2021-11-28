@@ -15,7 +15,7 @@ public class RegexpFileMatcher extends BaseFileMatcher {
     /**
      * 构造函数
      * 
-     * @param 匹配规则
+     * @param pattern 匹配规则
      * @param target 匹配目标, 是根据文件名还是文件路径进行比对
      */
     public RegexpFileMatcher(String pattern, Target target) {
@@ -25,7 +25,7 @@ public class RegexpFileMatcher extends BaseFileMatcher {
     /**
      * 构造函数
      * 
-     * @param 匹配规则
+     * @param pattern 匹配规则
      * @param target 匹配目标, 是根据文件名还是文件路径进行比对
      */
     public RegexpFileMatcher(Pattern pattern, Target target) {

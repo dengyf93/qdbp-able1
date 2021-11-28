@@ -3,11 +3,11 @@ package com.gitee.qdbp.tools.utils;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Map;
-import org.testng.Assert;
-import org.testng.annotations.Test;
 import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.XmlTools.XmlToJsonOptions;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 
 @Test
 public class XmlToolsTest {

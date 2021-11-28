@@ -2,9 +2,9 @@ package com.gitee.qdbp.tools.parse;
 
 import java.util.Arrays;
 import java.util.List;
+import com.gitee.qdbp.tools.utils.AssertTools;
 import org.testng.Assert;
 import org.testng.annotations.Test;
-import com.gitee.qdbp.tools.utils.AssertTools;
 
 @Test
 public class StringAccessTest {

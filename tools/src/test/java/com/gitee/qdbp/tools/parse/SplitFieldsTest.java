@@ -2,9 +2,9 @@ package com.gitee.qdbp.tools.parse;
 
 import java.util.Arrays;
 import java.util.List;
-import org.testng.annotations.Test;
 import com.gitee.qdbp.tools.utils.AssertTools;
 import com.gitee.qdbp.tools.utils.ConvertTools;
+import org.testng.annotations.Test;
 
 /**
  * 字段拆分测试类

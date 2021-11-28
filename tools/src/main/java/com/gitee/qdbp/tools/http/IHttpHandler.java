@@ -1,8 +1,8 @@
 package com.gitee.qdbp.tools.http;
 
 import java.util.Map;
-import org.apache.http.Header;
 import com.gitee.qdbp.able.result.ResponseMessage;
+import org.apache.http.Header;
 
 /**
  * 参数处理和结果解析
