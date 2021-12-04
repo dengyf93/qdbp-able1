@@ -29,7 +29,7 @@ public class DbFieldValue implements Serializable {
         return fieldValue;
     }
 
-    public void setFieldValue(String fieldValue) {
+    public void setFieldValue(Object fieldValue) {
         this.fieldValue = fieldValue;
     }
 }

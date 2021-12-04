@@ -66,6 +66,11 @@ public class RsaCipher implements CipherService {
         return publicKey == null ? null : byteCodec.encode(publicKey);
     }
 
+    /** 私钥 **/
+    public String getPrivateKey() {
+        return privateKey == null ? null : byteCodec.encode(privateKey);
+    }
+
     /**
      * 加密, 使用公钥加密
      * 
