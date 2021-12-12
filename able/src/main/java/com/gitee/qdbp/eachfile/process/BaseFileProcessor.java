@@ -46,11 +46,11 @@ public abstract class BaseFileProcessor implements FileProcessor, Debugger.Aware
     }
 
     @Override
-    public void init() {
+    public void init(String root) {
     }
 
     @Override
-    public void destroy() {
+    public void destroy(String root) {
     }
 
     protected void setIncludeFolders(String... includeFolders) {

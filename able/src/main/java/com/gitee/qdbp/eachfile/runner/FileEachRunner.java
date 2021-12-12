@@ -46,20 +46,32 @@ public class FileEachRunner extends Thread {
 
     @Override
     public void run() {
+        try {
+            processor.init(root);
+        } catch (Exception e) {
+            debugger.debug("Failed to call init()", e);
+            return;
+        }
+
         File folder = new File(root);
         if (!checkRoot(folder)) {
             return;
         }
 
-        processor.init();
         try {
             each(folder);
+        } catch (Exception e) {
+            debugger.debug("Failed to each folder", e);
         } finally {
-            processor.destroy();
-        }
-
-        if (lock != null) {
-            lock.signal();
+            try {
+                processor.destroy(root);
+            } catch (Exception e) {
+                debugger.debug("Failed to call destroy()", e);
+            } finally {
+                if (lock != null) {
+                    lock.signal();
+                }
+            }
         }
     }
 
