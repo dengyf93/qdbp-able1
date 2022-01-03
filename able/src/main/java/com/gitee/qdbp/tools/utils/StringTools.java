@@ -304,13 +304,13 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] chars = string.toCharArray();
-        char fc = chars[0];
+        char fc = string.charAt(0);
         if (fc >= '0' && fc <= '9') {
             return false; // 以数字开头的, 不是单词
         }
-        for (int i = 0; i < chars.length; i++) {
-            if (!isWordChar(chars[i])) {
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (!isWordChar(c)) {
                 return false;
             }
         }
@@ -390,7 +390,7 @@ public class StringTools {
             throw new IllegalArgumentException("参数必须是键值对, 参数个数必须是2的倍数");
         }
 
-        Map<String, Object> map = new HashMap<String, Object>();
+        Map<String, Object> map = new HashMap<>();
         for (int i = 0; i < params.length; ) {
             map.put(params[i++].toString(), params[i++]);
         }
@@ -541,13 +541,12 @@ public class StringTools {
         }
         List<String> list = new ArrayList<>();
         StringBuilder buffer = new StringBuilder();
-        char[] textChars = string.toCharArray();
         boolean lastIsSplitChar = false;
-        for (int i = 0; i < textChars.length; i++) {
-            char c = textChars[i];
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
             boolean isSplitChar = false;
-            for (int j = 0; j < chars.length; j++) {
-                if (c == chars[j]) {
+            for (char s : chars) {
+                if (c == s) {
                     isSplitChar = true;
                     break;
                 }
@@ -698,8 +697,7 @@ public class StringTools {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
-        for (int i = 0, len = parts.length; i < len; i++) {
-            String part = parts[i];
+        for (String part : parts) {
             if (part != null && part.length() > 0) {
                 buffer.append(part);
             }
@@ -1186,16 +1184,16 @@ public class StringTools {
     public static String removeChars(String string, char... chars) {
         StringBuilder buffer = new StringBuilder();
         char[] sources = string.toCharArray();
-        for (int i = 0; i < sources.length; i++) {
+        for (char source : sources) {
             int index = -1;
             for (int j = 0; j < chars.length; j++) {
-                if (sources[i] == chars[j]) {
+                if (source == chars[j]) {
                     index = j;
                     break;
                 }
             }
             if (index < 0) {
-                buffer.append(sources[i]);
+                buffer.append(source);
             }
         }
         return buffer.toString();
@@ -1478,8 +1476,8 @@ public class StringTools {
     }
 
     private static boolean inArray(char c, char[] array) {
-        for (int i = 0, len = array.length; i < len; i++) {
-            if (array[i] == c) {
+        for (char item : array) {
+            if (c == item) {
                 return true;
             }
         }
@@ -1558,9 +1556,9 @@ public class StringTools {
      */
     public static int countCharacter(String string, char character) {
         int count = 0;
-        char[] chars = string.toCharArray();
-        for (int i = 0, z = chars.length; i < z; i++) {
-            if (chars[i] == character) {
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (c == character) {
                 count++;
             }
         }
@@ -1623,9 +1621,9 @@ public class StringTools {
     }
 
     private static boolean isFieldString(CharSequence string) {
-        char[] chars = string.toString().toCharArray();
-        for (int i = 0; i < chars.length; i++) {
-            if (!isFieldChar(chars[i])) {
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (!isFieldChar(c)) {
                 return false;
             }
         }
