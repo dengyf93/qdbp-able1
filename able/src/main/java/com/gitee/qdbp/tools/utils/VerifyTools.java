@@ -264,4 +264,35 @@ public class VerifyTools {
     public static boolean isChanged(Object value, Object older) {
         return isNotBlank(value) && notEquals(value, older);
     }
+
+    /** 是不是JsonObject字符串 **/
+    public static boolean isJsonObjectString(String value) {
+        return checkJsonString(value, '{', '}');
+    }
+
+    /** 是不是JsonObject字符串 **/
+    public static boolean isJsonObjectString(Object value) {
+        return value instanceof String && checkJsonString((String) value, '{', '}');
+    }
+
+    /** 是不是JsonArray字符串 **/
+    public static boolean isJsonArrayString(String value) {
+        return checkJsonString(value, '[', ']');
+    }
+
+    /** 是不是JsonArray字符串 **/
+    public static boolean isJsonArrayString(Object value) {
+        return value instanceof String && checkJsonString((String) value, '[', ']');
+    }
+
+    private static boolean checkJsonString(String value, char first, char last) {
+        if (value == null) {
+            return false;
+        }
+        String string = value.trim();
+        if (string.length() > 0 && string.charAt(0) == first && string.charAt(string.length() - 1) == last) {
+            return true;
+        }
+        return false;
+    }
 }
