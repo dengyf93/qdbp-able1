@@ -22,7 +22,7 @@ public class VerifyTools {
     /**
      * 检查指定的对象是否不为null, 如果为null将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNonNull(entity.getEmail(), "email");
-     * 
+     *
      * @param object 待检查的对象
      * @param name 对象的描述或名称
      */
@@ -35,7 +35,7 @@ public class VerifyTools {
     /**
      * 检查指定的对象是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
-     * 
+     *
      * @param object 待检查的对象
      * @param name 对象的描述或名称
      */
@@ -51,7 +51,7 @@ public class VerifyTools {
     /**
      * 检查指定的字符串是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
-     * 
+     *
      * @param string 待检查的对象
      * @param name 对象的描述或名称
      */
@@ -80,7 +80,7 @@ public class VerifyTools {
     /**
      * 判断字符串是否为空<br>
      * 零长度的字符串将被判定为空
-     * 
+     *
      * @param string 目标对象
      * @return true or false
      */
@@ -90,7 +90,7 @@ public class VerifyTools {
 
     /**
      * 判断字符串是否为非空
-     * 
+     *
      * @param string 目标对象
      * @return true or false
      */
@@ -101,7 +101,7 @@ public class VerifyTools {
     /**
      * 判断对象是否为空<br>
      * 零长度的字符串, length=0的数组, 空的Collection, 空的Map, 空的Iterable都将被判定为空
-     * 
+     *
      * @param object 目标对象
      * @return true or false
      */
@@ -130,7 +130,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否为非空
-     * 
+     *
      * @param object 目标对象
      * @return true or false
      */
@@ -190,7 +190,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否存在于列表中
-     * 
+     *
      * @param object 目标对象
      * @param objects 列表
      * @return 是否存在
@@ -214,7 +214,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否不存在于列表中
-     * 
+     *
      * @param object 目标对象
      * @param objects 列表
      * @return 是否不存在
