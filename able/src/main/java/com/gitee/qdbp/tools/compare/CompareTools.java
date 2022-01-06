@@ -144,7 +144,7 @@ public class CompareTools {
      * @param source 原文本
      * @param target 目标文本
      * @param findMode 是否为查找模式
-     * @param ignoreChars 忽略字符, 如标点符号以及"的了吗吧"
+     * @param ignoreChars 忽略字符, 如标点符号
      * @return 差异信息
      */
     public static DiffInfo textCompare(String source, String target, boolean findMode, String ignoreChars) {
@@ -232,8 +232,15 @@ public class CompareTools {
                 }
             }
             if (prevDelete != null) {
-                isMatched = false;
-                diffItems.add(new DiffItem(DiffType.delete, prevDelete.text));
+                // 原文比目标多的部分
+                boolean isLike = isIgnoreWords(prevDelete.text, ignoreChars);
+                if (isLike) {
+                    equalsTotal += prevDelete.text.length();
+                    diffItems.add(new DiffItem(DiffType.like, prevDelete.text));
+                } else {
+                    isMatched = false;
+                    diffItems.add(new DiffItem(DiffType.delete, prevDelete.text));
+                }
                 prevDelete = null;
             }
             if (item.operation == Operation.DELETE) {
@@ -241,6 +248,7 @@ public class CompareTools {
                 continue;
             }
             if (item.operation == Operation.INSERT) {
+                // 原文比目标少的部分
                 boolean isLike = isIgnoreWords(item.text, ignoreChars);
                 if (isLike) {
                     equalsTotal += item.text.length();
@@ -255,16 +263,31 @@ public class CompareTools {
             }
         }
         if (prevDelete != null) {
-            isMatched = false;
-            diffItems.add(new DiffItem(DiffType.delete, prevDelete.text));
+            boolean isLike = isIgnoreWords(prevDelete.text, ignoreChars);
+            if (isLike) {
+                equalsTotal += prevDelete.text.length();
+                diffItems.add(new DiffItem(DiffType.like, prevDelete.text));
+            } else {
+                isMatched = false;
+                diffItems.add(new DiffItem(DiffType.delete, prevDelete.text));
+            }
+        }
+
+        int sourceLength = source.length() - prefixLength - suffixLength;
+        int targetLength = target.length();
+
+        double score = 1.0D;
+        if (!isMatched) {
+            // 分数: 相等部分占目标长度的比率占75%, 相等部分占原文长度的比率占25%
+            score = 0.75 * equalsTotal / targetLength + 0.25 * equalsTotal / sourceLength;
         }
 
         DiffInfo result = new DiffInfo();
         result.setMatched(isMatched);
-        result.setScore(1.0 * equalsTotal / target.length());
+        result.setScore(score);
         result.setDetails(diffItems);
         result.setStartIndex(prefixLength);
-        result.setEndIndex(target.length() - suffixLength);
+        result.setEndIndex(source.length() - suffixLength);
         return result;
     }
 
@@ -322,7 +345,13 @@ public class CompareTools {
                     if (item.getText() != null) {
                         text = doEscapeXml(item.getText());
                     }
-                    String title = doEscapeXml(item.getReplacement());
+                    String title;
+                    if (item.getText() != null && item.getReplacement() == null) {
+                        // 有原文没有替换内容, 就是删除
+                        title = deleteTitle;
+                    } else {
+                        title = doEscapeXml(item.getReplacement());
+                    }
                     appendHtmlTag(buffer, span, type, text, likeTitlePrefix, title);
                     break;
                 }
