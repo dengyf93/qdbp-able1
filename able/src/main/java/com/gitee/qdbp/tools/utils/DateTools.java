@@ -199,11 +199,14 @@ public class DateTools {
      * parse("2000-10-20");<br>
      * parse("2018/8/20 15:25:35");<br>
      * parse("8/20/2018 15:25:35");<br>
+     * parse("2000.10.20 15:25:35.450");<br>
+     * parse("2000.10.20");<br>
+     * parse("15:25:35.450"); // 时间<br>
+     * parse("15:25:35"); // 时间<br>
      * parse("20001020152535450");<br>
      * parse("20001020152535");<br>
-     * parse("20001020");<br>
-     * parse("15:25:35");<br>
-     * parse("152535");<br>
+     * parse("20001020"); // 日期<br>
+     * parse("152535"); // 时间<br>
      * parse("Fri Oct 20 15:25:35 CST 2000");<br>
      * 解析年月日格式说明<br>
      * 年月日(中式): 2018/8/8, 2018/8/20, 2018/12/12<br>
@@ -220,18 +223,22 @@ public class DateTools {
         if (string == null || string.trim().length() == 0) {
             return null;
         }
-        if (ZONED.supported(string)) {
-            // 解析带时区的时间, 如: Fri Oct 20 15:25:35 CST 2000
-            return ZONED.parse(string);
-        }
         String datetime = string.trim();
+        // 空格位置
         int spaceIndex = -1;
+        // 横杠位置
         int hbarIndex = -1;
+        // 斜杠位置
         int slashIndex = -1;
+        // 冒号位置
         int colonIndex = -1;
+        // 点的位置
         int dotIndex = -1;
+        // 其他字符位置 (0-9以及-/:.之外的其他字符)
         int otherCharIndex = -1;
+        // 是否存在中文日期单位
         boolean existChineseDateUnits = false;
+        // 是否存在中文时间单位
         boolean existChineseTimeUnits = false;
         char[] chars = datetime.toCharArray();
         for (char i = 0; i < chars.length; i++) {
@@ -266,6 +273,11 @@ public class DateTools {
             } else if (CHINESE_TIME_UNITS.containsKey(c)) {
                 existChineseTimeUnits = true;
             }
+        }
+
+        if (otherCharIndex >= 0 && ZONED.supported(string)) {
+            // 解析带时区的时间, 如: Fri Oct 20 15:25:35 CST 2000
+            return ZONED.parse(string);
         }
 
         if (existChineseDateUnits || existChineseTimeUnits) {
@@ -326,47 +338,69 @@ public class DateTools {
         }
 
         if (otherCharIndex >= 0) {
+            // 非标准格式: 存在0-9以及-/:.之外的其他字符, 使用PARSERS解析
             return PARSERS.parse(datetime);
         } else if (spaceIndex > 0) {
+            // 有空格, 尝试按日期+时间解析
             String[] array = StringTools.split(datetime, ' ');
             if (array.length != 2) {
+                // 非标准格式: 不止一个空格
                 return PARSERS.parse(datetime);
             }
-            if (colonIndex >= 0 && colonIndex < spaceIndex || dotIndex >= 0 && dotIndex < spaceIndex) {
-                // 日期部分有冒号或点
-                return PARSERS.parse(datetime);
-            } else if (hbarIndex >= 0 && hbarIndex > spaceIndex || slashIndex >= 0 && slashIndex > spaceIndex) {
-                // 时间部分有横框或斜杠
+            // 日期部分有没有冒号
+            boolean colonInDate = colonIndex >= 0 && colonIndex < spaceIndex;
+            if (colonInDate) {
+                // 非标准格式: 日期部分有冒号
                 return PARSERS.parse(datetime);
             }
+            // 时间部分有没有冒号
+            boolean colonInTime = colonIndex >= 0 && colonIndex > spaceIndex;
+            // 时间部分有没有横杠
+            boolean hbarInTime = hbarIndex >= 0 && hbarIndex > spaceIndex;
+            // 时间部分有没有斜杠
+            boolean slashInTime = slashIndex >= 0 && slashIndex > spaceIndex;
+            if (hbarInTime || slashInTime || !colonInTime) {
+                // 非标准格式: 时间部分有横框或斜杠, 或时间部分没有冒号
+                return PARSERS.parse(datetime);
+            }
+            // 日期部分有没有横杠
+            boolean hbarInDate = hbarIndex > 0 && hbarIndex < spaceIndex;
+            // 日期部分有没有斜杠
+            boolean slashInDate = slashIndex > 0 && slashIndex < spaceIndex;
+            // 日期部分有没有点
+            boolean dotInDate = dotIndex >= 0 && dotIndex < spaceIndex;
             Date date;
-            if ((slashIndex < 0 || slashIndex > spaceIndex) && (hbarIndex > 0 && hbarIndex < spaceIndex)) {
-                // 横杠分隔的日期: 没有斜杠,有横杠且横杠的位置在日期部分
+            if (hbarInDate && !slashInDate && !dotInDate) {
+                // 横杠分隔的日期: 日期部分有横杠, 没有斜杠, 没有点
                 date = parseYyyyMMdd(array[0], '-');
-            } else if ((hbarIndex < 0 || hbarIndex > spaceIndex) && (slashIndex > 0 && slashIndex < spaceIndex)) {
-                // 斜杠分隔的日期: 没有横杠,有斜杠且斜杠的位置在日期部分
+            } else if (slashInDate && !hbarInDate && !dotInDate) {
+                // 斜杠分隔的日期: 日期部分有斜杠, 没有横杠, 没有点
                 date = parseYyyyMMdd(array[0], '/');
+            } else if (dotInDate && !slashInDate && !hbarInDate) {
+                // 点分隔的日期: 日期部分有点, 没有斜杠, 没有横杠
+                date = parseYyyyMMdd(array[0], '.');
             } else {
                 return PARSERS.parse(datetime);
             }
-            if (colonIndex > spaceIndex) {
-                // 时间部分有冒号
-                return parseTime(date, array[1]);
-            } else {
-                return PARSERS.parse(datetime);
-            }
-        } else if (hbarIndex < 0 && slashIndex < 0 && colonIndex > 0) {
-            // 时间: 没有横杠和斜杠,有冒号
-            return parseTime(toStartTime(new Date()), datetime);
-        } else if (colonIndex < 0 && dotIndex < 0 && slashIndex < 0 && hbarIndex > 0) {
-            // 横杠分隔的日期: 没有冒号和点,没有斜杠,有横杠
-            return parseYyyyMMdd(datetime, '-');
-        } else if (colonIndex < 0 && dotIndex < 0 && hbarIndex < 0 && slashIndex > 0) {
-            // 横杠分隔的日期: 没有冒号和点,没有横杠,有斜杠
-            return parseYyyyMMdd(datetime, '/');
+            // 解析时间部分
+            return parseTime(date, array[1]);
         } else {
-            return PARSERS.parse(datetime);
+            // 没有空格, 判断是日期还是时间
+            if (colonIndex > 0 && hbarIndex < 0 && slashIndex < 0) {
+                // 时间: 有冒号,没有横杠和斜杠
+                return parseTime(toStartTime(new Date()), datetime);
+            } else if (hbarIndex > 0 && colonIndex < 0 && dotIndex < 0 && slashIndex < 0) {
+                // 横杠分隔的日期: 有横杠,没有冒号,没有点,没有斜杠
+                return parseYyyyMMdd(datetime, '-');
+            } else if (slashIndex > 0 && colonIndex < 0 && dotIndex < 0 && hbarIndex < 0) {
+                // 横杠分隔的日期: 有斜杠,没有冒号,没有点,没有横杠
+                return parseYyyyMMdd(datetime, '/');
+            } else if (dotIndex > 0 && colonIndex < 0 && hbarIndex < 0 && slashIndex < 0) {
+                // 点分隔的日期: 有点,没有冒号,没有横杠,没有斜杠
+                return parseYyyyMMdd(datetime, '.');
+            }
         }
+        return PARSERS.parse(datetime);
     }
 
     /**
@@ -1021,7 +1055,7 @@ public class DateTools {
         return calendar.getTime();
     }
 
-    /** 日期设置年 **/
+    /** 日期设置年份 **/
     public static Date setYear(Date date, int year) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
@@ -1029,7 +1063,7 @@ public class DateTools {
         return calendar.getTime();
     }
 
-    /** 日期设置月(从0开始) **/
+    /** 日期设置月份 (从0开始; 即传入0表示1月,1表示2月) **/
     public static Date setMonth(Date date, int month) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
@@ -1037,7 +1071,7 @@ public class DateTools {
         return calendar.getTime();
     }
 
-    // /** 日期设置月 **/
+    // /** 日期设置月份 **/
     // public static Date setMonth(Date date, Month month) {
     //     Calendar calendar = Calendar.getInstance();
     //     calendar.setTime(date);

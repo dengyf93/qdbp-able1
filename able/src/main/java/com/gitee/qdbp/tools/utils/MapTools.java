@@ -56,8 +56,19 @@ public class MapTools {
     }
 
     /**
+     * 解析类似Json的参数: name:zhh;phone:139xxxx8888
+     *
+     * @param params 类似Json的参数
+     * @return Map
+     */
+    public static Map<String, String> parseJsonLikeParams(String params) {
+        List<String> array = StringTools.splits(params, true, true, ';', '\n');
+        return parseStringParams(array, ':', null);
+    }
+
+    /**
      * 解析请求参数: name=zhh&phone=139xxxx8888
-     * 
+     *
      * @param params 请求参数
      * @return Map
      */
@@ -66,19 +77,34 @@ public class MapTools {
     }
 
     /**
-     * 解析请求参数
+     * 解析请求参数: name=zhh&phone=139xxxx8888&code=&amp;amp;
      * 
      * @param params 请求参数
      * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
      * @return Map
      */
     public static Map<String, String> parseRequestParams(String params, String charset) {
+        List<String> array = splitParams(params);
+        return parseStringParams(array, '=', charset);
+    }
+
+    /**
+     * 解析字符串参数: name=zhh&phone=139xxxx8888
+     *
+     * @param params 请求参数
+     * @param separator 分隔符
+     * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
+     * @return Map
+     */
+    private static Map<String, String> parseStringParams(List<String> params, char separator, String charset) {
         Map<String, String> map = new HashMap<>();
-        String[] array = StringTools.split(params, '&');
-        for (String item : array) {
+        if (params == null) {
+            return map;
+        }
+        for (String item : params) {
             // 不能用StringTools.split('=');
             // 因为有可能存在多个等号: contentType=application/json;charset=UTF-8
-            int index = item.indexOf('=');
+            int index = item.indexOf(separator);
             if (index < 0) {
                 map.put(item, null);
             } else if (index == 0) {
@@ -93,6 +119,108 @@ public class MapTools {
                     }
                 }
                 map.put(key, value);
+            }
+        }
+        return map;
+    }
+
+    private static List<String> splitParams(String string) {
+        if (string == null) {
+            return null;
+        }
+        if (string.length() == 0) {
+            return new ArrayList<>();
+        }
+        List<String> list = new ArrayList<>();
+        StringBuilder buffer = new StringBuilder();
+        boolean lastIsSplitChar = false;
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (c == '\\' && i < z - 1) {
+                char next = string.charAt(++i);
+                if (next == '&' || next == '\\') {
+                    // 是转义字符 (只加下一字符, 吞掉斜杠)
+                    buffer.append(next);
+                    lastIsSplitChar = false;
+                    continue;
+                } else {
+                    // 斜杠后面不是转义字符, 补上斜杠, 继续处理下一字符
+                    buffer.append(c);
+                    c = next;
+                }
+            }
+            if (c == '&') {
+                // 判断是不是实体名称
+                String entityName = findEntityName(string, i + 1);
+                if (entityName != null) {
+                    buffer.append(c).append(entityName);
+                    lastIsSplitChar = false;
+                    i += entityName.length();
+                    continue;
+                }
+                // 遇到分隔符
+                list.add(StringTools.trim(buffer.toString()));
+                buffer.setLength(0);
+                lastIsSplitChar = true;
+            } else {
+                // 不是分隔符
+                buffer.append(c);
+                lastIsSplitChar = false;
+            }
+        }
+        if (buffer.length() > 0) {
+            list.add(StringTools.trim(buffer.toString()));
+            buffer.setLength(0);
+        }
+        if (lastIsSplitChar) {
+            list.add("");
+        }
+        return list;
+    }
+
+    private static String findEntityName(String string, int index) {
+        StringBuilder temp = new StringBuilder();
+        for (int i = index, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (temp.length() == 0 && c == '#') {
+                temp.append(c);
+            } else if (c == '$') {
+                // isWordChar('$')返回true,但这里不支持$,所以单独处理
+                break;
+            } else if (StringTools.isWordChar(c)) {
+                temp.append(c);
+            } else if (c == ';') {
+                temp.append(c);
+                return temp.toString();
+            } else {
+                break;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 解析请求参数
+     *
+     * @param params 请求参数, request.getParameterMap()
+     * @return Map
+     */
+    public static Map<String, Object> parseRequestMap(Map<String, String[]> params) {
+        Map<String, Object> map = new HashMap<>();
+        if (params == null) {
+            return map;
+        }
+
+        for (Map.Entry<String, String[]> entry : params.entrySet()) {
+            String key = entry.getKey();
+            String[] values = entry.getValue();
+            if (key == null || key.length() == 0 || values == null || values.length == 0) {
+                continue;
+            }
+            if (values.length == 1) {
+                map.put(key, values[0]);
+            } else {
+                map.put(key, values);
             }
         }
         return map;

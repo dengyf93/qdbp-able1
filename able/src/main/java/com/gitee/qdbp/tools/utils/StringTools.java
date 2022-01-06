@@ -530,6 +530,23 @@ public class StringTools {
      * @return 拆分后的字符串数组
      */
     public static List<String> splits(String string, boolean trim, char... chars) {
+        return splits(string, trim, false, chars);
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * splits("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * splits("aa|bb||cc", '|') --&gt; [aa, bb, , cc]<br>
+     * splits("aa\\|bb||cc|\\\\d", true, false, '|') --&gt; ["aa\\", "bb", "", "cc", "\\\\d"]<br>
+     * splits("aa\\|bb||cc|\\\\d", true, true, '|') --&gt; ["aa|bb", "", "cc", "\\d"]
+     *
+     * @param string 原字符串
+     * @param trim 每一个子字符串是否执行trim()
+     * @param escape 是否使用转义 (分隔符前面带反斜杠\当前普通字符)
+     * @param chars 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, boolean trim, boolean escape, char... chars) {
         if (string == null) {
             return null;
         }
@@ -537,24 +554,49 @@ public class StringTools {
             return new ArrayList<>();
         }
         if (chars == null || chars.length == 0) {
-            return new ArrayList<>(Collections.singletonList(string));
+            List<String> list = new ArrayList<>();
+            list.add(string);
+            return list;
+        }
+        Map<Character, ?> separatorMaps = new HashMap<>();
+        Map<Character, Character> escapeMaps = new HashMap<>();
+        escapeMaps.put('\\', '\\');
+        for (char c : chars) {
+            separatorMaps.put(c, null);
+            if (escape) {
+                if (c == '\r') {
+                    escapeMaps.put('r', '\r');
+                } else if (c == '\n') {
+                    escapeMaps.put('n', '\n');
+                } else if (c == '\t') {
+                    escapeMaps.put('t', '\t');
+                } else if (c == '\f') {
+                    escapeMaps.put('f', '\f');
+                } else {
+                    escapeMaps.put(c, c);
+                }
+            }
         }
         List<String> list = new ArrayList<>();
         StringBuilder buffer = new StringBuilder();
         boolean lastIsSplitChar = false;
         for (int i = 0, z = string.length(); i < z; i++) {
             char c = string.charAt(i);
-            boolean isSplitChar = false;
-            for (char s : chars) {
-                if (c == s) {
-                    isSplitChar = true;
-                    break;
+            if (escape && c == '\\' && i < z - 1) {
+                char next = string.charAt(++i);
+                if (escapeMaps.containsKey(next)) {
+                    // 是转义字符 (只加转换后的字符, 吞掉斜杠)
+                    buffer.append(escapeMaps.get(next));
+                    lastIsSplitChar = false;
+                    continue;
+                } else {
+                    // 斜杠后面不是转义字符, 补上斜杠, 继续处理下一字符
+                    buffer.append(c);
+                    c = next;
                 }
             }
-            if (!isSplitChar) {
-                buffer.append(c);
-                lastIsSplitChar = false;
-            } else {
+            if (separatorMaps.containsKey(c)) {
+                // 遇到分隔符
                 if (trim) {
                     list.add(trim(buffer.toString()));
                 } else {
@@ -562,6 +604,10 @@ public class StringTools {
                 }
                 buffer.setLength(0);
                 lastIsSplitChar = true;
+            } else {
+                // 不是分隔符
+                buffer.append(c);
+                lastIsSplitChar = false;
             }
         }
         if (buffer.length() > 0) {
