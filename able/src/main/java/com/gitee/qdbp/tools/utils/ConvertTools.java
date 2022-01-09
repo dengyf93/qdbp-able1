@@ -5,6 +5,12 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -1291,4 +1297,51 @@ public class ConvertTools {
         return MapTools.filterFields(data, fields);
     }
 
+    /** LocalDateTime转换为Date **/
+    public static Date toDate(LocalDateTime source) {
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = source.atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** LocalDate转换为Date **/
+    public static Date toDate(LocalDate source) {
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = source.atStartOfDay().atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** LocalTime转换为Date **/
+    public static Date toDate(LocalTime source) {
+        LocalDateTime localDateTime = LocalDateTime.of(LocalDate.now(), source);
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = localDateTime.atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** Date转换为LocalDateTime **/
+    public static LocalDateTime toLocalDateTime(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        return LocalDateTime.ofInstant(instant, zone);
+    }
+
+    /** Date转换为LocalDate **/
+    public static LocalDate toLocalDate(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
+        return localDateTime.toLocalDate();
+    }
+
+    /** Date转换为LocalTime **/
+    public static LocalTime toLocalTime(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
+        return localDateTime.toLocalTime();
+    }
 }

@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.utils;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Month;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -423,8 +424,8 @@ public class DateTools {
             throw new IllegalArgumentException(desc);
         }
         int longCount = 0;
-        for (int i = 0; i < array.length; i++) {
-            if (array[i].length() > 2) {
+        for (String s : array) {
+            if (s.length() > 2) {
                 longCount++;
             }
         }
@@ -519,8 +520,8 @@ public class DateTools {
         if (array.length != 3) { // 不是三个数字
             throw new IllegalArgumentException(desc);
         }
-        for (int i = 0; i < array.length; i++) {
-            if (array[i].length() > 2) {
+        for (String s : array) {
+            if (s.length() > 2) {
                 throw new IllegalArgumentException(desc);
             }
         }
@@ -1071,13 +1072,13 @@ public class DateTools {
         return calendar.getTime();
     }
 
-    // /** 日期设置月份 **/
-    // public static Date setMonth(Date date, Month month) {
-    //     Calendar calendar = Calendar.getInstance();
-    //     calendar.setTime(date);
-    //     calendar.set(Calendar.MONTH, month.ordinal());
-    //     return calendar.getTime();
-    // }
+     /** 日期设置月份 **/
+     public static Date setMonth(Date date, Month month) {
+         Calendar calendar = Calendar.getInstance();
+         calendar.setTime(date);
+         calendar.set(Calendar.MONTH, month.ordinal());
+         return calendar.getTime();
+     }
 
     /** 日期设置日 **/
     public static Date setDay(Date date, int day) {
