@@ -315,6 +315,29 @@ public class StringAccess {
         return originIndex == index ? null : string.substring(originIndex, index);
     }
 
+    /** 读取Ascii字符 **/
+    public String readAscii() {
+        if (index >= length) {
+            this.lastReadSuccess = true;
+            return null;
+        }
+        // 记录原始位置
+        int originIndex = index;
+        // 遍历获取结束位置
+        for (; index < length; index++) {
+            char c = string.charAt(index);
+            if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
+                continue;
+            } else {
+                break;
+            }
+        }
+
+        // 想要读取单词, 却不是单词, 则为读取失败
+        this.lastReadSuccess = index > originIndex;
+        return originIndex == index ? null : string.substring(originIndex, index);
+    }
+
     /** 读取单词 (数字字母下划线美元符) **/
     public String readWord() {
         if (index >= length) {
