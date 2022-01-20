@@ -72,6 +72,11 @@ public class CompareTools {
         return new MapFieldComparator<>(orderBy, ascending);
     }
 
+    /** 链式比较多个字段 **/
+    public static CompareStream stream() {
+        return new CompareStream();
+    }
+
     /**
      * 升序比较 (空值排最后)
      *
@@ -122,7 +127,7 @@ public class CompareTools {
         return compare(o1, o2, false, nullsLow);
     }
 
-    private static <T extends Comparable<T>> int compare(T o1, T o2, boolean ascending, boolean nullsLow) {
+    protected static <T extends Comparable<T>> int compare(T o1, T o2, boolean ascending, boolean nullsLow) {
         if (o1 == o2) {
             return 0;
         }
