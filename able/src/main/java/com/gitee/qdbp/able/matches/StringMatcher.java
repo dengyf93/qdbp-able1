@@ -36,7 +36,7 @@ public interface StringMatcher {
         /** 否定模式, 不符合条件为匹配 **/
         Negative
     }
-    
+
     /** 逻辑类型: 多个匹配规则使用and还是or关联 **/
     enum LogicType {
         AND, OR
@@ -51,4 +51,14 @@ public interface StringMatcher {
      *         <code>false</code> otherwise.
      */
     boolean matches(String source);
+
+    /** 规则解析器 **/
+    interface Parser {
+
+        /** 支持的类型 **/
+        String[] supportTypes();
+
+        /** 解析匹配规则 **/
+        StringMatcher parse(String pattern, String type, StringMatcher.Matches matchType);
+    }
 }

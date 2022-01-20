@@ -662,6 +662,17 @@ public class ConvertTools {
         }
     }
 
+    /** 数字转换为BigDecimal **/
+    public static BigDecimal toBigDecimal(Number number) {
+        if (number == null) {
+            return null;
+        } else if (number instanceof BigDecimal) {
+            return (BigDecimal) number;
+        } else {
+            return new BigDecimal(String.valueOf(number));
+        }
+    }
+
     /**
      * 转换为Boolean
      * 

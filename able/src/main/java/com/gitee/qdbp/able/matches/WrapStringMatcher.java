@@ -2,7 +2,10 @@ package com.gitee.qdbp.able.matches;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import com.gitee.qdbp.tools.parse.StringAccess;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -126,16 +129,36 @@ public class WrapStringMatcher implements StringMatcher {
         this.logicType = logicType;
     }
 
+    private static final Map<String, List<Parser>> MATCHER_PARSER = new HashMap<>();
+
+    static {
+        addMatcherParser(new SimpleStringMatcherParser());
+    }
+
+    /** 增加字符串匹配规则解析器 **/
+    public static void addMatcherParser(Parser parser) {
+        String[] supports = parser.supportTypes();
+        for (String support : supports) {
+            if (MATCHER_PARSER.containsKey(support)) {
+                MATCHER_PARSER.get(support).add(parser);
+            } else {
+                List<Parser> parsers = new ArrayList<>();
+                parsers.add(parser);
+                MATCHER_PARSER.put(support, parsers);
+            }
+        }
+    }
+
     /**
      * 解析StringMatcher规则<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
+     * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
      * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
+     * eq:或equals:开头的解析为EqualsStringMatcher<br>
+     * ctn:或contains:开头的解析为ContainsStringMatcher<br>
+     * srt:或starts:开头的解析为StartsStringMatcher<br>
+     * end:或ends:开头的解析为EndsStringMatcher<br>
      * 其余的解析为EqualsStringMatcher<br>
-     * 
+     *
      * @param pattern 匹配规则
      * @return StringMatcher
      */
@@ -146,14 +169,14 @@ public class WrapStringMatcher implements StringMatcher {
 
     /**
      * 解析StringMatcher规则<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
+     * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
      * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
+     * eq:或equals:开头的解析为EqualsStringMatcher<br>
+     * ctn:或contains:开头的解析为ContainsStringMatcher<br>
+     * srt:或starts:开头的解析为StartsStringMatcher<br>
+     * end:或ends:开头的解析为EndsStringMatcher<br>
      * 其余的, 严格模式下解析为EqualsStringMatcher, 否则解析为ContainsStringMatcher<br>
-     * 
+     *
      * @param pattern 匹配规则
      * @param strict 是否使用严格格式
      * @return StringMatcher
@@ -163,16 +186,32 @@ public class WrapStringMatcher implements StringMatcher {
         return parseMatcher(pattern, strict ? "equals" : "contains");
     }
 
+    private static StringMatcher doParseMatcher(String pattern, String type, Matches matchType) {
+        if (type == null || !MATCHER_PARSER.containsKey(type)) {
+            return new EqualsStringMatcher(pattern, matchType);
+        }
+        List<Parser> parsers = MATCHER_PARSER.get(type);
+        // 从后往前匹配, 后加入的优先级最高
+        for (int i = parsers.size() - 1; i >= 0; i--) {
+            Parser parser = parsers.get(i);
+            StringMatcher matcher = parser.parse(pattern, type, matchType);
+            if (matcher != null) {
+                return matcher;
+            }
+        }
+        return new EqualsStringMatcher(pattern, matchType);
+    }
+
     /**
      * 解析StringMatcher规则<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
+     * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
      * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
+     * eq:或equals:开头的解析为EqualsStringMatcher<br>
+     * ctn:或contains:开头的解析为ContainsStringMatcher<br>
+     * srt:或starts:开头的解析为StartsStringMatcher<br>
+     * end:或ends:开头的解析为EndsStringMatcher<br>
      * 其余的, 使用defaultMode指定的匹配方式<br>
-     * 
+     *
      * @param pattern 匹配规则
      * @param defaultMode 默认匹配方式
      * @return StringMatcher
@@ -180,71 +219,35 @@ public class WrapStringMatcher implements StringMatcher {
      */
     public static StringMatcher parseMatcher(String pattern, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
-        if (pattern.startsWith("regexp:")) {
-            String value = StringTools.removePrefix(pattern, "regexp:");
-            return new RegexpStringMatcher(value, Matches.Positive);
-        } else if (pattern.startsWith("regexp!:")) {
-            String value = StringTools.removePrefix(pattern, "regexp!:");
-            return new RegexpStringMatcher(value, Matches.Negative);
-        } else if (pattern.startsWith("ant:")) {
-            String value = StringTools.removePrefix(pattern, "ant:");
-            return new AntStringMatcher(value, true, Matches.Positive);
-        } else if (pattern.startsWith("ant!:")) {
-            String value = StringTools.removePrefix(pattern, "ant!:");
-            return new AntStringMatcher(value, true, Matches.Negative);
-        } else if (pattern.startsWith("equals:")) {
-            String value = StringTools.removePrefix(pattern, "equals:");
-            return new EqualsStringMatcher(value, Matches.Positive);
-        } else if (pattern.startsWith("equals!:")) {
-            String value = StringTools.removePrefix(pattern, "equals!:");
-            return new EqualsStringMatcher(value, Matches.Negative);
-        } else if (pattern.startsWith("contains:")) {
-            String value = StringTools.removePrefix(pattern, "contains:");
-            return new ContainsStringMatcher(value, Matches.Positive);
-        } else if (pattern.startsWith("contains!:")) {
-            String value = StringTools.removePrefix(pattern, "contains!:");
-            return new ContainsStringMatcher(value, Matches.Negative);
-        } else if (pattern.startsWith("starts:")) {
-            String value = StringTools.removePrefix(pattern, "starts:");
-            return new StartsStringMatcher(value, Matches.Positive);
-        } else if (pattern.startsWith("starts!:")) {
-            String value = StringTools.removePrefix(pattern, "starts!:");
-            return new StartsStringMatcher(value, Matches.Negative);
-        } else if (pattern.startsWith("ends:")) {
-            String value = StringTools.removePrefix(pattern, "ends:");
-            return new EndsStringMatcher(value, Matches.Positive);
-        } else if (pattern.startsWith("ends!:")) {
-            String value = StringTools.removePrefix(pattern, "contains!:");
-            return new EndsStringMatcher(value, Matches.Negative);
-        } else {
-            if ("ant".equals(defaultMode)) {
-                return new AntStringMatcher(pattern, true, Matches.Positive);
-            } else if ("regexp".equals(defaultMode)) {
-                return new RegexpStringMatcher(pattern, Matches.Positive);
-            } else if ("equals".equals(defaultMode)) {
-                return new EqualsStringMatcher(pattern, Matches.Positive);
-            } else if ("contains".equals(defaultMode)) {
-                return new ContainsStringMatcher(pattern, Matches.Positive);
-            } else if ("starts".equals(defaultMode)) {
-                return new StartsStringMatcher(pattern, Matches.Positive);
-            } else if ("ends".equals(defaultMode)) {
-                return new EndsStringMatcher(pattern, Matches.Positive);
-            } else {
-                return new EqualsStringMatcher(pattern, Matches.Positive);
-            }
+        StringAccess sa = new StringAccess(pattern);
+        String type = sa.skipWhitespace().readAscii();
+        if (type == null) {
+            return doParseMatcher(pattern, defaultMode, Matches.Positive);
         }
+        Matches matchType = Matches.Positive;
+        char next = sa.skipWhitespace().readChar();
+        if (next == '!') {
+            matchType = Matches.Negative;
+            next = sa.skipWhitespace().readChar();
+        }
+        if (next != ':') {
+            return doParseMatcher(pattern, defaultMode, Matches.Positive);
+        }
+        sa.skipWhitespace();
+        String realPattern = sa.readToEnd();
+        return doParseMatcher(realPattern, type, matchType);
     }
 
     /**
      * 解析StringMatcher规则列表, 以逗号或换行符分隔<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
+     * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
      * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
+     * eq:或equals:开头的解析为EqualsStringMatcher<br>
+     * ctn:或contains:开头的解析为ContainsStringMatcher<br>
+     * srt:或starts:开头的解析为StartsStringMatcher<br>
+     * end:或ends:开头的解析为EndsStringMatcher<br>
      * 其余的解析为EqualsStringMatcher<br>
-     * 
+     *
      * @param patterns 匹配规则列表
      * @param logicType 多个匹配规则使用and还是or关联
      * @return StringMatcher
@@ -259,14 +262,14 @@ public class WrapStringMatcher implements StringMatcher {
     /**
      * 解析StringMatcher规则列表<br>
      * 如: parseMatchers(pattern, Logic.OR, "ant", ',', '\n'); // 默认以ant规则匹配<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
+     * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
      * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
+     * eq:或equals:开头的解析为EqualsStringMatcher<br>
+     * ctn:或contains:开头的解析为ContainsStringMatcher<br>
+     * srt:或starts:开头的解析为StartsStringMatcher<br>
+     * end:或ends:开头的解析为EndsStringMatcher<br>
      * 其余的, 使用defaultMode指定的匹配方式<br>
-     * 
+     *
      * @param patterns 匹配规则列表
      * @param defaultMode 默认匹配方式
      * @param chars 分隔符
@@ -277,7 +280,7 @@ public class WrapStringMatcher implements StringMatcher {
     public static StringMatcher parseMatchers(String patterns, LogicType logicType, String defaultMode, char... chars) {
         VerifyTools.requireNotBlank(patterns, "patterns");
         if (chars == null || chars.length == 0) {
-            chars = new char[] { ',', '\n' };
+            chars = new char[] {',', '\n'};
         }
         String[] array = StringTools.split(patterns, chars);
         List<StringMatcher> matchers = new ArrayList<>();
@@ -295,4 +298,49 @@ public class WrapStringMatcher implements StringMatcher {
         }
     }
 
+    /**
+     * 基础字符串匹配规则解析器
+     *
+     * @author zhaohuihua
+     * @version 20220120
+     */
+    private static class SimpleStringMatcherParser implements StringMatcher.Parser {
+
+        public String[] supportTypes() {
+            List<String> types = new ArrayList<>();
+            types.add("regexp");
+            types.add("ant");
+            types.add("equals");
+            types.add("contains");
+            types.add("starts");
+            types.add("ends");
+
+            types.add("rgp");
+            types.add("eq");
+            types.add("ctn");
+            types.add("srt");
+            types.add("end");
+            return types.toArray(new String[] {});
+        }
+
+        @Override
+        public StringMatcher parse(String pattern, String type, StringMatcher.Matches matchType) {
+            VerifyTools.requireNotBlank(pattern, "pattern");
+            if ("ant".equals(type)) {
+                return new AntStringMatcher(pattern, true, matchType);
+            } else if ("rgp".equals(type) || "regexp".equals(type)) {
+                return new RegexpStringMatcher(pattern, matchType);
+            } else if ("eq".equals(type) || "equals".equals(type)) {
+                return new EqualsStringMatcher(pattern, matchType);
+            } else if ("ctn".equals(type) || "contains".equals(type)) {
+                return new ContainsStringMatcher(pattern, matchType);
+            } else if ("srt".equals(type) || "starts".equals(type)) {
+                return new StartsStringMatcher(pattern, matchType);
+            } else if ("end".equals(type) || "ends".equals(type)) {
+                return new EndsStringMatcher(pattern, matchType);
+            } else {
+                return null;
+            }
+        }
+    }
 }

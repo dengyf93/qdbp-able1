@@ -9,7 +9,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @author zhaohuihua
  * @version 180814
  */
-public class ParamBuffer implements Cloneable {
+public class ParamBuffer implements Copyable {
 
     private static final Pattern TAB = Pattern.compile("\\t");
     private static final Pattern RETURN = Pattern.compile("\\r");
@@ -74,7 +74,7 @@ public class ParamBuffer implements Cloneable {
     }
 
     @Override
-    public ParamBuffer clone() {
+    public ParamBuffer copy() {
         ParamBuffer copy = new ParamBuffer();
         copy.separator = this.separator;
         copy.valueStringMaxLength = this.valueStringMaxLength;

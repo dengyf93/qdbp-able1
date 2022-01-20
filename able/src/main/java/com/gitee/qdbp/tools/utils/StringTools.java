@@ -387,7 +387,7 @@ public class StringTools {
         }
 
         if (params.length % 2 != 0) {
-            throw new IllegalArgumentException("参数必须是键值对, 参数个数必须是2的倍数");
+            throw new IllegalArgumentException("The parameter must be a key value pair.");
         }
 
         Map<String, Object> map = new HashMap<>();
