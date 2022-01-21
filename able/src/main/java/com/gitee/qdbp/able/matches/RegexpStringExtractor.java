@@ -8,20 +8,20 @@ import com.gitee.qdbp.able.beans.SubString;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * 正则表达式字符串捕获实现类
+ * 正则表达式字符串提取实现类
  *
  * @author zhaohuihua
  * @version 20220112
  */
-public class RegexpStringCatcher implements StringCatcher {
+public class RegexpStringExtractor implements StringExtractor {
     private final Pattern pattern;
     private final int group;
 
-    public RegexpStringCatcher(String pattern, int group) {
+    public RegexpStringExtractor(String pattern, int group) {
         this(pattern == null ? null : Pattern.compile(pattern), group);
     }
 
-    public RegexpStringCatcher(Pattern pattern, int group) {
+    public RegexpStringExtractor(Pattern pattern, int group) {
         VerifyTools.requireNotBlank(pattern, "pattern");
         this.pattern = pattern;
         this.group = group;

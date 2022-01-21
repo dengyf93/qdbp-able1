@@ -10,20 +10,20 @@ import com.gitee.qdbp.able.beans.SubString;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * 正则表达式字符串组捕获实现类
+ * 正则表达式字符串组提取实现类
  *
  * @author zhaohuihua
  * @version 20220112
  */
-public class RegexpGroupCatcher implements GroupCatcher {
+public class RegexpGroupExtractor implements GroupExtractor {
     private final Pattern pattern;
     private final int[] groups;
 
-    public RegexpGroupCatcher(String pattern, int... groups) {
+    public RegexpGroupExtractor(String pattern, int... groups) {
         this(pattern == null ? null : Pattern.compile(pattern), groups);
     }
 
-    public RegexpGroupCatcher(Pattern pattern, int... groups) {
+    public RegexpGroupExtractor(Pattern pattern, int... groups) {
         VerifyTools.requireNotBlank(pattern, "pattern");
         VerifyTools.requireNotBlank(groups, "groups");
 

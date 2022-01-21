@@ -4,12 +4,12 @@ import java.util.List;
 import com.gitee.qdbp.able.beans.SubString;
 
 /**
- * 字符串捕获接口
+ * 字符串提取接口
  *
  * @author zhaohuihua
  * @version 20220112
  */
-public interface StringCatcher {
+public interface StringExtractor {
 
     SubString catchFirst(String string);
 

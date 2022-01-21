@@ -5,12 +5,12 @@ import java.util.Map;
 import com.gitee.qdbp.able.beans.SubString;
 
 /**
- * 字符串组捕获接口
+ * 字符串组提取接口
  *
  * @author zhaohuihua
  * @version 20220112
  */
-public interface GroupCatcher {
+public interface GroupExtractor {
 
     Map<Integer, SubString> catchFirst(String string);
 
