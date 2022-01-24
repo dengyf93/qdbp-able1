@@ -13,9 +13,9 @@ import com.gitee.qdbp.tools.utils.ConvertTools;
 public class StringExtractorTest {
 
     public static void main(String[] args) {
-        RegexpStringExtractor catcher = new RegexpStringExtractor("(\\d+)", 1);
+        RegexpStringExtractor extractor = new RegexpStringExtractor("(\\d+)", 1);
         String string = "aabbcc1122ddee33ff44";
-        List<SubString> result = catcher.catchAll(string);
+        List<SubString> result = extractor.extractAll(string);
         System.out.println(ConvertTools.joinToString(result, '\n'));
     }
 }

@@ -12,7 +12,7 @@ import com.gitee.qdbp.able.beans.SubString;
  */
 public interface GroupExtractor {
 
-    Map<Integer, SubString> catchFirst(String string);
+    Map<Integer, SubString> extractFirst(String string);
 
-    List<Map<Integer, SubString>> catchAll(String string);
+    List<Map<Integer, SubString>> extractAll(String string);
 }

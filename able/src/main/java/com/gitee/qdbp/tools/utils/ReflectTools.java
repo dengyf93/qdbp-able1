@@ -1129,6 +1129,241 @@ public abstract class ReflectTools {
         }
     }
 
+    /**
+     * 查找无参数的构造函数
+     *
+     * @param clazz 类
+     * @return 构造函数对象, 如果未找到则返回null
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz) {
+        return findConstructor(clazz, false, new Class<?>[0]);
+    }
+
+    /**
+     * 查找无参数的构造函数
+     *
+     * @param clazz 类
+     * @param throwOnNotFound 如果构造函数不存在是否抛出异常
+     * @return 构造函数对象
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, boolean throwOnNotFound) {
+        return findConstructor(clazz, throwOnNotFound, new Class<?>[0]);
+    }
+
+    /**
+     * 优先选择参数类型完全相同的, 其次选择通过装箱/拆箱能匹配的或父子关系能匹配的<br>
+     * 总之:<br>
+     * 如果有一个构造函数Constructor(List&lt;?&gt; list, Integer i)<br>
+     * 通过eachFindConstructor(clazz, List.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, List.class, int.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, int.class);也能找到<br>
+     *
+     * @param clazz 类
+     * @param types 参数列表
+     * @return 构造函数对象, 如果未找到则返回null
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, Class<?>... types) {
+        return findConstructor(clazz, false, types);
+    }
+
+    /**
+     * 优先选择参数类型完全相同的, 其次选择通过装箱/拆箱能匹配的或父子关系能匹配的<br>
+     * 总之:<br>
+     * 如果有一个构造函数Constructor(List&lt;?&gt; list, Integer i)<br>
+     * 通过eachFindConstructor(clazz, List.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, List.class, int.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, int.class);也能找到<br>
+     *
+     * @param clazz 类
+     * @param throwOnNotFound 如果构造函数不存在是否抛出异常
+     * @param types 参数列表, 如果其中某个参数为null, 则不检查类型
+     * @return 构造函数对象
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, boolean throwOnNotFound, Class<?>... types) {
+        VerifyTools.requireNonNull(clazz, "clazz");
+
+        try {
+            return clazz.getConstructor(types);
+        } catch (NoSuchMethodException e) {
+            if (types != null && types.length > 0) {
+                return eachFindConstructor(clazz, throwOnNotFound, types);
+            } else {
+                if (throwOnNotFound) {
+                    String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                    throw new IllegalArgumentException(signature + " not found.");
+                } else {
+                    return null;
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    private static <T> Constructor<T> eachFindConstructor(Class<T> clazz, boolean throwOnNotFound, Class<?>... types) {
+        // 直接采用clazz.getConstructor(types)的方式
+        // 会出现根据int找不到clazzName(Integer), 根据Integer找不到clazzName(Object)的情况
+
+        List<Constructor<?>> accepted = new ArrayList<>(); // 可接受的(通过装箱/拆箱能匹配的或父子关系能匹配的)
+
+        int length = types.length;
+        Constructor<?>[] methods = clazz.getConstructors();
+
+        for (Constructor<?> m : methods) {
+            Class<?>[] actuals = m.getParameterTypes();
+            if (actuals.length != types.length) {
+                continue; // 参数个数不符
+            }
+            boolean equals = true;
+            boolean accept = true;
+            for (int i = 0; i < length; i++) {
+                Class<?> a = actuals[i];
+                Class<?> t = types[i];
+                if (t == null) {
+                    equals = false;
+                    continue;
+                }
+                if (a != t) {
+                    equals = false;
+                }
+                if (a != t && !a.isAssignableFrom(t) && !isCompatible(a, t)) {
+                    accept = false;
+                }
+            }
+            if (equals) {
+                return (Constructor<T>) m; // 参数类型完全相同, 直接返回
+            }
+            if (accept) {
+                accepted.add(m);
+            }
+        }
+
+        if (accepted.isEmpty()) {
+            if (throwOnNotFound) {
+                String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                throw new IllegalArgumentException(signature + " not found.");
+            } else {
+                return null;
+            }
+        } else { // 没有参数类型完全相同, 但有通过装箱/拆箱能匹配的或父子关系能匹配的
+            if (accepted.size() == 1) { // 如果只有一个这种构造函数, 就选择这个啦
+                return (Constructor<T>) accepted.get(0);
+            } else { // 如果不只一个, 那没办法, 报个错吧
+                String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                throw new IllegalArgumentException(signature + " is ambiguous.");
+            }
+        }
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param constructor 构造函数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Constructor<T> constructor) {
+        VerifyTools.requireNonNull(constructor, "constructor");
+        return newInstance(constructor, new Object[0]);
+    }
+
+    /**
+     * 创建新对象实例
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param constructor 构造函数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Constructor<T> constructor, Object... args) {
+        VerifyTools.requireNonNull(constructor, "constructor");
+
+        try {
+            return constructor.newInstance(args);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw renewMethodRuntimeException(e);
+        }
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz) {
+        return newInstance(clazz, true);
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param throwOnMethodNotFound 如果默认构造函数不存在是否抛出异常
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, boolean throwOnMethodNotFound) {
+        VerifyTools.requireNotBlank(clazz, "clazz");
+
+        Class<?>[] types = new Class<?>[0];
+        Constructor<T> constructor = findConstructor(clazz, throwOnMethodNotFound, types);
+        if (constructor == null) {
+            return null;
+        }
+        return newInstance(constructor, new Object[0]);
+    }
+
+    /**
+     * 创建新对象实例<br>
+     * 如果根据构造函数名和参数类型找到多个构造函数将抛出IllegalArgumentException异常<br>
+     * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的构造函数将有可能因无法确定目标构造函数而报错
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param args 参数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, Object... args) {
+        return newInstance(clazz, true, args);
+    }
+
+    /**
+     * 创建新对象实例<br>
+     * 如果根据构造函数名和参数类型找到多个构造函数将抛出IllegalArgumentException异常<br>
+     * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的构造函数将有可能因无法确定目标构造函数而报错
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param throwOnMethodNotFound 如果构造函数不存在是否抛出异常
+     * @param args 参数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, boolean throwOnMethodNotFound, Object... args) {
+        VerifyTools.requireNotBlank(clazz, "clazz");
+
+        int size = args == null ? 0 : args.length;
+        Class<?>[] types = new Class<?>[size];
+        for (int i = 0; i < size; i++) {
+            types[i] = args[i] == null ? null : args[i].getClass();
+        }
+        Constructor<T> constructor = findConstructor(clazz, throwOnMethodNotFound, types);
+        if (constructor == null) {
+            return null;
+        }
+
+        try {
+            return constructor.newInstance(args);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw renewMethodRuntimeException(e);
+        }
+    }
+
     /** 判断参数是否能够匹配 **/
     private static boolean isCompatible(Class<?> a, Class<?> b) {
         if (a == b) {

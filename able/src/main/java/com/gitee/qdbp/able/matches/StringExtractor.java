@@ -11,7 +11,7 @@ import com.gitee.qdbp.able.beans.SubString;
  */
 public interface StringExtractor {
 
-    SubString catchFirst(String string);
+    SubString extractFirst(String string);
 
-    List<SubString> catchAll(String string);
+    List<SubString> extractAll(String string);
 }

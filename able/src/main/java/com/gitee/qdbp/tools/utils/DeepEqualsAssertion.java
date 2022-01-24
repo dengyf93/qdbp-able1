@@ -340,8 +340,10 @@ class DeepEqualsAssertion {
     private static boolean equals(Object actual, Object expected) {
         if (actual == null && expected == null) {
             return true;
-        } else if (actual == null ^ expected == null) {
+        } else if (actual == null || expected == null) {
             return false;
+        } else if (actual instanceof String && expected instanceof String) {
+            return AssertTools.checkTextEquals((String) actual, (String) expected);
         } else {
             return expected.equals(actual) && actual.equals(expected);
         }
