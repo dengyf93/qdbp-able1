@@ -1,6 +1,10 @@
 package com.gitee.qdbp.able.matches;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Pattern;
+import com.gitee.qdbp.tools.utils.RuleTools;
+import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -18,7 +22,7 @@ public class RegexpStringReplacer implements StringReplacer {
 
     /**
      * 构造函数
-     * 
+     *
      * @param pattern 正则表达式
      * @param replacement 替换内容
      */
@@ -31,7 +35,7 @@ public class RegexpStringReplacer implements StringReplacer {
 
     /**
      * 构造函数
-     * 
+     *
      * @param pattern 正则表达式
      * @param replacement 替换内容
      */
@@ -55,7 +59,82 @@ public class RegexpStringReplacer implements StringReplacer {
 
     @Override
     public String toString() {
-        return "regexp:" + pattern + " --> " + replacement;
+        return "regexp:" + pattern + " -- " + replacement;
     }
 
+    /**
+     * 解析文本替换规则<br>
+     * // 年初现金替换为期初现金<br>
+     * 年([初末])现金 -- 期$1现金<br>
+     * // 分配股利、利润或偿付利息【所】支付的现金有时缺少“所”字<br>
+     * (?<=所)支付的现金 -- 所支付的现金<br>
+     *
+     * @param pattern 规则内容
+     * @return 规则对象
+     */
+    public static RegexpStringReplacer parseReplacer(String pattern) {
+        return parseReplacer(pattern, " -- ");
+    }
+
+    /**
+     * 解析文本替换规则<br>
+     * // 年初现金替换为期初现金<br>
+     * 年([初末])现金 -- 期$1现金<br>
+     * // 分配股利、利润或偿付利息【所】支付的现金有时缺少“所”字<br>
+     * (?<=所)支付的现金 -- 所支付的现金<br>
+     *
+     * @param pattern 规则内容
+     * @param delimiter 分隔符
+     * @return 规则对象
+     */
+    public static RegexpStringReplacer parseReplacer(String pattern, String delimiter) {
+        int splitIndex = pattern.indexOf(delimiter);
+        if (splitIndex < 0) {
+            return null;
+        }
+        String source = StringTools.trimRight(pattern.substring(0, splitIndex));
+        String target = StringTools.trimLeft(pattern.substring(splitIndex + delimiter.length()));
+        if ("{null}".equals(target)) {
+            target = "";
+        }
+        return new RegexpStringReplacer(source, target);
+    }
+
+    /**
+     * 解析文本替换规则<br>
+     * // 年初现金替换为期初现金<br>
+     * 年([初末])现金 -- 期$1现金<br>
+     * // 分配股利、利润或偿付利息【所】支付的现金有时缺少“所”字<br>
+     * (?<=所)支付的现金 -- 所支付的现金<br>
+     *
+     * @param patterns 规则内容
+     * @return 规则对象
+     */
+    public static WrapStringReplacer parseReplacers(List<String> patterns) {
+        return parseReplacers(patterns, " -- ");
+    }
+
+    /**
+     * 解析文本替换规则<br>
+     * // 年初现金替换为期初现金<br>
+     * 年([初末])现金 -- 期$1现金<br>
+     * // 分配股利、利润或偿付利息【所】支付的现金有时缺少“所”字<br>
+     * (?<=所)支付的现金 -- 所支付的现金<br>
+     *
+     * @param rules 规则内容
+     * @param delimiter 分隔符
+     * @return 规则对象
+     */
+    public static WrapStringReplacer parseReplacers(List<String> rules, String delimiter) {
+        List<StringReplacer> replacers = new ArrayList<>();
+        List<String> cleared = RuleTools.clearCommentLines(rules);
+        for (String rule : cleared) {
+            String trimmed = rule.trim();
+            RegexpStringReplacer replacer = parseReplacer(trimmed, delimiter);
+            if (replacer != null) {
+                replacers.add(replacer);
+            }
+        }
+        return new WrapStringReplacer(replacers);
+    }
 }

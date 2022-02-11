@@ -718,7 +718,7 @@ public class StringTools {
      * @return 省略中间部分的字符
      */
     public static String ellipsis(String string, int length) {
-        if (string == null || string.length() <= length || length == 0) {
+        if (string == null || string.length() <= length || length <= 0) {
             return string;
         }
         String flag = " ... ";

@@ -1,7 +1,7 @@
 package com.gitee.qdbp.able.matches;
 
-import java.util.List;
 import com.gitee.qdbp.able.beans.SubString;
+import com.gitee.qdbp.able.beans.SubStrings;
 
 /**
  * 字符串提取接口
@@ -13,5 +13,5 @@ public interface StringExtractor {
 
     SubString extractFirst(String string);
 
-    List<SubString> extractAll(String string);
+    SubStrings extractAll(String string);
 }

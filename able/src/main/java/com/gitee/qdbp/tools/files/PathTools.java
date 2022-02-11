@@ -8,12 +8,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
 import java.net.JarURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -874,6 +876,48 @@ public abstract class PathTools {
     public static String getClassPath() {
         URL root = getClassPathUrl();
         return toUriPath(root);
+    }
+
+    /**
+     * 获取指定类所在的classpath
+     *
+     * @param clazz 指定类
+     * @return classpath
+     */
+    public static String getClassPath(Class<?> clazz) {
+        // 获取与JAR包自身所在的文件夹
+        // project-path/target/classes/
+        URL url = clazz.getResource("/");
+        if (url != null) {
+            return PathTools.toUriPath(url);
+        } else { // jar包中获取为空
+            // project-path/target/classes/com/gitee/qdbp/.../
+            // jar:file:/F:/project-path/xxx.jar!/com/gitee/qdbp/.../
+            url = clazz.getResource("");
+            assert url != null;
+            String p = PathTools.toUriPath(url);
+            p = StringTools.removePrefix(p, "jar://");
+            p = StringTools.removePrefix(p, "jar:");
+            p = StringTools.removePrefix(p, "file:");
+            int index = p.indexOf('!');
+            if (index > 0) {
+                p = PathTools.removeFileName(p.substring(0, index));
+            }
+            if ((p.length() > 2) && (p.charAt(2) == ':')) {
+                // "/c:/foo/" --> "c:/foo/"
+                p = p.substring(1);
+            }
+            if (!new File(p).exists() && p.contains("%")) {
+                try {
+                    p = URLDecoder.decode(p, "UTF-8");
+                    if (!new File(p).exists()) {
+                        p = URLDecoder.decode(p, "GBK");
+                    }
+                } catch (UnsupportedEncodingException ignore) {
+                }
+            }
+            return p;
+        }
     }
 
     /**

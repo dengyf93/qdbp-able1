@@ -11,7 +11,7 @@ import com.gitee.qdbp.tools.utils.MapTools;
  * @author zhaohuihua
  * @version 151020
  */
-public class ExtraData implements Serializable {
+public class ExtraData implements Serializable, ExtraBase {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -19,32 +19,45 @@ public class ExtraData implements Serializable {
     /** 附加数据 **/
     private Map<String, Object> extra;
 
+    public ExtraData() {
+    }
+
+    public ExtraData(Map<String, Object> extra) {
+        this.extra = extra;
+    }
+
     /** 获取附加数据 **/
+    @Override
     public Map<String, Object> getExtra() {
         return extra;
     }
 
     /** 设置附加数据 **/
+    @Override
     public void setExtra(Map<String, Object> extra) {
         this.extra = extra;
     }
 
     /** 是否存在指定的附加数据 **/
+    @Override
     public boolean containsExtra(String key) {
         return this.extra != null && this.extra.containsKey(key);
     }
 
     /** 获取指定的附加数据 **/
+    @Override
     public Object getExtra(String key) {
         return this.extra == null ? null : this.extra.get(key);
     }
 
     /** 获取指定类型的附加数据 **/
+    @Override
     public <T> T getExtra(String key, Class<T> clazz) {
         return this.extra == null ? null : MapTools.getValue(this.extra, key, clazz);
     }
 
     /** 设置指定的附加数据 **/
+    @Override
     public void putExtra(String key, Object value) {
         if (this.extra == null) {
             this.extra = new HashMap<>();
@@ -53,7 +66,11 @@ public class ExtraData implements Serializable {
     }
 
     /** 设置附加信息 **/
+    @Override
     public void putExtra(Map<String, ?> extra) {
+        if (extra == null || extra.isEmpty()) {
+            return;
+        }
         if (this.extra == null) {
             this.extra = new HashMap<>();
         }

@@ -2,6 +2,7 @@ package com.gitee.qdbp.able.matches;
 
 import java.util.List;
 import com.gitee.qdbp.able.beans.SubString;
+import com.gitee.qdbp.able.beans.SubStrings;
 
 /**
  * 字符串提取集合实现类
@@ -18,9 +19,13 @@ public class StringExtractors implements StringExtractor {
 
     @Override
     public SubString extractFirst(String string) {
-        for (StringExtractor extractor : extractors) {
+        for (int i = 0, z = extractors.size(); i < z; i++) {
+            StringExtractor extractor = extractors.get(i);
             SubString result = extractor.extractFirst(string);
             if (result != null) {
+                if (!result.containsExtra("i")) {
+                    result.putExtra("i", i);
+                }
                 return result;
             }
         }
@@ -28,10 +33,14 @@ public class StringExtractors implements StringExtractor {
     }
 
     @Override
-    public List<SubString> extractAll(String string) {
-        for (StringExtractor extractor : extractors) {
-            List<SubString> result = extractor.extractAll(string);
+    public SubStrings extractAll(String string) {
+        for (int i = 0, z = extractors.size(); i < z; i++) {
+            StringExtractor extractor = extractors.get(i);
+            SubStrings result = extractor.extractAll(string);
             if (result != null) {
+                if (!result.containsExtra("i")) {
+                    result.putExtra("i", i);
+                }
                 return result;
             }
         }

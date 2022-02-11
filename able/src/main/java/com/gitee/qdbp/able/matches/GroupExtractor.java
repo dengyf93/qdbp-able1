@@ -1,9 +1,5 @@
 package com.gitee.qdbp.able.matches;
 
-import java.util.List;
-import java.util.Map;
-import com.gitee.qdbp.able.beans.SubString;
-
 /**
  * 字符串组提取接口
  *
@@ -12,7 +8,7 @@ import com.gitee.qdbp.able.beans.SubString;
  */
 public interface GroupExtractor {
 
-    Map<Integer, SubString> extractFirst(String string);
+    GroupSubString extractFirst(String string);
 
-    List<Map<Integer, SubString>> extractAll(String string);
+    GroupSubStrings extractAll(String string);
 }

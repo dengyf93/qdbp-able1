@@ -1,8 +1,6 @@
 package com.gitee.qdbp.able.matches;
 
 import java.util.List;
-import java.util.Map;
-import com.gitee.qdbp.able.beans.SubString;
 
 /**
  * 字符串组提取集合实现类
@@ -18,10 +16,14 @@ public class GroupExtractors implements GroupExtractor {
     }
 
     @Override
-    public Map<Integer, SubString> extractFirst(String string) {
-        for (GroupExtractor extractor : extractors) {
-            Map<Integer, SubString> result = extractor.extractFirst(string);
+    public GroupSubString extractFirst(String string) {
+        for (int i = 0, z = extractors.size(); i < z; i++) {
+            GroupExtractor extractor = extractors.get(i);
+            GroupSubString result = extractor.extractFirst(string);
             if (result != null) {
+                if (!result.containsExtra("i")) {
+                    result.putExtra("i", i);
+                }
                 return result;
             }
         }
@@ -29,10 +31,14 @@ public class GroupExtractors implements GroupExtractor {
     }
 
     @Override
-    public List<Map<Integer, SubString>> extractAll(String string) {
-        for (GroupExtractor extractor : extractors) {
-            List<Map<Integer, SubString>> result = extractor.extractAll(string);
+    public GroupSubStrings extractAll(String string) {
+        for (int i = 0, z = extractors.size(); i < z; i++) {
+            GroupExtractor extractor = extractors.get(i);
+            GroupSubStrings result = extractor.extractAll(string);
             if (result != null) {
+                if (!result.containsExtra("i")) {
+                    result.putExtra("i", i);
+                }
                 return result;
             }
         }

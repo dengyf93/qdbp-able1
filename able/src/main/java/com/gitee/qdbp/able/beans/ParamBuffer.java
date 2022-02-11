@@ -1,6 +1,5 @@
 package com.gitee.qdbp.able.beans;
 
-import java.util.regex.Pattern;
 import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
@@ -10,10 +9,6 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @version 180814
  */
 public class ParamBuffer implements Copyable {
-
-    private static final Pattern TAB = Pattern.compile("\\t");
-    private static final Pattern RETURN = Pattern.compile("\\r");
-    private static final Pattern NEWLINE = Pattern.compile("\\n");
 
     private String separator;
     private int valueStringMaxLength;
@@ -58,17 +53,7 @@ public class ParamBuffer implements Copyable {
         if (value == null) {
             return "";
         }
-        String string = value.toString();
-        // 替换掉\t\r\n
-        if (string.indexOf('\t') >= 0) {
-            string = TAB.matcher(string).replaceAll("\\t");
-        }
-        if (string.indexOf('\r') >= 0) {
-            string = RETURN.matcher(string).replaceAll("\\r");
-        }
-        if (string.indexOf('\n') >= 0) {
-            string = NEWLINE.matcher(string).replaceAll("\\n");
-        }
+        String string = StringTools.replace(value.toString(), "\t", "\\t", "\r", "\\r", "\n", "\\n");
         // 裁切过长的字符串
         return StringTools.ellipsis(string, valueStringMaxLength);
     }

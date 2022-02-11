@@ -1,0 +1,216 @@
+package com.gitee.qdbp.tools.utils;
+
+import java.util.ArrayList;
+import java.util.List;
+import com.gitee.qdbp.able.beans.KeyString;
+
+/**
+ * 规则配置解析工具类
+ *
+ * @author zhaohuihua
+ * @version 20220129
+ */
+public class RuleTools {
+
+    private RuleTools() {
+    }
+
+    /**
+     * 按换行拆分字符串, 并清除注释行
+     *
+     * @param string 原字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splitRuleLines(String string) {
+        if (string == null) {
+            return null;
+        }
+        List<String> list = StringTools.splits(string, false,'\n');
+        return clearCommentLines(list);
+    }
+
+    /**
+     * 清除注释行
+     *
+     * @param strings 原字符串数组
+     * @return 清除后的字符串数组
+     */
+    public static List<String> clearCommentLines(List<String> strings) {
+        if (strings == null) {
+            return null;
+        }
+        List<String> list = new ArrayList<>();
+        for (String string : strings) {
+            if (string == null || string.length() == 0) {
+                continue;
+            }
+            String trimmed = string.trim();
+            if (trimmed.length() == 0 || trimmed.charAt(0) == '#' || trimmed.startsWith("//")) {
+                // 遇到注释行, 跳过
+                continue;
+            }
+            list.add(string);
+        }
+        return list;
+    }
+
+    /**
+     * 按指定的分隔符将字符串拆分为片段<br>
+     * 例如: 将一大段带换行的文本按######拆分成多个小段<pre>
+     * |######
+     * |aaa
+     * |bbb
+     * |######
+     * |ccc
+     * |######
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splitRuleFragments(String rules) {
+        return splitRuleFragments(rules, '#');
+    }
+
+    /**
+     * 按指定的分隔符将字符串拆分为片段<br>
+     * 例如: 将一大段带换行的文本按######拆分成多个小段<pre>
+     * |######
+     * |aaa
+     * |bbb
+     * |######
+     * |ccc
+     * |######
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @param delimiter 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splitRuleFragments(String rules, char delimiter) {
+        List<String> strings = StringTools.splits(rules, false, '\n');
+        List<String> results = new ArrayList<>();
+        List<String> buffer = new ArrayList<>();
+        for (int i = 0, z = strings.size() - 1; i <= z; i++) {
+            String string = strings.get(i);
+            if (isRuleLineDelimiter(string, delimiter)) {
+                // 遇到分隔符
+                results.add(ConvertTools.joinToString(buffer, '\n'));
+                buffer.clear();
+            } else {
+                buffer.add(string);
+            }
+        }
+        if (!buffer.isEmpty()) {
+            results.add(ConvertTools.joinToString(buffer, '\n'));
+        }
+        return results;
+    }
+
+    private static boolean isRuleLineDelimiter(String string, char delimiter) {
+        String t = string.trim();
+        int len = t.length();
+        int min = 6;
+        if (len > min && t.charAt(0) == delimiter && t.charAt(1) == delimiter && t.charAt(len - 1) == delimiter) {
+            if (StringTools.countCharacter(t, delimiter) >= min) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 按指定的分隔符将字符串拆分为键值对, 且按缩进合并行 (缩进的行与其上一行合并)<br>
+     * 如下文本, 返回三项, 分别为 [ name, class, params ], 其中 params = Value1\nValue2\nValue3
+     * <pre>
+     * |name = 披露渠道检查
+     * |class = StringMatcherExecutor
+     * |params =
+     * |    Value1
+     * |    Value2
+     * |    Value3
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<KeyString> splitRuleKeyValues(String rules) {
+        List<String> strings = StringTools.splits(rules, false, '\n');
+        return splitRuleKeyValues(strings);
+    }
+
+    /**
+     * 按指定的分隔符将字符串拆分为键值对, 且按缩进合并行 (缩进的行与其上一行合并)<br>
+     * 如下文本, 返回三项, 分别为 [ name, class, params ], 其中 params = Value1\nValue2\nValue3
+     * <pre>
+     * |name = 披露渠道检查
+     * |class = StringMatcherExecutor
+     * |params =
+     * |    Value1
+     * |    Value2
+     * |    Value3
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<KeyString> splitRuleKeyValues(List<String> rules) {
+        List<KeyString> results = new ArrayList<>();
+        for (int i = 0, z = rules.size(); i < z; i++) {
+            String string = rules.get(i).trim();
+            if (string.length() == 0) {
+                continue;
+            }
+            if (string.charAt(0) == '#' || string.startsWith("//")) {
+                // 遇到注释行, 跳过
+                continue;
+            }
+            int index = string.indexOf('=');
+            String key = null;
+            List<String> values = new ArrayList<>();
+            if (index >= 0) {
+                if (index > 0) {
+                    key = StringTools.trimRight(string.substring(0, index));
+                }
+                String value = StringTools.trimLeft(string.substring(index + 1));
+                if (value.length() > 0) {
+                    values.add(value);
+                }
+            }
+            i += collectNextIndentLines(rules, i + 1, values);
+            results.add(new KeyString(key, ConvertTools.joinToString(values, '\n')));
+        }
+        return results;
+    }
+
+    public static int collectNextIndentLines(List<String> rules, int start, List<String> collectors) {
+        int count = 0;
+        for (int i = start, z = rules.size(); i < z; i++, count++) {
+            String next = rules.get(i);
+            String trimmed = next.trim();
+            if (trimmed.length() == 0) {
+                continue;
+            }
+            if (trimmed.charAt(0) == '#' || trimmed.startsWith("//")) {
+                // 遇到注释行, 跳过
+                continue;
+            }
+            // 不是缩进, 但是以右括号开头, 也与上一行合并
+            char first = next.charAt(0);
+            if (first == '}' || first == ']' || first == ')') {
+                collectors.add(next);
+                // 遇到未缩进的行, 说明已经结束了
+                break;
+            }
+            // 计算缩进量
+            int indent = IndentTools.countLeadingIndentSize(next);
+            if (indent > 0) {
+                collectors.add(IndentTools.tabs.tabAll(next, -1));
+            } else {
+                // 遇到未缩进的行, 说明已经结束了
+                break;
+            }
+        }
+        return count;
+    }
+}

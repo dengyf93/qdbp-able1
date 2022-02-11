@@ -1151,6 +1151,47 @@ public class ConvertTools {
     }
 
     /**
+     * 生成迪卡尔积
+     *
+     * @param sources 原二维数组
+     * @return 迪卡尔积数组
+     */
+    // http://blog.sina.com.cn/s/blog_a6ae0b3b0101624x.html
+    public static <T> List<List<T>> toCartesianList(List<List<T>> sources) {
+        // 计算出笛卡尔积行数
+        int rows = sources.size() > 0 ? 1 : 0;
+        for (Collection<T> data : sources) {
+            rows *= data.size();
+        }
+
+        // 笛卡尔积索引记录
+        int[] record = new int[sources.size()];
+
+        List<List<T>> results = new ArrayList<>();
+        // 产生笛卡尔积
+        for (int i = 0; i < rows; i++) {
+            List<T> row = new ArrayList<>();
+            // 生成笛卡尔积的每组数据
+            for (int index = 0; index < record.length; index++) {
+                row.add(sources.get(index).get(record[index]));
+            }
+
+            results.add(row);
+            toCartesianList(sources, record, sources.size() - 1);
+        }
+        return results;
+    }
+
+    private static <T> void toCartesianList(List<List<T>> source, int[] record, int level) {
+        record[level] = record[level] + 1;
+
+        if (record[level] >= source.get(level).size() && level > 0) {
+            record[level] = 0;
+            toCartesianList(source, record, level - 1);
+        }
+    }
+
+    /**
      * 清除Map中的空值
      * 
      * @param map Map对象

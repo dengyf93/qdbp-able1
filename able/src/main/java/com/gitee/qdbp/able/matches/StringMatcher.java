@@ -29,6 +29,16 @@ package com.gitee.qdbp.able.matches;
  */
 public interface StringMatcher {
 
+    /**
+     * Returns <code>true</code> if the given <code>source</code> matches the specified <code>pattern</code>,
+     * <code>false</code> otherwise.
+     *
+     * @param source the source to match
+     * @return <code>true</code> if the given <code>source</code> matches the specified <code>pattern</code>,
+     * <code>false</code> otherwise.
+     */
+    boolean matches(String source);
+
     /** 匹配模式 **/
     enum Matches {
         /** 肯定模式, 符合条件为匹配 **/
@@ -42,23 +52,23 @@ public interface StringMatcher {
         AND, OR
     }
 
-    /**
-     * Returns <code>true</code> if the given <code>source</code> matches the specified <code>pattern</code>,
-     * <code>false</code> otherwise.
-     *
-     * @param source  the source to match
-     * @return <code>true</code> if the given <code>source</code> matches the specified <code>pattern</code>,
-     *         <code>false</code> otherwise.
-     */
-    boolean matches(String source);
+    /** 基础的规则解析处理接口 **/
+    interface ParserByBase {
 
-    /** 规则解析器 **/
-    interface Parser {
-
-        /** 支持的类型 **/
-        String[] supportTypes();
+        /** 是否支持解析 **/
+        boolean supports(String rule);
 
         /** 解析匹配规则 **/
-        StringMatcher parse(String pattern, String type, StringMatcher.Matches matchType);
+        StringMatcher parse(String rule, String defaultMode);
+    }
+
+    /** 按匹配模式解析的规则解析处理接口 **/
+    interface ParserByMode {
+
+        /** 支持的匹配模式 **/
+        String[] supportModes();
+
+        /** 解析匹配规则 **/
+        StringMatcher parse(String rule, String mode, String defaultMode, Matches matchType);
     }
 }

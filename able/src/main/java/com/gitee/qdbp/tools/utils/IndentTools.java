@@ -187,6 +187,16 @@ public class IndentTools {
     }
 
     /**
+     * 统计开头的缩进数
+     *
+     * @param string 字符串
+     * @return 缩进数量, -1表示未找到缩进
+     */
+    public static int countLeadingIndentSize(CharSequence string) {
+        return calcSpacesToTabSize(string);
+    }
+
+    /**
      * 统计最小的缩进数
      * 
      * @param string 字符串

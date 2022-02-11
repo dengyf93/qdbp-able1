@@ -1,6 +1,6 @@
 package com.gitee.qdbp.able.beans;
 
-import java.io.Serializable;
+import com.gitee.qdbp.able.model.reusable.ExtraData;
 import com.gitee.qdbp.tools.compare.CompareTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 
@@ -10,7 +10,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @author zhaohuihua
  * @version 20210727
  */
-public class SubString implements Serializable, Comparable<SubString> {
+public class SubString extends ExtraData implements Comparable<SubString> {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;

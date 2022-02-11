@@ -1,16 +1,20 @@
 package com.gitee.qdbp.able.matches;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.SubString;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.model.reusable.ExtraData;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.parse.StringAccess;
+import com.gitee.qdbp.tools.utils.IndentTools;
+import com.gitee.qdbp.tools.utils.RuleTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -20,119 +24,236 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20220112
  */
-public class RegexpGroupExtractor implements GroupExtractor {
+public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
+
+    private static final long serialVersionUID = 2523069377411632793L;
     private final Pattern pattern;
-    private final List<Integer> groups;
+    private final List<Integer> digitGroups;
+    private final List<String> namedGroups;
 
     public RegexpGroupExtractor(String pattern, int... groups) {
-        this(pattern == null ? null : Pattern.compile(pattern), groups);
+        VerifyTools.requireNotBlank(pattern, "pattern");
+        VerifyTools.requireNotBlank(groups, "groups");
+        this.pattern = Pattern.compile(pattern);
+        this.namedGroups = null;
+        this.digitGroups = toIntegerList(groups);
     }
 
     public RegexpGroupExtractor(Pattern pattern, int... groups) {
-        VerifyTools.requireNotBlank(pattern, "pattern");
+        VerifyTools.requireNonNull(pattern, "pattern");
         VerifyTools.requireNotBlank(groups, "groups");
-
         this.pattern = pattern;
-        this.groups = new ArrayList<>();
-        for (int group : groups) {
-            this.groups.add(group);
-        }
+        this.namedGroups = null;
+        this.digitGroups = toIntegerList(groups);
     }
 
-    public RegexpGroupExtractor(String pattern, List<Integer> groups) {
-        this(pattern == null ? null : Pattern.compile(pattern), groups);
-    }
-
-    public RegexpGroupExtractor(Pattern pattern, List<Integer> groups) {
+    public RegexpGroupExtractor(String pattern, String... groups) {
         VerifyTools.requireNotBlank(pattern, "pattern");
         VerifyTools.requireNotBlank(groups, "groups");
+        this.pattern = Pattern.compile(pattern);
+        this.digitGroups = null;
+        this.namedGroups = Arrays.asList(groups);
+    }
 
+    public RegexpGroupExtractor(Pattern pattern, String... groups) {
+        VerifyTools.requireNonNull(pattern, "pattern");
+        VerifyTools.requireNotBlank(groups, "groups");
         this.pattern = pattern;
-        this.groups = groups;
+        this.digitGroups = null;
+        this.namedGroups = Arrays.asList(groups);
+    }
+
+    public RegexpGroupExtractor(String pattern, List<?> groups) {
+        VerifyTools.requireNotBlank(pattern, "pattern");
+        VerifyTools.requireNotBlank(groups, "groups");
+        this.pattern = Pattern.compile(pattern);
+
+        List<Integer> digitGroups = new ArrayList<>();
+        List<String> namedGroups = new ArrayList<>();
+        parseGroups(groups, digitGroups, namedGroups);
+        this.digitGroups = digitGroups.isEmpty() ? null : digitGroups;
+        this.namedGroups = namedGroups.isEmpty() ? null : namedGroups;
+    }
+
+    public RegexpGroupExtractor(Pattern pattern, List<?> groups) {
+        VerifyTools.requireNonNull(pattern, "pattern");
+        VerifyTools.requireNotBlank(groups, "groups");
+        this.pattern = pattern;
+        List<Integer> digitGroups = new ArrayList<>();
+        List<String> namedGroups = new ArrayList<>();
+        parseGroups(groups, digitGroups, namedGroups);
+        this.digitGroups = digitGroups.isEmpty() ? null : digitGroups;
+        this.namedGroups = namedGroups.isEmpty() ? null : namedGroups;
     }
 
     @Override
-    public Map<Integer, SubString> extractFirst(String string) {
+    public GroupSubString extractFirst(String string) {
         Matcher matcher = pattern.matcher(string);
         if (!matcher.find()) {
             return null;
         } else {
-            Map<Integer, SubString> result = new HashMap<>();
-            for (int group : groups) {
-                String content = matcher.group(group);
-                int start = matcher.start(group);
-                int end = matcher.end(group);
-                result.put(group, new SubString(content, start, end));
-            }
+            GroupSubString result = newGroupSubString(matcher);
+            result.putExtra(this.getExtra());
             return result;
         }
     }
 
     @Override
-    public List<Map<Integer, SubString>> extractAll(String string) {
-        List<Map<Integer, SubString>> list = new ArrayList<>();
+    public GroupSubStrings extractAll(String string) {
+        GroupSubStrings result = new GroupSubStrings();
         Matcher matcher = pattern.matcher(string);
         while (matcher.find()) {
-            Map<Integer, SubString> map = new HashMap<>();
-            list.add(map);
-            for (int group : groups) {
+            result.add(newGroupSubString(matcher));
+        }
+        if (result.isEmpty()) {
+            return null;
+        }
+        result.putExtra(this.getExtra());
+        return result;
+    }
+
+    private GroupSubString newGroupSubString(Matcher matcher) {
+        GroupSubString result = new GroupSubString();
+        if (digitGroups != null) {
+            for (int group : digitGroups) {
                 String content = matcher.group(group);
                 int start = matcher.start(group);
                 int end = matcher.end(group);
-                map.put(group, new SubString(content, start, end));
+                result.put(String.valueOf(group), new SubString(content, start, end));
             }
         }
-        return list.isEmpty() ? null : list;
+        if (namedGroups != null) {
+            for (String group : namedGroups) {
+                String content = matcher.group(group);
+                int start = matcher.start(group);
+                int end = matcher.end(group);
+                result.put(group, new SubString(content, start, end));
+            }
+        }
+        return result;
+    }
+
+    private static List<Integer> toIntegerList(int... numbers) {
+        List<Integer> list = new ArrayList<>();
+        for (int number : numbers) {
+            list.add(number);
+        }
+        return list;
+    }
+
+    private static void parseGroups(List<?> groups, List<Integer> digitGroups, List<String> namedGroups) {
+        for (int i = 0; i < groups.size(); i++) {
+            Object group = groups.get(i);
+            if (group instanceof Integer) {
+                digitGroups.add((Integer) group);
+            } else if (group instanceof String) {
+                namedGroups.add((String) group);
+            } else {
+                String type = group == null ? "null" : group.getClass().getSimpleName();
+                String msg = "Group must be integer or string, but type of groups[" + i + "] is " + type;
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+            }
+        }
     }
 
     /**
      * 根据字符串参数解析成RegexpGroupExtractor对象
      *
-     * @param string 字符串, 格式为: [1,2] regexp
+     * @param rule 规则字符串, 格式为: [1,2] regexp
      * @return RegexpGroupExtractor对象
      * @throws ServiceException PARAMETER_FORMAT_ERROR, 参数格式错误
      */
-    public static RegexpGroupExtractor parse(String string) {
-        VerifyTools.requireNotBlank(string, "string");
-        StringAccess sa = new StringAccess(string);
+    public static RegexpGroupExtractor parseExtractor(String rule) {
+        return parseExtractor(rule, null);
+    }
+
+    /**
+     * 根据字符串参数解析成RegexpGroupExtractor对象
+     *
+     * @param rule 规则字符串, 格式为: [1,2] regexp
+     * @param extras 附加参数
+     * @return RegexpGroupExtractor对象
+     * @throws ServiceException PARAMETER_FORMAT_ERROR, 参数格式错误
+     */
+    public static RegexpGroupExtractor parseExtractor(String rule, Map<String, Object> extras) {
+        VerifyTools.requireNotBlank(rule, "rule");
+        StringAccess sa = new StringAccess(rule);
         sa.skipWhitespace();
         String g = sa.readInBracket('[', ']');
         if (!sa.isLastReadSuccess()) {
-            String desc = "Group format error:  " + string + "  , The correct format is [1,2] regexp";
-            throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, desc);
+            String msg = "Group format error:  " + rule + "  , The correct format is [1,2] regexp";
+            throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
         }
-        List<Integer> groups = new ArrayList<>();
+        g = g.trim();
+        if (g.length() == 0) {
+            String msg = "Group must must not be empty, --> " + rule;
+            throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+        }
+        List<Object> groups = new ArrayList<>();
         for (String group : StringTools.splits(g, ',')) {
             if (StringTools.isDigit(group)) {
                 groups.add(Integer.parseInt(group));
+            } else if (group.indexOf('$') < 0 && StringTools.isWordString(group)) {
+                groups.add(group);
             } else {
-                String desc = "Group must be digits: " + group + " --> " + sa.peekFrom(0);
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, desc);
+                String msg = "Group must be digit or word characters: " + g + " --> " + rule;
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
             }
         }
         sa.skipWhitespace();
         String regexp = sa.readToEnd();
         try {
             Pattern pattern = Pattern.compile(regexp);
-            return new RegexpGroupExtractor(pattern, groups);
+            RegexpGroupExtractor extractor = new RegexpGroupExtractor(pattern, groups);
+            if (extras != null) {
+                extractor.putExtra(extras);
+            }
+            return extractor;
         } catch (PatternSyntaxException e) {
-            throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, "Regexp format error, --> " + regexp, e);
+            String msg = "Regexp format error, --> " + regexp;
+            throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg, e);
         }
     }
 
     /**
-     * 根据字符串参数解析成GroupExtractors对象
+     * 根据字符串参数解析成GroupExtractors对象<br>
+     * 参数格式为: [1,2] regexp<br>
+     * 如果配置带额外属性的正则, 其格式为:
+     * <pre>
+     * |[1,2] regexp
+     * |    extraKey1 = extraValue1
+     * |    extraKey2 = extraValue2
+     * </pre>
      *
-     * @param strings 字符串数组, 格式为: [1,2] regexp
+     * @param rules 规则字符串数组
      * @return GroupExtractors对象
      * @throws ServiceException PARAMETER_FORMAT_ERROR, 参数格式错误
      */
-    public static GroupExtractors parse(List<String> strings) {
-        VerifyTools.requireNotBlank(strings, "strings");
+    public static GroupExtractors parseExtractors(List<String> rules) {
+        VerifyTools.requireNotBlank(rules, "rules");
         List<RegexpGroupExtractor> extractors = new ArrayList<>();
-        for (String string : strings) {
-            if (VerifyTools.isNotBlank(string)) {
-                extractors.add(RegexpGroupExtractor.parse(string));
+        List<String> cleared = RuleTools.clearCommentLines(rules);
+        for (int i = 0, z = cleared.size(); i < z; i++) {
+            String string = cleared.get(0);
+            String trimmed = string.trim();
+            if (extractors.isEmpty()) {
+                // 第1个正则之前的行, 判断是否缩进
+                int indent = IndentTools.countLeadingIndentSize(string);
+                if (indent > 0) {
+                    // 第1个正则之前的带缩进的行, 跳过
+                    continue;
+                }
+            }
+            // 解析正则表达式提取规则
+            RegexpGroupExtractor extractor = parseExtractor(trimmed);
+            extractors.add(extractor);
+            // 解析附加属性
+            List<String> extraLines = new ArrayList<>();
+            i += RuleTools.collectNextIndentLines(cleared, i + 1, extraLines);
+            if (!extraLines.isEmpty()) {
+                List<KeyString> keyStrings = RuleTools.splitRuleKeyValues(extraLines);
+                Map<String, Object> maps = KeyString.toMap(keyStrings);
+                extractor.putExtra(maps);
             }
         }
         return new GroupExtractors(extractors);
