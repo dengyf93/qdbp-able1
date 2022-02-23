@@ -15,14 +15,21 @@ public class GroupExtractors implements GroupExtractor {
         this.extractors = extractors;
     }
 
+    public List<? extends GroupExtractor> getExtractors() {
+        return extractors;
+    }
+
     @Override
     public GroupSubString extractFirst(String string) {
         for (int i = 0, z = extractors.size(); i < z; i++) {
             GroupExtractor extractor = extractors.get(i);
             GroupSubString result = extractor.extractFirst(string);
             if (result != null) {
-                if (!result.containsExtra("i")) {
-                    result.putExtra("i", i);
+                if (!result.containsExtra("index")) {
+                    result.putExtra("index", i);
+                }
+                if (!result.containsExtra("rule")) {
+                    result.putExtra("rule", extractor);
                 }
                 return result;
             }
@@ -36,8 +43,11 @@ public class GroupExtractors implements GroupExtractor {
             GroupExtractor extractor = extractors.get(i);
             GroupSubStrings result = extractor.extractAll(string);
             if (result != null) {
-                if (!result.containsExtra("i")) {
-                    result.putExtra("i", i);
+                if (!result.containsExtra("index")) {
+                    result.putExtra("index", i);
+                }
+                if (!result.containsExtra("rule")) {
+                    result.putExtra("rule", extractor);
                 }
                 return result;
             }

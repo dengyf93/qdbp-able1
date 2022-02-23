@@ -168,7 +168,9 @@ public class RuleTools {
             int index = string.indexOf('=');
             String key = null;
             List<String> values = new ArrayList<>();
-            if (index >= 0) {
+            if (index < 0) {
+                values.add(string);
+            } else {
                 if (index > 0) {
                     key = StringTools.trimRight(string.substring(0, index));
                 }

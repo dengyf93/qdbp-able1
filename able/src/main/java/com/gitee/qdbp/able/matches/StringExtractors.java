@@ -17,14 +17,21 @@ public class StringExtractors implements StringExtractor {
         this.extractors = extractors;
     }
 
+    public List<? extends StringExtractor> getExtractors() {
+        return extractors;
+    }
+
     @Override
     public SubString extractFirst(String string) {
         for (int i = 0, z = extractors.size(); i < z; i++) {
             StringExtractor extractor = extractors.get(i);
             SubString result = extractor.extractFirst(string);
             if (result != null) {
-                if (!result.containsExtra("i")) {
-                    result.putExtra("i", i);
+                if (!result.containsExtra("index")) {
+                    result.putExtra("index", i);
+                }
+                if (!result.containsExtra("rule")) {
+                    result.putExtra("rule", extractor);
                 }
                 return result;
             }
@@ -38,8 +45,11 @@ public class StringExtractors implements StringExtractor {
             StringExtractor extractor = extractors.get(i);
             SubStrings result = extractor.extractAll(string);
             if (result != null) {
-                if (!result.containsExtra("i")) {
-                    result.putExtra("i", i);
+                if (!result.containsExtra("index")) {
+                    result.putExtra("index", i);
+                }
+                if (!result.containsExtra("rule")) {
+                    result.putExtra("rule", extractor);
                 }
                 return result;
             }
