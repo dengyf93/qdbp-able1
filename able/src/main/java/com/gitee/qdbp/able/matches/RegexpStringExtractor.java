@@ -8,8 +8,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import com.gitee.qdbp.able.beans.KeyString;
-import com.gitee.qdbp.able.beans.SubString;
-import com.gitee.qdbp.able.beans.SubStrings;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExtraData;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -118,10 +116,10 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
     }
 
     @Override
-    public SubString extractFirst(String string) {
+    public LocatedSubString extractFirst(String string) {
         Matcher matcher = pattern.matcher(string);
         if (matcher.find()) {
-            SubString result = newSubString(matcher);
+            LocatedSubString result = newLocationString(matcher);
             if (exclude == null || !exclude.matches(matcher.group())) {
                 result.putExtra(this.getExtra());
                 return result;
@@ -131,12 +129,12 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
     }
 
     @Override
-    public SubStrings extractAll(String string) {
-        SubStrings result = new SubStrings();
+    public LocatedSubStrings extractAll(String string) {
+        LocatedSubStrings result = new LocatedSubStrings();
         Matcher matcher = pattern.matcher(string);
         while (matcher.find()) {
             if (exclude == null || !exclude.matches(matcher.group())) {
-                result.add(newSubString(matcher));
+                result.add(newLocationString(matcher));
             }
         }
         if (result.isEmpty()) {
@@ -146,18 +144,21 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
         return result;
     }
 
-    private SubString newSubString(Matcher matcher) {
+    private LocatedSubString newLocationString(Matcher matcher) {
+        LocatedSubString result = new LocatedSubString();
+        result.setTextContent(matcher.group());
+        result.setTextEndIndex(matcher.start());
+        result.setTextEndIndex(matcher.end());
         if (this.digitGroup != null) {
-            String content = matcher.group(this.digitGroup);
-            int start = matcher.start(this.digitGroup);
-            int end = matcher.end(this.digitGroup);
-            return new SubString(content, start, end);
+            result.setGroupContent(matcher.group(this.digitGroup));
+            result.setGroupEndIndex(matcher.start(this.digitGroup));
+            result.setGroupEndIndex(matcher.end(this.digitGroup));
         } else {
-            String content = matcher.group(this.namedGroup);
-            int start = matcher.start(this.namedGroup);
-            int end = matcher.end(this.namedGroup);
-            return new SubString(content, start, end);
+            result.setGroupContent(matcher.group(this.namedGroup));
+            result.setGroupEndIndex(matcher.start(this.namedGroup));
+            result.setGroupEndIndex(matcher.end(this.namedGroup));
         }
+        return result;
     }
 
     private static final Parsers PARSER = new Parsers();

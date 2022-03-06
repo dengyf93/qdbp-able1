@@ -19,6 +19,43 @@ public class GroupSubString extends HashMap<String, SubString> implements ExtraB
 
     private ExtraData extraData;
 
+    /** 子字符串内容[即group(0)] **/
+    private String textContent;
+    /** 子字符串在原文本的开始位置 **/
+    private int textStartIndex;
+    /** 子字符串在原文本的结束位置 **/
+    private int textEndIndex;
+
+    /** 子文本内容[即group(0)] **/
+    public String getTextContent() {
+        return textContent;
+    }
+
+    /** 子文本内容[即group(0)] **/
+    public void setTextContent(String textContent) {
+        this.textContent = textContent;
+    }
+
+    /** 子文本在原文本的开始位置 **/
+    public int getTextStartIndex() {
+        return textStartIndex;
+    }
+
+    /** 子文本在原文本的开始位置 **/
+    public void setTextStartIndex(int textStartIndex) {
+        this.textStartIndex = textStartIndex;
+    }
+
+    /** 子文本在原文本的结束位置 **/
+    public int getTextEndIndex() {
+        return textEndIndex;
+    }
+
+    /** 子文本在原文本的结束位置 **/
+    public void setTextEndIndex(int textEndIndex) {
+        this.textEndIndex = textEndIndex;
+    }
+
     public SubString get(Integer key) {
         return super.get(String.valueOf(key));
     }

@@ -171,6 +171,9 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
 
     private GroupSubString newGroupSubString(Matcher matcher) {
         GroupSubString result = new GroupSubString();
+        result.setTextContent(matcher.group());
+        result.setTextStartIndex(matcher.start());
+        result.setTextEndIndex(matcher.end());
         if (digitGroups != null) {
             for (int group : digitGroups) {
                 String content = matcher.group(group);

@@ -1,8 +1,6 @@
 package com.gitee.qdbp.able.matches;
 
 import java.util.List;
-import com.gitee.qdbp.able.beans.SubString;
-import com.gitee.qdbp.able.beans.SubStrings;
 
 /**
  * 字符串提取集合实现类
@@ -22,10 +20,10 @@ public class StringExtractors implements StringExtractor {
     }
 
     @Override
-    public SubString extractFirst(String string) {
+    public LocatedSubString extractFirst(String string) {
         for (int i = 0, z = extractors.size(); i < z; i++) {
             StringExtractor extractor = extractors.get(i);
-            SubString result = extractor.extractFirst(string);
+            LocatedSubString result = extractor.extractFirst(string);
             if (result != null) {
                 if (!result.containsExtra("index")) {
                     result.putExtra("index", i);
@@ -40,10 +38,10 @@ public class StringExtractors implements StringExtractor {
     }
 
     @Override
-    public SubStrings extractAll(String string) {
+    public LocatedSubStrings extractAll(String string) {
         for (int i = 0, z = extractors.size(); i < z; i++) {
             StringExtractor extractor = extractors.get(i);
-            SubStrings result = extractor.extractAll(string);
+            LocatedSubStrings result = extractor.extractAll(string);
             if (result != null) {
                 if (!result.containsExtra("index")) {
                     result.putExtra("index", i);

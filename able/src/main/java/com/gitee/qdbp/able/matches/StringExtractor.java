@@ -1,8 +1,5 @@
 package com.gitee.qdbp.able.matches;
 
-import com.gitee.qdbp.able.beans.SubString;
-import com.gitee.qdbp.able.beans.SubStrings;
-
 /**
  * 字符串提取接口
  *
@@ -11,7 +8,19 @@ import com.gitee.qdbp.able.beans.SubStrings;
  */
 public interface StringExtractor {
 
-    SubString extractFirst(String string);
+    /**
+     * 提取第1个匹配项
+     *
+     * @param string 原文本
+     * @return 截取到的文本以及在原文中的位置
+     */
+    LocatedSubString extractFirst(String string);
 
-    SubStrings extractAll(String string);
+    /**
+     * 提取所有匹配项
+     *
+     * @param string 原文本
+     * @return 截取到的文本以及在原文中的位置, 通过get(1)方式取指定组的匹配值
+     */
+    LocatedSubStrings extractAll(String string);
 }
