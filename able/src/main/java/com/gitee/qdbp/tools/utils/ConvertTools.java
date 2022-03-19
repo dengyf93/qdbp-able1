@@ -476,8 +476,10 @@ public class ConvertTools {
             throw new NumberFormatException("null");
         }
         Long number = toLong(value, null);
-        if (number == null || number > Integer.MAX_VALUE) {
+        if (number == null) {
             throw new NumberFormatException(value);
+        } else if (number > Integer.MAX_VALUE) {
+            throw new NumberFormatException(value + " greater than Integer.MAX_VALUE");
         } else {
             return number.intValue();
         }
@@ -492,7 +494,11 @@ public class ConvertTools {
      */
     public static Integer toInteger(String value, Integer defaults) {
         Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults));
-        return number == null || number > Integer.MAX_VALUE ? null : number.intValue();
+        if (number == null || number > Integer.MAX_VALUE) {
+            return defaults;
+        } else {
+            return number.intValue();
+        }
     }
 
     /**
@@ -575,8 +581,10 @@ public class ConvertTools {
             throw new NumberFormatException("null");
         }
         Double number = toDouble(value, null);
-        if (number == null || number > Float.MAX_VALUE) {
+        if (number == null) {
             throw new NumberFormatException(value);
+        } else if (number > Float.MAX_VALUE) {
+            throw new NumberFormatException(value + " greater than Float.MAX_VALUE");
         } else {
             return number.floatValue();
         }
@@ -591,7 +599,11 @@ public class ConvertTools {
      */
     public static Float toFloat(String value, Float defaults) {
         Double number = toDouble(value, defaults == null ? null : Double.valueOf(defaults));
-        return number == null || number > Float.MAX_VALUE ? null : number.floatValue();
+        if (number == null || number > Float.MAX_VALUE) {
+            return defaults;
+        } else {
+            return number.floatValue();
+        }
     }
 
     /**
