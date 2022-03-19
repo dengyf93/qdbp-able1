@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.tools.parse.StringParser;
 
 /**
@@ -93,7 +94,11 @@ public abstract class ReflectTools {
     }
 
     private static Object getMapFieldValue(Map<?, ?> map, String fieldName) {
-        return map.get(fieldName);
+        if (map instanceof ExpressionMap) {
+            return ((ExpressionMap) map).getOriginal(fieldName);
+        } else {
+            return map.get(fieldName);
+        }
     }
 
     private static Object getArrayFieldValue(Object array, String fieldName) {
@@ -1200,7 +1205,7 @@ public abstract class ReflectTools {
         }
     }
 
-    @SuppressWarnings({ "unchecked" })
+    @SuppressWarnings({"unchecked"})
     private static <T> Constructor<T> eachFindConstructor(Class<T> clazz, boolean throwOnNotFound, Class<?>... types) {
         // 直接采用clazz.getConstructor(types)的方式
         // 会出现根据int找不到clazzName(Integer), 根据Integer找不到clazzName(Object)的情况

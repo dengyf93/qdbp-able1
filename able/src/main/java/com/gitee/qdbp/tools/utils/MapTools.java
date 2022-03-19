@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.gitee.qdbp.able.beans.DepthMap;
+import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 
 /**
  * Map工具类<br>
@@ -265,7 +266,11 @@ public class MapTools {
      */
     public static Object getValue(Map<?, ?> map, String key) {
         if (key == null || map.containsKey(key)) {
-            return map.get(key);
+            if (map instanceof ExpressionMap) {
+                return ((ExpressionMap)map).getOriginal(key);
+            } else {
+                return map.get(key);
+            }
         } else if (key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0) {
             return ReflectTools.getDepthValue(map, key);
         } else {
@@ -275,7 +280,7 @@ public class MapTools {
 
     /**
      * 获取指定类型的Map值<br>
-     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
      * 
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
@@ -290,7 +295,7 @@ public class MapTools {
 
     /**
      * 获取指定类型的Map值<br>
-     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
      * 
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone

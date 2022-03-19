@@ -146,16 +146,16 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
 
     private LocatedSubString newLocationString(Matcher matcher) {
         LocatedSubString result = new LocatedSubString();
-        result.setTextContent(matcher.group());
-        result.setTextEndIndex(matcher.start());
-        result.setTextEndIndex(matcher.end());
+        result.setMatchContent(matcher.group());
+        result.setMatchStartIndex(matcher.start());
+        result.setMatchEndIndex(matcher.end());
         if (this.digitGroup != null) {
             result.setGroupContent(matcher.group(this.digitGroup));
-            result.setGroupEndIndex(matcher.start(this.digitGroup));
+            result.setGroupStartIndex(matcher.start(this.digitGroup));
             result.setGroupEndIndex(matcher.end(this.digitGroup));
         } else {
             result.setGroupContent(matcher.group(this.namedGroup));
-            result.setGroupEndIndex(matcher.start(this.namedGroup));
+            result.setGroupStartIndex(matcher.start(this.namedGroup));
             result.setGroupEndIndex(matcher.end(this.namedGroup));
         }
         return result;

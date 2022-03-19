@@ -21,12 +21,12 @@ public class LocatedSubString extends ExtraData implements Comparable<com.gitee.
     private int groupStartIndex;
     /** 提取项在原文本的结束位置 **/
     private int groupEndIndex;
-    /** 子文本内容[即group(0)] **/
-    private String textContent;
-    /** 子文本在原文本的开始位置 **/
-    private int textStartIndex;
-    /** 子文本在原文本的结束位置 **/
-    private int textEndIndex;
+    /** 匹配项内容[即group(0)] **/
+    private String matchContent;
+    /** 匹配项在原文本的开始位置 **/
+    private int matchStartIndex;
+    /** 匹配项在原文本的结束位置 **/
+    private int matchEndIndex;
 
     public LocatedSubString() {
     }
@@ -46,7 +46,7 @@ public class LocatedSubString extends ExtraData implements Comparable<com.gitee.
         return groupStartIndex;
     }
 
-    /** 提取项在原文本的结束位置 **/
+    /** 提取项在原文本的开始位置 **/
     public void setGroupStartIndex(int groupStartIndex) {
         this.groupStartIndex = groupStartIndex;
     }
@@ -62,33 +62,33 @@ public class LocatedSubString extends ExtraData implements Comparable<com.gitee.
     }
 
     /** 子文本内容[即group(0)] **/
-    public String getTextContent() {
-        return textContent;
+    public String getMatchContent() {
+        return matchContent;
     }
 
-    /** 子文本内容[即group(0)] **/
-    public void setTextContent(String textContent) {
-        this.textContent = textContent;
+    /** 匹配项内容[即group(0)] **/
+    public void setMatchContent(String matchContent) {
+        this.matchContent = matchContent;
     }
 
-    /** 子文本在原文本的开始位置 **/
-    public int getTextStartIndex() {
-        return textStartIndex;
+    /** 匹配项在原文本的开始位置 **/
+    public int getMatchStartIndex() {
+        return matchStartIndex;
     }
 
-    /** 子文本在原文本的开始位置 **/
-    public void setTextStartIndex(int textStartIndex) {
-        this.textStartIndex = textStartIndex;
+    /** 匹配项在原文本的开始位置 **/
+    public void setMatchStartIndex(int matchStartIndex) {
+        this.matchStartIndex = matchStartIndex;
     }
 
-    /** 子文本在原文本的结束位置 **/
-    public int getTextEndIndex() {
-        return textEndIndex;
+    /** 匹配项在原文本的结束位置 **/
+    public int getMatchEndIndex() {
+        return matchEndIndex;
     }
 
-    /** 子文本在原文本的结束位置 **/
-    public void setTextEndIndex(int textEndIndex) {
-        this.textEndIndex = textEndIndex;
+    /** 匹配项在原文本的结束位置 **/
+    public void setMatchEndIndex(int matchEndIndex) {
+        this.matchEndIndex = matchEndIndex;
     }
 
     @Override
