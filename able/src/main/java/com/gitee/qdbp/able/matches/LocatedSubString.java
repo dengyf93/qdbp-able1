@@ -10,7 +10,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @author zhaohuihua
  * @version 20220306
  */
-public class LocatedSubString extends ExtraData implements Comparable<com.gitee.qdbp.able.beans.SubString> {
+public class LocatedSubString extends ExtraData implements Comparable<LocatedSubString> {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
@@ -101,13 +101,15 @@ public class LocatedSubString extends ExtraData implements Comparable<com.gitee.
     }
 
     @Override
-    public int compareTo(com.gitee.qdbp.able.beans.SubString o) {
+    public int compareTo(LocatedSubString o) {
         if (o == null) {
             return -1;
         }
         return CompareTools.stream()
-                .asc(groupStartIndex, o.getStartIndex())
-                .asc(groupEndIndex, o.getEndIndex())
+                .asc(groupStartIndex, o.getGroupEndIndex())
+                .asc(groupEndIndex, o.getGroupEndIndex())
+                .asc(matchStartIndex, o.getMatchStartIndex())
+                .asc(matchEndIndex, o.getMatchEndIndex())
                 .compare();
     }
 }

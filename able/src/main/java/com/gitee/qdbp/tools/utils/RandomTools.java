@@ -98,14 +98,16 @@ public final class RandomTools {
      * @return 随机数
      */
     public static String generateNumber(final int length) {
+        if (length <= 0) {
+            return "";
+        }
+        if (length <= 18) {
+            return String.valueOf(generateLongNumber(length));
+        }
         StringBuilder buffer = new StringBuilder();
-        if (length > 0) {
-            // 确保第1位不是0
-            buffer.append(generateNumber(1, 9));
-        }
-        if (length > 1) {
-            buffer.append(generateString(NUMBER_SOURCE, length - 1));
-        }
+        // 确保第1位不是0
+        buffer.append(generateNumber(1, 9));
+        buffer.append(generateString(NUMBER_SOURCE, length - 1));
         return buffer.toString();
     }
 
