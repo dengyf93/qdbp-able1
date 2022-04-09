@@ -30,7 +30,7 @@ import com.gitee.qdbp.able.jdbc.base.DbCondition;
     where.on("userName").like(entity.getUserName());
     // [ORACLE/DB2] AND USER_NAME NOT LIKE('%'||:$1||'%')
     // [MYSQL] AND USER_NAME NOT LIKE CONCAT('%',:$1,'%')
-    where.on("userName").notLkie(entity.getUserName());
+    where.on("userName").notLike(entity.getUserName());
     // [ORACLE/DB2] AND PHONE LIKE(:$1||'%')
     // [MYSQL] AND PHONE LIKE CONCAT(:$1,'%')
     where.on("phone").startsWith("139");
