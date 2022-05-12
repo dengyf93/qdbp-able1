@@ -86,4 +86,30 @@ public abstract class BaseWorkdayResolver implements WorkdayResolver {
         }
         throw new IllegalStateException("Try " + max + " times and not found working day.");
     }
+
+    /** 统计两个日期之间存在多少个工作日 **/
+    public int countWorkday(Date startDate, Date endDate) {
+        Date start = DateTools.toStartTime(startDate);
+        Date end = DateTools.toStartTime(endDate);
+        if (start.getTime() == end.getTime()) {
+            return 0;
+        }
+        Calendar curr = Calendar.getInstance();
+        Calendar last = Calendar.getInstance();
+        if (start.before(end)) {
+            curr.setTime(start);
+            last.setTime(end);
+        } else {
+            curr.setTime(end);
+            last.setTime(start);
+        }
+        int total = 0;
+        while (curr.before(last)) {
+            curr.add(Calendar.DAY_OF_MONTH, 1);
+            if (isWorkday(curr)) {
+                total++;
+            }
+        }
+        return total;
+    }
 }
