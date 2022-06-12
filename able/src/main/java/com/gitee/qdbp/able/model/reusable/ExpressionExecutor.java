@@ -2,9 +2,9 @@ package com.gitee.qdbp.able.model.reusable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.util.HashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.exception.FormatException;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
  * ExpressionExecutor
@@ -144,40 +144,25 @@ public abstract class ExpressionExecutor extends ExpressionContext {
         if (object instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) object;
             if (scale == null) {
-                return clearTrailingZeros(number);
+                return ConvertTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
             }
         } else if (object instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(object));
             if (scale == null) {
-                return clearTrailingZeros(number);
+                return ConvertTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
             }
         } else if (object instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(object));
             if (scale == null) {
-                return clearTrailingZeros(number);
+                return ConvertTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
                 return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
             }
         }
         return object;
-    }
-
-    /**
-     * 清除科学计数法
-     * @param number 目标数字
-     * @return 最终结果
-     */
-    public static BigDecimal clearTrailingZeros(BigDecimal number) {
-        number = number.stripTrailingZeros();
-        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
-        // 此时precision=1,scale=-4; 需要将scale设置为0
-        if (number.scale() < 0) {
-            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
-        }
-        return number;
     }
 }

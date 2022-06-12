@@ -465,6 +465,115 @@ public class ConvertTools {
     }
 
     /**
+     * 转换为数字, 尽可能按照期望类型输出
+     *
+     * @param number 源数字
+     * @param expect 期望类型
+     * @param maxScale 最大的小数位
+     * @return 数字
+     */
+    public static Number toNumber(BigDecimal number, Class<? extends Number> expect, int maxScale) {
+        if (number == null) {
+            return null;
+        }
+        BigDecimal value = clearTrailingZeros(number);
+        if (value.scale() > maxScale) {
+            value = value.setScale(maxScale, BigDecimal.ROUND_HALF_UP);
+            value = clearTrailingZeros(value);
+        }
+        if (expect == BigDecimal.class) {
+            return value;
+        }
+        if (value.scale() == 0) {
+            if (expect == BigInteger.class) {
+                return value.toBigInteger();
+            }
+            if (expect == Integer.class || expect == int.class) {
+                if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+                    // 在Integer数值范围内, 返回intValue
+                    return value.intValue();
+                }
+            } else if (expect == Long.class || expect == long.class) {
+                if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+                    // 在Long数值范围内, 返回longValue
+                    return value.longValue();
+                }
+            } else if (expect == Double.class || expect == double.class) {
+                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                    // 在Double数值范围内, 返回doubleValue
+                    return value.doubleValue();
+                }
+            } else if (expect == Float.class || expect == float.class) {
+                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                    // 在Float数值范围内, 返回floatValue
+                    return value.floatValue();
+                }
+            } else if (expect == Byte.class || expect == byte.class) {
+                if (isWithinRange(value, Byte.MIN_VALUE, Byte.MAX_VALUE)) {
+                    // 在Byte数值范围内, 返回byteValue
+                    return value.byteValue();
+                }
+            } else if (expect == Short.class || expect == short.class) {
+                if (isWithinRange(value, Short.MIN_VALUE, Short.MAX_VALUE)) {
+                    // 在Short数值范围内, 返回byteValue
+                    return value.shortValue();
+                }
+            }
+            if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+                // 在Integer数值范围内, 返回intValue
+                return value.intValue();
+            } else if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+                // 在Long数值范围内, 返回longValue
+                return value.longValue();
+            } else {
+                // 超过Long的范围, 返回BigDecimal
+                return value;
+            }
+        } else {
+            if (expect == Double.class || expect == double.class) {
+                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                    // 在Double数值范围内, 返回doubleValue
+                    return value.doubleValue();
+                }
+            } else if (expect == Float.class || expect == float.class) {
+                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                    // 在Float数值范围内, 返回floatValue
+                    return value.floatValue();
+                }
+            }
+            if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                // 在Float数值范围内, 返回floatValue
+                return value.floatValue();
+            } else if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                // 在Double数值范围内, 返回doubleValue
+                return value.doubleValue();
+            } else {
+                // 超过Double的范围, 返回BigDecimal
+                return value;
+            }
+        }
+    }
+
+    private static boolean isWithinRange(BigDecimal number, double min, double max) {
+        return number.compareTo(BigDecimal.valueOf(min)) >= 0 && number.compareTo(BigDecimal.valueOf(max)) <= 0;
+    }
+
+    /**
+     * 清除科学计数法
+     * @param number 目标数字
+     * @return 最终结果
+     */
+    public static BigDecimal clearTrailingZeros(BigDecimal number) {
+        number = number.stripTrailingZeros();
+        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
+        // 此时precision=1,scale=-4; 需要将scale设置为0
+        if (number.scale() < 0) {
+            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+        }
+        return number;
+    }
+
+    /**
      * 转换为数字
      *
      * @param value 源字符串, 支持乘法
@@ -480,6 +589,8 @@ public class ConvertTools {
             throw new NumberFormatException(value);
         } else if (number > Integer.MAX_VALUE) {
             throw new NumberFormatException(value + " greater than Integer.MAX_VALUE");
+        } else if (number < Integer.MIN_VALUE) {
+            throw new NumberFormatException(value + " less than Integer.MIN_VALUE");
         } else {
             return number.intValue();
         }
@@ -494,7 +605,7 @@ public class ConvertTools {
      */
     public static Integer toInteger(String value, Integer defaults) {
         Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults));
-        if (number == null || number > Integer.MAX_VALUE) {
+        if (number == null || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
             return defaults;
         } else {
             return number.intValue();
@@ -585,6 +696,8 @@ public class ConvertTools {
             throw new NumberFormatException(value);
         } else if (number > Float.MAX_VALUE) {
             throw new NumberFormatException(value + " greater than Float.MAX_VALUE");
+        } else if (number < Float.MIN_VALUE) {
+            throw new NumberFormatException(value + " less than Float.MIN_VALUE");
         } else {
             return number.floatValue();
         }
