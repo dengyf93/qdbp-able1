@@ -1,8 +1,6 @@
 package com.gitee.qdbp.tools.excel.condition;
 
 import java.io.Serializable;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -15,9 +13,6 @@ public class Required implements Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
-
-    /** 星号开头或(*)结尾的字段为必填字段: [* 姓名] or [姓名 (*)] **/
-    private static final Pattern REQUIRED = Pattern.compile("(^\\s*\\*\\s*|\\s*\\(\\*\\)\\s*$)");
 
     /** 字段名 **/
     private final String name;
@@ -43,14 +38,20 @@ public class Required implements Serializable {
     public static Required of(String text) {
         VerifyTools.requireNotBlank(text, "text");
 
-        String string = text.trim();
         // 星号开头或(*)结尾的字段为必填字段
-        Matcher matcher = REQUIRED.matcher(string);
-        if (matcher.find()) {
-            return new Required(matcher.replaceAll(""), true);
-        } else {
-            return new Required(string, false);
+        // * 姓名
+        // 姓名 (*)
+        text = text.trim();
+        if (text.charAt(0) == '*') {
+            String field = text.substring(1);
+            return new Required(field.trim(), true);
         }
+        String suffix = "(*)";
+        if (text.endsWith(suffix)) {
+            String field = text.substring(0, text.length() - suffix.length());
+            return new Required(field.trim(), true);
+        }
+        return new Required(text, false);
     }
 
     public String toString() {

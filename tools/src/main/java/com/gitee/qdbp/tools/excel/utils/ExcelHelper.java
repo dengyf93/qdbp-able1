@@ -4,7 +4,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.SheetFillCallback;
@@ -17,12 +22,6 @@ import com.gitee.qdbp.tools.excel.model.FieldInfo;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Excel处理类
@@ -37,8 +36,6 @@ public class ExcelHelper {
     }
 
     private static final Logger log = LoggerFactory.getLogger(ExcelHelper.class);
-
-    private static final Pattern IGNORE_SHEET_NAME = Pattern.compile("sheet\\d*", Pattern.CASE_INSENSITIVE);
 
     public static void parse(Sheet sheet, XMetadata metadata, SheetParseCallback cb) {
 
@@ -119,7 +116,7 @@ public class ExcelHelper {
 
         // Sheet名称填充至指定字段
         if (VerifyTools.isNotBlank(metadata.getSheetNameFillTo())) {
-            if (!IGNORE_SHEET_NAME.matcher(sheetName).matches()) {
+            if (!isIgnoreSheetName(sheetName)) {
                 map.put(metadata.getSheetNameFillTo(), sheetName);
             }
         }
@@ -171,6 +168,16 @@ public class ExcelHelper {
         rowInfo.setCells(cellInfos);
         rowInfo.setMetadata(metadata);
         cb.callback(data, rowInfo);
+    }
+
+    private static boolean isIgnoreSheetName(String string) {
+        if (string.startsWith("Sheet") || string.startsWith("sheet")) {
+            String suffix = string.substring(5).trim();
+            if (suffix.length() == 0 || StringTools.isDigit(suffix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void fill(List<?> list, Sheet sheet, XMetadata metadata, SheetFillCallback cb) {
