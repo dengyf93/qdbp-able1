@@ -34,11 +34,11 @@ public class StringAccess {
 
     /**
      * 构造函数
-     * 
+     *
      * @param string 源字符串
      * @param index 开始位置
      * @param multiline 是否支持多行模式: false=最多读取至行尾; true=最多读取至文本结束<br>
-     *            如 读取括号中的内容, (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
+     * 如 读取括号中的内容, (1\n2) 在多行模式下正确; 在单行模式下会报错(因为读取到行尾都没找到结束的括号)
      */
     public StringAccess(String string, int index, boolean multiline) {
         this.string = string;
@@ -52,7 +52,7 @@ public class StringAccess {
      * 最后一次操作是否成功<br>
      * 遇到结尾导致没读取到内容也算成功(因为结尾可以通过isReadable判断)<br>
      * 只有想读数字却不是数字这种类型的失败才算失败<br>
-     * 
+     *
      * @return 是否成功
      */
     public boolean isLastReadSuccess() {
@@ -69,7 +69,7 @@ public class StringAccess {
 
     /**
      * 获取当前位置
-     * 
+     *
      * @return 当前位置
      */
     public int readerIndex() {
@@ -89,7 +89,7 @@ public class StringAccess {
 
     /**
      * 设置当前位置
-     * 
+     *
      * @param index 指定位置
      * @return 当前对象
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
@@ -122,10 +122,24 @@ public class StringAccess {
         }
     }
 
+    /**
+     * 跳过1个字符<br>
+     * 即使已到末尾没得读取, 也会成功<br>
+     * 所有skip操作lastReadSuccess=true, 在这点上与read/peek等读取操作不一样
+     *
+     * @return 返回对象自身用于链式操作
+     */
     public StringAccess skipChar() {
         return skipChars(1);
     }
 
+    /**
+     * 跳过n个字符<br>
+     * 即使到末尾不够数量, 也会成功, 此时index将停留在最后<br>
+     * 所有skip操作lastReadSuccess=true, 在这点上与read/peek等读取操作不一样
+     *
+     * @return 返回对象自身用于链式操作
+     */
     public StringAccess skipChars(int size) {
         this.index = Math.min(index + size, length);
         this.lastReadSuccess = true;
@@ -135,7 +149,7 @@ public class StringAccess {
     /**
      * 读取几个字符<br>
      * 如果不够读取的数量, 将设置lastReadSuccess=false并返回null
-     * 
+     *
      * @param size 期望读取的数量
      * @return 字符串
      */
@@ -157,8 +171,8 @@ public class StringAccess {
 
     /**
      * 查看几个字符<br>
-     * 如果不够查看的数量, 将返回null
-     * 
+     * 如果不够查看的数量, 将设置lastReadSuccess=false并返回null
+     *
      * @param size 期望查看的数量
      * @return 字符串
      */
@@ -179,7 +193,7 @@ public class StringAccess {
     /**
      * 读取连续的指定字符<br>
      * 如果一个字符都没有读取到, 将设置lastReadSuccess=false并返回null
-     * 
+     *
      * @param chars 指定字符
      * @return 字符串
      */
@@ -204,12 +218,22 @@ public class StringAccess {
         }
     }
 
-    /** 跳过空白字符 (空格/TAB/换行) **/
+    /**
+     * 跳过空白字符 (空格/TAB/换行)<br>
+     * 所有skip操作lastReadSuccess=true, 在这点上与read/peek等读取操作不一样
+     *
+     * @return 返回对象自身用于链式操作
+     */
     public StringAccess skipWhitespace() {
         return this.doSkipWhitespace(true);
     }
 
-    /** 跳过空格和TAB字符 **/
+    /**
+     * 跳过空格和TAB字符 (不会跳过换行符)<br>
+     * 所有skip操作lastReadSuccess=true, 在这点上与read/peek等读取操作不一样
+     *
+     * @return 返回对象自身用于链式操作
+     */
     public StringAccess skipSpaceChars() {
         return this.doSkipWhitespace(false);
     }
@@ -365,7 +389,7 @@ public class StringAccess {
      * 从当前位置开始读取, 直到遇到指定字符<br>
      * 返回字符串不会包含指定字符<br>
      * 如果到最后也没遇到指定字符, 将还原位置/设置lastReadSuccess=false/返回null<br>
-     * 
+     *
      * @param chars 指定字符
      * @return 子字符串
      */
@@ -404,7 +428,7 @@ public class StringAccess {
      * 从当前位置开始读取, 直到遇到指定字符串<br>
      * 返回字符串不会包含指定字符串<br>
      * 如果到最后也没遇到指定字符串, 将还原位置/设置lastReadSuccess=false/返回null<br>
-     * 
+     *
      * @param strings 指定字符串
      * @return 子字符串
      */
@@ -422,7 +446,6 @@ public class StringAccess {
             }
             char c = string.charAt(newIndex);
             if (!multiline && (c == '\r' || c == '\n')) {
-                found = false;
                 break; // 单行模式下遇到换行符, 也是结束
             } else {
                 newIndex++;
@@ -444,7 +467,7 @@ public class StringAccess {
      * 从当前位置开始读取, 直到行尾<br>
      * 返回字符串不会包含指定字符<br>
      * 如果到最后也没遇到换行符, 将读取到最后<br>
-     * 
+     *
      * @return 子字符串
      */
     public String readToLineEnd() {
@@ -476,7 +499,7 @@ public class StringAccess {
         }
         return false;
     }
-    
+
     private static boolean isStartsWith(String string, int index, String... prefixes) {
         for (String prefix : prefixes) {
             if (index + prefix.length() > string.length()) {
@@ -521,7 +544,7 @@ public class StringAccess {
 
     /**
      * 查看从指定位置到当前位置的字符串
-     * 
+     *
      * @param startIndex 开始位置
      * @return 子字符串
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
@@ -536,7 +559,7 @@ public class StringAccess {
 
     /**
      * 查看子字符串
-     * 
+     *
      * @param startIndex 开始位置
      * @param endIndex 结束位置
      * @return 子字符串
@@ -562,7 +585,7 @@ public class StringAccess {
      * 返回内容不会包含外层括号<br>
      * 如果没有找到匹配的括号, 将还原位置/设置lastReadSuccess=false/返回null<br>
      * 支持括号嵌套, 如 new StringAccess("(1/(a+b))").readInBracket('(', ')')将返回1/(a+b)
-     * 
+     *
      * @param leftBracket 左括号
      * @param rightBracket 右括号
      * @return 括号中的内容
@@ -582,7 +605,7 @@ public class StringAccess {
             return null;
         }
         // userName (pinyin)
-        char[] stops = multiline ? new char[] { ' ', '\t', '\r', '\n', ',' } : new char[] { ' ', '\t', ',' };
+        char[] stops = multiline ? new char[] {' ', '\t', '\r', '\n', ','} : new char[] {' ', '\t', ','};
         String result = readUniterm(stops); // (pinyin)
         if (!isLastReadSuccess() || result.charAt(0) != leftBracket
                 || result.charAt(result.length() - 1) != rightBracket) {
@@ -604,9 +627,9 @@ public class StringAccess {
      * Math.round(user.height), Math.round( Math.abs(user.height) )<br>
      * StringTools.removeChars('8,000.00(元)', ',')<br>
      * {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }
-     * 
+     *
      * @param stopChars 停止符<br>
-     *            如 readUniterm(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
+     * 如 readUniterm(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
      * @return 单项内容
      */
     public String readUniterm(char... stopChars) {
@@ -647,9 +670,9 @@ public class StringAccess {
      * Math.round(user.height), Math.round( Math.abs(user.height) )<br>
      * StringTools.removeChars('8,000.00(元)', ',')<br>
      * {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] }
-     * 
+     *
      * @param separators 分隔符<br>
-     *            如 readUniterms(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
+     * 如 readUniterms(' ', '\t', '\r', '\n', ';')表示读取至空白或分号结束
      * @return 多个单项内容列表
      */
     public List<String> readUniterms(char... separators) {
@@ -727,7 +750,7 @@ public class StringAccess {
      * ( Math.round(user.height), Math.round( Math.abs(user.height) ) )<br>
      * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
      * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
-     * 
+     *
      * @return 方法参数列表
      */
     public List<String> readMethodParams() {
@@ -743,7 +766,7 @@ public class StringAccess {
      * ( Math.round(user.height), Math.round( Math.abs(user.height) ) )<br>
      * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
      * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
-     * 
+     *
      * @param separators 分隔符
      * @return 方法参数列表
      */
