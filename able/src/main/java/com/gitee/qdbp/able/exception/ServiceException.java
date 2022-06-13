@@ -103,8 +103,9 @@ public class ServiceException extends RuntimeException implements IResultMessage
      * 
      * @param details 错误详情
      */
-    public void setDetails(String details) {
+    public ServiceException setDetails(String details) {
         this.details = details;
+        return this;
     }
 
     /**

@@ -11,9 +11,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONException;
-import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
@@ -39,11 +37,9 @@ public class ExcelInOutTest {
 
         @Override
         public void callback(Map<String, Object> map, RowInfo row) throws ServiceException {
-            JSONObject json = new JSONObject();
-            json.putAll(map);
             EmployeeInfo model;
             try {
-                model = JSON.toJavaObject(json, EmployeeInfo.class);
+                model = JsonTools.mapToBean(map, EmployeeInfo.class);
                 employees.add(model);
             } catch (JSONException e) {
                 throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR, e);
@@ -52,8 +48,8 @@ public class ExcelInOutTest {
         }
     }
 
-    public static void main(String[] args) {
-        URL path = PathTools.findClassResource(ExcelInOutTest.class, "ExcelInOutTest.txt");
+    public static void main(String[] args) throws Exception {
+        URL path = PathTools.findClassResource(ExcelInOutTest.class, "ExcelInOutTest.properties");
         System.out.println(path);
         Properties original = PropertyTools.load(path, "UTF-8");
         Properties common = PropertyTools.filter(original, "common."); // 公共配置
@@ -63,7 +59,7 @@ public class ExcelInOutTest {
         test(PropertyTools.concat(new Properties(), common, test2), 2);
     }
 
-    private static void test(Properties properties, int index) {
+    private static void test(Properties properties, int index) throws Exception {
 
         URL xlsx = PathTools.findClassResource(ExcelInOutTest.class, "员工信息导入." + index + ".xlsx");
         XMetadata metadata = MetadataTools.parseProperties(properties);
@@ -82,9 +78,6 @@ public class ExcelInOutTest {
             if (succ != 8 || fail != 2) {
                 throw new Exception("不符合预期结果: index=" + index + ", succ!=8, fail!=2");
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return;
         }
 
         URL tpl = PathTools.findClassResource(ExcelInOutTest.class, "员工信息(模板)." + index + ".xlsx");
@@ -134,86 +127,5 @@ public class ExcelInOutTest {
 
             System.out.println(index + "\t" + this.getName() + " done --> " + ConvertTools.toDuration(start, true));
         }
-    }
-
-    public enum Gender {
-        UNKNOWN, MALE, FEMALE
-    }
-
-    public static class EmployeeInfo {
-
-        private Long id;
-        private String dept;
-        private String name;
-        private Boolean positive;
-        private Integer height;
-        private Date birthday;
-        private Gender gender;
-        private Integer subsidy;
-
-        public Long getId() {
-            return id;
-        }
-
-        public void setId(Long id) {
-            this.id = id;
-        }
-
-        public String getDept() {
-            return dept;
-        }
-
-        public void setDept(String dept) {
-            this.dept = dept;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public Boolean getPositive() {
-            return positive;
-        }
-
-        public void setPositive(Boolean positive) {
-            this.positive = positive;
-        }
-
-        public Integer getHeight() {
-            return height;
-        }
-
-        public void setHeight(Integer height) {
-            this.height = height;
-        }
-
-        public Date getBirthday() {
-            return birthday;
-        }
-
-        public void setBirthday(Date birthday) {
-            this.birthday = birthday;
-        }
-
-        public Gender getGender() {
-            return gender;
-        }
-
-        public void setGender(Gender gender) {
-            this.gender = gender;
-        }
-
-        public Integer getSubsidy() {
-            return subsidy;
-        }
-
-        public void setSubsidy(Integer subsidy) {
-            this.subsidy = subsidy;
-        }
-
     }
 }

@@ -114,15 +114,19 @@ public class ExcelHelper {
 
         cb.addTotal(1); // 总行数加1
 
+        // 生成单元格信息
+        Map<String, Object> data = new HashMap<>();
         // Sheet名称填充至指定字段
         if (VerifyTools.isNotBlank(metadata.getSheetNameFillTo())) {
             if (!isIgnoreSheetName(sheetName)) {
-                map.put(metadata.getSheetNameFillTo(), sheetName);
+                data.put(metadata.getSheetNameFillTo(), sheetName);
             }
         }
-
-        // 生成单元格信息
-        Map<String, Object> data = new HashMap<>();
+        // 行序号填充至哪个字段
+        if (VerifyTools.isNotBlank(metadata.getRowIndexFillTo())) {
+            data.put(metadata.getRowIndexFillTo(), rowIndex);
+        }
+        // 生成CellInfo列表
         List<CellInfo> cellInfos = newCellInfos(columnInfos, metadata);
         for (CellInfo info : cellInfos) {
             if (info == null) {

@@ -4,21 +4,19 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.apache.poi.ss.usermodel.Cell;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.able.result.IBatchResult;
 import com.gitee.qdbp.able.result.IResultMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
-import com.gitee.qdbp.tools.excel.model.FailedInfo;
 import com.gitee.qdbp.tools.excel.model.FieldInfo;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.excel.rule.CellRule;
 import com.gitee.qdbp.tools.excel.rule.IgnoreIllegalValue;
 import com.gitee.qdbp.tools.excel.utils.ExcelTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.ss.usermodel.Cell;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 解析回调函数
@@ -26,7 +24,7 @@ import org.slf4j.LoggerFactory;
  * @author zhaohuihua
  * @version 160302
  */
-public abstract class SheetParseCallback implements IBatchResult, Serializable {
+public abstract class SheetParseCallback extends SheetParseResult implements Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -34,41 +32,28 @@ public abstract class SheetParseCallback implements IBatchResult, Serializable {
     /** 日志对象 **/
     private final Logger log = LoggerFactory.getLogger(this.getClass());
 
-    /** 记录总数 **/
-    private Integer total = 0;
-    /** 失败列表 **/
-    private final List<Failed> failed = new ArrayList<>();
-
     /** 整行失败 **/
+    @Override
     public void addFailed(String sheetName, int row, IResultMessage result) {
-        failed.add(new FailedInfo(sheetName, row, result));
+        super.addFailed(sheetName, row, result);
     }
 
     /** 具体某一列失败(注意:字段名和字段值都填在field这里, value的值不用于前端显示) **/
-    public void addFailed(String sheetName, int row, String field, Object value, IResultMessage result) {
-        failed.add(new FailedInfo(sheetName, row, field, value, result));
-    }
-
-    /** 失败列表 **/
     @Override
-    public List<Failed> getFailed() {
-        return failed;
+    public void addFailed(String sheetName, int row, String field, Object value, IResultMessage result) {
+        super.addFailed(sheetName, row, field, value, result);
     }
 
     /** 增加记录总数 **/
+    @Override
     public void addTotal(int number) {
-        total += number;
+        super.addTotal(number);
     }
 
     /** 设置记录总数 **/
-    public void setTotal(int total) {
-        this.total = total;
-    }
-
-    /** 获取记录总数 **/
     @Override
-    public Integer getTotal() {
-        return total;
+    public void setTotal(int total) {
+        super.setTotal(total);
     }
 
     /** 具体的业务处理逻辑, 一般是插入数据库之类的持久化操作 **/

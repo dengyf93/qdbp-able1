@@ -4,8 +4,10 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
@@ -13,11 +15,8 @@ import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.excel.rule.CellRule;
 import com.gitee.qdbp.tools.excel.rule.IgnoreIllegalValue;
 import com.gitee.qdbp.tools.excel.utils.ExcelTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Sheet填充回调函数
@@ -49,7 +48,7 @@ public class SheetFillCallback implements Serializable {
 
     /** JavaBean转换为Map **/
     public Map<String, Object> toMap(Object value) {
-        return (JSONObject) JSON.toJSON(value);
+        return JsonTools.beanToMap(value);
     }
 
     /** 单元格字段转换, data.put(cellInfo.getField(), cellInfo.getValue()); **/

@@ -1,5 +1,7 @@
 package com.gitee.qdbp.tools.excel.utils;
 
+import java.io.InputStream;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -57,15 +59,26 @@ public class MetadataTools {
 
     /**
      * 解析XMetadata<br>
+     *
+     * @param url 配置文件路径
+     * @return XMetadata
+     * @see #parseProperties(Properties)
+     */
+    public static XMetadata parseProperties(URL url) {
+        return parseProperties(PropertyTools.load(url, "UTF-8"));
+    }
+
+    /**
+     * 解析XMetadata<br>
      * MetadataTools.parseProperties(PropertyTools.load(filePath)); <pre>
      * ## SheetIndex从1开始, 行号从1开始, 列号从A开始
-     * 
+     *
      * ## 字段对应关系, field.names/field.rows必填其一
      * ## 字段列表
      * # field.names = *id|*name|positive|height||birthday|gender|subsidy
      * ## 字段行
      * field.rows = 5
-     * 
+     *
      * ## 跳过的行数(不配置时默认取字段行或标题行的下一行)
      * # skip.rows = 2
      * ## 标题行号,从1开始
@@ -77,7 +90,7 @@ public class MetadataTools {
      * ## 包含指定关键字时跳过此行
      * ## A列为空, 或B列包含小计且H列包含元, 或B列包含总计且H列包含元
      * # skip.row.when.contains = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
-     * 
+     *
      * ## 加载哪些Sheet, sheet.index/sheet.name必填其一
      * ## 配置规则: * 表示全部
      * ## 配置规则: 1|2|5-8|12
@@ -90,18 +103,20 @@ public class MetadataTools {
      * sheet.name = !说明
      * ## 页签名称填充至哪个字段
      * sheet.name.fill.to = dept
-     * 
+     * ## 行序号填充至哪个字段
+     * row.index.fill.to = index
+     *
      * ## 字段转换规则(支持多个转换规则)
      * rules.rate = { clear:"[^\\.\\d]" }, { number:"int" }, { ignoreIllegalValue:true }, { rate:100 }
      * rules.tags = { split:"|" }
      * rules.positive = { map:{ true:"已转正|是|Y", false:"未转正|否|N" } }
      * rules.gender = { map:{ UNKNOWN:"未知|0", MALE:"男|1", FEMALE:"女|2" } }
      * rules.birthday = { date:"yyyy/MM/dd" }
-     * 
+     *
      * ## 将多个字段复制合并到一个字段
      * copy.concat = { keywords:"userName,nickName,deptName" }
      * </pre>
-     * 
+     *
      * @param properties 配置内容
      * @return XMetadata
      */
@@ -241,6 +256,8 @@ public class MetadataTools {
 
         // Sheet名称填充至哪个字段
         String sheetNameFillTo = PropertyTools.getString(properties, "sheet.name.fill.to", false);
+        // 行序号填充至哪个字段
+        String rowIndexFillTo = PropertyTools.getString(properties, "row.index.fill.to", false);
 
         // 解析字段复制合并参数
         String sCopyConcat = PropertyTools.getString(properties, "copy.concat", false);
@@ -253,6 +270,7 @@ public class MetadataTools {
         metadata.setHeaderRows(headerRows); // 表头所在的行号
         metadata.setFooterRows(footerRows); // 页脚所在的行号
         metadata.setSheetNameFillTo(sheetNameFillTo); // Sheet名称填充至哪个字段
+        metadata.setRowIndexFillTo(rowIndexFillTo); // 行序号填充至哪个字段
         metadata.setSheetIndexs(sheetIndexs); // Sheet序号配置
         metadata.setSheetNames(sheetNames); // Sheet名称配置
         if (!skipRowWhen.isEmpty()) {
@@ -269,7 +287,7 @@ public class MetadataTools {
 
     /**
      * 解析单元格规则
-     * 
+     *
      * @param jsonString JSON字符串
      * @return 单元格规则
      */
@@ -320,7 +338,7 @@ public class MetadataTools {
 
     /**
      * 解析单元格值的判断条件
-     * 
+     *
      * @param jsonString JSON字符串: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
      * @return 条件对象
      */
@@ -430,7 +448,7 @@ public class MetadataTools {
     /**
      * 解析字段列表配置<br>
      * 星号开头或(*)结尾的字段为必填字段: [*name] or [name(*)]
-     * 
+     *
      * @param text 配置内容
      * @return 字段配置对象
      */
@@ -455,7 +473,7 @@ public class MetadataTools {
     /**
      * 解析字段列表配置<br>
      * 星号开头或(*)结尾的字段为必填字段: [*name] or [name(*)]
-     * 
+     *
      * @param sheet Sheet
      * @param fieldRows 字段数据所在的行
      * @return 字段配置对象
@@ -506,7 +524,7 @@ public class MetadataTools {
     /**
      * 解析表头数据<br>
      * 星号开头或(*)结尾的字段为必填字段: [* 姓名] or [姓名 (*)]
-     * 
+     *
      * @param sheet Sheet
      * @param headerRows 表头数据所在的行
      * @param fieldInfos 字段数据
@@ -564,17 +582,17 @@ public class MetadataTools {
      * 从excel中读取转换规则<br>
      * 4列, 顺序为: 名称|KEY|类型|规则, 例如:<br>
      * <pre>
-        名称    KEY     类型    规则
-        整数    int     number  int
-        长整数  long    number  long
-        浮点数  double  number  double
-        布尔值  boolean map     true:是|Y|1, false:否|N|0
-        日期    date    date    yyyy-MM-dd
-        时间    time    date    HH:mm:ss
-        时分    hhmm    date    HH:mm
-        性别    gender  map     0:未知, 1:男, 2:女
+     * 名称    KEY     类型    规则
+     * 整数    int     number  int
+     * 长整数  long    number  long
+     * 浮点数  double  number  double
+     * 布尔值  boolean map     true:是|Y|1, false:否|N|0
+     * 日期    date    date    yyyy-MM-dd
+     * 时间    time    date    HH:mm:ss
+     * 时分    hhmm    date    HH:mm
+     * 性别    gender  map     0:未知, 1:男, 2:女
      * </pre>
-     * 
+     *
      * @param wb Excel文件对象
      * @param sheetName Sheet名称
      * @return 转换规则
@@ -586,7 +604,7 @@ public class MetadataTools {
 
     /**
      * 从excel中读取转换规则
-     * 
+     *
      * @param wb Excel文件对象
      * @param sheetName Sheet名称
      * @param columnFields 列字段顺序, 其中key|type|options三列必不可少
