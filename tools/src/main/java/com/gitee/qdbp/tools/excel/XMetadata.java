@@ -20,7 +20,7 @@ import com.gitee.qdbp.tools.utils.Config;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * excel配置数据<br>
+ * Excel配置数据<br>
  * 有哪些配置项详见{@link MetadataTools#parseProperties(Properties)}<br>
  *
  * @author zhaohuihua
@@ -328,4 +328,20 @@ public class XMetadata implements Serializable {
         return instance;
     }
 
+    /**
+     * 创建最简单的XMetadata
+     *
+     * @param skipRows 跳过几行, field.rows = 5
+     * @param fieldNames 字段名配置, field.names = *id|*name|positive|height||birthday|gender|subsidy
+     * @return XMetadata
+     */
+    public static XMetadata of(int skipRows, String fieldNames) {
+        Properties properties = new Properties();
+        properties.put("skip.rows", String.valueOf(skipRows));
+        properties.put("field.names", fieldNames);
+        properties.put("sheet.name", "*");
+        properties.put("sheet.name.fill.to", "sheetName");
+        properties.put("row.index.fill.to", "rowIndex");
+        return MetadataTools.parseProperties(properties);
+    }
 }
