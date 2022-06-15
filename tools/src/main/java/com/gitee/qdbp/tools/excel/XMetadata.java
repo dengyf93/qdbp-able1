@@ -331,7 +331,7 @@ public class XMetadata implements Serializable {
     /**
      * 创建最简单的XMetadata
      *
-     * @param skipRows 跳过几行, field.rows = 5
+     * @param skipRows 跳过几行, skip.rows = 5
      * @param fieldNames 字段名配置, field.names = *id|*name|positive|height||birthday|gender|subsidy
      * @return XMetadata
      */
