@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.excel.json;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -12,8 +13,6 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.apache.poi.POIXMLException;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -120,12 +119,9 @@ public class ExcelBeans {
         } catch (IOException e) {
             log.error("read excel error.", e);
             throw new ServiceException(FileErrorCode.FILE_READ_ERROR);
-        } catch (POIXMLException e) {
+        } catch (Exception e) {
             log.error("read excel error.", e);
             throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR);
-        } catch (InvalidFormatException e) {
-            log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
         } finally {
             this.lock.unlock();
         }
@@ -144,7 +140,7 @@ public class ExcelBeans {
             this.init();
             this.doParseSheet(wb, sheetName, 0);
             return this.container;
-        } catch (POIXMLException e) {
+        } catch (Exception e) {
             log.error("read sheet error， sheetName=" + sheetName, e);
             throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR);
         } finally {
@@ -163,9 +159,15 @@ public class ExcelBeans {
             this.init();
             this.doParseSheet(sheet, 0);
             return this.container;
-        } catch (POIXMLException e) {
-            log.error("read sheet error， sheetName=" + sheet.getSheetName(), e);
-            throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR);
+        } catch (Exception e) {
+            // poi-ooxml-3.17: org.apache.poi.POIXMLException
+            // poi-ooxml-4.1.2: org.apache.poi.ooxml.POIXMLException
+            log.error("read excel error.", e);
+            if ("InvalidFormatException".equals(e.getClass().getSimpleName())) {
+                throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR, e);
+            } else {
+                throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+            }
         } finally {
             this.lock.unlock();
         }

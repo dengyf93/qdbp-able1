@@ -265,25 +265,26 @@ public abstract class ExcelTools {
 
         // 单元格类型
         CellType cellType = src.getCellTypeEnum();
-        target.setCellType(cellType);
 
         if (cellType == CellType.FORMULA) { // 公式
             target.setCellFormula(src.getCellFormula());
-        } else if (copyValue) { // 复制内容
+        } else {
+            target.setCellType(cellType);
+            if (copyValue) { // 复制内容
+                if (cellType == CellType.ERROR) { // 错误
+                    target.setCellErrorValue(src.getErrorCellValue());
+                } else {
+                    Object value = getCellValue(src);
+                    setCellValue(target, value);
+                }
 
-            if (cellType == CellType.ERROR) { // 错误
-                target.setCellErrorValue(src.getErrorCellValue());
-            } else {
-                Object value = getCellValue(src);
-                setCellValue(target, value);
-            }
-
-            // 评论
-            Comment comment = src.getCellComment();
-            if (comment == null) {
-                target.removeCellComment();
-            } else {
-                target.setCellComment(comment);
+                // 评论
+                Comment comment = src.getCellComment();
+                if (comment == null) {
+                    target.removeCellComment();
+                } else {
+                    target.setCellComment(comment);
+                }
             }
         }
     }

@@ -9,8 +9,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 import java.util.List;
-import org.apache.poi.POIXMLException;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
@@ -131,7 +129,7 @@ public class XExcelExporter {
                 wb.write(output);
             } catch (FileNotFoundException e) {
                 throw new ServiceException(FileErrorCode.FILE_NOT_FOUND);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 log.error("write excel error.", e);
                 throw new ServiceException(FileErrorCode.FILE_WRITE_ERROR);
             }
@@ -140,12 +138,15 @@ public class XExcelExporter {
         } catch (IOException e) {
             log.error("read excel error.", e);
             throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
-        } catch (POIXMLException e) {
+        } catch (Exception e) {
+            // poi-ooxml-3.17: org.apache.poi.POIXMLException
+            // poi-ooxml-4.1.2: org.apache.poi.ooxml.POIXMLException
             log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_TEMPLATE_ERROR, e);
-        } catch (InvalidFormatException e) {
-            log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR, e);
+            if ("InvalidFormatException".equals(e.getClass().getSimpleName())) {
+                throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR, e);
+            } else {
+                throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+            }
         }
     }
 }

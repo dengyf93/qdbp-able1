@@ -46,17 +46,17 @@ public class JsonTools {
     }
 
     public static String getMapString(Map<String, Object> map, String key) {
-        Object value = map.get(key);
+        Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value, String.class);
     }
 
     public static <T> T getMapValue(Map<String, Object> map, String key, Class<T> clazz) {
-        Object value = map.get(key);
+        Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value, clazz);
     }
 
     public static <T> T getMapValue(Map<String, Object> map, String key, T defaults, Class<T> clazz) {
-        Object value = map.get(key);
+        Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value == null ? defaults : value, clazz);
     }
 
@@ -65,7 +65,7 @@ public class JsonTools {
     }
 
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, boolean nullToEmpty, Class<T> clazz) {
-        Object value = map.get(key);
+        Object value = MapTools.getValue(map, key);
         if (!(value instanceof Collection)) {
             return nullToEmpty ? new ArrayList<T>() : null;
         }
@@ -80,7 +80,7 @@ public class JsonTools {
     /**
      * 将对象转换为以换行符分隔的日志文本<br>
      * 如 newlineLogs(params, operator) 返回 \n\t{paramsJson}\n\t{operatorJson}<br>
-     * 
+     *
      * @param objects 对象
      * @return 日志文本
      */
@@ -101,6 +101,7 @@ public class JsonTools {
     }
 
     private static final SerializeConfig JSON_CONFIG = new SerializeConfig();
+
     static {
         JSON_CONFIG.put(Double.class, new DoubleSerializer("#.##################"));
     }
@@ -158,7 +159,7 @@ public class JsonTools {
     /**
      * 将Map内容设置到Java对象中<br>
      * copy from JavaBeanDeserializer.createInstance(Map<String, Object>, ParserConfig);
-     * 
+     *
      * @param map Map
      * @param bean 目标Java对象
      */
@@ -269,13 +270,16 @@ public class JsonTools {
 
     /**
      * 将Map转换为Java对象
-     * 
+     *
      * @param <T> 目标类型
      * @param map Map
      * @param clazz 目标Java类
      * @return Java对象
      */
     public static <T> T mapToBean(Map<String, ?> map, Class<T> clazz) {
+        if (map == null) {
+            return null;
+        }
         @SuppressWarnings("unchecked")
         Map<String, Object> json = (Map<String, Object>) map;
         return TypeUtils.castToJavaBean(json, clazz, ParserConfig.getGlobalInstance());
@@ -284,7 +288,7 @@ public class JsonTools {
     /**
      * 将Java对象转换为Map<br>
      * copy from fastjson JSON.toJSON(), 保留enum和date
-     * 
+     *
      * @param bean JavaBean对象
      * @return Map
      */
@@ -297,7 +301,7 @@ public class JsonTools {
 
     /**
      * 将Java对象转换为Map
-     * 
+     *
      * @param object Java对象
      * @param deep 是否递归转换子对象
      * @param clearBlankValue 是否清除空值
@@ -312,6 +316,55 @@ public class JsonTools {
             MapTools.clearBlankValue(map);
         }
         return map;
+    }
+
+    /**
+     * 将Map数组转换为Java对象列表
+     *
+     * @param <T> 目标类型
+     * @param maps Map数组
+     * @param clazz 目标Java类
+     * @return Java对象
+     */
+    public static <T> List<T> mapToBeans(Collection<Map<String, ?>> maps, Class<T> clazz) {
+        if (maps == null) {
+            return null;
+        }
+        List<T> result = new ArrayList<>();
+        for (Map<String, ?> map : maps) {
+            result.add(mapToBean(map, clazz));
+        }
+        return result;
+    }
+
+    /**
+     * 将Java对象转换为Map列表<br>
+     * copy from fastjson JSON.toJSON(), 保留enum和date
+     *
+     * @param beans JavaBean对象列表
+     * @return Map列表
+     */
+    public static List<Map<String, Object>> beanToMaps(Collection<?> beans) {
+        return beanToMaps(beans, true, true);
+    }
+
+    /**
+     * 将Java对象转换为Map列表
+     *
+     * @param beans Java对象
+     * @param deep 是否递归转换子对象
+     * @param clearBlankValue 是否清除空值
+     * @return Map列表
+     */
+    public static List<Map<String, Object>> beanToMaps(Collection<?> beans, boolean deep, boolean clearBlankValue) {
+        if (beans == null) {
+            return null;
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Object bean : beans) {
+            result.add(beanToMap(bean, true, true));
+        }
+        return result;
     }
 
     protected static JSONObject getBeanFieldValuesMap(Object bean, boolean deep, SerializeConfig config) {
