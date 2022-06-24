@@ -1005,11 +1005,11 @@ public class ConvertTools {
         String unit = null;
         char[] chars = number.toCharArray();
         for (int i = 0; i < chars.length; i++) {
-            int p = chars.length - 1 - i;
-            if (Character.isDigit(chars[p])) {
+            int p = chars.length - i;
+            if (Character.isDigit(chars[p - 1])) {
                 if (i > 0) {
                     number = string.substring(0, p);
-                    unit = string.substring(p + 1);
+                    unit = string.substring(p);
                 }
                 break;
             }
