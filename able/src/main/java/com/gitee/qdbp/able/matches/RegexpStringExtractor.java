@@ -213,12 +213,12 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
             String group = sa.readInBracket('[', ']');
             if (!sa.isLastReadSuccess()) {
                 String msg = "Group format error, The correct format is [1] regexp, --> " + rule;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
             group = group.trim();
             if (group.length() == 0) {
                 String msg = "Group must must not be empty, --> " + rule;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
             Integer digitGroup = null;
             String namedGroup = null;
@@ -228,7 +228,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
                 namedGroup = group;
             } else {
                 String msg = "Group must be digit or word characters: " + group + " --> " + rule;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
             sa.skipWhitespace();
             String regexp = sa.readToEnd();
@@ -237,7 +237,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
                 pattern = Pattern.compile(regexp);
             } catch (PatternSyntaxException e) {
                 String msg = "Regexp format error, --> " + regexp;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg, e);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, e).setDetails(msg);
             }
             RegexpStringExtractor extractor;
             if (digitGroup != null) {

@@ -211,7 +211,7 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
             } else {
                 String type = group == null ? "null" : group.getClass().getSimpleName();
                 String msg = "Group must be integer or string, but type of groups[" + i + "] is " + type;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
         }
     }
@@ -272,12 +272,12 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
             String g = sa.readInBracket('[', ']');
             if (!sa.isLastReadSuccess()) {
                 String msg = "Group format error:  " + rule + "  , The correct format is [1,2] regexp";
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
             g = g.trim();
             if (g.length() == 0) {
                 String msg = "Group must must not be empty, --> " + rule;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
             }
             List<Object> groups = new ArrayList<>();
             for (String group : StringTools.splits(g, ',')) {
@@ -287,7 +287,7 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
                     groups.add(group);
                 } else {
                     String msg = "Group must be digit or word characters: " + g + " --> " + rule;
-                    throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg);
+                    throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
                 }
             }
             sa.skipWhitespace();
@@ -301,7 +301,7 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
                 return extractor;
             } catch (PatternSyntaxException e) {
                 String msg = "Regexp format error, --> " + regexp;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, msg, e);
+                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR, e).setDetails(msg);
             }
         }
 

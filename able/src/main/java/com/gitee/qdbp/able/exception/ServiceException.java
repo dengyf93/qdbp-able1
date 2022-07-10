@@ -2,6 +2,7 @@ package com.gitee.qdbp.able.exception;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.UndeclaredThrowableException;
+import com.gitee.qdbp.able.result.IResultException;
 import com.gitee.qdbp.able.result.IResultMessage;
 
 /**
@@ -10,7 +11,7 @@ import com.gitee.qdbp.able.result.IResultMessage;
  * @author zhaohuihua
  * @version 150915
  */
-public class ServiceException extends RuntimeException implements IResultMessage {
+public class ServiceException extends RuntimeException implements IResultException {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -38,8 +39,21 @@ public class ServiceException extends RuntimeException implements IResultMessage
      * 构造函数
      *
      * @param result 错误返回码
-     * @param details 错误详情
      */
+    public ServiceException(IResultException result) {
+        super(result.getSimpleMessage());
+        this.code = result.getCode();
+        this.details = result.getDetails();
+    }
+
+    /**
+     * 构造函数
+     *
+     * @param result 错误返回码
+     * @param details 错误详情
+     * @deprecated 第2个参数含义容易误解为Message, 改为throw new ServiceException(...).setDetails(...);
+     */
+    @Deprecated
     public ServiceException(IResultMessage result, String details) {
         super(result.getMessage());
         this.code = result.getCode();
@@ -61,9 +75,23 @@ public class ServiceException extends RuntimeException implements IResultMessage
      * 构造函数
      *
      * @param result 错误返回码
-     * @param details 错误详情
      * @param cause 引发异常的原因
      */
+    public ServiceException(IResultException result, Throwable cause) {
+        super(result.getSimpleMessage(), cause);
+        this.code = result.getCode();
+        this.details = result.getDetails();
+    }
+
+    /**
+     * 构造函数
+     *
+     * @param result 错误返回码
+     * @param details 错误详情
+     * @param cause 引发异常的原因
+     * @deprecated 第2个参数含义容易误解为Message, 改为throw new ServiceException(...).setDetails(...);
+     */
+    @Deprecated
     public ServiceException(IResultMessage result, String details, Throwable cause) {
         super(result.getMessage(), cause);
         this.code = result.getCode();
@@ -94,6 +122,7 @@ public class ServiceException extends RuntimeException implements IResultMessage
      *
      * @return 错误详情
      */
+    @Override
     public String getDetails() {
         return details;
     }
@@ -113,6 +142,7 @@ public class ServiceException extends RuntimeException implements IResultMessage
      *
      * @return 错误消息
      */
+    @Override
     public String getSimpleMessage() {
         return super.getMessage();
     }
@@ -146,10 +176,18 @@ public class ServiceException extends RuntimeException implements IResultMessage
         }
     }
 
-    /** 从exception.cause中查找ServiceException **/
+    /** 从exception.cause中查找ServiceException, 如果存在则抛出该异常 **/
     public static void throwWhenServiceException(Throwable e) throws ServiceException {
+        ServiceException exception = findWhenServiceException(e);
+        if (exception != null) {
+            throw exception;
+        }
+    }
+
+    /** 从exception.cause中查找ServiceException, 如果不存在则返回null **/
+    public static ServiceException findWhenServiceException(Throwable e) throws ServiceException {
         Throwable unwrapped = e;
-        while (true) {
+        while (unwrapped != null) {
             if (unwrapped instanceof InvocationTargetException) {
                 unwrapped = ((InvocationTargetException) unwrapped).getTargetException();
             } else if (unwrapped instanceof UndeclaredThrowableException) {
@@ -160,11 +198,15 @@ public class ServiceException extends RuntimeException implements IResultMessage
         }
 
         Throwable cause = unwrapped;
+        if (cause == e) {
+            cause = e.getCause();
+        }
         while (cause != null) {
             if (cause instanceof ServiceException) {
-                throw (ServiceException) cause;
+                return (ServiceException) cause;
             }
             cause = cause.getCause();
         }
+        return null;
     }
 }

@@ -9,6 +9,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.IResultException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
@@ -79,9 +80,12 @@ public class SheetFillCallback implements Serializable {
                     }
                 } catch (Exception e) {
                     if (!ignoreIllegalValue) {
-                        String msg = ExcelTools.newConvertErrorMessage(cellInfo, rule);
-                        Exception se = new IllegalArgumentException(msg, e);
-                        throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR, se);
+                        String details = ExcelTools.newConvertErrorMessage(cellInfo, rule);
+                        if (e instanceof IResultException) {
+                            throw new ServiceException((IResultException) e).setDetails(details);
+                        } else {
+                            throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR).setDetails(details);
+                        }
                     } else {
                         cellInfo.setValue(null);
                         if (log.isWarnEnabled()) {

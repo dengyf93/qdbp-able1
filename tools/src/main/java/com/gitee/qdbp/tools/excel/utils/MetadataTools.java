@@ -626,11 +626,11 @@ public class MetadataTools {
 
     private static XMetadata newRuleMetadata(String sheetName, String columnFields, int skipRows) {
         VerifyTools.requireNotBlank(sheetName, "sheetName");
-        Properties config = new Properties();
-        config.put("field.names", columnFields);
-        config.put("skip.rows", skipRows);
-        config.put("sheet.name", sheetName);
-        return parseProperties(config);
+        XMetadata instance = new XMetadata();
+        instance.setSkipRows(skipRows);
+        instance.setFieldInfos(parseFieldInfoByText(columnFields));
+        instance.setSheetNames(new NameListCondition(sheetName));
+        return instance;
     }
 
     private static class CellRuleCallback extends ImportCallback {

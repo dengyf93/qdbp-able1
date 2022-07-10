@@ -8,6 +8,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.IResultException;
 import com.gitee.qdbp.able.result.IResultMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
@@ -92,15 +93,18 @@ public abstract class SheetParseCallback extends SheetParseResult implements Ser
                     }
                 } catch (Exception e) {
                     if (!ignoreIllegalValue) {
-                        String msg = ExcelTools.newConvertErrorMessage(cellInfo, rule);
-                        Exception se = new IllegalArgumentException(msg, e);
-                        throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR, se);
+                        String details = ExcelTools.newConvertErrorMessage(cellInfo, rule);
+                        if (e instanceof IResultException) {
+                            throw new ServiceException((IResultException) e).setDetails(details);
+                        } else {
+                            throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR).setDetails(details);
+                        }
                     } else {
+                        cellInfo.setValue(null);
                         if (log.isWarnEnabled()) {
                             String msg = ExcelTools.newConvertErrorMessage(cellInfo, rule);
-                            log.warn(msg + ", " + e);
+                            log.warn(msg + ", " + e.getMessage());
                         }
-                        cellInfo.setValue(null);
                     }
                 }
             }

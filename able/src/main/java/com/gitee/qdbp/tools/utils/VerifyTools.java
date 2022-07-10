@@ -28,7 +28,7 @@ public class VerifyTools {
      */
     public static void requireNonNull(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
     }
 
@@ -41,10 +41,10 @@ public class VerifyTools {
      */
     public static void requireNotBlank(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
         if (isBlank(object)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
         }
     }
 
@@ -57,10 +57,10 @@ public class VerifyTools {
      */
     public static void requireNotBlank(String string, String name) {
         if (string == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
         if (isBlank(string)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
         }
     }
 

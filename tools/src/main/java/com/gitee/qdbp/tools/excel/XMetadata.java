@@ -336,12 +336,12 @@ public class XMetadata implements Serializable {
      * @return XMetadata
      */
     public static XMetadata of(int skipRows, String fieldNames) {
-        Properties properties = new Properties();
-        properties.put("skip.rows", String.valueOf(skipRows));
-        properties.put("field.names", fieldNames);
-        properties.put("sheet.name", "*");
-        properties.put("sheet.name.fill.to", "sheetName");
-        properties.put("row.index.fill.to", "rowIndex");
-        return MetadataTools.parseProperties(properties);
+        XMetadata instance = new XMetadata();
+        instance.setSkipRows(skipRows);
+        instance.setFieldInfos(MetadataTools.parseFieldInfoByText(fieldNames));
+        instance.setSheetNames(new NameListCondition());
+        instance.setSheetNameFillTo("sheetName");
+        instance.setRowIndexFillTo("rowIndex");
+        return instance;
     }
 }

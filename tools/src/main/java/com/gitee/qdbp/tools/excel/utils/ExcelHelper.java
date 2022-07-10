@@ -71,11 +71,7 @@ public class ExcelHelper {
                 parse(sheetName, row, i + 1, columnInfos, metadata, cb);
             } catch (ServiceException e) {
                 cb.addFailed(sheetName, i + 1, e.getDetails(), null, e);
-                if (e.getCause() != null) {
-                    String error = e.getMessage();
-                    String cause = e.getCause().getMessage();
-                    log.error("Sheet[{}], excel parse error, {}, {}", sheetName, error, cause, e);
-                }
+                log.error("Sheet[{}], excel parse error, {}", sheetName, e.getMessage());
             } catch (NumberFormatException e) {
                 cb.addFailed(sheetName, i + 1, ResultCode.PARAMETER_FORMAT_ERROR);
             } catch (IllegalArgumentException e) {
@@ -139,24 +135,32 @@ public class ExcelHelper {
                 // 调用转换规则
                 cb.convert(info, data);
             } catch (ServiceException e) {
-                // 拼接[列序号]字段名(单元格的值), 如[D:年龄]100Kg
-                String title = '[' + info.getTitle() + ']';
+                String title = info.getTitle();
+                // 拼接单元格的值, 如[D3]100Kg
+                StringBuilder text = new StringBuilder();
                 if (info.getColumn() != null) {
-                    title = '[' + ExcelTools.columnIndexToName(info.getColumn()) + ':' + info.getTitle() + ']';
+                    String columnIndex = ExcelTools.columnIndexToName(info.getColumn());
+                    text.append('[').append(columnIndex).append(info.getRow()).append(']');
                 }
                 if (VerifyTools.isNotBlank(original)) {
                     // 不知道怎么取Excel单元格的原始文本, 因此日期,时间就不好提示了
                     if (original instanceof String || original instanceof Boolean || original instanceof Number) {
-                        title += StringTools.ellipsis(original.toString(), 30);
+                        text.append(StringTools.ellipsis(original.toString(), 30));
                     }
                 }
-                cb.addFailed(sheetName, rowIndex, title, original, e);
+                cb.addFailed(sheetName, rowIndex, title, text.toString(), e);
                 return;
             }
             { // 检查必填字段
                 Object value = info.getValue();
                 if (info.isRequired() && VerifyTools.isBlank(value)) {
-                    cb.addFailed(sheetName, rowIndex, info.getTitle(), value, ResultCode.PARAMETER_IS_REQUIRED);
+                    String title = info.getTitle();
+                    StringBuilder text = new StringBuilder();
+                    if (info.getColumn() != null) {
+                        String columnIndex = ExcelTools.columnIndexToName(info.getColumn());
+                        text.append('[').append(columnIndex).append(info.getRow()).append(']');
+                    }
+                    cb.addFailed(sheetName, rowIndex, title, text.toString(), ResultCode.PARAMETER_IS_REQUIRED);
                     return;
                 }
             }

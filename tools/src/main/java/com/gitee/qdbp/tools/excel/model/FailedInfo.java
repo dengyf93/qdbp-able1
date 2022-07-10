@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.excel.model;
 
 import java.io.Serializable;
 import com.gitee.qdbp.able.result.IBatchResult.Failed;
+import com.gitee.qdbp.able.result.IResultException;
 import com.gitee.qdbp.able.result.IResultMessage;
 
 /**
@@ -34,7 +35,6 @@ public class FailedInfo implements Failed, Serializable {
     private String message;
 
     public FailedInfo() {
-
     }
 
     public FailedInfo(String sheetName, Integer index, IResultMessage result) {
@@ -47,7 +47,11 @@ public class FailedInfo implements Failed, Serializable {
         this.field = field;
         this.value = value;
         this.code = result.getCode();
-        this.message = result.getMessage();
+        if (result instanceof IResultException) {
+            this.message = ((IResultException) result).getSimpleMessage();
+        } else {
+            this.message = result.getMessage();
+        }
     }
 
     /** 获取Sheet页签的名称 **/
