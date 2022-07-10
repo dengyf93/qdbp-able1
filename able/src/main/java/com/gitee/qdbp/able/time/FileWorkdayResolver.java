@@ -30,7 +30,7 @@ public class FileWorkdayResolver extends SettingWorkdayResolver {
         try (InputStream input = url.openStream()) {
             readSettings(input);
         } catch (IOException e) {
-            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, PathTools.toUriPath(url), e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(PathTools.toUriPath(url));
         }
     }
 
@@ -41,7 +41,7 @@ public class FileWorkdayResolver extends SettingWorkdayResolver {
             String desc = "File location [" + file.getAbsolutePath() + "]";
             throw new ResourceNotFoundException(desc + " do not exist");
         } catch (IOException e) {
-            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, file.getAbsolutePath(), e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(file.getAbsolutePath());
         }
     }
 
@@ -52,7 +52,7 @@ public class FileWorkdayResolver extends SettingWorkdayResolver {
             String desc = "URL location [" + PathTools.toUriPath(url) + "]";
             throw new ResourceNotFoundException(desc + " do not exist");
         } catch (IOException e) {
-            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, url.toString(), e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(url.toString());
         }
     }
 

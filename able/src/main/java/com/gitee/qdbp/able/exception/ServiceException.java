@@ -31,19 +31,11 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      * @param result 错误返回码
      */
     public ServiceException(IResultMessage result) {
-        super(result.getMessage());
+        super(getRealMessage(result));
         this.code = result.getCode();
-    }
-
-    /**
-     * 构造函数
-     *
-     * @param result 错误返回码
-     */
-    public ServiceException(IResultException result) {
-        super(result.getSimpleMessage());
-        this.code = result.getCode();
-        this.details = result.getDetails();
+        if (result instanceof IResultException) {
+            this.details = ((IResultException) result).getDetails();
+        }
     }
 
     /**
@@ -51,11 +43,11 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      *
      * @param result 错误返回码
      * @param details 错误详情
-     * @deprecated 第2个参数含义容易误解为Message, 改为throw new ServiceException(...).setDetails(...);
+     * @deprecated 第2个参数含义容易误解为message, 改为throw new ServiceException(...).setDetails(...);
      */
     @Deprecated
     public ServiceException(IResultMessage result, String details) {
-        super(result.getMessage());
+        super(getRealMessage(result));
         this.code = result.getCode();
         this.details = details;
     }
@@ -67,20 +59,11 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      * @param cause 引发异常的原因
      */
     public ServiceException(IResultMessage result, Throwable cause) {
-        super(result.getMessage(), cause);
+        super(getRealMessage(result), cause);
         this.code = result.getCode();
-    }
-
-    /**
-     * 构造函数
-     *
-     * @param result 错误返回码
-     * @param cause 引发异常的原因
-     */
-    public ServiceException(IResultException result, Throwable cause) {
-        super(result.getSimpleMessage(), cause);
-        this.code = result.getCode();
-        this.details = result.getDetails();
+        if (result instanceof IResultException) {
+            this.details = ((IResultException) result).getDetails();
+        }
     }
 
     /**
@@ -89,11 +72,11 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      * @param result 错误返回码
      * @param details 错误详情
      * @param cause 引发异常的原因
-     * @deprecated 第2个参数含义容易误解为Message, 改为throw new ServiceException(...).setDetails(...);
+     * @deprecated 第2个参数含义容易误解为message, 改为throw new ServiceException(...).setDetails(...);
      */
     @Deprecated
     public ServiceException(IResultMessage result, String details, Throwable cause) {
-        super(result.getMessage(), cause);
+        super(getRealMessage(result), cause);
         this.code = result.getCode();
         this.details = details;
     }
@@ -173,6 +156,14 @@ public class ServiceException extends RuntimeException implements IResultExcepti
             } else {
                 buffer.append(' ').append(details);
             }
+        }
+    }
+
+    private static String getRealMessage(IResultMessage result) {
+        if (result instanceof IResultException) {
+            return ((IResultException) result).getSimpleMessage();
+        } else {
+            return result.getMessage();
         }
     }
 
