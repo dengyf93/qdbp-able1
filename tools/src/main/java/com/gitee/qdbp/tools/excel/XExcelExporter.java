@@ -94,12 +94,145 @@ public class XExcelExporter {
      * Excel导出
      *
      * @param data 待导出的数据
+     * @param templateFile 模板文件
+     * @param output 输出流
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, File templateFile, OutputStream output) throws ServiceException {
+        try (InputStream input = new FileInputStream(templateFile)) {
+            this.export(data, input, output, null);
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(templateFile.getPath());
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
+     * @param templateFile 模板文件
+     * @param output 输出流
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, URL templateFile, OutputStream output) throws ServiceException {
+        try (InputStream input = templateFile.openStream()) {
+            this.export(data, input, output, null);
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(PathTools.toUriPath(templateFile));
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
      * @param template 模板文件输入流
      * @param output 输出流
      * @throws ServiceException 处理失败
      */
     public void export(List<?> data, InputStream template, OutputStream output) throws ServiceException {
         this.export(data, template, output, null);
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
+     * @param templateFile 模板文件路径
+     * @param saveFile 保存的文件路径
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, File templateFile, File saveFile, ExportCallback callback)
+            throws ServiceException {
+        FileTools.mkdirsIfNotExists(saveFile);
+        try (InputStream input = new FileInputStream(templateFile)) {
+            try (OutputStream output = new FileOutputStream(saveFile)) {
+                export(data, input, output, callback);
+            } catch (FileNotFoundException e) {
+                throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(saveFile.getPath());
+            } catch (IOException e) {
+                log.error("write excel error.", e);
+                throw new ServiceException(FileErrorCode.FILE_WRITE_ERROR, e);
+            }
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(templateFile.getPath());
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
+     * @param templateFile 模板文件
+     * @param saveFile 保存的文件路径
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, URL templateFile, File saveFile, ExportCallback callback) throws ServiceException {
+        FileTools.mkdirsIfNotExists(saveFile);
+        try (InputStream input = templateFile.openStream()) {
+            try (OutputStream output = new FileOutputStream(saveFile)) {
+                export(data, input, output, callback);
+            } catch (FileNotFoundException e) {
+                throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(saveFile.getPath());
+            } catch (IOException e) {
+                log.error("write excel error.", e);
+                throw new ServiceException(FileErrorCode.FILE_WRITE_ERROR, e);
+            }
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(PathTools.toUriPath(templateFile));
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
+     * @param templateFile 模板文件
+     * @param output 输出流
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, File templateFile, OutputStream output, ExportCallback callback)
+            throws ServiceException {
+        try (InputStream input = new FileInputStream(templateFile)) {
+            this.export(data, input, output, callback);
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(templateFile.getPath());
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
+    }
+
+    /**
+     * Excel导出
+     *
+     * @param data 待导出的数据
+     * @param templateFile 模板文件
+     * @param output 输出流
+     * @throws ServiceException 处理失败
+     */
+    public void export(List<?> data, URL templateFile, OutputStream output, ExportCallback callback)
+            throws ServiceException {
+        try (InputStream input = templateFile.openStream()) {
+            this.export(data, input, output, callback);
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails(PathTools.toUriPath(templateFile));
+        } catch (IOException e) {
+            log.error("read excel error.", e);
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        }
     }
 
     public void export(List<?> data, InputStream template, OutputStream output, ExportCallback callback)
