@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.util.ArrayList;
 import java.util.List;
 import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.beans.StringWithAttrs;
 
 /**
  * 规则配置解析工具类
@@ -25,7 +26,7 @@ public class RuleTools {
         if (string == null) {
             return null;
         }
-        List<String> list = StringTools.splits(string, false,'\n');
+        List<String> list = StringTools.splits(string, false, '\n');
         return clearCommentLines(list);
     }
 
@@ -183,6 +184,62 @@ public class RuleTools {
             results.add(new KeyString(key, ConvertTools.joinToString(values, '\n')));
         }
         return results;
+    }
+
+    /**
+     * 拆分一行文本多行属性的格式, 属性必须带缩进<br>
+     * 如下文本, 返回2项, 分别为
+     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }
+     * { test2, attrs:{ attr21:"value21", attr22:"value22", attr23:"value23" } }
+     * <pre>
+     * |test1
+     * |    attr11 = value11
+     * |    attr12 = value12
+     * |test2
+     * |    attr21 = value21
+     * |    attr22 = value22
+     * |    attr23 = value23
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @return 拆分后的字符串数组
+     */
+    public static List<StringWithAttrs> splitRuleWithAttrs(List<String> rules) {
+        List<StringWithAttrs> results = new ArrayList<>();
+        for (int i = 0, z = rules.size(); i < z; i++) {
+            String string = rules.get(0);
+            String trimmed = string.trim();
+            if (trimmed.length() == 0) {
+                continue;
+            }
+            if (trimmed.charAt(0) == '#' || trimmed.startsWith("//")) {
+                // 遇到注释行, 跳过
+                continue;
+            }
+            List<KeyString> attrs = new ArrayList<>();
+            i += collectNextIndentAttrs(rules, i + 1, attrs);
+            results.add(new StringWithAttrs(trimmed, attrs));
+        }
+        return results;
+    }
+
+    public static int collectNextIndentAttrs(List<String> rules, int start, List<KeyString> collectors) {
+        List<String> lines = new ArrayList<>();
+        int lineIndex = collectNextIndentLines(rules, start, lines);
+        for (String line : lines) {
+            String trimmed = line.trim();
+            int index = trimmed.indexOf('=');
+            String key = null;
+            String value = trimmed;
+            if (index > 0) {
+                key = StringTools.trimRight(trimmed.substring(0, index));
+            }
+            if (index >= 0) {
+                value = StringTools.trimLeft(trimmed.substring(index + 1));
+            }
+            collectors.add(new KeyString(key, value));
+        }
+        return lineIndex;
     }
 
     public static int collectNextIndentLines(List<String> rules, int start, List<String> collectors) {
