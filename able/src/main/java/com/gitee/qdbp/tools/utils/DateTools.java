@@ -126,16 +126,16 @@ public class DateTools {
                 this.length = 0;
                 // X=+/-hh, XX=+/-hhmm, 3个X=+/-hh:mm
                 if (regexp.endsWith("XXX")) {
-                    regexp = StringTools.removeRight(regexp, 'X') + "[+-]\\d\\d:\\d\\d";
+                    regexp = StringTools.trimRight(regexp, 'X') + "[+-]\\d\\d:\\d\\d";
                 } else if (regexp.endsWith("XX")) {
-                    regexp = StringTools.removeRight(regexp, 'X') + "[+-]\\d{4}";
+                    regexp = StringTools.trimRight(regexp, 'X') + "[+-]\\d{4}";
                 } else if (regexp.endsWith("X")) {
-                    regexp = StringTools.removeRight(regexp, 'X') + "[+-]\\d{2}";
+                    regexp = StringTools.trimRight(regexp, 'X') + "[+-]\\d{2}";
                 }
             } else if (regexp.endsWith("Z")) { // GMT时区字符
                 this.length = 0;
                 // GMT或GMT+/-hh:mm或+/-hhmm
-                regexp = StringTools.removeRight(regexp, 'Z') + "(?:\\w+|\\w+[+-]\\d\\d:\\d\\d|[+-]\\d{4})";
+                regexp = StringTools.trimRight(regexp, 'Z') + "(?:\\w+|\\w+[+-]\\d\\d:\\d\\d|[+-]\\d{4})";
             }
             { // 常量字符
                 Matcher matcher = CONST_CHAR.matcher(regexp);

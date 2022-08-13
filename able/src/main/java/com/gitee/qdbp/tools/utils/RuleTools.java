@@ -158,24 +158,25 @@ public class RuleTools {
     public static List<KeyString> splitRuleKeyValues(List<String> rules) {
         List<KeyString> results = new ArrayList<>();
         for (int i = 0, z = rules.size(); i < z; i++) {
-            String string = rules.get(i).trim();
-            if (string.length() == 0) {
+            String string = rules.get(i);
+            String trimmed = string.trim();
+            if (trimmed.length() == 0) {
                 continue;
             }
-            if (string.charAt(0) == '#' || string.startsWith("//")) {
+            if (trimmed.charAt(0) == '#' || trimmed.startsWith("//")) {
                 // 遇到注释行, 跳过
                 continue;
             }
-            int index = string.indexOf('=');
+            int index = trimmed.indexOf('=');
             String key = null;
             List<String> values = new ArrayList<>();
             if (index < 0) {
-                values.add(string);
+                values.add(trimmed);
             } else {
                 if (index > 0) {
-                    key = StringTools.trimRight(string.substring(0, index));
+                    key = StringTools.trimRight(trimmed.substring(0, index));
                 }
-                String value = StringTools.trimLeft(string.substring(index + 1));
+                String value = StringTools.trimLeft(trimmed.substring(index + 1));
                 if (value.length() > 0) {
                     values.add(value);
                 }
@@ -204,10 +205,33 @@ public class RuleTools {
      * @param rules 规则字符串
      * @return 拆分后的字符串数组
      */
+    public static List<StringWithAttrs> splitRuleWithAttrs(String rules) {
+        List<String> strings = StringTools.splits(rules, false, '\n');
+        return splitRuleWithAttrs(strings);
+    }
+
+    /**
+     * 拆分一行文本多行属性的格式, 属性必须带缩进<br>
+     * 如下文本, 返回2项, 分别为
+     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }
+     * { test2, attrs:{ attr21:"value21", attr22:"value22", attr23:"value23" } }
+     * <pre>
+     * |test1
+     * |    attr11 = value11
+     * |    attr12 = value12
+     * |test2
+     * |    attr21 = value21
+     * |    attr22 = value22
+     * |    attr23 = value23
+     * </pre>
+     *
+     * @param rules 规则字符串
+     * @return 拆分后的字符串数组
+     */
     public static List<StringWithAttrs> splitRuleWithAttrs(List<String> rules) {
         List<StringWithAttrs> results = new ArrayList<>();
         for (int i = 0, z = rules.size(); i < z; i++) {
-            String string = rules.get(0);
+            String string = rules.get(i);
             String trimmed = string.trim();
             if (trimmed.length() == 0) {
                 continue;

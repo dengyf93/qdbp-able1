@@ -193,7 +193,7 @@ public class WrapStringReplacer implements StringReplacer {
 
         public Parsers(boolean addDefaultParsers) {
             if (addDefaultParsers) {
-                addParser(new SimpleParser());
+                addParser(new DefaultParser());
             }
         }
 
@@ -276,9 +276,9 @@ public class WrapStringReplacer implements StringReplacer {
                 for (int i = parsers.size() - 1; i >= 0; i--) {
                     ParserByMode parser = parsers.get(i);
                     if (parser != null && parser != excludeParser) {
-                        StringReplacer Replacer = parser.parse(realRule, realMode, defaultMode);
-                        if (Replacer != null) {
-                            return Replacer;
+                        StringReplacer replacer = parser.parse(realRule, realMode, defaultMode);
+                        if (replacer != null) {
+                            return replacer;
                         }
                     }
                 }
@@ -421,17 +421,19 @@ public class WrapStringReplacer implements StringReplacer {
      * @author zhaohuihua
      * @version 20220206
      */
-    private static class SimpleParser implements ParserByMode {
+    private static class DefaultParser implements ParserByMode {
 
         @Override
         public String[] supportModes() {
-            return new String[] {"rgp", "regexp"};
+            return new String[] { "rgp", "regexp", "simple" };
         }
 
         @Override
         public StringReplacer parse(String rule, String mode, String defaultMode) {
             if ("rgp".equals(mode) || "regexp".equals(mode)) {
                 return RegexpStringReplacer.parseReplacer(rule);
+            } else if ("simple".equals(mode)) {
+                return SimpleStringReplacer.parseReplacer(rule);
             } else {
                 return null;
             }

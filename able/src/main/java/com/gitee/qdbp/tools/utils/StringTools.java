@@ -929,21 +929,8 @@ public class StringTools {
      * @param string 原文本
      * @param chars 待删除的字符
      * @return 删除后的字符串
-     * @deprecated 方法名含义不明确, 改为removeLeftRight(String string, char... chars)
      */
-    @Deprecated
-    public static String remove(String string, char... chars) {
-        return removeLeftRight(string, chars);
-    }
-
-    /**
-     * 删除左右两侧的指定字符
-     *
-     * @param string 原文本
-     * @param chars 待删除的字符
-     * @return 删除后的字符串
-     */
-    public static String removeLeftRight(String string, char... chars) {
+    public static String trimLeftRight(String string, char... chars) {
         return removeLeftRight(string, true, true, chars);
     }
 
@@ -954,7 +941,7 @@ public class StringTools {
      * @param chars 待删除的字符
      * @return 删除后的字符串
      */
-    public static String removeLeft(String string, char... chars) {
+    public static String trimLeft(String string, char... chars) {
         return removeLeftRight(string, true, false, chars);
     }
 
@@ -965,6 +952,58 @@ public class StringTools {
      * @param chars 待删除的字符
      * @return 删除后的字符串
      */
+    public static String trimRight(String string, char... chars) {
+        return removeLeftRight(string, false, true, chars);
+    }
+
+    /**
+     * 删除左右两侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     * @deprecated 方法名含义不明确, 改为removeLeftRight(String string, char... chars)
+     */
+    @Deprecated
+    public static String remove(String string, char... chars) {
+        return trimLeftRight(string, chars);
+    }
+
+    /**
+     * 删除左右两侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     * @deprecated 与removeLeftRight(string, int, int)冲突, 改为trimLeftRight(String string, char... chars)
+     */
+    @Deprecated
+    public static String removeLeftRight(String string, char... chars) {
+        return removeLeftRight(string, true, true, chars);
+    }
+
+    /**
+     * 删除左侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     * @deprecated 与removeLeft(string, int)冲突, 改为trimLeft(String string, char... chars)
+     */
+    @Deprecated
+    public static String removeLeft(String string, char... chars) {
+        return removeLeftRight(string, true, false, chars);
+    }
+
+    /**
+     * 删除右侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     * @deprecated 与removeRight(string, int)冲突, 改为trimRight(String string, char... chars)
+     */
+    @Deprecated
     public static String removeRight(String string, char... chars) {
         return removeLeftRight(string, false, true, chars);
     }
@@ -1297,6 +1336,40 @@ public class StringTools {
             return null;
         }
         return string.substring(startIndex, endIndex);
+    }
+
+    /**
+     * 替换相同长度的前缀
+     *
+     * @param string 源字符串
+     * @param prefix 新的前缀
+     * @return 替换后的字符串
+     */
+    public static String replacePrefix(String string, String prefix) {
+        if (string == null || prefix == null) {
+            return null;
+        }
+        if (prefix.length() == 0 || string.length() < prefix.length()) {
+            return string;
+        }
+        return prefix + removeLeftRight(string, prefix.length(), 0);
+    }
+
+    /**
+     * 替换相同长度的后缀
+     * 
+     * @param string 源字符串
+     * @param suffix 新的后缀
+     * @return 替换后的字符串
+     */
+    public static String replaceSuffix(String string, String suffix) {
+        if (string == null || suffix == null) {
+            return null;
+        }
+        if (suffix.length() == 0 || string.length() < suffix.length()) {
+            return string;
+        }
+        return removeLeftRight(string, 0, suffix.length()) + suffix;
     }
 
     /**

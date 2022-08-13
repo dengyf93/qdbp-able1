@@ -139,8 +139,8 @@ public class VersionCodeTools {
     }
 
     private static int compareVersionNumber(String source, String target) {
-        source = StringTools.removeLeft(source, '0');
-        target = StringTools.removeLeft(target, '0');
+        source = StringTools.trimLeft(source, '0');
+        target = StringTools.trimLeft(target, '0');
         if (source.length() > target.length()) {
             return 1;
         } else if (source.length() < target.length()) {
