@@ -27,8 +27,11 @@ public class TreeNodes<E> {
     /** 获取KEY的方法 **/
     private final Callable<E, String> keyGetter;
 
-    public TreeNodes(List<E> list, boolean upgrade,
-            Callable<E, String> keyGetter, Callable<E, String> parentGetter) {
+    public TreeNodes(List<E> list, Callable<E, String> keyGetter, Callable<E, String> parentGetter) {
+        this(list, false, keyGetter, parentGetter);
+    }
+
+    public TreeNodes(List<E> list, boolean upgrade, Callable<E, String> keyGetter, Callable<E, String> parentGetter) {
         Node<E> container = new Node<>(null);
         String rootCode = "0";
         List<Node<E>> all = new ArrayList<>();
