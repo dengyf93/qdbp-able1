@@ -144,7 +144,7 @@ public class TreeNodes<E> {
     /** 获取KEY对应元素的直接子元素 **/
     public List<E> findChildElements(String key) {
         Node<E> item = findNode(key);
-        return item == null ? new ArrayList<>() : item.getChildElements();
+        return item == null ? new ArrayList<E>() : item.getChildElements();
     }
 
     /** 获取KEY对应元素的所有子元素 **/
