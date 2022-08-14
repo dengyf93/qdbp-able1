@@ -27,11 +27,28 @@ public class AcceptAttrs<T> implements Serializable {
     protected T defaultValue;
     /** 是否必填 **/
     protected boolean required;
+    /** 允许的数据类型 **/
+    protected final Class<T> acceptType;
     /** 允许的值 **/
     protected Collection<T> acceptValues;
 
+    /**
+     * 默认构造函数
+     * @deprecated 改为 AcceptAttrs(Class) 以便确定数据类型
+     */
+    @Deprecated
     public AcceptAttrs() {
-        acceptValues = new HashSet<>();
+        this(null);
+    }
+
+    public AcceptAttrs(Class<T> acceptType) {
+        this.acceptType = acceptType;
+        this.acceptValues = new HashSet<>();
+    }
+
+    /** 允许的数据类型 **/
+    public Class<T> getAcceptType() {
+        return acceptType;
     }
 
     /** 默认值 **/
