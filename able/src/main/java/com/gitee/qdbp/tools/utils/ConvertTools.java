@@ -809,11 +809,12 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             throw new IllegalArgumentException("null");
         }
-        Boolean number = toBoolean(value, null);
-        if (number == null) {
+        value = value.trim();
+        Boolean b = StringTools.isPositive(value, null);
+        if (b == null) {
             throw new IllegalArgumentException(value);
         } else {
-            return number;
+            return b;
         }
     }
 
@@ -828,16 +829,8 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             return defaults;
         }
-
         value = value.trim();
-
-        if (Boolean.TRUE.equals(StringTools.isPositive(value, null))) {
-            return true;
-        } else if (Boolean.FALSE.equals(StringTools.isNegative(value, null))) {
-            return false;
-        } else {
-            return defaults;
-        }
+        return StringTools.isPositive(value, defaults);
     }
 
     /**
