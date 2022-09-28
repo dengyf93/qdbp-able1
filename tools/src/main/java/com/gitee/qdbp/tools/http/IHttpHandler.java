@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.http;
 import java.util.Map;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import org.apache.http.Header;
+import org.apache.http.client.CookieStore;
 
 /**
  * 参数处理和结果解析
@@ -12,8 +13,11 @@ import org.apache.http.Header;
  */
 public interface IHttpHandler {
 
-    /** 获取全部header参数 **/
-    Header[] getAllHeaders();
+    /** 获取Cookie存储器 **/
+    CookieStore getCookieStore();
+
+    /** 获取基础header参数 **/
+    Header[] getBaseHeaders();
 
     /**
      * 填充基础参数, 如填充配置信息在的公共参数/计算摘要等操作

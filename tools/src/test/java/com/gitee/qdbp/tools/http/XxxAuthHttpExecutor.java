@@ -1,8 +1,6 @@
 package com.gitee.qdbp.tools.http;
 
 import java.net.URL;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,7 +9,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.tools.codec.HexTools;
+import com.gitee.qdbp.tools.codec.DigestTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.HttpTools.HttpJsonImpl;
 import com.gitee.qdbp.tools.utils.RandomTools;
@@ -60,7 +58,7 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
 
     // 如果针对每个接口存在不一样的请求参数或响应报文配置, 可将hurl强转为KeyedHttpUrl
     // String key = ((KeyedHttpUrl) hurl).getKey();
-    // config.getString(key + ".any.subffix"); // 针对每个接口作不同的配置
+    // config.getString(key + ".any.suffix"); // 针对每个接口作不同的配置
 
     private static class XxxAuthHandler extends ConfigHttpHandler {
 
@@ -73,7 +71,7 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
             // 组装基础参数
             String account = config.getString("xxx.auth.account"); // 本平台在xxx平台申请的账号
             String password = config.getString("xxx.auth.password"); // 对应的密码
-            long ts = Long.parseLong(RandomTools.generateNumber(5)); // xxx平台要求用一个5位随机数加密
+            long ts = RandomTools.generateNumber(10001, 99999); // xxx平台要求用一个5位随机数加密
             long time = System.currentTimeMillis();
 
             map.put("account", account);
@@ -83,13 +81,9 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
                 map.put("body", data);
             }
 
-            try { // 计算摘要
-                String info = account + password + ts + time;
-                byte[] digests = MessageDigest.getInstance("MD5").digest(info.getBytes());
-                map.put("digest", HexTools.toString(digests));
-            } catch (NoSuchAlgorithmException e) { // 这个异常不会出现, 除非你用的JDK不支持MD5加密
-                throw new IllegalStateException("NoSuchAlgorithm: MD5", e);
-            }
+            // 计算摘要
+            String info = account + password + ts + time;
+            map.put("digest", DigestTools.md5(info));
 
             return map;
         }

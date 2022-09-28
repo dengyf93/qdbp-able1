@@ -2,19 +2,42 @@ package com.gitee.qdbp.tools.http;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.http.Header;
+import org.apache.http.HeaderIterator;
+import org.apache.http.client.CookieStore;
+import org.apache.http.impl.client.BasicCookieStore;
+import org.apache.http.message.BasicHeader;
+import org.apache.http.message.HeaderGroup;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.http.Header;
-import org.apache.http.HeaderIterator;
-import org.apache.http.message.BasicHeader;
-import org.apache.http.message.HeaderGroup;
 
 public class BaseHttpHandler implements IHttpHandler {
 
+    private CookieStore cookieStore;
     private HeaderGroup headers;
+
+    /** 获取Cookie存储器 **/
+    public CookieStore getCookieStore() {
+        return cookieStore;
+    }
+
+    /** 设置Cookie存储器 **/
+    protected void setCookieStore(CookieStore cookieStore) {
+        this.cookieStore = cookieStore;
+    }
+
+    /** 设置是否保持Cookie **/
+    protected void setKeepCookie(boolean keep) {
+        if (keep) {
+            this.cookieStore = new BasicCookieStore();
+        } else {
+            this.cookieStore = null;
+        }
+    }
 
     /** 追加header参数 **/
     protected void addHeader(String name, String value) {
@@ -25,6 +48,13 @@ public class BaseHttpHandler implements IHttpHandler {
             this.headers = new HeaderGroup();
         }
         this.headers.addHeader(new BasicHeader(name, value));
+    }
+
+    /** 追加header参数 **/
+    protected void addHeaders(Map<String, ?> headers) {
+        for (Map.Entry<String, ?> entry : headers.entrySet()) {
+            addHeader(entry.getKey(), ConvertTools.toString(entry.getValue()));
+        }
     }
 
     /** 删除header参数 **/
@@ -43,6 +73,26 @@ public class BaseHttpHandler implements IHttpHandler {
         }
     }
 
+    /** 删除header参数 **/
+    protected void removeHeaders(String... names) {
+        if (VerifyTools.isBlank(names)) {
+            return;
+        }
+        if (this.headers == null) {
+            return;
+        }
+        Map<String, ?> maps = new HashMap<>();
+        for (String name : names) {
+            maps.put(name.toLowerCase(), null);
+        }
+        for (HeaderIterator i = this.headers.iterator(); i.hasNext();) {
+            Header header = i.nextHeader();
+            if (maps.containsKey(header.getName().toLowerCase())) {
+                i.remove();
+            }
+        }
+    }
+
     /** 遍历header参数 **/
     protected HeaderIterator headerIterator() {
         if (this.headers == null) {
@@ -52,8 +102,9 @@ public class BaseHttpHandler implements IHttpHandler {
         }
     }
 
-    /** 获取全部header参数 **/
-    public Header[] getAllHeaders() {
+    /** 获取基础header参数 **/
+    @Override
+    public Header[] getBaseHeaders() {
         return this.headers == null ? null : this.headers.getAllHeaders();
     }
 

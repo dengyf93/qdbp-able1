@@ -1,8 +1,6 @@
 package com.gitee.qdbp.tools.http;
 
 import java.net.URL;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -12,7 +10,6 @@ import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.codec.DigestTools;
-import com.gitee.qdbp.tools.codec.HexTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.HostUrlConfig.KeyedHttpUrl;
 import com.gitee.qdbp.tools.http.HttpTools.HttpJsonImpl;
@@ -56,7 +53,7 @@ public class HttpExecutorTest extends HttpExecutor {
             String versionSecretKey = config.getString("cim.interface.version.secret.key");
 
             String createTime = new SimpleDateFormat(createTimePattern).format(new Date());
-            long ts = Long.parseLong(RandomTools.generateNumber(5));
+            long ts = RandomTools.generateNumber(10001, 99999);
             String info = account + ts + imeiuuid + appcode + versionSecretKey;
 
             map.put("appCode", appcode);
@@ -66,15 +63,9 @@ public class HttpExecutorTest extends HttpExecutor {
             map.put("sourceType", config.getString("cim.interface.source.type"));
             map.put("createTime", createTime);
             map.put("ts", ts);
+            map.put("digest", DigestTools.md5(info));
             if (data != null) {
                 map.put("jsonData", data);
-            }
-
-            try {
-                byte[] digests = MessageDigest.getInstance("MD5").digest(info.getBytes());
-                map.put("digest", HexTools.toString(digests));
-            } catch (NoSuchAlgorithmException e) {
-                throw new RuntimeException(e);
             }
 
             return map;

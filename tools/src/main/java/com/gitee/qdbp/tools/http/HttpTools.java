@@ -7,6 +7,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.alibaba.fastjson.JSON;
@@ -40,6 +41,14 @@ import org.slf4j.LoggerFactory;
     HttpTools.form.post("http://127.0.0.1/api/xxx", map);
     // 以json方式提交参数: {x:11,y:22,z:33}
     HttpTools.json.post("http://127.0.0.1/api/xxx", map);
+
+    // 设置Header示例
+    SimpleHttpHandler httpHandler = new SimpleHttpHandler();
+    httpHandler.addHeader("token", "xxx-token");
+    httpHandler.setKeepCookie(true);
+    HttpTools http = new HttpJsonImpl(httpHandler);
+    System.out.println(http.post("http://www.xxx.com/api/xxx"));
+
     // 自定义超时时间示例
     RequestConfig config = RequestConfig.custom() // 自定义配置
             .setConnectionRequestTimeout(1000) // 从连接池获取连接的超时时间
@@ -47,7 +56,6 @@ import org.slf4j.LoggerFactory;
             .setSocketTimeout(10 * 1000) // 客户端从服务器读取数据的超时时间
             .build();
     HttpTools http = new HttpFormImpl(config);
-    System.out.println(http.post("http://www.xxx.com/api/xxx"));
  * </pre>
  * 
  * @author zhaohuihua
@@ -313,6 +321,9 @@ public class HttpTools {
 
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpGet get = new HttpGet(uri);
@@ -357,6 +368,9 @@ public class HttpTools {
     public <P> String post(String url, Map<String, P> params) throws HttpException {
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpPost post = new HttpPost(url);
@@ -387,6 +401,9 @@ public class HttpTools {
     public <P> String upload(String url, Map<String, P> params) throws HttpException {
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpPost post = new HttpPost(url);
@@ -514,9 +531,9 @@ public class HttpTools {
 
     /** 发送请求前设置header参数等操作 **/
     protected void onBeforeExecute(HttpMessage hm) {
-        Header[] allHeaders = httpHandler.getAllHeaders();
-        if (VerifyTools.isNotBlank(allHeaders)) {
-            hm.setHeaders(allHeaders);
+        Header[] baseHeaders = httpHandler.getBaseHeaders();
+        if (VerifyTools.isNotBlank(baseHeaders)) {
+            hm.setHeaders(baseHeaders);
         }
     }
 
