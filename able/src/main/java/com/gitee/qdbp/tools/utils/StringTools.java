@@ -1228,6 +1228,9 @@ public class StringTools {
      * @return 删除后的字符串
      */
     public static String removeSubStrings(String string, String... sub) {
+        if (string == null || sub == null || sub.length == 0) {
+            return string;
+        }
         for (String s : sub) {
             string = removeSubString(string, s);
         }
@@ -1243,6 +1246,9 @@ public class StringTools {
      * @return 删除后的字符串
      */
     public static String removeSubString(String string, String sub) {
+        if (string == null || sub == null || sub.length() == 0) {
+            return string;
+        }
         StringBuilder buffer = new StringBuilder();
         int index = 0;
         int startIndex;
@@ -1267,6 +1273,9 @@ public class StringTools {
      * @return 删除后的字符串
      */
     public static String removeChars(String string, char... chars) {
+        if (string == null || chars == null || chars.length == 0) {
+            return string;
+        }
         StringBuilder buffer = new StringBuilder();
         char[] sources = string.toCharArray();
         for (char source : sources) {
@@ -1295,6 +1304,9 @@ public class StringTools {
      * @return 删除后的字符串
      */
     public static String removeInPairedSymbol(String string, String leftSymbol, String rightSymbol) {
+        if (string == null || leftSymbol == null || rightSymbol == null) {
+            return null;
+        }
         StringBuilder buffer = new StringBuilder();
         int index = 0;
         int leftIndex;
@@ -1326,6 +1338,9 @@ public class StringTools {
      * @since 5.0.0
      */
     public static String getSubstringInPairedSymbol(String string, String leftSymbol, String rightSymbol) {
+        if (string == null || leftSymbol == null || rightSymbol == null) {
+            return null;
+        }
         int startIndex = string.indexOf(leftSymbol);
         if (startIndex < 0) {
             return null;
@@ -1347,7 +1362,7 @@ public class StringTools {
      */
     public static String replacePrefix(String string, String prefix) {
         if (string == null || prefix == null) {
-            return null;
+            return string;
         }
         if (prefix.length() == 0 || string.length() < prefix.length()) {
             return string;
@@ -1364,7 +1379,7 @@ public class StringTools {
      */
     public static String replaceSuffix(String string, String suffix) {
         if (string == null || suffix == null) {
-            return null;
+            return string;
         }
         if (suffix.length() == 0 || string.length() < suffix.length()) {
             return string;
