@@ -798,6 +798,14 @@ public class ConvertTools {
         }
     }
 
+    /** BigDecimal转换为字符串 (不使用科学计数法) **/
+    public static String toPlainString(BigDecimal number) {
+        if (number == null) {
+            return null;
+        }
+        return number.toPlainString();
+    }
+
     /**
      * 转换为Boolean
      * 
