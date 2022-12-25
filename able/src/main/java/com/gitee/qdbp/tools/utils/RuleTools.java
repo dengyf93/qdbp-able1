@@ -1,7 +1,10 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
 
@@ -120,6 +123,57 @@ public class RuleTools {
         return false;
     }
 
+    public static Map<String, Object> splitRuleMaps(String rules) {
+        List<KeyString> values = splitRuleKeyValues(rules);
+        Map<String, Object> map = new HashMap<>();
+        for (KeyString item : values) {
+            String key = item.getKey();
+            if (key == null) {
+                continue;
+            }
+            String value = item.getValue();
+            if (value == null) {
+                map.put(key, null);
+                continue;
+            }
+            if (key.endsWith("OfMinDay")) {
+                try {
+                    Date date = DateTools.parse(value);
+                    map.put(key, DateTools.toStartTime(date));
+                } catch (IllegalArgumentException e) {
+                    map.put(key, value);
+                }
+            } else if (key.endsWith("OfMaxDay")) {
+                try {
+                    Date date = DateTools.parse(value);
+                    map.put(key, DateTools.toEndTime(date));
+                } catch (IllegalArgumentException e) {
+                    map.put(key, value);
+                }
+            } else if (key.endsWith("Date") || key.endsWith("Time")) {
+                try {
+                    map.put(key, DateTools.parse(value));
+                } catch (IllegalArgumentException e) {
+                    map.put(key, value);
+                }
+            } else if (StringTools.isNumber(value)) {
+                if (value.startsWith("0") && !value.startsWith("0.")) {
+                    // 0开头的数字, 不能解析为Number对象
+                    map.put(key, value);
+                } else {
+                    try {
+                        map.put(key, ConvertTools.toNumber(value));
+                    } catch (NumberFormatException e) {
+                        map.put(key, value);
+                    }
+                }
+            } else {
+                map.put(key, value);
+            }
+        }
+        return map;
+    }
+
     /**
      * 按指定的分隔符将字符串拆分为键值对, 且按缩进合并行 (缩进的行与其上一行合并)<br>
      * 如下文本, 返回三项, 分别为 [ name, class, params ], 其中 params = Value1\nValue2\nValue3
@@ -189,8 +243,8 @@ public class RuleTools {
 
     /**
      * 拆分一行文本多行属性的格式, 属性必须带缩进<br>
-     * 如下文本, 返回2项, 分别为
-     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }
+     * 如下文本, 返回2项, 分别为<br>
+     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }<br>
      * { test2, attrs:{ attr21:"value21", attr22:"value22", attr23:"value23" } }
      * <pre>
      * |test1
@@ -212,8 +266,8 @@ public class RuleTools {
 
     /**
      * 拆分一行文本多行属性的格式, 属性必须带缩进<br>
-     * 如下文本, 返回2项, 分别为
-     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }
+     * 如下文本, 返回2项, 分别为<br>
+     * { test1, attrs:{ attr11:"value11", attr12:"value12" } }<br>
      * { test2, attrs:{ attr21:"value21", attr22:"value22", attr23:"value23" } }
      * <pre>
      * |test1
