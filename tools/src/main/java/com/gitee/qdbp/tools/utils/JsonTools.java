@@ -45,36 +45,137 @@ public class JsonTools {
     private JsonTools() {
     }
 
+    /** 对象转换为JavaBean **/
+    public static <T> T convert(Object object, Class<T> clazz) {
+        return TypeUtils.castToJavaBean(object, clazz);
+    }
+
+    /**
+     * 获取Map中的字符串值, 并转换为字符串
+     *
+     * @param map Map
+     * @param key KEY
+     * @return 字符串
+     */
     public static String getMapString(Map<String, Object> map, String key) {
         Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value, String.class);
     }
 
+    /**
+     * 获取Map中的值, 并转换为指定类型
+     *
+     * @param map Map
+     * @param key KEY
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @return 指定类型的值
+     */
     public static <T> T getMapValue(Map<String, Object> map, String key, Class<T> clazz) {
         Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value, clazz);
     }
 
+    /**
+     * 获取Map中的值, 并转换为指定类型
+     *
+     * @param map Map
+     * @param key KEY
+     * @param defaults 默认值
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @return 指定类型的值
+     */
     public static <T> T getMapValue(Map<String, Object> map, String key, T defaults, Class<T> clazz) {
         Object value = MapTools.getValue(map, key);
         return TypeUtils.castToJavaBean(value == null ? defaults : value, clazz);
     }
 
+    /**
+     * 获取Map中的列表值
+     *
+     * @param map Map
+     * @param key KEY
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @return 列表
+     */
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, Class<T> clazz) {
-        return getMapValues(map, key, false, clazz);
+        Object value = MapTools.getValue(map, key);
+        List<T> result = new ArrayList<>();
+        if (value == null) {
+            return result;
+        }
+        List<Object> values = ConvertTools.parseList(value);
+        for (Object item : values) {
+            result.add(TypeUtils.castToJavaBean(item, clazz));
+        }
+        return result;
     }
 
+    /**
+     * 获取Map中的列表值
+     *
+     * @param map 原Map
+     * @param key KEY
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @return 列表
+     * @deprecated 改为 {@linkplain #getMapValue(Map, String, Class)}
+     */
+    @Deprecated
     public static <T> List<T> getMapValues(Map<String, Object> map, String key, boolean nullToEmpty, Class<T> clazz) {
+        return getMapValues(map, key, clazz);
+    }
+
+    /**
+     * 获取Map中的子Map
+     *
+     * @param map 原Map
+     * @param key KEY
+     * @return Map
+     */
+    public static Map<String, Object> getMapSubMap(Map<String, Object> map, String key) {
         Object value = MapTools.getValue(map, key);
-        if (!(value instanceof Collection)) {
-            return nullToEmpty ? new ArrayList<T>() : null;
+        Map<String, Object> result = new HashMap<>();
+        if (value == null) {
+            return result;
         }
-        Collection<?> collection = (Collection<?>) value;
-        List<T> list = new ArrayList<>();
-        for (Object item : collection) {
-            list.add(TypeUtils.castToJavaBean(item, clazz));
+        Map<?, ?> bean = TypeUtils.castToJavaBean(value, Map.class);
+        for (Map.Entry<?, ?> entry : bean.entrySet()) {
+            String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
+            result.put(fieldKey, entry.getValue());
         }
-        return list;
+        return result;
+    }
+
+    /**
+     * 获取Map中的子Map列表
+     *
+     * @param map 原Map
+     * @param key KEY
+     * @return Map列表
+     */
+    public static List<Map<String, Object>> getMapSubMaps(Map<String, Object> map, String key) {
+        Object value = MapTools.getValue(map, key);
+        List<Map<String, Object>> results = new ArrayList<>();
+        if (value == null) {
+            return results;
+        }
+        List<Object> values = ConvertTools.parseList(value);
+        for (Object item : values) {
+            if (item == null) {
+                results.add(null);
+            }
+            Map<?, ?> bean = TypeUtils.castToJavaBean(item, Map.class);
+            Map<String, Object> result = new HashMap<>();
+            for (Map.Entry<?, ?> entry : bean.entrySet()) {
+                String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
+                result.put(fieldKey, entry.getValue());
+            }
+            results.add(result);
+        }
+        return results;
     }
 
     /**
