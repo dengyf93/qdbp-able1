@@ -29,7 +29,7 @@ public class MapTools {
 
     /**
      * 清除Map中的空值
-     * 
+     *
      * @param map Map对象
      */
     @SuppressWarnings("unchecked")
@@ -79,7 +79,7 @@ public class MapTools {
 
     /**
      * 解析请求参数: name=zhh&phone=139xxxx8888&code=&amp;amp;
-     * 
+     *
      * @param params 请求参数
      * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
      * @return Map
@@ -229,7 +229,7 @@ public class MapTools {
 
     /**
      * 判断Map中是否存在指定的KEY
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 是否存在
@@ -237,7 +237,7 @@ public class MapTools {
     public static boolean containsKey(Map<?, ?> map, String key) {
         if (key == null || map.containsKey(key)) {
             return map.containsKey(key);
-        } else if (key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0) {
+        } else if (isComplexKey(key)) {
             return ReflectTools.containsDepthFields(map, key);
         } else {
             return false;
@@ -247,7 +247,7 @@ public class MapTools {
     /**
      * 获取字符串类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 字符串
@@ -259,7 +259,7 @@ public class MapTools {
 
     /**
      * 获取Map值
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return Map值
@@ -267,11 +267,11 @@ public class MapTools {
     public static Object getValue(Map<?, ?> map, String key) {
         if (key == null || map.containsKey(key)) {
             if (map instanceof ExpressionMap) {
-                return ((ExpressionMap)map).getOriginal(key);
+                return ((ExpressionMap) map).getOriginal(key);
             } else {
                 return map.get(key);
             }
-        } else if (key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0) {
+        } else if (isComplexKey(key)) {
             return ReflectTools.getDepthValue(map, key);
         } else {
             return null;
@@ -281,7 +281,7 @@ public class MapTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
@@ -296,7 +296,7 @@ public class MapTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param defaults 值不存在或值类型不匹配时返回的默认值
@@ -310,129 +310,213 @@ public class MapTools {
     }
 
     /**
-     * 获取指定类型的Map值列表<br>
-     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null<br>
-     * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null
-     * 
+     * 获取指定类型的Map值列表, 值不存在时将返回空List
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
-     * @return Map值列表, 值不存在或值类型不匹配时返回null
-     */
-    public static <T> List<T> getList(Map<?, ?> map, String key, Class<T> clazz) {
-        return getList(map, key, false, clazz);
-    }
-
-    /**
-     * 获取指定类型的Map值列表<br>
-     * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable且不是clazz对象, 将返回null或空列表<br>
-     * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
-     * 
-     * @param map Map容器
-     * @param key KEY, 支持多级, 如user.addresses[0].telphone
-     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
-     * @param clazz 指定类型
-     * @return Map值列表
+     * @return Map值列表, 值不存在或值类型不匹配时将返回空List
      */
     @SuppressWarnings("unchecked")
-    public static <T> List<T> getList(Map<?, ?> map, String key, boolean nullToEmpty, Class<T> clazz) {
+    public static <T> List<T> getList(Map<?, ?> map, String key, Class<T> clazz) {
         Object value = getValue(map, key);
         if (value == null) {
-            return nullToEmpty ? new ArrayList<T>() : null;
-        } else if (!(value instanceof Iterable)) {
-            if (clazz.isAssignableFrom(value.getClass())) {
-                List<T> list = new ArrayList<>();
-                list.add((T) value);
-                return list;
+            return new ArrayList<T>();
+        }
+        List<Object> list = ConvertTools.parseList(value);
+        List<T> result = new ArrayList<>();
+        for (Object item : list) {
+            if (item != null && clazz.isAssignableFrom(item.getClass())) {
+                result.add((T) item);
             } else {
-                return nullToEmpty ? new ArrayList<T>() : null;
+                result.add(null);
             }
-        }
-        Iterable<?> collection = (Iterable<?>) value;
-        List<T> list = new ArrayList<>();
-        for (Object item : collection) {
-            if (item == null) {
-                list.add(null);
-            } else if (clazz.isAssignableFrom(item.getClass())) {
-                list.add((T) item);
-            } else {
-                return nullToEmpty ? new ArrayList<T>() : null; // 存在类型不匹配的元素, 返回空对象
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取子Map
-     * 
-     * @param map Map容器
-     * @param key KEY, 支持多级, 如user.addresses[0]
-     * @return 子Map
-     */
-    public static Map<String, Object> getSubMap(Map<?, ?> map, String key) {
-        return getSubMap(map, key, false);
-    }
-
-    /**
-     * 获取子Map
-     * 
-     * @param map Map容器
-     * @param key KEY, 支持多级, 如user.addresses[0]
-     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空Map
-     * @return 子Map
-     */
-    @SuppressWarnings("unchecked")
-    public static Map<String, Object> getSubMap(Map<?, ?> map, String key, boolean nullToEmpty) {
-        Map<String, Object> result = getValue(map, key, Map.class);
-        return result == null && nullToEmpty ? new HashMap<String, Object>() : result;
-    }
-
-    /**
-     * 获取子Map数组
-     * 
-     * @param map Map容器
-     * @param key KEY, 支持多级, 如user.addresses
-     * @return 子Map数组
-     */
-    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key) {
-        return getSubMaps(map, key, false);
-    }
-
-    /**
-     * 获取子Map数组
-     * 
-     * @param map Map容器
-     * @param key KEY, 支持多级, 如user.addresses
-     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
-     * @return 子Map数组
-     */
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key, boolean nullToEmpty) {
-        List<Map> maps = getList(map, key, nullToEmpty, Map.class);
-        if (maps == null) {
-            return null;
-        }
-        // Cannot cast from List<Map> to List<Map<String,Object>>
-        // return (List<Map<String, Object>>) maps;
-        List<Map<String, Object>> result = new ArrayList<>();
-        for (Map item : maps) {
-            result.add(item);
         }
         return result;
     }
 
     /**
+     * 获取指定类型的Map值列表, 值不存在时将返回空List
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
+     * @param clazz 指定类型
+     * @return Map值列表
+     * @deprecated 改为 {@linkplain #getList(Map, String, Class)}
+     */
+    @Deprecated
+    public static <T> List<T> getList(Map<?, ?> map, String key, boolean nullToEmpty, Class<T> clazz) {
+        return getList(map, key, clazz);
+    }
+
+    /**
+     * 获取子Map
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0]
+     * @return 子Map
+     */
+    public static Map<String, Object> getSubMap(Map<?, ?> map, String key) {
+        Map<?, ?> value = getValue(map, key, Map.class);
+        Map<String, Object> result = new HashMap<>();
+        if (value != null) {
+            for (Map.Entry<?, ?> entry : value.entrySet()) {
+                String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
+                result.put(fieldKey, entry.getValue());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 获取子Map
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses[0]
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空Map
+     * @return 子Map
+     * @deprecated 改为 {@linkplain #getSubMap(Map, String)}
+     */
+    @Deprecated
+    public static Map<String, Object> getSubMap(Map<?, ?> map, String key, boolean nullToEmpty) {
+        return getSubMap(map, key);
+    }
+
+    /**
+     * 获取子Map数组
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses
+     * @return 子Map数组
+     */
+    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key) {
+        @SuppressWarnings("rawtypes")
+        List<Map> maps = getList(map, key, Map.class);
+        List<Map<String, Object>> results = new ArrayList<>();
+        for (Map<?, ?> item : maps) {
+            Map<String, Object> result = new HashMap<>();
+            results.add(result);
+            for (Map.Entry<?, ?> entry : item.entrySet()) {
+                String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
+                result.put(fieldKey, entry.getValue());
+            }
+        }
+        return results;
+    }
+
+    /**
+     * 获取子Map数组
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses
+     * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
+     * @return 子Map数组
+     * @deprecated 改为 {@linkplain #getSubMaps(Map, String)}
+     */
+    @Deprecated
+    public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key, boolean nullToEmpty) {
+        return getSubMaps(map, key);
+    }
+
+    /**
+     * 深度设置Map值<br>
+     * a.b.c, a.b.c.d 不能共存, 保留路径最深的a.b.c.d
+     *
+     * <pre>
+     * Map&lt;String, Object&gt; map = new HashMap&lt;&gt;();
+     * MapTools.putValue(map, "author", "xxx"); // 该设置无效, 会被后面的覆盖掉
+     * MapTools.putValue(map, "author.code", 100);
+     * MapTools.putValue(map, "author.name", "zhaohuihua");
+     *
+     * MapTools.putValue(map, "code.folder.service", "service");
+     * MapTools.putValue(map, "code.folder.page", "views");
+     * MapTools.putValue(map, "code.folder", "java"); // 该设置会将上面两行覆盖掉
+     * </pre>
+     *
+     * @param map Map容器
+     * @param key KEY, 支持多级, 如user.addresses
+     * @param value 值
+     */
+    @SuppressWarnings("unchecked")
+    public static Object putValue(Map<String, Object> map, String key, Object value) {
+        if (key == null || key.indexOf('.') <= 0) {
+            return map.put(key, value);
+        }
+
+        List<String> keys = StringTools.splits(key, '.');
+        Iterator<String> iterator = keys.iterator();
+
+        Map<String, Object> parent = map;
+        while (parent != null && iterator.hasNext()) {
+            String name = iterator.next();
+
+            Object older = parent.get(name);
+            if (iterator.hasNext()) {
+                // 有下一级
+                if (older instanceof Map) {
+                    parent = (Map<String, Object>) older;
+                } else {
+                    // 如果之前有a.b.c, 新加一个a.b.c.d, 则用map覆盖掉a.b.c
+                    Map<String, Object> newer = new HashMap<>();
+                    parent.put(name, newer);
+                    parent = newer;
+                }
+            } else {
+                // 没有下一级
+                return parent.put(name, value);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 删除map中的key
+     *
+     * @param map 原Map
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @return 被删除的对象
+     */
+    public static Object removeKey(Map<String, Object> map, String key) {
+        if (key == null || key.indexOf('.') <= 0 || map.containsKey(key)) {
+            return map.remove(key);
+        }
+
+        List<String> keys = StringTools.splits(key, '.');
+        Iterator<String> iterator = keys.iterator();
+
+        Map<?, ?> parent = map;
+        while (iterator.hasNext()) {
+            String name = iterator.next();
+
+            Object older = parent.get(name);
+            if (iterator.hasNext()) {
+                // 有下一级
+                if (older instanceof Map) {
+                    parent = (Map<?, ?>) older;
+                } else {
+                    break;
+                }
+            } else {
+                // 没有下一级
+                return parent.remove(name);
+            }
+        }
+        return null;
+    }
+
+    /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        MapTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * MapTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param list 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
@@ -448,15 +532,15 @@ public class MapTools {
     /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        MapTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * MapTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param data 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
@@ -566,7 +650,8 @@ public class MapTools {
     }
 
     /** 树节点排序, 从顶级节点开始向下排列 **/
-    public static List<Map<String, Object>> sortTreeNodes(List<Map<String, Object>> list, String codeField, String parentField) {
+    public static List<Map<String, Object>> sortTreeNodes(List<Map<String, Object>> list, String codeField,
+            String parentField) {
         // key=codeValue
         Map<Object, Map<String, Object>> idMaps = new HashMap<>();
         // key=codeValue, value=children
@@ -612,5 +697,9 @@ public class MapTools {
             temp = children;
         }
         return sorted;
+    }
+
+    protected static boolean isComplexKey(String key) {
+        return key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0;
     }
 }

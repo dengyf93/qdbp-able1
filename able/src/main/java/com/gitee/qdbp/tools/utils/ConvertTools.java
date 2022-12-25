@@ -40,35 +40,15 @@ public class ConvertTools {
 
     /**
      * 将对象解析为列表
-     * 
+     *
      * @param object 待解析的对象
-     * @return 解析后的列表, 如果object=null则返回null
-     * @since 4.1
+     * @return 解析后的列表, 如果object=null将返回空列表
+     * @since 4.1.0
      */
     public static List<Object> parseList(Object object) {
         if (object == null) {
-            return null;
-        } else {
-            return parseListWithoutNull(object);
-        }
-    }
-
-    /**
-     * 将对象解析为列表
-     * 
-     * @param object 待解析的对象
-     * @return 解析后的列表, 如果object=null则返回空列表
-     * @since 4.1.0
-     */
-    public static List<Object> parseListIfNullToEmpty(Object object) {
-        if (object == null) {
             return new ArrayList<>();
-        } else {
-            return parseListWithoutNull(object);
         }
-    }
-
-    private static List<Object> parseListWithoutNull(Object object) {
         if (object instanceof Collection) {
             return new ArrayList<>((Collection<?>) object);
         } else if (object.getClass() == int[].class) {
@@ -121,9 +101,6 @@ public class ConvertTools {
             return list;
         } else if (object.getClass().isArray()) {
             return new ArrayList<>(Arrays.asList((Object[]) object));
-        } else if (object instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) object;
-            return new ArrayList<>(map.values());
         } else if (object instanceof Iterable) {
             List<Object> values = new ArrayList<>();
             Iterable<?> iterable = (Iterable<?>) object;
@@ -151,35 +128,28 @@ public class ConvertTools {
     }
 
     /**
-     * List转数组
-     * 
-     * @param list 待转换的List
-     * @param clazz 目标类型
-     * @param <T> 目标类型
-     * @param <C> List内容的类型
-     * @return 转换后的数组, 如果list=null则返回null
+     * 将对象解析为列表
+     *
+     * @param object 待解析的对象
+     * @return 解析后的列表, 如果object=null则返回空列表
+     * @since 4.1.0
+     * @deprecated 改为 {@linkplain #parseList(Object)}
      */
-    public static <T, C extends T> T[] toArray(Collection<C> list, Class<T> clazz) {
-        if (list == null) {
-            return null;
-        }
-
-        int size = list.size();
-        @SuppressWarnings("unchecked")
-        T[] copy = clazz == Object[].class ? (T[]) new Object[size] : (T[]) Array.newInstance(clazz, size);
-        return size == 0 ? copy : list.toArray(copy);
+    @Deprecated
+    public static List<Object> parseListIfNullToEmpty(Object object) {
+        return parseList(object);
     }
 
     /**
      * List转数组
-     * 
+     *
      * @param list 待转换的List
      * @param clazz 目标类型
      * @param <T> 目标类型
      * @param <C> List内容的类型
-     * @return 转换后的数组, 如果list=null则返回T[0]
+     * @return 转换后的数组, 如果list=null将返回T[0]
      */
-    public static <T, C extends T> T[] toArrayIfNullToEmpty(Collection<C> list, Class<T> clazz) {
+    public static <T, C extends T> T[] toArray(Collection<C> list, Class<T> clazz) {
         int size = list == null ? 0 : list.size();
         @SuppressWarnings("unchecked")
         T[] copy = clazz == Object[].class ? (T[]) new Object[size] : (T[]) Array.newInstance(clazz, size);
@@ -187,20 +157,35 @@ public class ConvertTools {
     }
 
     /**
+     * List转数组
+     *
+     * @param list 待转换的List
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @param <C> List内容的类型
+     * @return 转换后的数组, 如果list=null则返回T[0]
+     * @deprecated 改为 {@linkplain #toArray(Collection, Class)}
+     */
+    @Deprecated
+    public static <T, C extends T> T[] toArrayIfNullToEmpty(Collection<C> list, Class<T> clazz) {
+        return toArray(list, clazz);
+    }
+
+    /**
      * 数组转List
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的List, 如果array=null则返回null
+     * @return 转换后的List, 如果array=null将返回空List
      */
     @SafeVarargs
     public static <T, C extends T> List<T> toList(C... array) {
         if (array == null) {
-            return null;
+            return new ArrayList<>();
         } else {
             // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("unchecked")
+            @SuppressWarnings("all")
             List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
             return temp;
         }
@@ -208,55 +193,30 @@ public class ConvertTools {
 
     /**
      * 数组转List
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的List, 如果array=null则返回EmptyList
+     * @return 转换后的List, 如果array=null则返回空List
+     * @deprecated 改为 {@linkplain #toList(Object...)}
      */
+    @Deprecated
     @SafeVarargs
     public static <T, C extends T> List<T> toListIfNullToEmpty(C... array) {
-        if (array == null) {
-            return new ArrayList<>();
-        } else {
-            // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("unchecked")
-            List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
-            return temp;
-        }
+        return toList(array);
     }
 
     /**
      * 数组转Set
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的Set, 如果array=null则返回null
+     * @return 转换后的Set, 如果array=null将返回空Set
      */
     @SafeVarargs
     @SuppressWarnings("unchecked")
     public static <T, C extends T> Set<T> toSet(C... array) {
-        if (array == null) {
-            return null;
-        } else {
-            Set<C> list = new HashSet<>(Arrays.asList(array));
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Set<T>) list;
-        }
-    }
-
-    /**
-     * 数组转Set
-     * 
-     * @param array 数组
-     * @param <T> 目标类型
-     * @param <C> 数组内容的类型
-     * @return 转换后的Set, 如果array=null则返回EmptySet
-     */
-    @SafeVarargs
-    @SuppressWarnings("unchecked")
-    public static <T, C extends T> Set<T> toSetIfNullToEmpty(C... array) {
         if (array == null) {
             return new HashSet<>();
         } else {
@@ -267,18 +227,35 @@ public class ConvertTools {
     }
 
     /**
+     * 数组转Set
+     *
+     * @param array 数组
+     * @param <T> 目标类型
+     * @param <C> 数组内容的类型
+     * @return 转换后的Set, 如果array=null则返回空Set
+     * @deprecated 改为 {@linkplain #toSet(Object...)}
+     */
+    @Deprecated
+    @SafeVarargs
+    public static <T, C extends T> Set<T> toSetIfNullToEmpty(C... array) {
+        return toSet(array);
+    }
+
+    /**
      * 将key转换为map<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toKeyMaps("a,b,c");
-     * 
+     *
      * @param keys KEY
      * @return Map
      */
     public static Map<String, ?> toKeyMaps(String... keys) {
         Map<String, ?> map = new HashMap<>();
-        for (String item : keys) {
-            String[] array = StringTools.split(item, ',');
-            for (String key : array) {
-                map.put(key, null);
+        if (keys != null) {
+            for (String item : keys) {
+                String[] array = StringTools.split(item, ',');
+                for (String key : array) {
+                    map.put(key, null);
+                }
             }
         }
         return map;
@@ -287,16 +264,18 @@ public class ConvertTools {
     /**
      * 将key的字符转换为map<br>
      * Map&lt;Character, ?&gt; maps = ConvertTools.toKeyMaps("abc");
-     * 
+     *
      * @param strings KEY
      * @return Map
      */
     public static Map<Character, ?> toCharMaps(String... strings) {
         Map<Character, ?> map = new HashMap<>();
-        for (String string : strings) {
-            char[] chars = string.toCharArray();
-            for (int i = 0, z = chars.length; i < z; i++) {
-                map.put(chars[i], null);
+        if (strings != null) {
+            for (String string : strings) {
+                char[] chars = string.toCharArray();
+                for (int i = 0, z = chars.length; i < z; i++) {
+                    map.put(chars[i], null);
+                }
             }
         }
         return map;
@@ -306,12 +285,12 @@ public class ConvertTools {
      * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toMap(list);
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回null
+     * @return 转换后的Map, 如果array=null将返回空Map
      */
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array) {
         return toMap(array, null);
@@ -321,18 +300,18 @@ public class ConvertTools {
      * 数组转Map: key=数组项, 所有key都会指向同一个value<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, Boolean&gt; maps = ConvertTools.toMap(list, true);
-     * 
+     *
      * @param array 数组
      * @param value 值
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回null
+     * @return 转换后的Map, 如果array=null将返回空Map
      */
     @SuppressWarnings("unchecked")
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array, V value) {
         if (array == null) {
-            return null;
+            return new HashMap<>();
         } else {
             Map<C, V> map = new HashMap<>();
             for (C field : array) {
@@ -347,41 +326,35 @@ public class ConvertTools {
      * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toMapIfNullToEmpty(list);
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
+     * @return 转换后的Map, 如果array=null则返回空Map
+     * @deprecated 改为 {@linkplain #toMap(Collection)}
      */
+    @Deprecated
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array) {
-        return toMapIfNullToEmpty(array, null);
+        return toMap(array, null);
     }
 
     /**
      * 数组转Map: key=数组项, 所有key都会指向同一个value<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, Boolean&gt; maps = ConvertTools.toMapIfNullToEmpty(list, true);
-     * 
+     *
      * @param array 数组
      * @param value 值
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
+     * @return 转换后的Map, 如果array=null则返回空Map
+     * @deprecated 改为 {@linkplain #toMap(Collection, Object)}
      */
-    @SuppressWarnings("unchecked")
+    @Deprecated
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array, V value) {
-        if (array == null) {
-            return new HashMap<>();
-        } else {
-            Map<C, V> map = new HashMap<>();
-            for (C field : array) {
-                map.put(field, value);
-            }
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Map<T, V>) map;
-        }
+        return toMap(array, value);
     }
 
     /**
@@ -560,6 +533,7 @@ public class ConvertTools {
 
     /**
      * 清除科学计数法
+     *
      * @param number 目标数字
      * @return 最终结果
      */
@@ -798,17 +772,17 @@ public class ConvertTools {
         }
     }
 
-    /** BigDecimal转换为字符串 (不使用科学计数法) **/
+    /** BigDecimal转换为字符串 (清除小数点后末尾的0,不使用科学计数法) **/
     public static String toPlainString(BigDecimal number) {
         if (number == null) {
             return null;
         }
-        return number.toPlainString();
+        return clearTrailingZeros(number).toPlainString();
     }
 
     /**
      * 转换为Boolean
-     * 
+     *
      * @param value 源字符串
      * @return 解析结果
      * @throws IllegalArgumentException 格式错误
@@ -828,7 +802,7 @@ public class ConvertTools {
 
     /**
      * 转换为Boolean
-     * 
+     *
      * @param value 源字符串
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 解析结果
@@ -952,6 +926,7 @@ public class ConvertTools {
     private static final long pebibyte = tebibyte * kibibyte;
     private static final long exbibyte = pebibyte * kibibyte;
     private static final Map<String, Long> BYTE_UNITS = new HashMap<>();
+
     static { // 单位对应的倍数
         BYTE_UNITS.put("B", 1L);
         BYTE_UNITS.put("KB", kibibyte);
@@ -1232,12 +1207,101 @@ public class ConvertTools {
     }
 
     /**
+     * 解析基本数据类型的字段值
+     *
+     * @param fieldName 字段名
+     * @param fieldValue 字段值
+     * @return 新值
+     */
+    public static Object tryParsePrimitiveValue(String fieldName, String fieldValue) {
+        fieldValue = StringTools.trim(fieldValue);
+        if (VerifyTools.isBlank(fieldValue)) {
+            return null;
+        }
+        if ("true".equals(fieldValue)) {
+            return true;
+        } else if ("false".equals(fieldValue)) {
+            return false;
+        }
+
+        if (StringTools.isNumber(fieldValue)) {
+            if ("0".equals(fieldValue) || fieldValue.startsWith("0.") || !fieldValue.startsWith("0")) {
+                try {
+                    return ConvertTools.toNumber(fieldValue);
+                } catch (NumberFormatException ignore) {
+                }
+            }
+        } else {
+            try {
+                if (fieldName.endsWith("OfMinInDay") || fieldName.endsWith("OfMinDay")) {
+                    Date date = DateTools.parse(fieldValue);
+                    return DateTools.toStartTime(date);
+                } else if (fieldName.endsWith("OfMaxInDay") || fieldName.endsWith("OfMaxDay")) {
+                    Date date = DateTools.parse(fieldValue);
+                    return DateTools.toEndTime(date);
+                } else if (fieldName.endsWith("Date") || fieldName.endsWith("_DATE")) {
+                    return DateTools.parse(fieldValue);
+                } else if (fieldName.endsWith("Time") || fieldName.endsWith("_TIME")) {
+                    return DateTools.parse(fieldValue);
+                } else if (isLikeDateFormat(fieldValue)) {
+                    return DateTools.parse(fieldValue);
+                }
+            } catch (IllegalArgumentException ignore) {
+            }
+        }
+
+        return fieldValue;
+    }
+
+    /** 支持哪些日期格式 **/
+    private static final List<String> DATE_FORMATS = Arrays.asList(
+            "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.SSS"
+    );
+
+    private static boolean isLikeDateFormat(String source) {
+        for (String format : DATE_FORMATS) {
+            if (isDateFormatMatches(source, format)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 检查字符串是不是日期时间格式
+    private static boolean isDateFormatMatches(String source, String format) {
+        if (VerifyTools.isAnyBlank(source, format)) {
+            return false;
+        }
+        int sLength = source.length();
+        int fLength = format.length();
+        if (sLength != fLength) {
+            return false;
+        }
+        for (int i = 0; i < fLength; i++) {
+            char s = source.charAt(i);
+            char c = format.charAt(i);
+            if (c == 'y' || c == 'M' || c == 'd' || c == 'H' || c == 'h' || c == 'm' || c == 's' || c == 'S') {
+                // 遇到yyyy MM dd HH mm ss SSS之类的字符, 则原字符必须是数字
+                if (s < '0' || s > '9') {
+                    return false;
+                }
+            } else {
+                // 遇到其他字符, 则原字符必须与该字符相等
+                if (s != c) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * 压缩列表, 保留指定数目
      *
-     * @author zhaohuihua
      * @param list 列表
      * @param max 保留数目
      * @return 压缩后的列表
+     * @author zhaohuihua
      */
     public static <T> List<T> compressList(List<T> list, int max) {
         int total = list.size();
@@ -1262,7 +1326,7 @@ public class ConvertTools {
             // 那要取多少次才能减少掉5个点呢, 取最小公倍数
             // 就是210 = 5 * 6 * 7
             int end = diff * interval * (interval + 1);
-            for (int i = 0; i < total;) {
+            for (int i = 0; i < total; ) {
                 compressed.add(list.get(i));
                 i += interval;
                 // 达到end之前多隔一个点取一个
@@ -1319,7 +1383,7 @@ public class ConvertTools {
 
     /**
      * 清除Map中的空值
-     * 
+     *
      * @param map Map对象
      * @deprecated move to {@link MapTools#clearBlankValue(Map)}
      */
@@ -1330,7 +1394,7 @@ public class ConvertTools {
 
     /**
      * 解析请求参数
-     * 
+     *
      * @param params 请求参数
      * @return Map
      * @deprecated move to {@link MapTools#parseRequestParams(String)}
@@ -1342,7 +1406,7 @@ public class ConvertTools {
 
     /**
      * 解析请求参数
-     * 
+     *
      * @param params 请求参数
      * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
      * @return Map
@@ -1356,7 +1420,7 @@ public class ConvertTools {
     /**
      * 获取字符串类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 字符串
@@ -1370,7 +1434,7 @@ public class ConvertTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
@@ -1385,7 +1449,7 @@ public class ConvertTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param defaults 值不存在或值类型不匹配时返回的默认值
@@ -1402,7 +1466,7 @@ public class ConvertTools {
      * 获取指定类型的Map值列表<br>
      * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
      * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
@@ -1418,7 +1482,7 @@ public class ConvertTools {
      * 获取指定类型的Map值列表<br>
      * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
      * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
@@ -1434,15 +1498,15 @@ public class ConvertTools {
     /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        ConvertTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * ConvertTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param list 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
@@ -1456,15 +1520,15 @@ public class ConvertTools {
     /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        ConvertTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * ConvertTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param data 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
