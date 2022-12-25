@@ -367,6 +367,23 @@ public abstract class PathTools {
     }
 
     /**
+     * 扫描class资源
+     *
+     * @param packages 包名前缀 (包名不需要输全, com.gitee也可以)
+     * @param className 类名 (如StringTools)
+     * @return 路径列表
+     */
+    public static List<String> scanClassResources(String packages, String className) {
+        String folder = StringTools.replace(packages, ".", "/");
+        List<URL> urls = PathTools.scanResources(folder, className);
+        List<String> result = new ArrayList<>();
+        for (URL url : urls) {
+            result.add(getClasspathRelativePath(url.toString()));
+        }
+        return result;
+    }
+
+    /**
      * 按名称扫描资源, 不支持通配符
      * 
      * @param resource 资源路径
