@@ -190,4 +190,23 @@ public class MapPlus extends HashMap<String, Object> {
     protected boolean isComplexKey(String key) {
         return key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0;
     }
+
+    /**
+     * 将任意Map转换为MapPlus
+     *
+     * @param map 源MapPlus
+     * @return MapPlus
+     */
+    public static MapPlus of(Map<?, ?> map) {
+        MapPlus result = new MapPlus();
+        for (Entry<?, ?> entry : map.entrySet()) {
+            Object key = entry.getKey();
+            if (key == null) {
+                result.put(null, entry.getValue());
+            } else {
+                result.put(key.toString(), entry.getValue());
+            }
+        }
+        return result;
+    }
 }
