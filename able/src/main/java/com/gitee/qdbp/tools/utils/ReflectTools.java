@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.tools.parse.StringParser;
 
@@ -33,20 +34,20 @@ public abstract class ReflectTools {
     /**
      * 从对象中获取字段值, 支持多级字段名<br>
      * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
-     * -- findFieldValue(target, "domain.text"); 返回 "baidu"<br>
+     * -- getDepthValue(target, "domain.text"); 返回 "baidu"<br>
      * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
-     * -- findFieldValue(target, "domain.name || domain.text"); 返回 "baidu"<br>
+     * -- getDepthValue(target, "domain.name || domain.text"); 返回 "baidu"<br>
      * 如 list = [{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }]<br>
-     * -- findFieldValue(list, "[1].domain.text"); 返回 "bing"<br>
+     * -- getDepthValue(list, "[1].domain.text"); 返回 "bing"<br>
      * 如 data = { data: [<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }<br>
      * ] }<br>
-     * -- findFieldValue(list, "data[1].domain.text"); 返回 "bing"<br>
+     * -- getDepthValue(list, "data[1].domain.text"); 返回 "bing"<br>
      *
      * @param target 目标对象, 支持数组/List/Map/Bean
-     * @param fieldNames 字段名, 支持带点的多级字段名和数组下标
+     * @param fieldNames 字段名, 支持带点的多级字段名/数组下标/负数下标
      * @return 字段值
      */
     @SuppressWarnings("unchecked")
@@ -67,27 +68,27 @@ public abstract class ReflectTools {
 
     private static Object doGetDepthValue(Object target, String fields) {
         // 将表达式以.或[]拆分为数组
-        String[] list = StringParser.splitFields(fields);
+        List<String> fieldNames = StringParser.splitsFields(fields);
+        // 清除空值和this
+        clearFieldNames(fieldNames);
         // 逐层取值
         Object value = target;
-        for (int j = 0, z = list == null ? 0 : list.length; value != null && j < z; j++) {
-            String field = list[j];
-            if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                if (value instanceof List) {
-                    value = getListFieldValue((List<?>) value, field);
-                } else if (value instanceof Map) {
-                    value = getMapFieldValue((Map<?, ?>) value, field);
-                } else if (value.getClass().isArray()) {
-                    value = getArrayFieldValue(value, field);
-                } else if (value instanceof Iterable) {
-                    value = getIterableFieldValue((Iterable<?>) value, field);
-                } else if (value instanceof Iterator) {
-                    value = getIteratorFieldValue((Iterator<?>) value, field);
-                } else if (value instanceof Enumeration) {
-                    value = getEnumerationFieldValue((Enumeration<?>) value, field);
-                } else {
-                    value = getFieldValue(value, field, false);
-                }
+        for (int i = 0, z = fieldNames.size(); value != null && i < z; i++) {
+            String field = fieldNames.get(i);
+            if (value instanceof List) {
+                value = getListFieldValue((List<?>) value, field);
+            } else if (value instanceof Map) {
+                value = getMapFieldValue((Map<?, ?>) value, field);
+            } else if (value.getClass().isArray()) {
+                value = getArrayFieldValue(value, field);
+            } else if (value instanceof Iterable) {
+                value = getIterableFieldValue((Iterable<?>) value, field);
+            } else if (value instanceof Iterator) {
+                value = getIteratorFieldValue((Iterator<?>) value, field);
+            } else if (value instanceof Enumeration) {
+                value = getEnumerationFieldValue((Enumeration<?>) value, field);
+            } else {
+                value = getFieldValue(value, field, false);
             }
         }
         return value;
@@ -221,6 +222,195 @@ public abstract class ReflectTools {
             int index = size + number;
             return index < 0 || index >= size ? null : temp.get(index);
         }
+    }
+
+    /**
+     * 从对象中获取字段值, 支持多级字段名<br>
+     * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
+     * -- findDepthValues(target, "domain.text"); 返回 [{ key:"domain.text", value:"baidu" }]<br>
+     * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
+     * -- findDepthValues(target, "domain.name || domain.text"); 返回 [{ key:"domain.text", value:"baidu" }]<br>
+     * 如 list = [{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }]<br>
+     * -- findDepthValues(list, "domain.text");<br>
+     * -- 返回 [{ key:"[0].domain.text", value:"baidu" },{ key:"[1].domain.text", value:"bing" }]<br>
+     * 如 data = { data: [<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }<br>
+     * ] }<br>
+     * -- findDepthValues(list, "data.domain.text");<br>
+     * -- 返回 [{ key:"data[0].domain.text", value:"baidu" },{ key:"data[1].domain.text", value:"bing" }]<br>
+     * 如 data = { data: [<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{} },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:null }<br>
+     * ] }<br>
+     * -- findDepthValues(list, "data.domain.text");<br>
+     * -- 返回 [{ key:"data[0].domain.text", value:null }] // 上级为空的, 不返回 (第2个domain为空)<br>
+     * 如 data = { data: [] }<br>
+     * -- findDepthValues(list, "data.domain.text"); 返回 []<br>
+     *
+     * @param target 目标对象, 支持数组/List/Map/Bean
+     * @param fieldNames 字段名, 支持带点的多级字段名/数组下标/负数下标
+     * @return 字段值
+     */
+    public static List<KeyValue<Object>> findDepthValues(Object target, String fieldNames) {
+        VerifyTools.requireNotBlank(fieldNames, "field");
+        if (target == null) {
+            return new ArrayList<>();
+        }
+        String[] orFields = StringTools.split(fieldNames, "||");
+        for (int i = 0, z = orFields.length - 1; i <= z; i++) {
+            String fields = orFields[i];
+            List<KeyValue<Object>> result = doFindDepthValues(target, fields);
+            if (i == z) {
+                // 最后一个OR字段, 直接返回
+                return result;
+            } else {
+                // 不是最后一个OR字段, 判断是否存在非空的值
+                boolean existValue = false;
+                for (KeyValue<Object> item : result) {
+                    if (VerifyTools.isNotBlank(item.getValue())) {
+                        existValue = true;
+                    }
+                }
+                if (existValue) {
+                    return result;
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    private static List<KeyValue<Object>> doFindDepthValues(Object target, String fields) {
+        // 将表达式以.或[]拆分为数组
+        List<String> fieldNames = StringParser.splitsFields(fields);
+        // 清除空值和this
+        clearFieldNames(fieldNames);
+        // 逐层取值
+        List<KeyValue<Object>> items = parseListValues(null, target, needExpandList(fieldNames, 0));
+        for (int i = 0, z = fieldNames.size() - 1; i <= z; i++) {
+            String field = fieldNames.get(i);
+            // 是否需要展开 (有下一层且下一层是数字时,不需要展开)
+            boolean expand = needExpandList(fieldNames, i + 1);
+            List<KeyValue<Object>> temp = new ArrayList<>();
+            for (KeyValue<Object> item : items) {
+                // 上级字段名
+                String parentFields = item.getKey();
+                // 本级字段值
+                Object currValue = item.getValue();
+                // 下级字段值
+                Object nextValue;
+                // 下级字段名
+                boolean currList;
+                if (currValue == null) {
+                    nextValue = null;
+                    currList = false;
+                } else if (currValue instanceof List) {
+                    nextValue = getListFieldValue((List<?>) currValue, field);
+                    currList = true;
+                } else if (currValue.getClass().isArray()) {
+                    nextValue = getArrayFieldValue(currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Iterable) {
+                    nextValue = getIterableFieldValue((Iterable<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Iterator) {
+                    nextValue = getIteratorFieldValue((Iterator<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Enumeration) {
+                    nextValue = getEnumerationFieldValue((Enumeration<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Map) {
+                    nextValue = getMapFieldValue((Map<?, ?>) currValue, field);
+                    currList = false;
+                } else {
+                    nextValue = getFieldValue(currValue, field, false);
+                    currList = false;
+                }
+                String nextField;
+                if (currList) {
+                    nextField = StringTools.concat(parentFields, "[" + field + "]");
+                } else {
+                    nextField = StringTools.concat('.', parentFields, field);
+                }
+                // 最末级即使值为空也要加入结果集, 不是最末级则只要值为空就不再继续
+                boolean isLastField = i >= z;
+                if (isLastField || nextValue != null) {
+                    temp.addAll(parseListValues(nextField, nextValue, expand));
+                }
+            }
+            items = temp;
+        }
+        return items;
+    }
+
+    @SuppressWarnings("all")
+    private static void clearFieldNames(List<String> fieldNames) {
+        // 清除空值和this
+        Iterator<String> iterator = fieldNames.iterator();
+        while (iterator.hasNext()) {
+            String next = iterator.next();
+            if (VerifyTools.isBlank(next) || next.equals("this")) {
+                iterator.remove();
+            }
+        }
+    }
+
+    // 是否需要展开 (有下一层且下一层是数字时,不需要展开)
+    private static boolean needExpandList(List<String> fields, int index) {
+        if (index >= fields.size()) {
+            return true;
+        } else {
+            String value = fields.get(index);
+            return !StringTools.isNumber(value) || value.indexOf('.') >= 0;
+        }
+    }
+
+    private static List<KeyValue<Object>> parseListValues(String field, Object value, boolean expand) {
+        List<KeyValue<Object>> results = new ArrayList<>();
+        if (!expand) {
+            results.add(new KeyValue<>(field, value));
+        } else {
+            if (value == null) {
+                results.add(new KeyValue<>(field, null));
+            } else if (value instanceof List) {
+                List<?> values = (List<?>) value;
+                for (int i = 0; i < values.size(); i++) {
+                    String key = StringTools.concat(field, "[" + i + "]");
+                    results.add(new KeyValue<>(key, values.get(i)));
+                }
+            } else if (value.getClass().isArray()) {
+                Object[] values = (Object[]) value;
+                for (int i = 0; i < values.length; i++) {
+                    String key = StringTools.concat(field, "[" + i + "]");
+                    results.add(new KeyValue<>(key, values[i]));
+                }
+            } else if (value instanceof Iterable) {
+                Iterable<?> iterable = (Iterable<?>) value;
+                int i = 0;
+                for (Object item : iterable) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, item));
+                }
+            } else if (value instanceof Iterator) {
+                Iterator<?> iterator = (Iterator<?>) value;
+                int i = 0;
+                while (iterator.hasNext()) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, iterator.next()));
+                }
+            } else if (value instanceof Enumeration) {
+                Enumeration<?> enumeration = (Enumeration<?>) value;
+                int i = 0;
+                while (enumeration.hasMoreElements()) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, enumeration.nextElement()));
+                }
+            } else {
+                results.add(new KeyValue<>(field, value));
+            }
+        }
+        return results;
     }
 
     /**

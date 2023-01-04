@@ -1,7 +1,9 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.util.List;
 import java.util.Map;
 import com.alibaba.fastjson.JSON;
+import com.gitee.qdbp.able.beans.KeyValue;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -50,6 +52,18 @@ public class ReflectToolsTest {
             String text = ReflectTools.getDepthValue(object, key);
             System.out.println(key + " = " + text);
             Assert.assertNull(text, key);
+        }
+        {
+            String key = "[-1].domain.text";
+            String text = ReflectTools.getDepthValue(object, key);
+            System.out.println(key + " = " + text);
+            Assert.assertEquals(text, "bing", key);
+        }
+        {
+            String key = "[-2].domain.text";
+            String text = ReflectTools.getDepthValue(object, key);
+            System.out.println(key + " = " + text);
+            Assert.assertEquals(text, "baidu", key);
         }
     }
 
@@ -242,4 +256,292 @@ public class ReflectToolsTest {
             Assert.assertTrue(contains, key);
         }
     }
+
+    @Test
+    public void testFindDepthValue11() {
+        String json = "{domain:{text:'baidu',url:'https://baidu.com'}}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        {
+            String key = "domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "baidu", key);
+        }
+        {
+            String key = "domain.name";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "domain.name", key);
+            Assert.assertNull(values.get(0).getValue(), key);
+        }
+        {
+            String key = "domain.name || domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "baidu", key);
+        }
+    }
+
+    @Test
+    public void testFindDepthValue21() {
+        String json =
+                "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        {
+            String key = "[1].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "[1].domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "bing", key);
+        }
+        {
+            String key = "[2].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 0, key + ".size");
+        }
+        {
+            String key = "[-1].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "[-1].domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "bing", key);
+        }
+        {
+            String key = "[-2].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "[-2].domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "baidu", key);
+        }
+    }
+
+    @Test
+    public void testFindDepthValue22() {
+        String json =
+                "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        String key = "domain.text";
+        List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+        System.out.println(key + " = " + values);
+        Assert.assertEquals(values.size(), 2, key + ".size");
+        Assert.assertEquals(values.get(0).getKey(), "[0].domain.text", key);
+        Assert.assertEquals(values.get(0).getValue(), "baidu", key);
+        Assert.assertEquals(values.get(1).getKey(), "[1].domain.text", key);
+        Assert.assertEquals(values.get(1).getValue(), "bing", key);
+    }
+
+    @Test
+    public void testFindDepthValue31() {
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        {
+            String key = "data[1].domain";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            Object value = values.get(0).getValue();
+            System.out.println(key + " = " + JsonTools.toLogString(value));
+            Assert.assertEquals(values.get(0).getKey(), "data[1].domain", key);
+            Assert.assertNotNull(value);
+            Assert.assertTrue(Map.class.isAssignableFrom(value.getClass()));
+            Map<?, ?> domain = (Map<?, ?>) value;
+            Assert.assertEquals(domain.get("text"), "bing", key + ".get('text')");
+            Assert.assertEquals(domain.get("url"), "https://cn.bing.com", key + ".get('url')");
+        }
+        {
+            String key = "data[2].domain";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + JsonTools.toLogString(values));
+            Assert.assertEquals(values.size(), 0, key);
+        }
+    }
+
+    @Test
+    public void testFindDepthValue32() {
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        String key = "data.domain";
+        List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+        Assert.assertEquals(values.size(), 2, key + ".size");
+
+        String key1 = values.get(0).getKey();
+        Object value1 = values.get(0).getValue();
+        System.out.println(key1 + " = " + JsonTools.toLogString(value1));
+        Assert.assertEquals(key1, "data[0].domain", key);
+        Assert.assertNotNull(value1);
+        Assert.assertTrue(Map.class.isAssignableFrom(value1.getClass()));
+        Map<?, ?> domain1 = (Map<?, ?>) value1;
+        Assert.assertEquals(domain1.get("text"), "baidu", key + ".get('text')");
+        Assert.assertEquals(domain1.get("url"), "https://baidu.com", key + ".get('url')");
+
+        String key2 = values.get(1).getKey();
+        Object value2 = values.get(1).getValue();
+        System.out.println(key2 + " = " + JsonTools.toLogString(value2));
+        Assert.assertEquals(key2, "data[1].domain", key);
+        Assert.assertNotNull(value2);
+        Assert.assertTrue(Map.class.isAssignableFrom(value2.getClass()));
+        Map<?, ?> domain2 = (Map<?, ?>) value2;
+        Assert.assertEquals(domain2.get("text"), "bing", key + ".get('text')");
+        Assert.assertEquals(domain2.get("url"), "https://cn.bing.com", key + ".get('url')");
+    }
+
+    @Test
+    public void testFindDepthValue41() {
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        {
+            String key = "data[1].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "data[1].domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "bing", key);
+        }
+        {
+            String key = "data[1].domain.name";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "data[1].domain.name", key);
+            Assert.assertNull(values.get(0).getValue(), key);
+        }
+        {
+            String key = "data[1].domain.name || data[1].domain.text";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "data[1].domain.text", key);
+            Assert.assertEquals(values.get(0).getValue(), "bing", key);
+        }
+        {
+            String key = ".data[1].domain.name";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), "data[1].domain.name", key);
+            Assert.assertNull(values.get(0).getValue(), key);
+        }
+    }
+
+    @Test
+    public void testFindDepthValue51() {
+        String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com',address:[{city:'Guangzhou'},{city:'Nanjing'}]}},"
+                + "{domain:{text:'bing',url:'https://cn.bing.com',address:[{city:'Beijing'},{city:'Shanghai'},{city:'Shenzhen'}]}}]}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        String key = "data.domain.address.city";
+        List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+        System.out.println(key + " = " + values);
+        Assert.assertEquals(values.size(), 5, key + ".size");
+        Assert.assertEquals(values.get(0).getKey(), "data[0].domain.address[0].city", key);
+        Assert.assertEquals(values.get(0).getValue(), "Guangzhou", key);
+        Assert.assertEquals(values.get(1).getKey(), "data[0].domain.address[1].city", key);
+        Assert.assertEquals(values.get(1).getValue(), "Nanjing", key);
+        Assert.assertEquals(values.get(2).getKey(), "data[1].domain.address[0].city", key);
+        Assert.assertEquals(values.get(2).getValue(), "Beijing", key);
+        Assert.assertEquals(values.get(3).getKey(), "data[1].domain.address[1].city", key);
+        Assert.assertEquals(values.get(3).getValue(), "Shanghai", key);
+        Assert.assertEquals(values.get(4).getKey(), "data[1].domain.address[2].city", key);
+        Assert.assertEquals(values.get(4).getValue(), "Shenzhen", key);
+    }
+
+    @Test
+    public void testFindDepthValue61() {
+        String json = "{ data: [ { domain:{} }, { domain:null } ] }";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        String key = "data.domain.text";
+        List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+        System.out.println(key + " = " + values);
+        Assert.assertEquals(values.size(), 1, key + ".size");
+        Assert.assertEquals(values.get(0).getKey(), "data[0].domain.text", key);
+        Assert.assertNull(values.get(0).getValue(), key);
+    }
+
+    @Test
+    public void testFindDepthValue62() {
+        String json = "{ data: [] }";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        String key = "data.domain.text";
+        List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+        System.out.println(key + " = " + values);
+        Assert.assertEquals(values.size(), 0, key + ".size");
+    }
+
+    @Test
+    public void testFindLastListIndex() {
+        String json = "{data:[1,2,3,4,5,6]}";
+        System.out.println(json);
+        Object object = JSON.parse(json);
+        {
+            String key = "data[0]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertEquals(values.get(0).getValue(), 1, key);
+        }
+        {
+            String key = "data[5]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertEquals(values.get(0).getValue(), 6, key);
+        }
+        {
+            String key = "data[-1]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertEquals(values.get(0).getValue(), 6, key);
+        }
+        {
+            String key = "data[-2]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertEquals(values.get(0).getValue(), 5, key);
+        }
+        {
+            String key = "data[-6]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertEquals(values.get(0).getValue(), 1, key);
+        }
+        {
+            String key = "data[+7]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 0, key + ".size");
+        }
+        {
+            String key = "data[-7]";
+            List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
+            System.out.println(key + " = " + values);
+            Assert.assertEquals(values.size(), 0, key + ".size");
+        }
+    }
+
 }
