@@ -21,7 +21,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 public class StackWrapper {
 
-    private final Map<String, Object> map;
+    protected final Map<String, Object> map;
 
     public StackWrapper(Map<String, Object> map) {
         this.map = map;
