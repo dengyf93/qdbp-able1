@@ -1019,23 +1019,23 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, String seprator) {
-        return joinToString(list, seprator, false);
+    public static String joinToString(Collection<?> list, String separator) {
+        return joinToString(list, separator, false);
     }
 
     /**
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Collection<?> list, char seprator) {
-        return joinToString(list, seprator, false);
+    public static String joinToString(Collection<?> list, char separator) {
+        return joinToString(list, separator, false);
     }
 
     /**
@@ -1052,23 +1052,23 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @return 合并后的字符串
      */
-    public static String joinToString(Object[] array, String seprator) {
-        return joinToString(array, seprator, false);
+    public static String joinToString(Object[] array, String separator) {
+        return joinToString(array, separator, false);
     }
 
     /**
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Object[] array, char seprator) {
-        return joinToString(array, seprator, false);
+    public static String joinToString(Object[] array, char separator) {
+        return joinToString(array, separator, false);
     }
 
     /**
@@ -1086,19 +1086,19 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, String seprator, boolean wrap) {
+    public static String joinToString(Collection<?> list, String separator, boolean wrap) {
         if (list == null) {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(list)) {
             for (Object tmp : list) {
-                if (seprator != null && buffer.length() > 0) {
-                    buffer.append(seprator);
+                if (separator != null && buffer.length() > 0) {
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1114,11 +1114,11 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, char seprator, boolean wrap) {
+    public static String joinToString(Collection<?> list, char separator, boolean wrap) {
         if (list == null) {
             return null;
         }
@@ -1126,7 +1126,7 @@ public class ConvertTools {
         if (VerifyTools.isNotBlank(list)) {
             for (Object tmp : list) {
                 if (buffer.length() > 0) {
-                    buffer.append(seprator);
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1153,19 +1153,19 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Object[] array, String seprator, boolean wrap) {
+    public static String joinToString(Object[] array, String separator, boolean wrap) {
         if (array == null) {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(array)) {
             for (Object tmp : array) {
-                if (seprator != null && buffer.length() > 0) {
-                    buffer.append(seprator);
+                if (separator != null && buffer.length() > 0) {
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1181,12 +1181,12 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Object[] array, char seprator, boolean wrap) {
+    public static String joinToString(Object[] array, char separator, boolean wrap) {
         if (array == null) {
             return null;
         }
@@ -1194,7 +1194,7 @@ public class ConvertTools {
         if (VerifyTools.isNotBlank(array)) {
             for (Object tmp : array) {
                 if (buffer.length() > 0) {
-                    buffer.append(seprator);
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
