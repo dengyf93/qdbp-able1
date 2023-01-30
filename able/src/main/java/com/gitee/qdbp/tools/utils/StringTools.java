@@ -1959,7 +1959,7 @@ public class StringTools {
      *
      * @param name 待转换的名称
      * @return 转换后的名称
-     * @deprecated 改为{@link NamingTools#toLowerCaseIfAllUpperCase(String)}
+     * @deprecated 改为 {@link NamingTools#toLowerCaseIfAllUpperCase(String)}
      */
     @Deprecated
     public static String toLowerCaseIfAllUpperCase(String name) {
@@ -1972,7 +1972,7 @@ public class StringTools {
      *
      * @param name 待转换的名称
      * @return 驼峰命名法名称
-     * @deprecated 改为{@link NamingTools#toCamelString(String)}
+     * @deprecated 改为 {@link NamingTools#toCamelString(String)}
      */
     @Deprecated
     public static String toCamelNaming(String name) {
@@ -1987,7 +1987,7 @@ public class StringTools {
      * @param name 待转换的名称
      * @param startsWithUpperCase 是否以大写字母开头
      * @return 驼峰命名法名称
-     * @deprecated 改为{@link NamingTools#toCamelString(String, boolean)}
+     * @deprecated 改为 {@link NamingTools#toCamelString(String, boolean)}
      */
     @Deprecated
     public static String toCamelNaming(String name, boolean startsWithUpperCase) {
@@ -2001,7 +2001,7 @@ public class StringTools {
      *
      * @param name 待转换的名称
      * @return 下划线命名法名称
-     * @deprecated 改为{@link NamingTools#toUnderlineNaming(String)}
+     * @deprecated 改为 {@link NamingTools#toUnderlineString(String)}
      */
     @Deprecated
     public static String toUnderlineNaming(String name) {
@@ -2029,7 +2029,7 @@ public class StringTools {
      * @param string the String to capitalize, may be null
      * @return the capitalized String, {@code null} if null String input
      * @since 2.0
-     * @deprecated 改为{@link NamingTools#capitalize(String)}
+     * @deprecated 改为 {@link NamingTools#capitalize(String)}
      */
     @Deprecated
     public static String capitalize(final String string) {
