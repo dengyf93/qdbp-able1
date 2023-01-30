@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -25,13 +26,13 @@ public class TreeNodes<E> {
     /** 未找到上级的KEY **/
     private final List<String> keysOfWithoutParent;
     /** 获取KEY的方法 **/
-    private final Callable<E, String> keyGetter;
+    private final BaseFunction<E, String> keyGetter;
 
-    public TreeNodes(List<E> list, Callable<E, String> keyGetter, Callable<E, String> parentGetter) {
+    public TreeNodes(List<E> list, BaseFunction<E, String> keyGetter, BaseFunction<E, String> parentGetter) {
         this(list, false, keyGetter, parentGetter);
     }
 
-    public TreeNodes(List<E> list, boolean upgrade, Callable<E, String> keyGetter, Callable<E, String> parentGetter) {
+    public TreeNodes(List<E> list, boolean upgrade, BaseFunction<E, String> keyGetter, BaseFunction<E, String> parentGetter) {
         Node<E> container = new Node<>(null);
         String rootCode = "0";
         List<Node<E>> all = new ArrayList<>();
@@ -42,20 +43,20 @@ public class TreeNodes<E> {
         for (E element : list) {
             Node<E> item = new Node<>(element);
             all.add(item);
-            String key = keyGetter.call(element);
+            String key = keyGetter.apply(element);
             maps.put(key, item);
         }
 
         // 未找到上级的KEY
         List<String> keysOfWithoutParent = new ArrayList<>();
         for (Node<E> item : all) {
-            String parentKey = parentGetter.call(item.element);
+            String parentKey = parentGetter.apply(item.element);
             if (VerifyTools.isBlank(parentKey)) {
                 maps.get(rootCode).addChildNode(item);
             } else if (maps.containsKey(parentKey)) {
                 maps.get(parentKey).addChildNode(item);
             } else {
-                String key = keyGetter.call(item.element);
+                String key = keyGetter.apply(item.element);
                 keysOfWithoutParent.add(key);
                 if (upgrade) {
                     container.addChildNode(item);
@@ -99,7 +100,7 @@ public class TreeNodes<E> {
         Node<E> node = keyNodeMaps.get(key);
         if (node != null) {
             // 考虑到有可能在外部修改key, 因此增加检查
-            String nodeKey = keyGetter.call(node.element);
+            String nodeKey = keyGetter.apply(node.element);
             if (key.equals(nodeKey)) {
                 return node;
             }
@@ -107,7 +108,7 @@ public class TreeNodes<E> {
         Iterator<Node<E>> iterator = container.depthFirstNodeIterator();
         while (iterator.hasNext()) {
             Node<E> next = iterator.next();
-            String nextKey = keyGetter.call(next.element);
+            String nextKey = keyGetter.apply(next.element);
             // 遍历时更新缓存中的对应关系
             keyNodeMaps.put(nextKey, next);
             if (key.equals(nextKey)) {

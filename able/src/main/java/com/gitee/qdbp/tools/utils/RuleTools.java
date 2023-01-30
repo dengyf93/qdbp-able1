@@ -1,11 +1,12 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
-import java.util.Date;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.beans.KeyStrings;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
 
 /**
@@ -124,7 +125,7 @@ public class RuleTools {
     }
 
     public static Map<String, Object> splitRuleMaps(String rules) {
-        List<KeyString> values = splitRuleKeyValues(rules);
+        KeyStrings values = splitRuleKeyValues(rules);
         Map<String, Object> map = new HashMap<>();
         for (KeyString item : values) {
             String key = item.getKey();
@@ -134,41 +135,8 @@ public class RuleTools {
             String value = item.getValue();
             if (value == null) {
                 map.put(key, null);
-                continue;
-            }
-            if (key.endsWith("OfMinDay")) {
-                try {
-                    Date date = DateTools.parse(value);
-                    map.put(key, DateTools.toStartTime(date));
-                } catch (IllegalArgumentException e) {
-                    map.put(key, value);
-                }
-            } else if (key.endsWith("OfMaxDay")) {
-                try {
-                    Date date = DateTools.parse(value);
-                    map.put(key, DateTools.toEndTime(date));
-                } catch (IllegalArgumentException e) {
-                    map.put(key, value);
-                }
-            } else if (key.endsWith("Date") || key.endsWith("Time")) {
-                try {
-                    map.put(key, DateTools.parse(value));
-                } catch (IllegalArgumentException e) {
-                    map.put(key, value);
-                }
-            } else if (StringTools.isNumber(value)) {
-                if (value.startsWith("0") && !value.startsWith("0.")) {
-                    // 0开头的数字, 不能解析为Number对象
-                    map.put(key, value);
-                } else {
-                    try {
-                        map.put(key, ConvertTools.toNumber(value));
-                    } catch (NumberFormatException e) {
-                        map.put(key, value);
-                    }
-                }
             } else {
-                map.put(key, value);
+                map.put(key, ConvertTools.tryParsePrimitiveValue(key, value));
             }
         }
         return map;
@@ -189,7 +157,7 @@ public class RuleTools {
      * @param rules 规则字符串
      * @return 拆分后的字符串数组
      */
-    public static List<KeyString> splitRuleKeyValues(String rules) {
+    public static KeyStrings splitRuleKeyValues(String rules) {
         List<String> strings = StringTools.splits(rules, false, '\n');
         return splitRuleKeyValues(strings);
     }
@@ -209,8 +177,11 @@ public class RuleTools {
      * @param rules 规则字符串
      * @return 拆分后的字符串数组
      */
-    public static List<KeyString> splitRuleKeyValues(List<String> rules) {
-        List<KeyString> results = new ArrayList<>();
+    public static KeyStrings splitRuleKeyValues(List<String> rules) {
+        KeyStrings results = new KeyStrings();
+        if (rules == null) {
+            return results;
+        }
         for (int i = 0, z = rules.size(); i < z; i++) {
             String string = rules.get(i);
             String trimmed = string.trim();
@@ -221,7 +192,7 @@ public class RuleTools {
                 // 遇到注释行, 跳过
                 continue;
             }
-            int index = trimmed.indexOf('=');
+            int index = StringTools.charIndex(trimmed, '=', ':');
             String key = null;
             List<String> values = new ArrayList<>();
             if (index < 0) {
@@ -294,7 +265,7 @@ public class RuleTools {
                 // 遇到注释行, 跳过
                 continue;
             }
-            List<KeyString> attrs = new ArrayList<>();
+            KeyStrings attrs = new KeyStrings();
             i += collectNextIndentAttrs(rules, i + 1, attrs);
             results.add(new StringWithAttrs(trimmed, attrs));
         }
@@ -306,7 +277,7 @@ public class RuleTools {
         int lineIndex = collectNextIndentLines(rules, start, lines);
         for (String line : lines) {
             String trimmed = line.trim();
-            int index = trimmed.indexOf('=');
+            int index = StringTools.charIndex(trimmed, '=', ':');
             String key = null;
             String value = trimmed;
             if (index > 0) {
@@ -322,6 +293,7 @@ public class RuleTools {
 
     public static int collectNextIndentLines(List<String> rules, int start, List<String> collectors) {
         int count = 0;
+        int firstLeadingSpaceSize = -1;
         for (int i = start, z = rules.size(); i < z; i++, count++) {
             String next = rules.get(i);
             String trimmed = next.trim();
@@ -340,12 +312,23 @@ public class RuleTools {
                 break;
             }
             // 计算缩进量
-            int indent = IndentTools.countLeadingIndentSize(next);
-            if (indent > 0) {
-                collectors.add(IndentTools.tabs.tabAll(next, -1));
-            } else {
+            int leadingSpaceSize = IndentTools.countLeadingSpaceSize(next);
+            if (leadingSpaceSize < 2) {
                 // 遇到未缩进的行, 说明已经结束了
                 break;
+            }
+            if (firstLeadingSpaceSize < 0) {
+                // 遇到第1个有效行, 记录缩进数量
+                firstLeadingSpaceSize = leadingSpaceSize;
+                collectors.add(StringTools.trimLeft(next));
+            } else if (leadingSpaceSize <= firstLeadingSpaceSize) {
+                // 比第1行缩进还少, 只能清除左侧缩进, 与第1行对齐
+                collectors.add(StringTools.trimLeft(next));
+            } else {
+                // 比第1行缩进更多的, 保留多出部分的缩进空格
+                char[] indentSpaces = new char[leadingSpaceSize - firstLeadingSpaceSize];
+                Arrays.fill(indentSpaces, ' ');
+                collectors.add(new String(indentSpaces) + StringTools.trimLeft(next));
             }
         }
         return count;

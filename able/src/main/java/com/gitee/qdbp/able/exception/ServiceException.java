@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.UndeclaredThrowableException;
 import com.gitee.qdbp.able.result.IResultException;
 import com.gitee.qdbp.able.result.IResultMessage;
+import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * 业务异常类
@@ -118,6 +119,24 @@ public class ServiceException extends RuntimeException implements IResultExcepti
     public ServiceException setDetails(String details) {
         this.details = details;
         return this;
+    }
+
+    /**
+     * 设置错误详情
+     *
+     * @param pattern 错误消息
+     * @param args 替换参数
+     * @return 对象自身
+     */
+    public ServiceException setDetails(String pattern, Object... args) {
+        if (pattern == null || pattern.length() == 0 || args == null || args.length == 0) {
+            this.details = pattern;
+            return this;
+        } else {
+            String fmt = StringTools.replace(pattern, "{}", "%s");
+            this.details = String.format(fmt, args);
+            return this;
+        }
     }
 
     /**

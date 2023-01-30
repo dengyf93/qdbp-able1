@@ -129,7 +129,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return 字符串
      */
     public String getString(String key) {
-        return JsonTools.getMapString(this, key);
+        return MapTools.getString(this, key);
     }
 
     /**
@@ -141,7 +141,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return Map值
      */
     public <T> T getValue(String key, Class<T> clazz) {
-        return JsonTools.getMapValue(this, key, clazz);
+        return MapTools.getValue(this, key, clazz);
     }
 
     /**
@@ -153,7 +153,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return Map值
      */
     public <T> T getValue(String key, T defaults, Class<T> clazz) {
-        return JsonTools.getMapValue(this, key, defaults, clazz);
+        return MapTools.getValue(this, key, defaults, clazz);
     }
 
     /**
@@ -164,7 +164,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return Map值列表, 值不存在时将返回空List而不是null
      */
     public <T> List<T> getList(String key, Class<T> clazz) {
-        return JsonTools.getMapValues(this, key, clazz);
+        return MapTools.getList(this, key, clazz);
     }
 
     /**
@@ -174,7 +174,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return 子Map, 值不存在时将返回空Map而不是null
      */
     public Map<String, Object> getSubMap(String key) {
-        return JsonTools.getMapSubMap(this, key);
+        return MapTools.getSubMap(this, key);
     }
 
     /**
@@ -184,7 +184,7 @@ public class MapPlus extends HashMap<String, Object> {
      * @return 子Map数组, 值不存在时将返回空List而不是null
      */
     public List<Map<String, Object>> getSubMaps(String key) {
-        return JsonTools.getMapSubMaps(this, key);
+        return MapTools.getSubMaps(this, key);
     }
 
     protected boolean isComplexKey(String key) {

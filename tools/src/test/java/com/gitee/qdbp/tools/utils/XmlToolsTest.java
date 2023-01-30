@@ -3,11 +3,11 @@ package com.gitee.qdbp.tools.utils;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Map;
-import com.alibaba.fastjson.serializer.SerializerFeature;
-import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.XmlTools.XmlToJsonOptions;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.json.JsonFeature;
+import com.gitee.qdbp.tools.files.PathTools;
+import com.gitee.qdbp.tools.utils.XmlTools.XmlToJsonOptions;
 
 @Test
 public class XmlToolsTest {
@@ -131,9 +131,10 @@ public class XmlToolsTest {
 
     private void testXmlToJson(String xml, String json, XmlToJsonOptions options) {
         Object result = XmlTools.xmlToJson(xml, options);
-        String actual = JsonTools.toLogString(result,
-            // 使用单引号, 输出Map中的null值
-            SerializerFeature.UseSingleQuotes, SerializerFeature.WriteMapNullValue);
+        // 使用单引号, 输出Map中的null值
+        JsonFeature.Serialization feature = new JsonFeature.Serialization()
+                .setQuoteFieldNames(false).setUseSingleQuotes(true).setWriteMapNullValue(true);
+        String actual = JsonTools.toJsonString(result, feature);
         System.out.println("--------------------------------");
         System.out.println(xml);
         System.out.println(json);

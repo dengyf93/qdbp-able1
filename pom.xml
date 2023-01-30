@@ -29,7 +29,9 @@
 
 	<modules>
 		<module>able</module>
+		<module>json</module>
 		<module>tools</module>
+		<module>test</module>
 	</modules>
 
 	<properties>

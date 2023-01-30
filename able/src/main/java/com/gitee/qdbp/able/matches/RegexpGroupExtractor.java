@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
-import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.SubString;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExtraData;
@@ -340,8 +339,7 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
                 i += RuleTools.collectNextIndentLines(cleared, i + 1, extraLines);
                 Map<String, Object> extras = null;
                 if (!extraLines.isEmpty()) {
-                    List<KeyString> keyStrings = RuleTools.splitRuleKeyValues(extraLines);
-                    extras = KeyString.toMap(keyStrings);
+                    extras = RuleTools.splitRuleKeyValues(extraLines).asJson();
                 }
                 // 解析正则表达式提取规则
                 List<RegexpGroupExtractor> list = doParseExtractors(trimmed, extras);

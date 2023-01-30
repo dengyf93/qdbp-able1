@@ -1340,33 +1340,83 @@ public abstract class PathTools {
     }
 
     /**
-     * 获取classpath相对路径
-     * 
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 都返回 settings/sqls/xxx.properties<br>
+     *
      * @param url URL路径
      * @return 相对路径
      */
     public static String getClasspathRelativePath(URL url) {
-        return getClasspathRelativePath(url.toString());
+        return doGetClasspathRelativePath(url.toString(), false);
     }
 
     /**
-     * 获取classpath相对路径
-     * 
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 都返回 settings/sqls/xxx.properties<br>
+     *
      * @param urlPath URL路径
      * @return 相对路径
      */
     public static String getClasspathRelativePath(String urlPath) {
-        // jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties
-        // file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties
+        return doGetClasspathRelativePath(urlPath, false);
+    }
+
+    /**
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * 返回 xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 返回 classes/settings/sqls/xxx.properties
+     *
+     * @param url URL路径
+     * @return 相对路径
+     */
+    public static String getJarRelativePath(URL url) {
+        return doGetClasspathRelativePath(url.toString(), true);
+    }
+
+    /**
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * 返回 xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 返回 classes/settings/sqls/xxx.properties
+     *
+     * @param urlPath URL路径
+     * @return 相对路径
+     */
+    public static String getJarRelativePath(String urlPath) {
+        return doGetClasspathRelativePath(urlPath, true);
+    }
+
+    private static String doGetClasspathRelativePath(String urlPath, boolean includeJarName) {
         String lowerCase = urlPath.toLowerCase();
         String jarFlag = ".jar!/";
         int jarIndex = lowerCase.indexOf(jarFlag);
         if (jarIndex > 0) {
-            return urlPath.substring(jarIndex + jarFlag.length());
+            if (!includeJarName) {
+                return urlPath.substring(jarIndex + jarFlag.length());
+            } else {
+                int slashIndex = lowerCase.lastIndexOf('/', jarIndex);
+                if (slashIndex >= 0) {
+                    return urlPath.substring(slashIndex + 1);
+                } else {
+                    return urlPath;
+                }
+            }
         }
-        int classesIndex = lowerCase.indexOf("/classes/");
-        if (classesIndex > 0) {
-            return urlPath.substring(classesIndex + "/classes/".length());
+        String classFlag = "/classes/";
+        int classesIndex = lowerCase.lastIndexOf(classFlag);
+        if (classesIndex >= 0) {
+            if (!includeJarName) {
+                return urlPath.substring(classesIndex + classFlag.length());
+            } else {
+                return urlPath.substring(classesIndex + 1);
+            }
         }
         return urlPath;
     }

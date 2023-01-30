@@ -7,11 +7,14 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.gitee.qdbp.able.beans.DepthMap;
+import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
+import com.gitee.qdbp.able.result.ResultCode;
 
 /**
  * Map工具类<br>
@@ -25,6 +28,94 @@ public class MapTools {
 
     /** 静态工具类私有构造方法 **/
     private MapTools() {
+    }
+
+    /**
+     * 将Map转换为JsonMap (key转换为String)
+     *
+     * @param map Map对象
+     * @return JsonMap
+     */
+    public static Map<String, Object> toJsonMap(Map<?, ?> map) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            String key = entry.getKey() == null ? null : entry.getKey().toString();
+            result.put(key, entry.getValue());
+        }
+        return result;
+    }
+
+    /**
+     * 将对象列表转换为JsonMap列表
+     *
+     * @param list 列表
+     * @return JsonMap列表
+     */
+    public static List<Map<String, Object>> toJsonMaps(Collection<?> list) {
+        List<Map<String, Object>> results = new ArrayList<>();
+        int i = -1;
+        for (Object item : list) {
+            i++;
+            if (item == null) {
+                results.add(null);
+            } else if (item instanceof Map) {
+                results.add(toJsonMap((Map<?, ?>) item));
+            } else {
+                if (ReflectTools.isPrimitive(item.getClass(), false)) {
+                    String msg = "[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.";
+                    throw new ServiceException(ResultCode.SERVER_INNER_ERROR).setDetails(msg);
+                }
+                try {
+                    results.add(JsonTools.beanToMap(item));
+                } catch (ServiceException e) {
+                    if (e.getDetails() == null) {
+                        e.setDetails("[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.");
+                    } else {
+                        e.setDetails("[" + i + "] " + e.getDetails());
+                    }
+                    throw e;
+                } catch (Exception e) {
+                    throw new ServiceException(ResultCode.SERVER_INNER_ERROR)
+                            .setDetails("[" + i + "] " + e.getMessage());
+                }
+            }
+        }
+        return results;
+    }
+
+    /**
+     * 将Map的KEY转换为驼峰名
+     *
+     * @param data 数据列表
+     * @return 转换后的数据
+     */
+    public static Map<String, Object> toCamelKeyMap(Map<String, Object> data) {
+        if (data == null) {
+            return null;
+        }
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> entry : data.entrySet()) {
+            String key = entry.getKey();
+            map.put(NamingTools.toCamelString(key), entry.getValue());
+        }
+        return map;
+    }
+
+    /**
+     * 将Map的KEY转换为驼峰名
+     *
+     * @param data 数据列表
+     * @return 转换后的数据
+     */
+    public static List<Map<String, Object>> toCamelKeyMaps(List<Map<String, Object>> data) {
+        if (data == null) {
+            return null;
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map<String, Object> item : data) {
+            result.add(toCamelKeyMap(item));
+        }
+        return result;
     }
 
     /**
@@ -245,8 +336,7 @@ public class MapTools {
     }
 
     /**
-     * 获取字符串类型的Map值<br>
-     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
+     * 获取字符串类型的Map值
      *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
@@ -254,7 +344,7 @@ public class MapTools {
      */
     public static String getString(Map<?, ?> map, String key) {
         Object value = getValue(map, key);
-        return value instanceof String ? (String) value : null;
+        return value == null ? null : value.toString();
     }
 
     /**
@@ -279,23 +369,50 @@ public class MapTools {
     }
 
     /**
-     * 获取指定类型的Map值<br>
-     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
+     * 获取指定类型的Map值
      *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
      * @return Map值
      */
-    @SuppressWarnings("unchecked")
     public static <T> T getValue(Map<?, ?> map, String key, Class<T> clazz) {
         Object value = getValue(map, key);
-        return value != null && clazz.isAssignableFrom(value.getClass()) ? (T) value : null;
+        return convertValue(value, null, clazz);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T convertValue(Object value, T defaults, Class<T> clazz) {
+        if (value == null) {
+            if (clazz == int.class) {
+                return (T) Integer.valueOf(0);
+            } else if (clazz == long.class) {
+                return (T) Long.valueOf(0);
+            } else if (clazz == short.class) {
+                return (T) Short.valueOf((short) 0);
+            } else if (clazz == byte.class) {
+                return (T) Byte.valueOf((byte) 0);
+            } else if (clazz == float.class) {
+                return (T) Float.valueOf(0);
+            } else if (clazz == double.class) {
+                return (T) Double.valueOf(0);
+            } else if (clazz == boolean.class) {
+                return (T) Boolean.FALSE;
+            } else {
+                return null;
+            }
+        }
+        if (clazz.isAssignableFrom(value.getClass())) {
+            return (T) value;
+        } else if (JsonTools.enabled()) {
+            return JsonTools.convert(value, clazz);
+        } else {
+            return defaults;
+        }
     }
 
     /**
-     * 获取指定类型的Map值<br>
-     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
+     * 获取指定类型的Map值
      *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
@@ -306,7 +423,7 @@ public class MapTools {
     @SuppressWarnings("unchecked")
     public static <T> T getValue(Map<?, ?> map, String key, T defaults, Class<T> clazz) {
         Object value = getValue(map, key);
-        return value != null && clazz.isAssignableFrom(value.getClass()) ? (T) value : defaults;
+        return convertValue(value, defaults, clazz);
     }
 
     /**
@@ -317,7 +434,6 @@ public class MapTools {
      * @param clazz 指定类型
      * @return Map值列表, 值不存在或值类型不匹配时将返回空List
      */
-    @SuppressWarnings("unchecked")
     public static <T> List<T> getList(Map<?, ?> map, String key, Class<T> clazz) {
         Object value = getValue(map, key);
         if (value == null) {
@@ -326,11 +442,7 @@ public class MapTools {
         List<Object> list = ConvertTools.parseList(value);
         List<T> result = new ArrayList<>();
         for (Object item : list) {
-            if (item != null && clazz.isAssignableFrom(item.getClass())) {
-                result.add((T) item);
-            } else {
-                result.add(null);
-            }
+            result.add(convertValue(item, null, clazz));
         }
         return result;
     }
@@ -391,18 +503,11 @@ public class MapTools {
      * @return 子Map数组
      */
     public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key) {
-        @SuppressWarnings("rawtypes")
-        List<Map> maps = getList(map, key, Map.class);
-        List<Map<String, Object>> results = new ArrayList<>();
-        for (Map<?, ?> item : maps) {
-            Map<String, Object> result = new HashMap<>();
-            results.add(result);
-            for (Map.Entry<?, ?> entry : item.entrySet()) {
-                String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
-                result.put(fieldKey, entry.getValue());
-            }
+        Object value = getValue(map, key);
+        if (value == null) {
+            return new ArrayList<>();
         }
-        return results;
+        return toJsonMaps(ConvertTools.parseList(value));
     }
 
     /**

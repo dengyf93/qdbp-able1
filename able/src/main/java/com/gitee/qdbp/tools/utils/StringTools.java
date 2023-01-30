@@ -398,6 +398,28 @@ public class StringTools {
     }
 
     /**
+     * 求目标字符在原字符串中最先出现的位置
+     *
+     * @param string 原字符串
+     * @param chars 目标字符
+     * @return 位置 (均未找到时返回-1)
+     */
+    public static int charIndex(String string, char... chars) {
+        if (string == null || string.length() == 0 || chars == null || chars.length == 0) {
+            return -1;
+        }
+        char[] sChars = string.toCharArray();
+        for (int i = 0; i < sChars.length; i++) {
+            for (int j = 0; j < chars.length; j++) {
+                if (sChars[i] == chars[j]) {
+                    return i;
+                }
+            }
+        }
+        return -1;
+    }
+
+    /**
      * 拆分字符串, 以竖杠|为分隔符<br>
      * 每一个子字符串都已经trim()过了<br>
      * "aa|bb|cc" --&gt; [aa, bb, cc]<br>

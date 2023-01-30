@@ -18,13 +18,45 @@ public class IndentTools {
     public static final Operator tabs = new Operator(true);
     public static final Operator space = new Operator(false);
 
-    /** 获取缩进字符 **/
+    /**
+     * 获取缩进字符
+     * @param size 缩进数量
+     * @return 缩进字符
+     * @deprecated 单词写错了
+     */
+    @Deprecated
     public static char[] getIndenTabs(int size) {
-        return getIndenTabs(size, false);
+        return getIndentTabs(size, false);
     }
 
-    /** 获取缩进字符 **/
+    /**
+     * 获取缩进字符
+     * @param size 缩进数量
+     * @param useTab 是否使用TAB字符
+     * @return 缩进字符
+     * @deprecated 单词写错了
+     */
+    @Deprecated
     public static char[] getIndenTabs(int size, boolean useTab) {
+        return getIndentTabs(size, useTab);
+    }
+
+    /**
+     * 获取缩进字符
+     * @param size 缩进数量
+     * @return 缩进字符
+     */
+    public static char[] getIndentTabs(int size) {
+        return getIndentTabs(size, false);
+    }
+
+    /**
+     * 获取缩进字符
+     * @param size 缩进数量
+     * @param useTab 是否使用TAB字符
+     * @return 缩进字符
+     */
+    public static char[] getIndentTabs(int size, boolean useTab) {
         if (size <= 0) {
             return new char[0];
         }
@@ -162,6 +194,23 @@ public class IndentTools {
 
     /** 计算空白字符等于多少缩进量(余1个空格不算缩进,余2个空格以上算1个缩进) **/
     public static int calcSpacesToTabSize(CharSequence string, int start, int end) {
+        int spaceSize = countLeadingSpaceSize(string, start, end);
+        // 余1个空格不算缩进,余2个空格算1个缩进
+        return (spaceSize + 2) / 4;
+    }
+
+    /** 计算左侧有多少个空格 **/
+    public static int countLeadingSpaceSize(CharSequence string) {
+        return countLeadingSpaceSize(string, 0, string.length());
+    }
+
+    /** 计算左侧有多少个空格 **/
+    public static int countLeadingSpaceSize(CharSequence string, int start) {
+        return countLeadingSpaceSize(string, start, string.length());
+    }
+
+    /** 计算左侧有多少个空格 **/
+    public static int countLeadingSpaceSize(CharSequence string, int start, int end) {
         int size = 0;
         int pending = 0;
         for (int i = start; i < end; i++) {
@@ -179,11 +228,7 @@ public class IndentTools {
                 break;
             }
         }
-        if (pending > 0) {
-            // 余1个空格不算缩进,余2个空格算1个缩进
-            size += (pending + 2) / 4;
-        }
-        return size;
+        return size * 4 + pending;
     }
 
     /**
@@ -411,7 +456,7 @@ public class IndentTools {
         }
 
         public char[] getIndenTabs(int size) {
-            return IndentTools.getIndenTabs(size, useTab);
+            return IndentTools.getIndentTabs(size, useTab);
         }
 
         /**
@@ -602,7 +647,7 @@ public class IndentTools {
          * 在最后一个换行符之后插入信息<pre>
          * 例如: \n=换行符, \t=TAB符, \s=空格
          * \n\tABC\n\t\t --> \n\tABC\n[\tMESSAGE\n]\t\tDEF // 换行模式(插入的信息与上一行缩进对齐)
-         * \n\tABC\s     --> \n\tABC\s[\sMESSAGE\s]DEF      // 非换行模式
+         * \n\tABC\s     --> \n\tABC\s[\sMESSAGE\s]DEF     // 非换行模式
          * \n\tABC       --> \n\tABC[\sMESSAGE\s]DEF       // 非换行模式</pre>
          * 
          * @param string 原字符串
@@ -618,7 +663,7 @@ public class IndentTools {
          * 在最后一个换行符之后插入信息<pre>
          * 例如: \n=换行符, \t=TAB符, \s=空格
          * \n\tABC\n\t\t --> \n\tABC\n[\tMESSAGE\n]\t\tDEF // 换行模式(插入的信息与上一行缩进对齐)
-         * \n\tABC\s     --> \n\tABC\s[\sMESSAGE\s]DEF      // 非换行模式
+         * \n\tABC\s     --> \n\tABC\s[\sMESSAGE\s]DEF     // 非换行模式
          * \n\tABC       --> \n\tABC[\sMESSAGE\s]DEF       // 非换行模式</pre>
          * 
          * @param string 原字符串

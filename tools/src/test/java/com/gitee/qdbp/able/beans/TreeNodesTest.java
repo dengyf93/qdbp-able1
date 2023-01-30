@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.tools.codec.CodeTools;
 import com.gitee.qdbp.tools.utils.AssertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
@@ -122,18 +123,18 @@ public class TreeNodesTest {
         return list;
     }
 
-    private static class KeyGetter implements Callable<String, String> {
+    private static class KeyGetter implements BaseFunction<String, String> {
 
         @Override
-        public String call(String s) {
+        public String apply(String s) {
             return s;
         }
     }
 
-    private static class ParentGetter implements Callable<String, String> {
+    private static class ParentGetter implements BaseFunction<String, String> {
 
         @Override
-        public String call(String s) {
+        public String apply(String s) {
             return codeTools.parent(s);
         }
     }
