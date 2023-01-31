@@ -1,8 +1,14 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import com.gitee.qdbp.json.JsonFeature;
 
 /**
@@ -18,8 +24,90 @@ public class JsonTools extends JsonMaps {
     private JsonTools() {
     }
 
+    @SuppressWarnings("unchecked")
     public static <T> T convert(Object object, Class<T> clazz) {
+        if (object == null) {
+            return convertNullToPrimitive(clazz);
+        }
+        if (clazz.isAssignableFrom(object.getClass())) {
+            return (T) object;
+        }
+        if (object instanceof Number) {
+            return convertNumberValue((Number) object, clazz);
+        }
+        if (object instanceof String) {
+            return convertStringValue((String) object, clazz);
+        }
         return findDefaultJsonService().convert(object, clazz);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T convertNullToPrimitive(Class<T> clazz) {
+        if (clazz == boolean.class) {
+            return (T) Boolean.FALSE;
+        } else if (clazz == int.class) {
+            return (T) Integer.valueOf(0);
+        } else if (clazz == long.class) {
+            return (T) Long.valueOf(0);
+        } else if (clazz == double.class) {
+            return (T) Double.valueOf(0);
+        } else if (clazz == short.class) {
+            return (T) Short.valueOf((short) 0);
+        } else if (clazz == byte.class) {
+            return (T) Byte.valueOf((byte) 0);
+        } else if (clazz == float.class) {
+            return (T) Float.valueOf(0);
+        } else {
+            return null;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T convertNumberValue(Number number, Class<T> clazz) {
+        if (clazz == int.class || clazz == Integer.class) {
+            return (T) Integer.valueOf(number.intValue());
+        } else if (clazz == long.class || clazz == Long.class) {
+            return (T) Long.valueOf(number.longValue());
+        } else if (clazz == double.class || clazz == Double.class) {
+            return (T) Double.valueOf(number.doubleValue());
+        } else if (clazz == short.class || clazz == Short.class) {
+            return (T) Short.valueOf(number.shortValue());
+        } else if (clazz == byte.class || clazz == Byte.class) {
+            return (T) Byte.valueOf(number.byteValue());
+        } else if (clazz == float.class || clazz == Float.class) {
+            return (T) Float.valueOf(number.floatValue());
+        } else if (clazz == BigDecimal.class) {
+            return (T) new BigDecimal(String.valueOf(number));
+        } else if (clazz == BigInteger.class) {
+            return (T) new BigInteger(String.valueOf(number));
+        } else if (clazz == AtomicInteger.class) {
+            return (T) new AtomicInteger(number.intValue());
+        } else if (clazz == AtomicLong.class) {
+            return (T) new AtomicLong(number.longValue());
+        } else {
+            return findDefaultJsonService().convert(number, clazz);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T convertStringValue(String string, Class<T> clazz) {
+        if (clazz == Date.class) {
+            return (T) DateTools.parse(string);
+        }
+        if (VerifyTools.isJsonObjectString(string)) {
+            if (clazz == Map.class) {
+                return (T) parseAsMap(string);
+            }
+            if (clazz == HashMap.class) {
+                return (T) new HashMap<>(parseAsMap(string));
+            }
+            if (!ReflectTools.isPrimitive(clazz, false)
+                    && !clazz.isArray() && !Collection.class.isAssignableFrom(clazz)) {
+                Map<String, Object> map = parseAsMap(string);
+                return mapToBean(map, clazz);
+            }
+        }
+        return findDefaultJsonService().convert(string, clazz);
     }
 
     /** 对象转换为字符串 **/

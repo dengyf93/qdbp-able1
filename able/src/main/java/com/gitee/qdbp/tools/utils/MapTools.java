@@ -1,8 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.io.UnsupportedEncodingException;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -13,8 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import com.gitee.qdbp.able.beans.DepthMap;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
@@ -414,62 +410,16 @@ public class MapTools {
         return convertValue(value, null, clazz);
     }
 
-    @SuppressWarnings("unchecked")
     private static <T> T convertValue(Object value, T defaults, Class<T> clazz) {
-        if (value == null) {
-            if (clazz == boolean.class) {
-                return (T) Boolean.FALSE;
-            } else if (clazz == int.class) {
-                return (T) Integer.valueOf(0);
-            } else if (clazz == long.class) {
-                return (T) Long.valueOf(0);
-            } else if (clazz == double.class) {
-                return (T) Double.valueOf(0);
-            } else if (clazz == short.class) {
-                return (T) Short.valueOf((short) 0);
-            } else if (clazz == byte.class) {
-                return (T) Byte.valueOf((byte) 0);
-            } else if (clazz == float.class) {
-                return (T) Float.valueOf(0);
-            } else {
-                return defaults;
-            }
-        }
-        if (clazz.isAssignableFrom(value.getClass())) {
-            return (T) value;
-        }
-        if (value instanceof Number) {
-            Number number = (Number) value;
-            if (clazz == int.class || clazz == Integer.class) {
-                return (T) Integer.valueOf(number.intValue());
-            } else if (clazz == long.class || clazz == Long.class) {
-                return (T) Long.valueOf(number.longValue());
-            } else if (clazz == double.class || clazz == Double.class) {
-                return (T) Double.valueOf(number.doubleValue());
-            } else if (clazz == short.class || clazz == Short.class) {
-                return (T) Short.valueOf(number.shortValue());
-            } else if (clazz == byte.class || clazz == Byte.class) {
-                return (T) Byte.valueOf(number.byteValue());
-            } else if (clazz == float.class || clazz == Float.class) {
-                return (T) Float.valueOf(number.floatValue());
-            } else if (clazz == BigDecimal.class) {
-                return (T) new BigDecimal(String.valueOf(number));
-            } else if (clazz == BigInteger.class) {
-                return (T) new BigInteger(String.valueOf(number));
-            } else if (clazz == AtomicInteger.class) {
-                return (T) new AtomicInteger(number.intValue());
-            } else if (clazz == AtomicLong.class) {
-                return (T) new AtomicLong(number.longValue());
-            }
-        }
-        if (JsonTools.enabled()) {
+        if (value == null && defaults != null) {
+            return defaults;
+        } else {
             try {
-                return JsonTools.convert(value, clazz);
+                T result = JsonTools.convert(value, clazz);
+                return result != null ? result : defaults;
             } catch (Exception e) {
                 return defaults;
             }
-        } else {
-            return defaults;
         }
     }
 
