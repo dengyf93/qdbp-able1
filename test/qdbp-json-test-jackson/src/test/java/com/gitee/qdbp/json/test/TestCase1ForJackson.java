@@ -41,4 +41,9 @@ public class TestCase1ForJackson extends TestCase1 {
     public void test5() {
         super.test5();
     }
+
+    @Test
+    public void test6() {
+        super.test6();
+    }
 }

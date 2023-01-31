@@ -104,4 +104,9 @@ public class TestCase1 {
         Assert.assertEquals(newer.getChildren().size(), 2);
         Assert.assertEquals(newer.getChildren().get(0).getClass(), Child.class);
     }
+
+    public void test6() {
+        int n1 = JsonTools.convert(null, int.class);
+        Assert.assertEquals(n1, 0);
+    }
 }

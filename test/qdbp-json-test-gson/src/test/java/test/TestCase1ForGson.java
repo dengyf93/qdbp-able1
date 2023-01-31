@@ -2,7 +2,6 @@ package test;
 
 import org.testng.annotations.Test;
 import com.gitee.qdbp.json.test.TestCase1;
-import com.google.gson.Gson;
 
 /**
  * TestCase1ForGson
@@ -36,5 +35,10 @@ public class TestCase1ForGson extends TestCase1 {
     @Test
     public void test5() {
         super.test5();
+    }
+
+    @Test
+    public void test6() {
+        super.test6();
     }
 }

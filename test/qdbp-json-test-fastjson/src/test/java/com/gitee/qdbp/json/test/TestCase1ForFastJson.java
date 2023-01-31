@@ -40,4 +40,9 @@ public class TestCase1ForFastJson extends TestCase1 {
     public void test5() {
         super.test5();
     }
+
+    @Test
+    public void test6() {
+        super.test6();
+    }
 }
