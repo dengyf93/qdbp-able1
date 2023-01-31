@@ -1,6 +1,8 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.io.UnsupportedEncodingException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -11,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import com.gitee.qdbp.able.beans.DepthMap;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
@@ -52,6 +56,16 @@ public class MapTools {
      * @return JsonMap列表
      */
     public static List<Map<String, Object>> toJsonMaps(Collection<?> list) {
+        return toJsonMaps(list, true);
+    }
+
+    /**
+     * 将对象列表转换为JsonMap列表
+     *
+     * @param list 列表
+     * @return JsonMap列表
+     */
+    private static List<Map<String, Object>> toJsonMaps(Collection<?> list, boolean throwOnError) {
         List<Map<String, Object>> results = new ArrayList<>();
         int i = -1;
         for (Object item : list) {
@@ -61,26 +75,45 @@ public class MapTools {
             } else if (item instanceof Map) {
                 results.add(toJsonMap((Map<?, ?>) item));
             } else {
-                if (ReflectTools.isPrimitive(item.getClass(), false)) {
-                    String msg = "[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.";
-                    throw new ServiceException(ResultCode.SERVER_INNER_ERROR).setDetails(msg);
-                }
-                try {
-                    results.add(JsonTools.beanToMap(item));
-                } catch (ServiceException e) {
-                    if (e.getDetails() == null) {
-                        e.setDetails("[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.");
-                    } else {
-                        e.setDetails("[" + i + "] " + e.getDetails());
-                    }
-                    throw e;
-                } catch (Exception e) {
-                    throw new ServiceException(ResultCode.SERVER_INNER_ERROR)
-                            .setDetails("[" + i + "] " + e.getMessage());
-                }
+                results.add(parseListItem(item, i, throwOnError));
             }
         }
         return results;
+    }
+
+    private static Map<String, Object> parseListItem(Object item, int i, boolean throwOnError) {
+        if (ReflectTools.isPrimitive(item.getClass(), false)) {
+            if (!throwOnError) {
+                return null;
+            } else {
+                String msg = "[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.";
+                throw new ServiceException(ResultCode.SERVER_INNER_ERROR).setDetails(msg);
+            }
+        }
+        if (!throwOnError && !JsonTools.enabled()) {
+            return null;
+        }
+        try {
+            return JsonTools.beanToMap(item);
+        } catch (ServiceException e) {
+            if (!throwOnError) {
+                return null;
+            } else {
+                if (e.getDetails() == null) {
+                    e.setDetails("[" + i + "] " + item.getClass().getSimpleName() + " can't convert to map.");
+                } else {
+                    e.setDetails("[" + i + "] " + e.getDetails());
+                }
+                throw e;
+            }
+        } catch (Exception e) {
+            if (!throwOnError) {
+                return null;
+            } else {
+                throw new ServiceException(ResultCode.SERVER_INNER_ERROR)
+                        .setDetails("[" + i + "] " + e.getMessage());
+            }
+        }
     }
 
     /**
@@ -374,7 +407,7 @@ public class MapTools {
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
-     * @return Map值
+     * @return Map值, 类型不匹配时返回null
      */
     public static <T> T getValue(Map<?, ?> map, String key, Class<T> clazz) {
         Object value = getValue(map, key);
@@ -384,28 +417,57 @@ public class MapTools {
     @SuppressWarnings("unchecked")
     private static <T> T convertValue(Object value, T defaults, Class<T> clazz) {
         if (value == null) {
-            if (clazz == int.class) {
+            if (clazz == boolean.class) {
+                return (T) Boolean.FALSE;
+            } else if (clazz == int.class) {
                 return (T) Integer.valueOf(0);
             } else if (clazz == long.class) {
                 return (T) Long.valueOf(0);
+            } else if (clazz == double.class) {
+                return (T) Double.valueOf(0);
             } else if (clazz == short.class) {
                 return (T) Short.valueOf((short) 0);
             } else if (clazz == byte.class) {
                 return (T) Byte.valueOf((byte) 0);
             } else if (clazz == float.class) {
                 return (T) Float.valueOf(0);
-            } else if (clazz == double.class) {
-                return (T) Double.valueOf(0);
-            } else if (clazz == boolean.class) {
-                return (T) Boolean.FALSE;
             } else {
-                return null;
+                return defaults;
             }
         }
         if (clazz.isAssignableFrom(value.getClass())) {
             return (T) value;
-        } else if (JsonTools.enabled()) {
-            return JsonTools.convert(value, clazz);
+        }
+        if (value instanceof Number) {
+            Number number = (Number) value;
+            if (clazz == int.class || clazz == Integer.class) {
+                return (T) Integer.valueOf(number.intValue());
+            } else if (clazz == long.class || clazz == Long.class) {
+                return (T) Long.valueOf(number.longValue());
+            } else if (clazz == double.class || clazz == Double.class) {
+                return (T) Double.valueOf(number.doubleValue());
+            } else if (clazz == short.class || clazz == Short.class) {
+                return (T) Short.valueOf(number.shortValue());
+            } else if (clazz == byte.class || clazz == Byte.class) {
+                return (T) Byte.valueOf(number.byteValue());
+            } else if (clazz == float.class || clazz == Float.class) {
+                return (T) Float.valueOf(number.floatValue());
+            } else if (clazz == BigDecimal.class) {
+                return (T) new BigDecimal(String.valueOf(number));
+            } else if (clazz == BigInteger.class) {
+                return (T) new BigInteger(String.valueOf(number));
+            } else if (clazz == AtomicInteger.class) {
+                return (T) new AtomicInteger(number.intValue());
+            } else if (clazz == AtomicLong.class) {
+                return (T) new AtomicLong(number.longValue());
+            }
+        }
+        if (JsonTools.enabled()) {
+            try {
+                return JsonTools.convert(value, clazz);
+            } catch (Exception e) {
+                return defaults;
+            }
         } else {
             return defaults;
         }
@@ -420,7 +482,6 @@ public class MapTools {
      * @param clazz 指定类型
      * @return Map值
      */
-    @SuppressWarnings("unchecked")
     public static <T> T getValue(Map<?, ?> map, String key, T defaults, Class<T> clazz) {
         Object value = getValue(map, key);
         return convertValue(value, defaults, clazz);
@@ -432,12 +493,12 @@ public class MapTools {
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
-     * @return Map值列表, 值不存在或值类型不匹配时将返回空List
+     * @return Map值列表, 值不存在将返回空List, 值类型不匹配时List项将返回null
      */
     public static <T> List<T> getList(Map<?, ?> map, String key, Class<T> clazz) {
         Object value = getValue(map, key);
         if (value == null) {
-            return new ArrayList<T>();
+            return new ArrayList<>();
         }
         List<Object> list = ConvertTools.parseList(value);
         List<T> result = new ArrayList<>();
@@ -500,14 +561,14 @@ public class MapTools {
      *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses
-     * @return 子Map数组
+     * @return 子Map数组, 值不存在将返回空List, 值不能转换为Map时List项将返回null
      */
     public static List<Map<String, Object>> getSubMaps(Map<?, ?> map, String key) {
         Object value = getValue(map, key);
         if (value == null) {
             return new ArrayList<>();
         }
-        return toJsonMaps(ConvertTools.parseList(value));
+        return toJsonMaps(ConvertTools.parseList(value), false);
     }
 
     /**
