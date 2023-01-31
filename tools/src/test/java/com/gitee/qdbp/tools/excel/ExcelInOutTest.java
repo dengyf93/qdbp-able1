@@ -11,7 +11,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import com.alibaba.fastjson.JSONException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
@@ -41,7 +40,7 @@ public class ExcelInOutTest {
             try {
                 model = JsonTools.mapToBean(map, EmployeeInfo.class);
                 employees.add(model);
-            } catch (JSONException e) {
+            } catch (Exception e) {
                 throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR, e);
             }
             System.out.println(index + "\timport: " + JsonTools.toLogString(model));

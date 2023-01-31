@@ -15,9 +15,6 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.ImportCallback;
 import com.gitee.qdbp.tools.excel.XExcelParser;
@@ -302,20 +299,16 @@ public class MetadataTools {
             jsonString = "[" + jsonString + "]";
         }
         // 转换为JSON数组
-        JSONArray array;
+        List<Map<String, Object>> array;
         try {
-            array = JSON.parseArray(jsonString);
+            array = JsonTools.parseAsMaps(jsonString);
         } catch (Exception e) {
             log.warn("CellRuleError, json string format error: " + jsonString, e);
             return null;
         }
         // 逐一解析
         List<CellRule> rules = new ArrayList<>();
-        for (Object i : array) {
-            if (!(i instanceof JSONObject)) {
-                continue;
-            }
-            JSONObject json = (JSONObject) i;
+        for (Map<String, Object> json : array) {
             for (Entry<String, Object> entry : json.entrySet()) {
                 String key = entry.getKey();
                 if (VerifyTools.isBlank(key)) {
@@ -349,20 +342,16 @@ public class MetadataTools {
             jsonString = "[" + jsonString + "]";
         }
         // 转换为JSON数组
-        JSONArray array;
+        List<Map<String, Object>> array;
         try {
-            array = JSON.parseArray(jsonString);
+            array = JsonTools.parseAsMaps(jsonString);
         } catch (Exception e) {
-            log.warn("ContainsTextConditionError, json string format error: " + jsonString, e);
+            log.warn("ContainsTextConditionError, json array string format error: " + jsonString, e);
             return null;
         }
         // 逐一解析
         List<List<Item>> conditions = new ArrayList<>();
-        for (Object i : array) {
-            if (!(i instanceof JSONObject)) {
-                continue;
-            }
-            JSONObject json = (JSONObject) i;
+        for (Map<String, Object> json : array) {
             if (json.isEmpty()) {
                 continue;
             }
@@ -397,20 +386,16 @@ public class MetadataTools {
             jsonString = "[" + jsonString + "]";
         }
         // 转换为JSON数组
-        JSONArray array;
+        List<Map<String, Object>> array;
         try {
-            array = JSON.parseArray(jsonString);
+            array = JsonTools.parseAsMaps(jsonString);
         } catch (Exception e) {
             log.warn("CopyConcatFieldsError, json string format error: " + jsonString, e);
             return null;
         }
         // 逐一解析
         List<CopyConcat> copyConcatFields = new ArrayList<>();
-        for (Object i : array) {
-            if (!(i instanceof JSONObject)) {
-                continue;
-            }
-            JSONObject json = (JSONObject) i;
+        for (Map<String, Object> json : array) {
             if (json.isEmpty()) {
                 continue;
             }

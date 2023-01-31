@@ -3,7 +3,6 @@ package com.gitee.qdbp.tools.excel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSONException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.utils.JsonTools;
@@ -44,7 +43,7 @@ public class ImportAsBean<T> extends ImportCallback {
         try {
             T bean = JsonTools.mapToBean(map, beanClass);
             contents.add(bean);
-        } catch (JSONException e) {
+        } catch (Exception e) {
             throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR, e);
         }
     }

@@ -7,7 +7,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.tools.excel.exception.ResultSetMismatchException;
 import com.gitee.qdbp.tools.excel.model.ColumnInfo;
 import com.gitee.qdbp.tools.utils.ConvertTools;
@@ -450,8 +449,8 @@ public class BeanGroup implements Serializable {
 
     private static boolean compareNumber(Object expectValue, Object actualValue) {
         try {
-            Double expectNumber = TypeUtils.castToDouble(expectValue);
-            Double actualNumber = TypeUtils.castToDouble(actualValue);
+            Double expectNumber = JsonTools.convert(expectValue, Double.class);
+            Double actualNumber = JsonTools.convert(actualValue, Double.class);
             return expectNumber.doubleValue() == actualNumber.doubleValue();
         } catch (Exception e) {
             return compareString(expectValue, actualValue);
@@ -460,8 +459,8 @@ public class BeanGroup implements Serializable {
 
     private static boolean compareDate(Object expectValue, Object actualValue) {
         try {
-            Date expectDate = TypeUtils.castToDate(expectValue);
-            Date actualDate = TypeUtils.castToDate(actualValue);
+            Date expectDate = JsonTools.convert(expectValue, Date.class);
+            Date actualDate = JsonTools.convert(actualValue, Date.class);
             return expectDate.getTime() == actualDate.getTime();
         } catch (Exception e) {
             return compareString(expectValue, actualValue);

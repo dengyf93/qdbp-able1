@@ -2,7 +2,6 @@ package com.gitee.qdbp.tools.utils;
 
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
 import com.gitee.qdbp.able.beans.KeyValue;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -14,7 +13,7 @@ public class ReflectToolsTest {
     public void testGetDepthValue1() {
         String json = "{domain:{text:'baidu',url:'https://baidu.com'}}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "domain.text";
             String text = ReflectTools.getDepthValue(object, key);
@@ -40,7 +39,7 @@ public class ReflectToolsTest {
         String json =
                 "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMaps(json);
         {
             String key = "[1].domain.text";
             String text = ReflectTools.getDepthValue(object, key);
@@ -72,7 +71,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[1].domain";
             Map<String, Object> domain = ReflectTools.getDepthValue(object, key);
@@ -94,7 +93,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[1].domain.text";
             String text = ReflectTools.getDepthValue(object, key);
@@ -125,7 +124,7 @@ public class ReflectToolsTest {
     public void testGetLastListIndex() {
         String json = "{data:[1,2,3,4,5,6]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[0]";
             Integer result = ReflectTools.getDepthValue(object, key);
@@ -174,7 +173,7 @@ public class ReflectToolsTest {
     public void testContainsDepthFields1() {
         String json = "{data:[1,2,3,4,5,6]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[0]";
             boolean contains = ReflectTools.containsDepthFields(object, key);
@@ -224,7 +223,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[1].domain";
             boolean contains = ReflectTools.containsDepthFields(object, key);
@@ -261,7 +260,7 @@ public class ReflectToolsTest {
     public void testFindDepthValue11() {
         String json = "{domain:{text:'baidu',url:'https://baidu.com'}}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "domain.text";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
@@ -293,7 +292,7 @@ public class ReflectToolsTest {
         String json =
                 "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMaps(json);
         {
             String key = "[1].domain.text";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
@@ -331,7 +330,7 @@ public class ReflectToolsTest {
         String json =
                 "[{domain:{text:'baidu',url:'https://baidu.com'}},{domain:{text:'bing',url:'https://cn.bing.com'}}]";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMaps(json);
         String key = "domain.text";
         List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
         System.out.println(key + " = " + values);
@@ -347,7 +346,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[1].domain";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
@@ -373,7 +372,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         String key = "data.domain";
         List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
         Assert.assertEquals(values.size(), 2, key + ".size");
@@ -404,7 +403,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com'}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com'}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[1].domain.text";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
@@ -444,7 +443,7 @@ public class ReflectToolsTest {
         String json = "{data:[{domain:{text:'baidu',url:'https://baidu.com',address:[{city:'Guangzhou'},{city:'Nanjing'}]}},"
                 + "{domain:{text:'bing',url:'https://cn.bing.com',address:[{city:'Beijing'},{city:'Shanghai'},{city:'Shenzhen'}]}}]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         String key = "data.domain.address.city";
         List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
         System.out.println(key + " = " + values);
@@ -465,7 +464,7 @@ public class ReflectToolsTest {
     public void testFindDepthValue61() {
         String json = "{ data: [ { domain:{} }, { domain:null } ] }";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         String key = "data.domain.text";
         List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
         System.out.println(key + " = " + values);
@@ -478,7 +477,7 @@ public class ReflectToolsTest {
     public void testFindDepthValue62() {
         String json = "{ data: [] }";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         String key = "data.domain.text";
         List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
         System.out.println(key + " = " + values);
@@ -489,7 +488,7 @@ public class ReflectToolsTest {
     public void testFindLastListIndex() {
         String json = "{data:[1,2,3,4,5,6]}";
         System.out.println(json);
-        Object object = JSON.parse(json);
+        Object object = JsonTools.parseAsMap(json);
         {
             String key = "data[0]";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);

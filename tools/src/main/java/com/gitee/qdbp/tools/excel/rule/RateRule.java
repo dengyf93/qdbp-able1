@@ -2,10 +2,10 @@ package com.gitee.qdbp.tools.excel.rule;
 
 import java.io.Serializable;
 import java.util.Map;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 public class RateRule implements CellRule, Serializable {
@@ -30,7 +30,7 @@ public class RateRule implements CellRule, Serializable {
             return null;
         }
         if (value instanceof String) {
-            Double number = TypeUtils.castToDouble(value);
+            Double number = JsonTools.convert(value, Double.class);
             cellInfo.setValue(number == null ? null : number * rate);
         } else if (value instanceof Number) {
             Number number = (Number) value;
@@ -50,7 +50,7 @@ public class RateRule implements CellRule, Serializable {
         if (value instanceof Number) {
             cellInfo.setValue(((Number) value).doubleValue() / rate);
         } else {
-            Double number = TypeUtils.castToDouble(value);
+            Double number = JsonTools.convert(value, Double.class);
             cellInfo.setValue(number == null ? null : number / rate);
         }
         return null;

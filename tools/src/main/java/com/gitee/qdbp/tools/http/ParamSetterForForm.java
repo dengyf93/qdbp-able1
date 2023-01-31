@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import com.alibaba.fastjson.JSON;
 import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import org.apache.http.HttpEntity;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
@@ -129,7 +129,7 @@ public class ParamSetterForForm implements IParamSetter {
             string = value.toString();
             builder.addTextBody(key, string, contentType);
         } else {
-            string = JSON.toJSONString(value);
+            string = JsonTools.toJsonString(value);
             builder.addTextBody(key, string, contentType);
         }
         if (logs != null) {
@@ -144,7 +144,7 @@ public class ParamSetterForForm implements IParamSetter {
         } else if (value instanceof CharSequence) {
             string = value.toString();
         } else {
-            string = JSON.toJSONString(value);
+            string = JsonTools.toJsonString(value);
         }
         if (logs != null) {
             logs.add(new KeyString(key, string));

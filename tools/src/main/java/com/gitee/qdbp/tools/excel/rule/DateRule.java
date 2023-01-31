@@ -5,10 +5,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Map;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -54,7 +54,7 @@ public class DateRule implements CellRule, Serializable {
         } else if (cellInfo.getValue() instanceof Date) {
             cellInfo.setValue(new SimpleDateFormat(pattern).format((Date) cellInfo.getValue()));
         } else {
-            Date date = TypeUtils.castToDate(cellInfo.getValue());
+            Date date = JsonTools.convert(cellInfo.getValue(), Date.class);
             cellInfo.setValue(new SimpleDateFormat(pattern).format(date));
         }
         return null;

@@ -8,11 +8,11 @@ import org.apache.http.client.CookieStore;
 import org.apache.http.impl.client.BasicCookieStore;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.HeaderGroup;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 public class BaseHttpHandler implements IHttpHandler {
@@ -133,12 +133,12 @@ public class BaseHttpHandler implements IHttpHandler {
      * @throws Exception 解析异常
      */
     public ResponseMessage parseResult(HttpUrl hurl, String string) throws RemoteServiceException, Exception {
-        JSONObject json = JSON.parseObject(string);
+        Map<String, Object> json = JsonTools.parseAsMap(string);
         ResponseMessage result = new ResponseMessage();
-        result.setCode(json.getString("code"));
-        result.setMessage(json.getString("message"));
+        result.setCode(MapTools.getString(json, "code"));
+        result.setMessage(MapTools.getString(json, "message"));
         result.setBody(json.get("body"));
-        result.setExtra(json.getJSONObject("extra"));
+        result.setExtra(MapTools.getSubMap(json, "extra"));
 
         if (ResultCode.SUCCESS.name().equals(result.getCode())) {
             return result;

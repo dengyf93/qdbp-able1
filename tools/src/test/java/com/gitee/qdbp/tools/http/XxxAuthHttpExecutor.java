@@ -4,14 +4,14 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.codec.DigestTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.HttpTools.HttpJsonImpl;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.RandomTools;
 
 /**
@@ -93,23 +93,23 @@ public class XxxAuthHttpExecutor extends HttpExecutor {
             // xxx平台的响应报文是一个两层结构
             // { code:int, json:{ resultCode:string, resultMessage:string, resultData:json } }
             // code是系统异常, 0=成功; returnCode是业务异常, 000000=成功
-            JSONObject json = JSON.parseObject(string);
-            String sysCode = json.getString("code");
-            if (!sysCode.equals(config.getString("xxx.auth.code.sys.success"))) {
+            Map<String, Object> json = JsonTools.parseAsMap(string);
+            String sysCode = MapTools.getString(json, "code");
+            if (sysCode == null || !sysCode.equals(config.getString("xxx.auth.code.sys.success"))) {
                 // xxx.auth.code.sys.success = 0, 不等于0的都是失败
                 // 这一类异常不应该抛上去给用户看到了, 直接返回接口调用失败, 日志HttpTools会统一记录的
                 ResultCode resultCode = ResultCode.REMOTE_SERVICE_FAIL;
                 throw new RemoteServiceException(resultCode.getCode(), resultCode.getMessage());
             } else {
-                String jsonString = json.getString("json");
-                JSONObject jsonObject = JSON.parseObject(jsonString);
-                String bizCode = jsonObject.getString("resultCode");
-                if (!bizCode.equals(config.getString("xxx.auth.code.biz.success"))) {
+                String jsonString = MapTools.getString(json, "json");
+                Map<String, Object> jsonObject =JsonTools.parseAsMap(jsonString);
+                String bizCode = MapTools.getString(jsonObject, "resultCode");
+                if (bizCode == null || !bizCode.equals(config.getString("xxx.auth.code.biz.success"))) {
                     // xxx.auth.code.biz.success = 000000, 不等于000000的都是失败
-                    throw new RemoteServiceException(sysCode, jsonObject.getString("resultMessage"));
+                    throw new RemoteServiceException(sysCode, MapTools.getString(jsonObject, "resultMessage"));
                 } else {
                     ResponseMessage result = new ResponseMessage();
-                    result.setBody(jsonObject.getString("resultData"));
+                    result.setBody(MapTools.getString(jsonObject, "resultData"));
                     return result;
                 }
             }
@@ -137,7 +137,7 @@ class UserAuthService {
 
     public UserInfo queryUserInfo(UserQueryParams contidion) throws ServiceException {
         try {
-            JSONObject params = (JSONObject) JSON.toJSON(contidion);
+            Map<String, Object> params = JsonTools.beanToMap(contidion);
             return XxxAuthHttpExecutor.me.query("xxx.auth.user.baseinfo", params, UserInfo.class);
         } catch (RemoteServiceException e) {
             throw new ServiceException(e, e); // ServiceException(IResultMessage, Throwable)
@@ -148,7 +148,7 @@ class UserAuthService {
 
     public List<UserInfo> listUserInfo(UserQueryParams contidion) throws ServiceException {
         try {
-            JSONObject params = (JSONObject) JSON.toJSON(contidion);
+            Map<String, Object> params = JsonTools.beanToMap(contidion);
             return XxxAuthHttpExecutor.me.list("xxx.auth.user.list", params, UserInfo.class);
         } catch (RemoteServiceException e) {
             throw new ServiceException(e, e); // ServiceException(IResultMessage, Throwable)
@@ -160,11 +160,11 @@ class UserAuthService {
     /** 注册并返回用户ID **/
     public String register(UserInfo userInfo) throws ServiceException {
         try {
-            JSONObject params = (JSONObject) JSON.toJSON(userInfo);
+            Map<String, Object> params = JsonTools.beanToMap(userInfo);
             // 注册接口返回的resultData = { userId:string }
             ResponseMessage resp = XxxAuthHttpExecutor.me.execute("xxx.auth.user.register", params);
-            JSONObject result = JSON.parseObject((String) resp.getBody());
-            return result.getString("userId");
+            Map<String, Object> result = JsonTools.parseAsMap((String) resp.getBody());
+            return MapTools.getString(result, "userId");
         } catch (RemoteServiceException e) {
             throw new ServiceException(e, e); // ServiceException(IResultMessage, Throwable)
         } catch (Exception e) {
@@ -179,8 +179,8 @@ class UserAuthService {
             params.put("userId", userId);
             // 余额接口返回的resultData = { balance:double }
             ResponseMessage resp = XxxAuthHttpExecutor.me.execute("xxx.auth.user.balance", params);
-            JSONObject result = JSON.parseObject((String) resp.getBody());
-            return result.getDouble("balance");
+            Map<String, Object> result = JsonTools.parseAsMap((String) resp.getBody());
+            return MapTools.getValue(result, "balance", null, Double.class);
         } catch (RemoteServiceException e) {
             throw new ServiceException(e, e); // ServiceException(IResultMessage, Throwable)
         } catch (Exception e) {

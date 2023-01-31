@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.serializer.JSONSerializer;
 import com.alibaba.fastjson.serializer.SerializeConfig;
 import com.alibaba.fastjson.serializer.SerializeWriter;
@@ -19,7 +18,6 @@ import com.alibaba.fastjson.serializer.SerializerFeature;
 import com.alibaba.fastjson.serializer.ToStringSerializer;
 import com.gitee.qdbp.able.enums.FileErrorCode;
 import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.tools.excel.ExcelErrorCode;
 import com.gitee.qdbp.tools.excel.ImportCallback;
 import com.gitee.qdbp.tools.excel.XExcelParser;
 import com.gitee.qdbp.tools.excel.XMetadata;
@@ -229,11 +227,8 @@ public class ExcelToJson {
 
         @Override
         public void callback(Map<String, Object> map, RowInfo row) throws ServiceException {
-            try {
-                rows.add(map);
-            } catch (JSONException e) {
-                throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR, e);
-            }
+            // throw new ServiceException(ExcelErrorCode.EXCEL_DATA_FORMAT_ERROR, e);
+            rows.add(map);
         }
 
     }

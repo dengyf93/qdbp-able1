@@ -9,13 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.able.beans.KeyString;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.able.result.ResponseMessage;
-import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpMessage;
@@ -33,6 +26,12 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResponseMessage;
+import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * HTTP请求工具类<pre>
@@ -148,7 +147,7 @@ public class HttpTools {
         } catch (RemoteServiceException e) {
             throw e;
         } catch (Exception e) {
-            throw new ResultParseException("Http request success, but JSON.parseObject error. " + hurl, e);
+            throw new ResultParseException("Http request success, but parseJsonObject error. " + hurl, e);
         }
 
         return result;
@@ -185,9 +184,9 @@ public class HttpTools {
         }
 
         try {
-            return TypeUtils.castToJavaBean(body, type);
+            return JsonTools.convert(body, type);
         } catch (Exception e) {
-            throw new ResultParseException("Http request success, but TypeUtils.castToJavaBean error. " + hurl, e);
+            throw new ResultParseException("Http request success, but convertToJavaBean error. " + hurl, e);
         }
     }
 
@@ -223,9 +222,9 @@ public class HttpTools {
 
         if (body instanceof String) {
             try {
-                return JSON.parseArray((String) body, type);
+                return JsonTools.parseAsObjects((String) body, type);
             } catch (Exception e) {
-                throw new ResultParseException("Http request success, but JSON.parseArray error. " + hurl, e);
+                throw new ResultParseException("Http request success, but parseJsonArray error. " + hurl, e);
             }
         }
 
@@ -247,7 +246,7 @@ public class HttpTools {
         List<T> results = new ArrayList<>();
         for (Object item : objects) {
             try {
-                results.add(TypeUtils.castToJavaBean(item, type));
+                results.add(JsonTools.convert(item, type));
             } catch (Exception e) {
                 throw new ResultParseException("Http request success, but TypeUtils.castToJavaBean error. " + hurl, e);
             }

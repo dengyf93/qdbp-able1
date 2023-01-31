@@ -7,13 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.tools.excel.model.CellInfo;
-import com.gitee.qdbp.tools.excel.model.CopyConcat;
-import com.gitee.qdbp.tools.excel.rule.CellRule;
-import com.gitee.qdbp.tools.utils.ConvertTools;
-import com.gitee.qdbp.tools.utils.JsonTools;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
@@ -28,6 +21,12 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.PaneInformation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.gitee.qdbp.tools.excel.model.CellInfo;
+import com.gitee.qdbp.tools.excel.model.CopyConcat;
+import com.gitee.qdbp.tools.excel.rule.CellRule;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * Excel工具类
@@ -479,16 +478,16 @@ public abstract class ExcelTools {
             } else if (value instanceof Calendar) {
                 cell.setCellValue((Calendar) value);
             } else if (value instanceof Boolean) {
-                cell.setCellValue(TypeUtils.castToBoolean(value));
+                cell.setCellValue(JsonTools.convert(value, Boolean.class));
             } else if (value instanceof Number) {
                 // Cell.setCellValue()对数字的处理只有double类型
                 cell.setCellValue(((Number) value).doubleValue());
             } else {
-                cell.setCellValue(TypeUtils.castToString(value));
+                cell.setCellValue(value.toString());
             }
             break;
         case BOOLEAN:
-            cell.setCellValue(TypeUtils.castToBoolean(value));
+            cell.setCellValue(JsonTools.convert(value, Boolean.class));
             break;
         case NUMERIC:
             switch (cell.getCellStyle().getDataFormat()) {
@@ -499,19 +498,19 @@ public abstract class ExcelTools {
             case 21: // HH:mm:ss
             case 22: // yyyy-MM-dd HH:mm:ss
             case 32: // h时mm分
-                cell.setCellValue(TypeUtils.castToDate(value));
+                cell.setCellValue(JsonTools.convert(value, Date.class));
                 break;
             default:
                 if (DateUtil.isCellDateFormatted(cell)) { // 日期时间
-                    cell.setCellValue(TypeUtils.castToDate(value));
+                    cell.setCellValue(JsonTools.convert(value, Date.class));
                 } else { // 数字
-                    cell.setCellValue(TypeUtils.castToDouble(value));
+                    cell.setCellValue(JsonTools.convert(value, Double.class));
                 }
                 break;
             }
             break;
         default: // STRING and other
-            cell.setCellValue(TypeUtils.castToString(value));
+            cell.setCellValue(value.toString());
             break;
         }
     }

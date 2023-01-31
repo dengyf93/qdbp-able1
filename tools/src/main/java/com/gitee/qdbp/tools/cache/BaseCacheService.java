@@ -4,13 +4,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
-import com.gitee.qdbp.able.beans.Duration;
-import com.gitee.qdbp.tools.utils.ConvertTools;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.gitee.qdbp.able.beans.Duration;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 基础缓存类
@@ -58,22 +57,22 @@ public abstract class BaseCacheService extends AbstractCacheService {
     }
 
     protected <T> Map<String, String> serializeFields(T value) {
-        Object object = JSON.toJSON(value);
-        if (object instanceof JSONObject) {
-            JSONObject json = (JSONObject) object;
-            Map<String, String> map = new HashMap<>();
-            for (Map.Entry<String, Object> entry : json.entrySet()) {
-                if (VerifyTools.isNotBlank(entry.getValue())) {
-                    map.put(entry.getKey(), serializeValue(entry.getValue()));
-                }
-            }
-            return map;
-        } else {
-            throw new IllegalArgumentException("value must be a plain object");
+        Map<String, Object> json;
+        try {
+            json = JsonTools.beanToMap(value);
+        } catch (Exception e){
+            throw new IllegalArgumentException("value must be a plain object", e);
         }
+        Map<String, String> map = new HashMap<>();
+        for (Map.Entry<String, Object> entry : json.entrySet()) {
+            if (VerifyTools.isNotBlank(entry.getValue())) {
+                map.put(entry.getKey(), serializeValue(entry.getValue()));
+            }
+        }
+        return map;
     }
 
-    protected <T> T deserializeFeilds(Map<String, String> map, Class<T> clazz) {
+    protected <T> T deserializeFields(Map<String, String> map, Class<T> clazz) {
         StringBuilder buffer = new StringBuilder();
         for (Entry<String, String> entry : map.entrySet()) {
             if (VerifyTools.isAnyBlank(entry.getKey(), entry.getValue())) continue;
@@ -85,13 +84,13 @@ public abstract class BaseCacheService extends AbstractCacheService {
             } else if (value.startsWith("[") && value.endsWith("]")) { // 数组
                 buffer.append(value);
             } else { // 普通字符串
-                buffer.append(JSON.toJSONString(value)); // 替换字符串中的引号反斜杠
+                buffer.append(JsonTools.toJsonString(value)); // 替换字符串中的引号反斜杠
             }
         }
         String string = "{" + buffer + "}";
 
         try {
-            return JSON.parseObject(string, clazz);
+            return JsonTools.parseAsObject(string, clazz);
         } catch (Exception e) {
             log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
             throw e;
@@ -106,7 +105,7 @@ public abstract class BaseCacheService extends AbstractCacheService {
         } else if (value instanceof Enum) {
             return ((Enum<?>) value).name();
         } else {
-            return JSON.toJSONString(value);
+            return JsonTools.toJsonString(value);
         }
     }
 
@@ -118,7 +117,7 @@ public abstract class BaseCacheService extends AbstractCacheService {
             return (T) string;
         } else {
             try {
-                return JSON.parseObject(string, clazz);
+                return JsonTools.parseAsObject(string, clazz);
             } catch (Exception e) {
                 log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
                 throw e;
@@ -131,7 +130,7 @@ public abstract class BaseCacheService extends AbstractCacheService {
             return null;
         } else {
             try {
-                return JSON.parseArray(string, clazz);
+                return JsonTools.parseAsObjects(string, clazz);
             } catch (Exception e) {
                 log.error("JsonParseError:{}, class={}, text={}", e, clazz.getSimpleName(), string);
                 throw e;

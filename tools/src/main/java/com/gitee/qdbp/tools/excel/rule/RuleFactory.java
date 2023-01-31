@@ -3,12 +3,11 @@ package com.gitee.qdbp.tools.excel.rule;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 规则注册工厂
@@ -60,7 +59,7 @@ public class RuleFactory {
                     return null;
                 }
                 try {
-                    Boolean value = TypeUtils.castToBoolean(options);
+                    Boolean value = JsonTools.convert(options, Boolean.class);
                     return value ? new IgnoreIllegalValue() : null;
                 } catch (Exception e) {
                     throw new IllegalArgumentException(illegalArgumentType("ignoreIllegalValue", options));
@@ -147,8 +146,8 @@ public class RuleFactory {
                     throw new IllegalArgumentException(illegalArgumentType("map", options));
                 }
                 String string = (String) options;
-                if (string.startsWith("{")) {
-                    JSONObject json = (JSONObject) JSON.parse(string);
+                if (VerifyTools.isJsonObjectString(string)) {
+                    Map<String, Object> json = JsonTools.parseAsMap(string);
                     return new MapRule(json);
                 } else {
                     // 0:未知, 1:男, 2:女
