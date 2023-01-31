@@ -25,14 +25,12 @@
 			<groupId>com.gitee.qdbp</groupId>
 			<artifactId>qdbp-able</artifactId>
 			<version>${project.version}</version>
-			<optional>true</optional>
 		</dependency>
 
 		<dependency>
 			<groupId>com.gitee.qdbp</groupId>
 			<artifactId>qdbp-json</artifactId>
 			<version>${project.version}</version>
-			<optional>true</optional>
 		</dependency>
 
 		<dependency>
