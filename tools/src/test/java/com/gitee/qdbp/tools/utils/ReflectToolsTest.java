@@ -533,13 +533,17 @@ public class ReflectToolsTest {
             String key = "data[+7]";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
             System.out.println(key + " = " + values);
-            Assert.assertEquals(values.size(), 0, key + ".size");
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertNull(values.get(0).getValue(), key);
         }
         {
             String key = "data[-7]";
             List<KeyValue<Object>> values = ReflectTools.findDepthValues(object, key);
             System.out.println(key + " = " + values);
-            Assert.assertEquals(values.size(), 0, key + ".size");
+            Assert.assertEquals(values.size(), 1, key + ".size");
+            Assert.assertEquals(values.get(0).getKey(), key, key);
+            Assert.assertNull(values.get(0).getValue(), key);
         }
     }
 
