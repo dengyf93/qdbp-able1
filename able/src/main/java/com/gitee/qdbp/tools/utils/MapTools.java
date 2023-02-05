@@ -31,18 +31,29 @@ public class MapTools {
     }
 
     /**
-     * 将Map转换为JsonMap (key转换为String)
+     * 将Map转换为JsonMap (key转换为String)<br>
+     * 如果map本就是以String为Key, 则返回原对象
      *
      * @param map Map对象
      * @return JsonMap
+     * @since 5.5.0
      */
+    @SuppressWarnings("unchecked")
     public static Map<String, Object> toJsonMap(Map<?, ?> map) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
-            String key = entry.getKey() == null ? null : entry.getKey().toString();
-            result.put(key, entry.getValue());
+        Map<String, Object> result = map instanceof LinkedHashMap ? new LinkedHashMap<>() : new HashMap<>();
+        if (map == null) {
+            return result;
         }
-        return result;
+        boolean changes = false;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            if (entry.getKey() == null || entry.getKey() instanceof String) {
+                result.put((String) entry.getKey(), entry.getValue());
+            } else {
+                result.put(entry.getKey().toString(), entry.getValue());
+                changes = true;
+            }
+        }
+        return changes ? result : (Map<String, Object>) map;
     }
 
     /**
@@ -50,6 +61,7 @@ public class MapTools {
      *
      * @param list 列表
      * @return JsonMap列表
+     * @since 5.5.0
      */
     public static List<Map<String, Object>> toJsonMaps(Collection<?> list) {
         return toJsonMaps(list, true);
@@ -60,6 +72,7 @@ public class MapTools {
      *
      * @param list 列表
      * @return JsonMap列表
+     * @since 5.5.0
      */
     private static List<Map<String, Object>> toJsonMaps(Collection<?> list, boolean throwOnError) {
         List<Map<String, Object>> results = new ArrayList<>();
@@ -116,35 +129,34 @@ public class MapTools {
      * 将Map的KEY转换为驼峰名
      *
      * @param data 数据列表
-     * @return 转换后的数据
+     * @since 5.5.2
      */
-    public static Map<String, Object> toCamelKeyMap(Map<String, Object> data) {
+    public static void mapKeyToCamel(Map<String, Object> data) {
         if (data == null) {
-            return null;
+            return;
         }
-        Map<String, Object> map = new LinkedHashMap<>();
+        Map<String, Object> temp = data instanceof LinkedHashMap ? new LinkedHashMap<>() : new HashMap<>();
         for (Map.Entry<String, Object> entry : data.entrySet()) {
             String key = entry.getKey();
-            map.put(NamingTools.toCamelString(key), entry.getValue());
+            temp.put(NamingTools.toCamelString(key), entry.getValue());
         }
-        return map;
+        data.clear();
+        data.putAll(temp);
     }
 
     /**
      * 将Map的KEY转换为驼峰名
      *
      * @param data 数据列表
-     * @return 转换后的数据
+     * @since 5.5.2
      */
-    public static List<Map<String, Object>> toCamelKeyMaps(List<Map<String, Object>> data) {
+    public static void mapKeyToCamel(List<Map<String, Object>> data) {
         if (data == null) {
-            return null;
+            return;
         }
-        List<Map<String, Object>> result = new ArrayList<>();
         for (Map<String, Object> item : data) {
-            result.add(toCamelKeyMap(item));
+            mapKeyToCamel(item);
         }
-        return result;
     }
 
     /**
@@ -152,24 +164,23 @@ public class MapTools {
      *
      * @param map Map对象
      */
-    @SuppressWarnings("unchecked")
-    public static void clearBlankValue(Map<String, Object> map) {
+    public static void clearBlankValue(Map<?, ?> map) {
         if (map == null) {
             return;
         }
-        Iterator<Map.Entry<String, Object>> iterator = map.entrySet().iterator();
+        Iterator<? extends Map.Entry<?, ?>> iterator = map.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<String, Object> entry = iterator.next();
+            Map.Entry<?, ?> entry = iterator.next();
             Object value = entry.getValue();
             if (VerifyTools.isBlank(value)) {
                 iterator.remove();
             } else if (value instanceof Map) {
-                clearBlankValue((Map<String, Object>) value);
+                clearBlankValue((Map<?, ?>) value);
             } else if (value instanceof Collection) {
                 Collection<?> collection = (Collection<?>) value;
                 for (Object item : collection) {
                     if (item instanceof Map) {
-                        clearBlankValue((Map<String, Object>) item);
+                        clearBlankValue((Map<?, ?>) item);
                     }
                 }
             }

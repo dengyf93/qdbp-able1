@@ -1388,7 +1388,7 @@ public class ConvertTools {
      * @deprecated move to {@link MapTools#clearBlankValue(Map)}
      */
     @Deprecated
-    public static void clearBlankValue(Map<String, Object> map) {
+    public static void clearBlankValue(Map<?, ?> map) {
         MapTools.clearBlankValue(map);
     }
 
