@@ -1,10 +1,10 @@
 package com.gitee.qdbp.tools.beans;
 
-import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.able.beans.ModifyStatus;
 import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.ReflectTools;
 import com.gitee.qdbp.tools.utils.StringTools;
@@ -15,8 +15,10 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @author zhaohuihua
  * @version 20221207
  */
-public class MapPlus extends HashMap<String, Object> {
+public class MapPlus extends LinkedHashMap<String, Object> {
     private static final long serialVersionUID = 4479911245968765771L;
+
+    private final ModifyStatus modifyStatus = new ModifyStatus();
 
     public MapPlus() {
     }
@@ -36,8 +38,9 @@ public class MapPlus extends HashMap<String, Object> {
 
     @Override
     public void putAll(Map<? extends String, ?> m) {
+        this.modifyStatus.checkModifiable();
         if (m != null) {
-            for (Entry<? extends String, ?> entry : m.entrySet()) {
+            for (Map.Entry<? extends String, ?> entry : m.entrySet()) {
                 put(entry.getKey(), entry.getValue());
             }
         }
@@ -46,6 +49,7 @@ public class MapPlus extends HashMap<String, Object> {
     @Override
     @SuppressWarnings("unchecked")
     public Object put(String key, Object value) {
+        this.modifyStatus.checkModifiable();
         if (key == null) {
             return super.put(null, value);
         } else if (key.indexOf('.') <= 0) {
@@ -80,6 +84,7 @@ public class MapPlus extends HashMap<String, Object> {
 
     @Override
     public Object remove(Object key) {
+        this.modifyStatus.checkModifiable();
         if (key == null) {
             return super.remove(null);
         } else if (key instanceof String && ((String) key).indexOf('.') > 0) {
@@ -187,6 +192,12 @@ public class MapPlus extends HashMap<String, Object> {
         return MapTools.getSubMaps(this, key);
     }
 
+    /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
+    public MapPlus lockToUnmodifiable() {
+        this.modifyStatus.setModifiable(false);
+        return this;
+    }
+
     protected boolean isComplexKey(String key) {
         return key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0;
     }
@@ -199,7 +210,7 @@ public class MapPlus extends HashMap<String, Object> {
      */
     public static MapPlus of(Map<?, ?> map) {
         MapPlus result = new MapPlus();
-        for (Entry<?, ?> entry : map.entrySet()) {
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
             Object key = entry.getKey();
             if (key == null) {
                 result.put(null, entry.getValue());
