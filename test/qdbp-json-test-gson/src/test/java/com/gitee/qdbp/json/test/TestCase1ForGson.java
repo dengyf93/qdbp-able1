@@ -1,7 +1,6 @@
-package test;
+package com.gitee.qdbp.json.test;
 
 import org.testng.annotations.Test;
-import com.gitee.qdbp.json.test.TestCase1;
 
 /**
  * TestCase1ForGson
