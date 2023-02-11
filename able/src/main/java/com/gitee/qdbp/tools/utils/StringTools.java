@@ -295,6 +295,27 @@ public class StringTools {
     }
 
     /**
+     * 是不是单词字符
+     *
+     * @param c 字符
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词字符
+     */
+    private static boolean isWordChar(char c, char... allowChars) {
+        if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+            return true;
+        }
+        if (allowChars != null) {
+            for (int i = 0; i < allowChars.length; i++) {
+                if (c == allowChars[i]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * 是不是单词
      *
      * @param string 字符串
@@ -304,17 +325,8 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char fc = string.charAt(0);
-        if (fc >= '0' && fc <= '9') {
-            return false; // 以数字开头的, 不是单词
-        }
-        for (int i = 0, z = string.length(); i < z; i++) {
-            char c = string.charAt(i);
-            if (!isWordChar(c)) {
-                return false;
-            }
-        }
-        return true;
+        char[] allowChars = { '_', '$' };
+        return checkWordString(string, allowChars);
     }
 
     /**
@@ -327,7 +339,50 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return isWordString(string.toString());
+        char[] allowChars = { '_', '$' };
+        return checkWordString(string.toString(), allowChars);
+    }
+
+    /**
+     * 是不是单词
+     *
+     * @param string 字符串
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词
+     */
+    public static boolean isWordString(String string, char... allowChars) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return checkWordString(string, allowChars);
+    }
+
+    /**
+     * 是不是单词
+     *
+     * @param string 字符串
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词
+     */
+    public static boolean isWordString(CharSequence string, char... allowChars) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return checkWordString(string.toString(), allowChars);
+    }
+
+    private static boolean checkWordString(String string, char... allowChars) {
+        char fc = string.charAt(0);
+        if (fc >= '0' && fc <= '9') {
+            return false; // 以数字开头的, 不是单词
+        }
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (!isWordChar(c, allowChars)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -1031,6 +1086,9 @@ public class StringTools {
     }
 
     private static String removeLeftRight(String string, boolean left, boolean right, char... chars) {
+        if (string == null) {
+            return null;
+        }
         char[] value = string.toCharArray();
         int length = value.length;
         int start = 0;
@@ -1394,7 +1452,7 @@ public class StringTools {
 
     /**
      * 替换相同长度的后缀
-     * 
+     *
      * @param string 源字符串
      * @param suffix 新的后缀
      * @return 替换后的字符串
