@@ -10,7 +10,7 @@
 
 	<artifactId>qdbp-json-test</artifactId>
 	<packaging>pom</packaging>
-	<version>5.5.1</version>
+	<version>5.5.2</version>
 	<url>https://gitee.com/qdbp/qdbp-able/</url>
 	<description>qdbp json test</description>
 
@@ -24,5 +24,6 @@
 		<module>qdbp-json-test-fastjson</module>
 		<module>qdbp-json-test-gson</module>
 		<module>qdbp-json-test-jackson</module>
+		<module>qdbp-tools-test-jdk7</module>
 	</modules>
 </project>
