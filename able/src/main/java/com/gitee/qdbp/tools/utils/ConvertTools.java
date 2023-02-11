@@ -1231,7 +1231,7 @@ public class ConvertTools {
                 } catch (NumberFormatException ignore) {
                 }
             }
-        } else {
+        } else if (fieldName != null) {
             try {
                 if (fieldName.endsWith("OfMinInDay") || fieldName.endsWith("OfMinDay")) {
                     Date date = DateTools.parse(fieldValue);
@@ -1246,6 +1246,11 @@ public class ConvertTools {
                 } else if (isLikeDateFormat(fieldValue)) {
                     return DateTools.parse(fieldValue);
                 }
+            } catch (IllegalArgumentException ignore) {
+            }
+        } else if (isLikeDateFormat(fieldValue)) {
+            try {
+                return DateTools.parse(fieldValue);
             } catch (IllegalArgumentException ignore) {
             }
         }
