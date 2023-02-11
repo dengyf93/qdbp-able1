@@ -356,13 +356,13 @@ public abstract class ReflectTools {
         }
     }
 
-    // 是否需要展开 (有下一层且下一层是数字时,不需要展开)
+    // 根据字段名判断是否需要展开 (有下一层且下一层是数字时,说明是取数组的其中一项,不需要展开)
     private static boolean needExpandList(List<String> fields, int index) {
         if (index >= fields.size()) {
             return true;
         } else {
-            String value = fields.get(index);
-            return !StringTools.isNumber(value) || value.indexOf('.') >= 0;
+            String field = fields.get(index);
+            return !StringTools.isNumber(field) || field.indexOf('.') >= 0;
         }
     }
 
