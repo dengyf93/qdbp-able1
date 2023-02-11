@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<configuration>
+	<property name="pattern.stdout" value=">>%5p %d{HH:mm:ss.SSS} | %m | %t | %C.%M\\(%F:%L\\)%n" />
+	<property name="pattern.normal" value=">>%5p %d{HH:mm:ss.SSS} | %m | %t | %C.%M\\(%F:%L\\) | %d{yyyy-MM-dd}%n" />
+
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder charset="UTF-8">
+			<pattern>${pattern.stdout}</pattern>
+		</encoder>
+	</appender>
+	<appender name="ManagerFile" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>../logs/qdbp-json-test-jackson.log</file>
+		<!-- 按天滚动 保存30天-->
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<FileNamePattern>../logs/qdbp-json-test-jackson-%d{yyyyMMdd}-%i.log</FileNamePattern>
+			<MaxHistory>30</MaxHistory>
+			<!-- 超过指定大小滚动当天日志 -->
+			<TimeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+				<MaxFileSize>50MB</MaxFileSize>
+			</TimeBasedFileNamingAndTriggeringPolicy>
+		</rollingPolicy>
+		<encoder>
+			<pattern>${pattern.normal}</pattern>
+		</encoder>
+	</appender>
+	<appender name ="ManagerAppender" class= "ch.qos.logback.classic.AsyncAppender">
+		<!-- 不丢失日志.默认的,如果队列的80%已满,则会丢弃TRACT、DEBUG、INFO级别的日志 -->
+		<discardingThreshold>0</discardingThreshold>
+		<!-- 更改默认的队列的深度,该值会影响性能.默认值为256 -->
+		<queueSize>1024</queueSize>
+		<!-- 添加附加的appender,最多只能添加一个 -->
+	 	<appender-ref ref ="ManagerFile"/>
+	</appender>
+
+	<logger name="com.gitee.qdbp" level="DEBUG" additivity="true" />
+	<logger name="com.gitee.qdbp.jdbc.sql.parse" level="ALL" additivity="true" />
+	<logger name="com.gitee.qdbp.jdbc.plugins.impl.BaseSqlFileScanner" level="ALL" additivity="true" />
+	<!-- <logger name="org.springframework.orm.jpa" level="DEBUG" additivity="true" /> -->
+	<!-- <logger name="org.springframework.transaction" level="DEBUG" additivity="true" /> -->
+	<!-- <logger name="org.springframework.transaction.interceptor" level="TRACE" additivity="true" /> -->
+	<!-- <logger name="com.alibaba.druid.pool" level="DEBUG" additivity="true" /> -->
+
+	<!-- 只要使用了BeanPostProcessor的子类就很难避免此日志: is not eligible for getting processed by all BeanPostProcessors -->
+	<logger name="org.springframework.context.support.PostProcessorRegistrationDelegate$BeanPostProcessorChecker" level="WARN" additivity="true" />
+
+	<root level="INFO">
+		<appender-ref ref="STDOUT" />
+		<appender-ref ref="ManagerAppender" />
+	</root>
+
+</configuration>
