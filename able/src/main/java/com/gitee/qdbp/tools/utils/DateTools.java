@@ -485,7 +485,7 @@ public class DateTools {
      * @param string 时间字符串
      * @return 时间毫秒数
      */
-    private static long parseTime(String string) {
+    static long parseTime(String string) {
         if (string == null || string.trim().length() == 0) {
             return 0;
         }

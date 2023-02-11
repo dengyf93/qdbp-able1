@@ -94,6 +94,21 @@ public class JsonTools extends JsonMaps {
         if (clazz == Date.class) {
             return (T) DateTools.parse(string);
         }
+        if (clazz == int.class || clazz == Integer.class) {
+            return (T) Integer.valueOf(ConvertTools.toInteger(string));
+        }
+        if (clazz == long.class || clazz == Long.class) {
+            return (T) Long.valueOf(ConvertTools.toLong(string));
+        }
+        if (clazz == double.class || clazz == Double.class) {
+            return (T) Double.valueOf(ConvertTools.toDouble(string));
+        }
+        if (clazz == float.class || clazz == Float.class) {
+            return (T) Float.valueOf(ConvertTools.toFloat(string));
+        }
+        if (clazz == boolean.class || clazz == Boolean.class) {
+            return (T) Boolean.valueOf(ConvertTools.toBoolean(string));
+        }
         if (VerifyTools.isJsonObjectString(string)) {
             if (clazz == Map.class) {
                 return (T) parseAsMap(string);

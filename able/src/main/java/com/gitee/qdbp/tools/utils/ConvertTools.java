@@ -20,6 +20,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -634,14 +635,17 @@ public class ConvertTools {
         } else {
             String[] values = StringTools.split(value, '*');
             for (String string : values) {
+                if (string.isEmpty()) {
+                    return defaults; // 格式错误
+                }
                 try {
                     if (number == null) {
-                        number = new BigInteger(string);
+                        number = parseBigInteger(string);
                     } else {
-                        number = number.multiply(new BigInteger(string));
+                        number = number.multiply(parseBigInteger(string));
                     }
                 } catch (NumberFormatException e) {
-                    return defaults;
+                    return defaults; // 格式错误
                 }
             }
         }
@@ -651,6 +655,32 @@ public class ConvertTools {
             return defaults;
         } else {
             return number.longValue();
+        }
+    }
+
+    private static BigInteger parseBigInteger(String s) {
+        if (s.indexOf(':') > 0 && s.indexOf('.') > 0) {
+            try {
+                return BigInteger.valueOf(DateTools.parseTime(s));
+            } catch (Exception e) {
+                throw new NumberFormatException(s);
+            }
+        } else if (StringTools.isNumber(s)) {
+            return new BigInteger(s);
+        } else if (s.startsWith("P") || s.startsWith("p") || s.startsWith("-P") || s.startsWith("-p")) {
+            try {
+                // P2DT3H4M / PT15H / PT15M
+                return BigInteger.valueOf(java.time.Duration.parse(s).toMillis());
+            } catch (Exception e) {
+                throw new NumberFormatException(s);
+            }
+        } else {
+            Long number = tryParseByteString(s);
+            if (number == null) {
+                throw new NumberFormatException(s);
+            } else {
+                return BigInteger.valueOf(number);
+            }
         }
     }
 
@@ -925,7 +955,7 @@ public class ConvertTools {
     private static final long tebibyte = gibibyte * kibibyte;
     private static final long pebibyte = tebibyte * kibibyte;
     private static final long exbibyte = pebibyte * kibibyte;
-    private static final Map<String, Long> BYTE_UNITS = new HashMap<>();
+    private static final Map<String, Long> BYTE_UNITS = new LinkedHashMap<>();
 
     static { // 单位对应的倍数
         BYTE_UNITS.put("B", 1L);
@@ -976,6 +1006,15 @@ public class ConvertTools {
      */
     public static long parseByteString(String string) {
         VerifyTools.requireNotBlank(string, "ByteString");
+        Long number = tryParseByteString(string);
+        if (number == null) {
+            throw new NumberFormatException(string);
+        } else {
+            return number;
+        }
+    }
+
+    private static Long tryParseByteString(String string) {
         // 截取数字和单位
         String number = string.trim();
         String unit = null;
@@ -991,7 +1030,7 @@ public class ConvertTools {
             }
         }
         if (VerifyTools.isBlank(number)) {
-            throw new NumberFormatException(string);
+            return null;
         }
         // 计算数值
         if (unit == null) {
@@ -999,9 +1038,10 @@ public class ConvertTools {
         } else {
             Long rate = BYTE_UNITS.get(unit.toUpperCase());
             if (rate == null) {
-                throw new NumberFormatException(string);
+                return null;
+            } else {
+                return Long.parseLong(number) * rate;
             }
-            return Long.parseLong(number) * rate;
         }
     }
 
