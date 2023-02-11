@@ -628,7 +628,7 @@ public class ConvertTools {
         BigInteger number = null;
         if (flagIndex < 0) {
             try {
-                number = new BigInteger(value);
+                number = parseBigInteger(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
@@ -668,6 +668,12 @@ public class ConvertTools {
         } else if (StringTools.isNumber(s)) {
             return new BigInteger(s);
         } else if (s.startsWith("P") || s.startsWith("p") || s.startsWith("-P") || s.startsWith("-p")) {
+            try {
+                // Duration since jdk8
+                Class.forName("java.time.Duration");
+            } catch (ClassNotFoundException e) {
+                throw new NumberFormatException(s);
+            }
             try {
                 // P2DT3H4M / PT15H / PT15M
                 return BigInteger.valueOf(java.time.Duration.parse(s).toMillis());
