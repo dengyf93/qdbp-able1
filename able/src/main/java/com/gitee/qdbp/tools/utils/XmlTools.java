@@ -17,6 +17,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.i18n.LocaleTools;
+import com.gitee.qdbp.able.matches.StringMatcher;
 import com.gitee.qdbp.able.result.IResultMessage;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -95,7 +96,7 @@ public class XmlTools {
         return container;
     }
 
-    // { parent: { array: [ {aa:1},{aa:2} ] } } 提供为 { parent: { aa:[1,2] } }
+    // { parent: { array: [ {aa:1},{aa:2} ] } } 提升为 { parent: { aa:[1,2] } }
     @SuppressWarnings("unchecked")
     private static void upgradeArraySameNodes(Map<String, Object> map, XmlToJsonOptions o) {
         for (Map.Entry<String, Object> entry : map.entrySet()) {
@@ -419,6 +420,8 @@ public class XmlTools {
         private String textContentName = TEXT_NAME;
         /** 数组节点名称 (不区分大小写) **/
         private String arrayNodeName = ARRAY_NAME;
+        /** 数组节点匹配接口 **/
+        private StringMatcher arrayNodeMatcher;
 
         /** 是否使用驼峰命名 **/
         public boolean isUseCamelNaming() {
@@ -475,6 +478,16 @@ public class XmlTools {
             this.arrayNodeName = arrayNodeName;
         }
 
+        /** 数组节点匹配接口 **/
+        public StringMatcher getArrayNodeMatcher() {
+            return arrayNodeMatcher;
+        }
+
+        /** 数组节点匹配接口 **/
+        public void setArrayNodeMatcher(StringMatcher arrayNodeMatcher) {
+            this.arrayNodeMatcher = arrayNodeMatcher;
+        }
+
         /** 判断是不是数组节点名称 (不区分大小写) **/
         public boolean isArrayNodeName(String nodeName) {
             List<String> arrayNodeNames = StringTools.splits(this.arrayNodeName, ',');
@@ -483,7 +496,7 @@ public class XmlTools {
                     return true;
                 }
             }
-            return false;
+            return arrayNodeMatcher != null && arrayNodeMatcher.matches(nodeName);
         }
     }
 
