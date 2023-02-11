@@ -40,7 +40,7 @@ public class MapTools {
      */
     @SuppressWarnings("unchecked")
     public static Map<String, Object> toJsonMap(Map<?, ?> map) {
-        Map<String, Object> result = map instanceof LinkedHashMap ? new LinkedHashMap<>() : new HashMap<>();
+        Map<String, Object> result = newMap(map);
         if (map == null) {
             return result;
         }
@@ -54,6 +54,14 @@ public class MapTools {
             }
         }
         return changes ? result : (Map<String, Object>) map;
+    }
+
+    private static Map<String, Object> newMap(Map<?, ?> old) {
+        if (old instanceof LinkedHashMap) {
+            return new LinkedHashMap<>();
+        } else {
+            return new HashMap<>();
+        }
     }
 
     /**
@@ -135,7 +143,7 @@ public class MapTools {
         if (data == null) {
             return;
         }
-        Map<String, Object> temp = data instanceof LinkedHashMap ? new LinkedHashMap<>() : new HashMap<>();
+        Map<String, Object> temp = newMap(data);
         for (Map.Entry<String, Object> entry : data.entrySet()) {
             String key = entry.getKey();
             temp.put(NamingTools.toCamelString(key), entry.getValue());
