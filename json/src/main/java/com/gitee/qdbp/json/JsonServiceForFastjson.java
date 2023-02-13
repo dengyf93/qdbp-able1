@@ -497,7 +497,7 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
     protected static Feature[] generateParserFeatures(JsonFeature.Deserialization feature) {
         List<Feature> config = new ArrayList<>();
         // Since: 1.2.42
-        if (hasNonStringKeyAsString) {
+        if (supportNonStringKeyAsString) {
             config.add(Feature.NonStringKeyAsString);
         }
         // 是否自动关闭流
@@ -524,7 +524,7 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         // if (feature.isFailOnUnknownFields()) {
         // }
         // 遇到未知的枚举值时是否抛出异常
-        if (feature.isFailOnUnknownEnumValues() && hasErrorOnEnumNotMatch) {
+        if (feature.isFailOnUnknownEnumValues() && supportErrorOnEnumNotMatch) {
             // Since: 1.2.55
             config.add(Feature.ErrorOnEnumNotMatch);
         }
@@ -535,17 +535,21 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         return config.toArray(new Feature[0]);
     }
 
+    private static boolean existField(Class<?> clazz, String fieldName) {
+        return ReflectTools.findField(clazz, fieldName) != null;
+    }
+
     // Since: 1.2.42
-    private static final boolean hasErrorOnEnumNotMatch;
+    private static final boolean supportErrorOnEnumNotMatch;
     // Since: 1.2.55
-    private static final boolean hasNonStringKeyAsString;
+    private static final boolean supportNonStringKeyAsString;
     // Since: 1.2.76
     private static final boolean serializerHasGetJsonType;
 
     static {
-        hasErrorOnEnumNotMatch = ReflectTools.findField(Feature.class, "ErrorOnEnumNotMatch") != null;
-        hasNonStringKeyAsString = ReflectTools.findField(Feature.class, "NonStringKeyAsString") != null;
-        serializerHasGetJsonType = ReflectTools.findMethod(JavaBeanSerializer.class, "getJSONType") != null;
+        supportErrorOnEnumNotMatch = existField(Feature.class, "ErrorOnEnumNotMatch");
+        supportNonStringKeyAsString = existField(Feature.class, "NonStringKeyAsString");
+        serializerHasGetJsonType = existField(JavaBeanSerializer.class, "getJSONType");
     }
 
     private static class MapFillToBeanHandler extends JavaBeanDeserializer {
