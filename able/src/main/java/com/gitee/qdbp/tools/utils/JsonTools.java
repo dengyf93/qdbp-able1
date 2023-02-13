@@ -235,7 +235,7 @@ public class JsonTools extends JsonMaps {
      * @param clazz 目标Java类
      * @return Java对象
      */
-    public static <T> List<T> mapToBeans(Collection<Map<String, ?>> maps, Class<T> clazz) {
+    public static <T, V> List<T> mapToBeans(Collection<Map<String, V>> maps, Class<T> clazz) {
         return findDefaultJsonService().mapToBeans(maps, clazz);
     }
 
