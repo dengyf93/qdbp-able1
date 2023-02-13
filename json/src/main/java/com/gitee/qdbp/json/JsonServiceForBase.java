@@ -77,7 +77,7 @@ public abstract class JsonServiceForBase implements JsonService {
      * @return Java对象
      */
     @Override
-    public <T> List<T> mapToBeans(Collection<Map<String, ?>> maps, Class<T> clazz) {
+    public <T, V> List<T> mapToBeans(Collection<Map<String, V>> maps, Class<T> clazz) {
         if (maps == null) {
             return null;
         }
