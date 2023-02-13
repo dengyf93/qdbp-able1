@@ -659,14 +659,15 @@ public class ConvertTools {
     }
 
     private static BigInteger parseBigInteger(String s) {
-        if (s.indexOf(':') > 0 && s.indexOf('.') > 0) {
+        if (StringTools.isNumber(s)) {
+            return new BigInteger(s);
+        } else if (StringTools.countCharacter(s, ':') == 2) {
             try {
+                // 时间, 带毫秒或不带毫秒, 10:20:30, 10:5:8.360
                 return BigInteger.valueOf(DateTools.parseTime(s));
             } catch (Exception e) {
                 throw new NumberFormatException(s);
             }
-        } else if (StringTools.isNumber(s)) {
-            return new BigInteger(s);
         } else if (s.startsWith("P") || s.startsWith("p") || s.startsWith("-P") || s.startsWith("-p")) {
             try {
                 // Duration since jdk8
