@@ -90,7 +90,7 @@ public interface JsonService {
      * @param clazz 目标Java类
      * @return Java对象
      */
-    <T> List<T> mapToBeans(Collection<Map<String, ?>> maps, Class<T> clazz);
+    <T, V> List<T> mapToBeans(Collection<Map<String, V>> maps, Class<T> clazz);
 
     /**
      * 将Java对象转换为Map列表<br>
