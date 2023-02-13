@@ -97,8 +97,9 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      * 
      * @param code 错误返回码
      */
-    public void setCode(String code) {
+    public ServiceException setCode(String code) {
         this.code = code;
+        return this;
     }
 
     /**
