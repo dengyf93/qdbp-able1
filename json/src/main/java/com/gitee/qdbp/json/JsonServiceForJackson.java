@@ -1,11 +1,11 @@
 package com.gitee.qdbp.json;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.fasterxml.jackson.core.JacksonException;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.utils.ReflectTools;
 
 /**
  * JsonService的Jackson实现类
@@ -38,7 +39,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         ObjectMapper mapper = generateObjectMapper(feature, deserializationFeature);
         try {
             return mapper.writeValueAsString(object);
-        } catch (JacksonException e) {
+        } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e)
                     .setDetails("{} to json string error", object.getClass().getSimpleName());
         }
@@ -52,7 +53,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         ObjectMapper mapper = generateObjectMapper(serializationFeature, feature);
         try {
             return mapper.readValue(jsonString, new TypeReference<Map<String, Object>>() {});
-        } catch (JacksonException e) {
+        } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json object string error");
         }
     }
@@ -65,7 +66,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         ObjectMapper mapper = generateObjectMapper(serializationFeature, feature);
         try {
             return mapper.readValue(jsonString, new TypeReference<List<Map<String, Object>>>() {});
-        } catch (JacksonException e) {
+        } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json array string error");
         }
     }
@@ -78,7 +79,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         ObjectMapper mapper = generateObjectMapper(serializationFeature, feature);
         try {
             return mapper.readValue(jsonString, clazz);
-        } catch (JacksonException e) {
+        } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json object string error");
         }
     }
@@ -92,7 +93,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         JavaType targetType = mapper.getTypeFactory().constructCollectionType(List.class, clazz);
         try {
             return mapper.readValue(jsonString, targetType);
-        } catch (JacksonException e) {
+        } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json array string error");
         }
     }
@@ -101,8 +102,14 @@ public class JsonServiceForJackson extends JsonServiceForBase {
     protected ObjectMapper generateObjectMapper(JsonFeature.Serialization sf, JsonFeature.Deserialization df) {
         ObjectMapper mapper = new ObjectMapper();
         // 是否处理循环引用 (设置为true时不应该报错)
-        mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false);
-        mapper.configure(SerializationFeature.WRITE_SELF_REFERENCES_AS_NULL, sf.isHandleCircularReference());
+        // Since: 2.4
+        if (supportFailOnSelfReferences) {
+            mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false);
+        }
+        // Since: 2.11
+        if (supportWriteSelfReferencesAsNull) {
+            mapper.configure(SerializationFeature.WRITE_SELF_REFERENCES_AS_NULL, sf.isHandleCircularReference());
+        }
         // 字段名是否使用引号括起来
         // mapper.configure(JsonWriteFeature.QUOTE_FIELD_NAMES, feature.isQuoteFieldNames());
         // 是否使用单引号 (jackson不支持)
@@ -131,8 +138,10 @@ public class JsonServiceForJackson extends JsonServiceForBase {
 
         }
         // 序列化BigDecimal类型数据时是否使用toPlainString()
-        // Since: 1.2.16
-        mapper.configure(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN, sf.isWriteBigDecimalAsPlain());
+        // Since: 2.3
+        if (supportWriteBigDecimalAsPlain) {
+            mapper.configure(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN, sf.isWriteBigDecimalAsPlain());
+        }
         // 是否跳过transient修饰的字段
         if (sf.isSkipTransientField()) {
 
@@ -157,10 +166,33 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         // 是否将浮点数解析为BigDecimal对象, 关闭后解析为Double对象
         mapper.configure(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, df.isUseBigDecimalForFloats());
         // 遇到未知属性时是否抛出异常
-        mapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, !df.isFailOnUnknownEnumValues());
+        // Since: 2.0
+        if (supportReadUnknownEnumValuesAsNull) {
+            mapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, !df.isFailOnUnknownEnumValues());
+        }
         // 是否将null字段串初始化为空字符串
         // feature.isReadNullStringAsEmpty()
 
         return mapper;
+    }
+
+    private static boolean existField(Class<?> clazz, String fieldName) {
+        return ReflectTools.findField(clazz, fieldName) != null;
+    }
+
+    // Since: 2.4
+    private static final boolean supportFailOnSelfReferences;
+    // Since: 2.11
+    private static final boolean supportWriteSelfReferencesAsNull;
+    // Since: 2.3
+    private static final boolean supportWriteBigDecimalAsPlain;
+    // Since: 2.0
+    private static final boolean supportReadUnknownEnumValuesAsNull;
+
+    static {
+        supportFailOnSelfReferences = existField(SerializationFeature.class, "FAIL_ON_SELF_REFERENCES");
+        supportWriteSelfReferencesAsNull = existField(SerializationFeature.class, "WRITE_SELF_REFERENCES_AS_NULL");
+        supportWriteBigDecimalAsPlain = existField(JsonGenerator.Feature.class, "WRITE_BIGDECIMAL_AS_PLAIN");
+        supportReadUnknownEnumValuesAsNull = existField(DeserializationFeature.class, "READ_UNKNOWN_ENUM_VALUES_AS_NULL");
     }
 }
