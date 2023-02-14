@@ -684,7 +684,7 @@ public class MapTools {
         if (VerifyTools.isAnyBlank(data, fields)) {
             return data;
         }
-        Map<String, Set<String>> conditions = parseConditioin(fields);
+        Map<String, Set<String>> conditions = parseCondition(fields);
         DepthMap result = new DepthMap();
         for (Map.Entry<String, Set<String>> entry : conditions.entrySet()) {
             String group = entry.getKey();
@@ -749,7 +749,7 @@ public class MapTools {
         return list;
     }
 
-    private static Map<String, Set<String>> parseConditioin(String... fields) {
+    private static Map<String, Set<String>> parseCondition(String... fields) {
         Map<String, Set<String>> conditions = new HashMap<>();
         for (String item : fields) {
             String[] array = StringTools.split(item, ';');
