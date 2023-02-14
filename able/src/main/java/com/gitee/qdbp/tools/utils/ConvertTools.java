@@ -50,7 +50,11 @@ public class ConvertTools {
         if (object == null) {
             return new ArrayList<>();
         }
-        if (object instanceof Collection) {
+        if (object instanceof List) {
+            @SuppressWarnings("unchecked")
+            List<Object> list = (List<Object>) object;
+            return list;
+        } else if (object instanceof Collection) {
             return new ArrayList<>((Collection<?>) object);
         } else if (object.getClass() == int[].class) {
             List<Object> list = new ArrayList<>();
