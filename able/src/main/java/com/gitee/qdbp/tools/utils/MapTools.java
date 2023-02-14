@@ -837,4 +837,240 @@ public class MapTools {
     protected static boolean isComplexKey(String key) {
         return key.indexOf('.') > 0 || key.indexOf('|') > 0 || key.indexOf('[') > 0 && key.indexOf(']') > 0;
     }
+
+    /**
+     * 深度遍历Map内容 (注意: 此方法会改变map的内容, 如对象变成Map,数组变成List)
+     *
+     * @param map 根Map对象
+     * @param interceptor 拦截处理器
+     */
+    public static void each(Map<String, Object> map, EachInterceptor interceptor) {
+        doEachMap(null, map, interceptor);
+    }
+
+    /**
+     * 深层遍历Map内容 (注意: 此方法会改变map的内容, 如对象变成Map,数组变成List)
+     *
+     * @param list 根Map对象数组
+     * @param interceptor 拦截处理器
+     */
+    public static void each(List<Map<String, Object>> list, EachInterceptor interceptor) {
+        List<Object> objects = new ArrayList<>(list);
+        ListEntry listEntry = new ListEntry(objects);
+        for (int i = 0; i < list.size(); i++) {
+            String childName = "[" + i + "]";
+            Object childValue = list.get(i);
+            listEntry.init(childName, childName, i, childValue);
+            interceptor.intercept(listEntry);
+            if (listEntry.enter && listEntry.fieldValue != null) {
+                doEachHandleEntry(listEntry, interceptor);
+            }
+        }
+    }
+
+    private static void doEachMap(String parentPath, Map<String, Object> map, EachInterceptor interceptor) {
+        MapEntry mapEntry = new MapEntry(map);
+        for (Map.Entry<String, Object> item : map.entrySet()) {
+            if (item.getKey() == null || item.getKey().trim().length() == 0) {
+                continue;
+            }
+            String fieldName = item.getKey();
+            String fieldPath = StringTools.concat('.', parentPath, fieldName);
+            Object fieldValue = item.getValue();
+            mapEntry.init(fieldPath, fieldName, fieldValue);
+            interceptor.intercept(mapEntry);
+            if (mapEntry.enter && mapEntry.fieldValue != null) {
+                doEachHandleEntry(mapEntry, interceptor);
+            }
+        }
+    }
+
+    private static void doEachHandleEntry(FieldEntry mapEntry, EachInterceptor interceptor) {
+        String fieldPath = mapEntry.getFieldPath();
+        String fieldName = mapEntry.getFieldName();
+        Object fieldValue = mapEntry.getFieldValue();
+        List<Object> list = ConvertTools.parseList(fieldValue);
+        if (list.size() == 1 && list.get(0) == fieldValue) {
+            // 不是数组
+            if (fieldValue instanceof Map) {
+                Map<String, Object> child = MapTools.toJsonMap((Map<?, ?>) fieldValue);
+                doEachMap(fieldPath, child, interceptor);
+            } else if (!ReflectTools.isPrimitive(fieldValue.getClass(), false)) {
+                Map<String, Object> child = JsonTools.beanToMap(fieldValue);
+                mapEntry.setValue(child);
+                doEachMap(fieldPath, child, interceptor);
+            }
+        } else {
+            mapEntry.setValue(list);
+            ListEntry listEntry = new ListEntry(list);
+            for (int i = 0; i < list.size(); i++) {
+                String suffix = "[" + i + "]";
+                String childName = fieldName + suffix;
+                String childPath = fieldPath + suffix;
+                Object childValue = list.get(i);
+                listEntry.init(childPath, childName, i, childValue);
+                interceptor.intercept(listEntry);
+                if (listEntry.enter && listEntry.fieldValue != null) {
+                    doEachHandleEntry(listEntry, interceptor);
+                }
+            }
+        }
+    }
+
+    /** 遍历Map的拦截处理器 **/
+    public interface EachInterceptor {
+
+        /**
+         * 拦截处理方法
+         *
+         * @param entry 当前值
+         */
+        void intercept(FieldEntry entry);
+    }
+
+    /** 遍历Map的字段项变量 **/
+    public interface FieldEntry {
+
+        String getFieldPath();
+
+        String getFieldName();
+
+        Object getFieldValue();
+
+        void setValue(Object value);
+
+        /** 设置额外的参数 (如果父对象是数组, 则该操作无效) **/
+        void putExtraValue(String key, Object value);
+
+        /** 是否已处理 (只要调用了setValue/putExtraValue就是已处理) **/
+        boolean isHandled();
+
+        /** 是否进入容器, 如果设置为false则不继续处理容器内容 (只在容器值时有效) **/
+        void setEnter(boolean enter);
+    }
+
+    private static class MapEntry implements FieldEntry {
+
+        private final Map<String, Object> map;
+        private String fieldPath;
+        private String fieldName;
+        private Object fieldValue;
+        /** 是否已处理 (只要调用了setValue/putExtraValue就是已处理) **/
+        private boolean handled;
+        /** 是否进入容器, 如果设置为false则不继续处理容器内容 (只在容器值时有效) **/
+        private boolean enter;
+
+        private MapEntry(Map<String, Object> map) {
+            this.map = map;
+        }
+
+        public void init(String fieldPath, String fieldName, Object fieldValue) {
+            this.fieldPath = fieldPath;
+            this.fieldName = fieldName;
+            this.fieldValue = fieldValue;
+            this.handled = false;
+            this.enter = true;
+        }
+
+        @Override
+        public String getFieldPath() {
+            return fieldPath;
+        }
+
+        @Override
+        public String getFieldName() {
+            return fieldName;
+        }
+
+        @Override
+        public Object getFieldValue() {
+            return fieldValue;
+        }
+
+        @Override
+        public void setValue(Object value) {
+            this.map.put(this.fieldName, value);
+            this.fieldValue = value;
+            this.handled = true;
+        }
+
+        @Override
+        public void putExtraValue(String key, Object value) {
+            this.map.put(key, value);
+            this.handled = true;
+        }
+
+        @Override
+        public boolean isHandled() {
+            return this.handled;
+        }
+
+        @Override
+        public void setEnter(boolean enter) {
+            this.enter = enter;
+        }
+    }
+
+    private static class ListEntry implements FieldEntry {
+
+        private final List<Object> list;
+        private String fieldPath;
+        private String fieldName;
+        private int index;
+        private Object fieldValue;
+        /** 是否已处理 (只要调用了setValue/putExtraValue就是已处理) **/
+        private boolean handled;
+        /** 是否进入容器, 如果设置为false则不继续处理容器内容 (只在容器值时有效) **/
+        private boolean enter;
+
+        private ListEntry(List<Object> list) {
+            this.list = list;
+        }
+
+        public void init(String fieldPath, String fieldName, int index, Object fieldValue) {
+            this.fieldPath = fieldPath;
+            this.fieldName = fieldName;
+            this.index = index;
+            this.fieldValue = fieldValue;
+            this.handled = false;
+            this.enter = true;
+        }
+
+        @Override
+        public String getFieldPath() {
+            return fieldPath;
+        }
+
+        @Override
+        public String getFieldName() {
+            return fieldName;
+        }
+
+        @Override
+        public Object getFieldValue() {
+            return fieldValue;
+        }
+
+        @Override
+        public void setValue(Object value) {
+            this.list.set(this.index, value);
+            this.fieldValue = value;
+            this.handled = true;
+        }
+
+        @Override
+        public void putExtraValue(String key, Object value) {
+            // 父对象是数组, 则该操作无效
+        }
+
+        @Override
+        public boolean isHandled() {
+            return this.handled;
+        }
+
+        @Override
+        public void setEnter(boolean enter) {
+            this.enter = enter;
+        }
+    }
 }
