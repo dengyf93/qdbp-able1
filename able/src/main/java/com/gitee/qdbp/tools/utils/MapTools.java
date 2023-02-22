@@ -15,6 +15,7 @@ import com.gitee.qdbp.able.beans.DepthMap;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.beans.MapPlus;
 
 /**
  * Map工具类<br>
@@ -38,7 +39,6 @@ public class MapTools {
      * @return JsonMap
      * @since 5.5.0
      */
-    @SuppressWarnings("unchecked")
     public static Map<String, Object> toJsonMap(Map<?, ?> map) {
         Map<String, Object> result = newMap(map);
         if (map == null) {
@@ -53,7 +53,14 @@ public class MapTools {
                 changes = true;
             }
         }
-        return changes ? result : (Map<String, Object>) map;
+        if (changes) {
+            return result;
+        } else {
+            // 如果完全未做转换, 则返回原对象
+            @SuppressWarnings("unchecked")
+            Map<String, Object> older = (Map<String, Object>) map;
+            return older;
+        }
     }
 
     private static Map<String, Object> newMap(Map<?, ?> old) {
@@ -85,17 +92,30 @@ public class MapTools {
     private static List<Map<String, Object>> toJsonMaps(Collection<?> list, boolean throwOnError) {
         List<Map<String, Object>> results = new ArrayList<>();
         int i = -1;
+        boolean changes = !(list instanceof List);
         for (Object item : list) {
             i++;
             if (item == null) {
                 results.add(null);
             } else if (item instanceof Map) {
-                results.add(toJsonMap((Map<?, ?>) item));
+                Map<String, Object> newer = toJsonMap((Map<?, ?>) item);
+                results.add(newer);
+                if (item != newer) {
+                    changes = true;
+                }
             } else {
                 results.add(parseListItem(item, i, throwOnError));
+                changes = true;
             }
         }
-        return results;
+        if (changes) {
+            return results;
+        } else {
+            // 如果完全未做转换, 则返回原对象
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> older = (List<Map<String, Object>>) list;
+            return older;
+        }
     }
 
     private static Map<String, Object> parseListItem(Object item, int i, boolean throwOnError) {
@@ -501,14 +521,7 @@ public class MapTools {
      */
     public static Map<String, Object> getSubMap(Map<?, ?> map, String key) {
         Map<?, ?> value = getValue(map, key, Map.class);
-        Map<String, Object> result = new HashMap<>();
-        if (value != null) {
-            for (Map.Entry<?, ?> entry : value.entrySet()) {
-                String fieldKey = entry.getKey() == null ? null : entry.getKey().toString();
-                result.put(fieldKey, entry.getValue());
-            }
-        }
-        return result;
+        return toJsonMap(value);
     }
 
     /**
@@ -855,7 +868,9 @@ public class MapTools {
      * @param interceptor 拦截处理器
      */
     public static void each(List<Map<String, Object>> list, EachInterceptor interceptor) {
-        List<Object> objects = new ArrayList<>(list);
+        // new ListEntry(list)语法检查报错
+        List<Object> objects = new ArrayList<>();
+        objects.addAll(list);
         ListEntry listEntry = new ListEntry(objects);
         for (int i = 0; i < list.size(); i++) {
             String childName = "[" + i + "]";
@@ -942,6 +957,9 @@ public class MapTools {
         /** 设置额外的参数 (如果父对象是数组, 则该操作无效) **/
         void putExtraValue(String key, Object value);
 
+        /** 获取额外的参数 **/
+        MapPlus getExtraValues();
+
         /** 是否已处理 (只要调用了setValue/putExtraValue就是已处理) **/
         boolean isHandled();
 
@@ -955,6 +973,7 @@ public class MapTools {
         private String fieldPath;
         private String fieldName;
         private Object fieldValue;
+        private final MapPlus extras = new MapPlus();
         /** 是否已处理 (只要调用了setValue/putExtraValue就是已处理) **/
         private boolean handled;
         /** 是否进入容器, 如果设置为false则不继续处理容器内容 (只在容器值时有效) **/
@@ -968,6 +987,7 @@ public class MapTools {
             this.fieldPath = fieldPath;
             this.fieldName = fieldName;
             this.fieldValue = fieldValue;
+            this.extras.clear();
             this.handled = false;
             this.enter = true;
         }
@@ -997,7 +1017,13 @@ public class MapTools {
         @Override
         public void putExtraValue(String key, Object value) {
             this.map.put(key, value);
+            this.extras.put(key, value);
             this.handled = true;
+        }
+
+        @Override
+        public MapPlus getExtraValues() {
+            return new MapPlus(this.extras);
         }
 
         @Override
@@ -1061,6 +1087,11 @@ public class MapTools {
         @Override
         public void putExtraValue(String key, Object value) {
             // 父对象是数组, 则该操作无效
+        }
+
+        @Override
+        public MapPlus getExtraValues() {
+            return null;
         }
 
         @Override
