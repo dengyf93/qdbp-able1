@@ -285,10 +285,7 @@ public class MapTools {
     }
 
     private static List<String> splitParams(String string) {
-        if (string == null) {
-            return null;
-        }
-        if (string.length() == 0) {
+        if (string == null || string.length() == 0) {
             return new ArrayList<>();
         }
         List<String> list = new ArrayList<>();
@@ -867,8 +864,9 @@ public class MapTools {
      * @param list 根Map对象数组
      * @param interceptor 拦截处理器
      */
+    @SuppressWarnings("all")
     public static void each(List<Map<String, Object>> list, EachInterceptor interceptor) {
-        // new ListEntry(list)语法检查报错
+        // new ListEntry(list) jdk7语法检查报错
         List<Object> objects = new ArrayList<>();
         objects.addAll(list);
         ListEntry listEntry = new ListEntry(objects);
