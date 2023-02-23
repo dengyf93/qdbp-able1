@@ -1,6 +1,7 @@
 package com.gitee.qdbp.able.function;
 
 /**
+ * JDK8中的Supplier在7中的替换接口<br>
  * Represents a supplier of results.
  *
  * <p>There is no requirement that a new or distinct result be returned each
