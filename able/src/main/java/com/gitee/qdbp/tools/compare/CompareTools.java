@@ -50,6 +50,7 @@ public class CompareTools {
      * @param list 列表数据
      * @param orderings 排序规则, e.g. Orderings.of("dept desc, birthday asc, name desc");
      */
+    @SuppressWarnings("all")
     public static void sort(List<Map<String, Object>> list, Orderings orderings) {
         if (list == null || list.isEmpty() || orderings == null || orderings.isEmpty()) {
             return;
