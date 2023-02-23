@@ -194,7 +194,7 @@ public class MapPlus extends LinkedHashMap<String, Object> {
 
     /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
     public MapPlus lockToUnmodifiable() {
-        this.modifyStatus.setModifiable(false);
+        this.modifyStatus.lockToUnmodifiable();
         return this;
     }
 
