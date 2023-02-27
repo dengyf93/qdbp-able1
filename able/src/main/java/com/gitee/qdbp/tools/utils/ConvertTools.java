@@ -106,6 +106,8 @@ public class ConvertTools {
             return list;
         } else if (object.getClass().isArray()) {
             return new ArrayList<>(Arrays.asList((Object[]) object));
+        } else if (object instanceof Map && isListLikeness((Map<?, ?>) object)) {
+            return new ArrayList<>(((Map<?, ?>) object).values());
         } else if (object instanceof Iterable) {
             List<Object> values = new ArrayList<>();
             Iterable<?> iterable = (Iterable<?>) object;
@@ -130,6 +132,25 @@ public class ConvertTools {
         } else {
             return new ArrayList<>(Collections.singletonList(object));
         }
+    }
+
+    // 所有key是从0开始的连续整数, 就判定为类似数组
+    // Yaml的数组有时会解析为key为序号的map, 因此加一个特殊处理
+    private static boolean isListLikeness(Map<?, ?> map) {
+        if (map.isEmpty() || !(map instanceof LinkedHashMap)) {
+            return false;
+        }
+        int index = 0;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            if (entry.getKey() instanceof Integer) {
+                if (entry.getKey().equals(index++)) {
+                    continue;
+                }
+            }
+            return false;
+        }
+        // 所有key是从0开始的连续整数
+        return true;
     }
 
     /**
