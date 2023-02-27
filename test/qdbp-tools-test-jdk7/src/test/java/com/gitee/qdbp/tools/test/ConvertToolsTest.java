@@ -1,5 +1,9 @@
 package com.gitee.qdbp.tools.test;
 
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import com.gitee.qdbp.tools.utils.ConvertTools;
@@ -56,4 +60,28 @@ public class ConvertToolsTest {
         }
     }
 
+    @Test
+    public void test7() {
+        Map<Integer, Object> map = new LinkedHashMap<>();
+        map.put(0, "1");
+        map.put(1, "2");
+        map.put(2, "3");
+        List<Object> objects = ConvertTools.parseList(map);
+        Assert.assertEquals(objects.size(), 3);
+        Assert.assertEquals(objects.get(0), "1");
+        System.out.println(objects);
+    }
+
+    @Test
+    public void test8() {
+        Map<Integer, Object> map = new HashMap<>();
+        map.put(0, "1");
+        map.put(1, "2");
+        map.put(2, "3");
+        List<Object> objects = ConvertTools.parseList(map);
+        Assert.assertEquals(objects.size(), 1);
+        Assert.assertSame(objects.get(0), map);
+        Assert.assertEquals(objects.get(0).getClass(), HashMap.class);
+        System.out.println(objects);
+    }
 }
