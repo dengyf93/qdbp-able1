@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.tools.utils.AssertTools;
 
 /**
@@ -85,6 +86,35 @@ public class CompareTest {
     }
 
     @Test(priority = 6)
+    public void testObjects2() {
+        List<Item1> items = new ArrayList<>();
+        items.add(new Item1(10, 15));
+        items.add(new Item2(null, 8));
+        items.add(new Item2(5, null));
+        items.add(new Item1(10, 13));
+        items.add(new Item2(5, 8));
+        items.add(new Item1(10, null));
+        items.add(new Item1(10, 8));
+        Collections.sort(items, new Comparator<Item1>() {
+            public int compare(Item1 a, Item1 b) {
+                return CompareTools.stream()
+                        .asc(a, b, new BaseFunction<Item1, Integer>() {
+                            public Integer apply(Item1 o) {
+                                return o.start;
+                            }
+                        })
+                        .asc(a, b, new BaseFunction<Item1, Integer>() {
+                            public Integer apply(Item1 o) {
+                                return o.end;
+                            }
+                        })
+                        .compare();
+            }
+        });
+        System.out.println(items);
+    }
+
+    @Test(priority = 7)
     public void testAscCompares() {
         {
             int result = CompareTools.stream()
