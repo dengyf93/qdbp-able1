@@ -63,21 +63,33 @@ public class ConvertToolsTest {
     @Test
     public void test7() {
         Map<Integer, Object> map = new LinkedHashMap<>();
-        map.put(0, "1");
-        map.put(1, "2");
-        map.put(2, "3");
+        map.put(0, "A");
+        map.put(1, "B");
+        map.put(2, "C");
         List<Object> objects = ConvertTools.parseList(map);
         Assert.assertEquals(objects.size(), 3);
-        Assert.assertEquals(objects.get(0), "1");
+        Assert.assertEquals(objects.get(0), "A");
         System.out.println(objects);
     }
 
     @Test
     public void test8() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("0", "A");
+        map.put("1", "B");
+        map.put("2", "C");
+        List<Object> objects = ConvertTools.parseList(map);
+        Assert.assertEquals(objects.size(), 3);
+        Assert.assertEquals(objects.get(0), "A");
+        System.out.println(objects);
+    }
+
+    @Test
+    public void test9() {
         Map<Integer, Object> map = new HashMap<>();
-        map.put(0, "1");
-        map.put(1, "2");
-        map.put(2, "3");
+        map.put(0, "A");
+        map.put(1, "B");
+        map.put(2, "C");
         List<Object> objects = ConvertTools.parseList(map);
         Assert.assertEquals(objects.size(), 1);
         Assert.assertSame(objects.get(0), map);

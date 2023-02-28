@@ -142,8 +142,13 @@ public class ConvertTools {
         }
         int index = 0;
         for (Map.Entry<?, ?> entry : map.entrySet()) {
-            if (entry.getKey() instanceof Integer) {
-                if (entry.getKey().equals(index++)) {
+            Object key = entry.getKey();
+            if (key instanceof Integer) {
+                if (key.equals(index++)) {
+                    continue;
+                }
+            } else if (key instanceof String && StringTools.isDigit((String) key)) {
+                if (Integer.parseInt((String) key) == index++) {
                     continue;
                 }
             }
