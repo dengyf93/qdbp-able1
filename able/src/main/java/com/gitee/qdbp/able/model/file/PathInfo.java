@@ -5,6 +5,7 @@ package com.gitee.qdbp.able.model.file;
  *
  * @author zhaohuihua
  * @version 20230312
+ * @since 5.5.10
  */
 public interface PathInfo {
 
