@@ -413,6 +413,7 @@ public class XmlTools {
          * 5. 命名空间前缀处理策略为移除<br>
          * -- &lt;soap:Body>转换为为body
          * @return 推荐选项
+         * @since 5.5.10
          */
         public static XmlToJsonOptions recommend() {
             XmlToJsonOptions options = defaults();
@@ -435,6 +436,7 @@ public class XmlTools {
          * -- &lt;soap:Body>转换为为soap:body
          *
          * @return 默认选项
+         * @since 5.5.10
          */
         public static XmlToJsonOptions defaults() {
             XmlToJsonOptions options = new XmlToJsonOptions();
@@ -488,6 +490,7 @@ public class XmlTools {
          * -- &lt;soap:Body>转换为为soap:body
          *
          * @return 保守选项
+         * @since 5.5.10
          */
         public static XmlToJsonOptions conservative() {
             XmlToJsonOptions options = new XmlToJsonOptions();
