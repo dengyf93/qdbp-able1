@@ -31,6 +31,7 @@ import com.jcraft.jsch.SftpException;
  *
  * @author zhaohuihua
  * @version 20230311
+ * @since 5.5.10
  */
 public class SftpChannel implements AutoCloseable {
 
