@@ -139,7 +139,7 @@ public class XmlTools {
             return nodeName;
         }
         switch (strategy) {
-            case REMOTE:
+            case REMOVE:
                 return StringTools.removePrefixAt(nodeName, ":");
             case NORMALIZING:
                 return StringTools.replace(nodeName, ":", "_");
@@ -417,8 +417,8 @@ public class XmlTools {
         public static XmlToJsonOptions recommend() {
             XmlToJsonOptions options = defaults();
             // REMOTE: 移除, <soap:Body>转换为body
-            options.setNamespacePrefixStrategy(NamespacePrefixStrategy.REMOTE);
-            return defaults();
+            options.setNamespacePrefixStrategy(NamespacePrefixStrategy.REMOVE);
+            return options;
         }
 
         /**
@@ -656,7 +656,7 @@ public class XmlTools {
         /** 不处理, <soap:Body>转换为soap:body **/
         NONE,
         /** 移除, <soap:Body>转换为body **/
-        REMOTE,
+        REMOVE,
         /** 标准化处理, <soap:Body>转换为soapBody **/
         NORMALIZING,
         /** 使用$分隔符, <soap:Body>转换为soap$Body **/
