@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.gitee.qdbp.able.beans.DepthMap;
+import com.gitee.qdbp.able.beans.LinkedListMap;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -446,15 +447,27 @@ public class MapTools {
         return convertValue(value, null, clazz);
     }
 
+    @SuppressWarnings("unchecked")
     private static <T> T convertValue(Object value, T defaults, Class<T> clazz) {
         if (value == null && defaults != null) {
             return defaults;
         } else {
-            try {
-                T result = JsonTools.convert(value, clazz);
-                return result != null ? result : defaults;
-            } catch (Exception e) {
-                return defaults;
+            if (clazz == Map.class) {
+                List<Object> objects = ConvertTools.parseList(value);
+                if (objects.size() == 1 && objects.get(0) == value) {
+                    // 如果列表容器只有value一个元素, 说明value不是列表
+                    return (T) JsonTools.beanToMap(value);
+                } else {
+                    // 如果结果是数组, 包装成Map返回
+                    return (T) new LinkedListMap(JsonTools.beanToMaps(objects));
+                }
+            } else {
+                try {
+                    T result = JsonTools.convert(value, clazz);
+                    return result != null ? result : defaults;
+                } catch (Exception e) {
+                    return defaults;
+                }
             }
         }
     }
