@@ -10,11 +10,31 @@ public interface Debugger {
 
     /**
      * 记录日志
-     * 
+     *
      * @param message 消息内容
      * @param args 占位符参数
      */
     void debug(String message, Object... args);
+
+    /**
+     * 记录日志
+     *
+     * @param formatted 已格式化的消息内容
+     */
+    void debug(Formatted formatted);
+
+    class Formatted {
+
+        private final String message;
+
+        public Formatted(String message) {
+            this.message = message;
+        }
+
+        public String getMessage() {
+            return message;
+        }
+    }
 
     interface Aware {
 
