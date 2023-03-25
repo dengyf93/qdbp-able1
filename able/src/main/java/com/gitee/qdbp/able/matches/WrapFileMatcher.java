@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.able.matches.StringMatcher.LogicType;
+import com.gitee.qdbp.able.matches.StringMatcher.Matches;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -194,6 +195,11 @@ public class WrapFileMatcher implements FileMatcher {
      */
     public static FileMatcher parseMatcher(String pattern, String defaultTarget, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
+        if (pattern.startsWith("extension:")) {
+            return new ExtensionFileMatcher(pattern.substring("extension:".length()));
+        } else if (pattern.startsWith("extension!:")) {
+            return new ExtensionFileMatcher(pattern.substring("extension!:".length()), Matches.Negative);
+        }
         Target target;
         if (pattern.startsWith("name:")) {
             target = Target.FileName;
