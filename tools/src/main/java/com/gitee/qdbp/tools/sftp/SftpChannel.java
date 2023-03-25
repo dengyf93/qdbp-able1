@@ -117,11 +117,12 @@ public class SftpChannel implements AutoCloseable {
      *
      * @param remotePath 远程文件路径: 既可以是文件名(下载当前目录下的文件), 也可以是全路径+文件名(根据绝对路径下载)
      * @param clientPath 本地文件路径: 既可以是文件目录(以/结尾,保存为远程文件名), 也可以是全路径+文件名(保存到绝对路径)
+     * @return 实际保存路径
      * @throws ServiceException 下载失败<br>
      * FILE_DOWNLOAD_ERROR 文件下载失败<br>
      * FILE_SAVE_ERROR 文件保存失败
      */
-    public void downloadSave(String remotePath, String clientPath) {
+    public String downloadSave(String remotePath, String clientPath) {
         try (RemotePath rp = RemotePath.of(channel, remotePath)) {
             // 拆分远程路径为文件目录和文件名
             if (rp.endWithSlash || rp.name == null) {
@@ -140,11 +141,13 @@ public class SftpChannel implements AutoCloseable {
                 throw new ServiceException(FileErrorCode.FILE_NOT_FOUND).setDetails("remotePath=" + rp);
             }
             // 如果本地目录不存在则创建
-            FileTools.mkdirsIfNotExists(cp.fullPathOnRoot());
-            try (OutputStream output = new FileOutputStream(cp.fullPathOnRoot())) {
+            String savePath = cp.fullPathOnRoot();
+            FileTools.mkdirsIfNotExists(savePath);
+            try (OutputStream output = new FileOutputStream(savePath)) {
                 // 下载文件并保存
                 try {
                     channel.get(rp.effectivePath(), output);
+                    return savePath;
                 } catch (SftpException e) {
                     throw new ServiceException(FileErrorCode.FILE_DOWNLOAD_ERROR, e)
                             .setDetails("remotePath=" + rp);
