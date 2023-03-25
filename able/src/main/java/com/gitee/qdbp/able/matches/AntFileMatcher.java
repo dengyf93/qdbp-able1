@@ -31,4 +31,20 @@ public class AntFileMatcher extends BaseFileMatcher {
     public AntFileMatcher(String pattern, Target target, Matches mode) {
         super(new AntStringMatcher(pattern, true, mode), target);
     }
+
+    public static AntFileMatcher ofNameMatches(String pattern) {
+        return new AntFileMatcher(pattern, Target.FileName, Matches.Positive);
+    }
+
+    public static AntFileMatcher ofPathMatches(String pattern) {
+        return new AntFileMatcher(pattern, Target.FilePath, Matches.Positive);
+    }
+
+    public static AntFileMatcher ofNameNotMatches(String pattern) {
+        return new AntFileMatcher(pattern, Target.FileName, Matches.Negative);
+    }
+
+    public static AntFileMatcher ofPathNotMatches(String pattern) {
+        return new AntFileMatcher(pattern, Target.FilePath, Matches.Negative);
+    }
 }
