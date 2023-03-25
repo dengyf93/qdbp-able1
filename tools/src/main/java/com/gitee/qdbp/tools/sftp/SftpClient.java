@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.sftp;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -22,7 +23,7 @@ public class SftpClient {
     private final String host;
     private final int port;
     private final String account;
-    private final String password;
+    private final byte[] password;
 
     public static Builder builder() {
         return new Builder();
@@ -32,7 +33,7 @@ public class SftpClient {
         this(host, port, null, null);
     }
 
-    private SftpClient(String host, int port, String account, String password) {
+    private SftpClient(String host, int port, String account, byte[] password) {
         VerifyTools.requireNotBlank(host, "host");
         this.host = host;
         this.port = port;
@@ -50,7 +51,7 @@ public class SftpClient {
                     .setDetails("sftp --> {}:{}", host, port);
         }
 
-        if (VerifyTools.isNotBlank(password)) {
+        if (password != null) {
             session.setPassword(password);
         }
 
@@ -89,12 +90,33 @@ public class SftpClient {
         return new SftpChannel(session, (ChannelSftp) channel);
     }
 
+    public String getHost() {
+        return host;
+    }
+
+    public int getPort() {
+        return port;
+    }
+
+    public String getAccount() { return account; }
+
+    @Override
+    public String toString() {
+        StringBuilder buffer = new StringBuilder();
+        if (VerifyTools.isNotBlank(account)) {
+            buffer.append(account).append('@');
+        }
+        buffer.append(host);
+        buffer.append(':').append(port);
+        return buffer.toString();
+    }
+
     public static class Builder {
 
         private String host;
         private int port = 22;
         private String account;
-        private String password;
+        private byte[] password;
 
         protected Builder() {
         }
@@ -114,8 +136,17 @@ public class SftpClient {
             return this;
         }
 
-        public Builder password(String password) {
+        public Builder password(byte[] password) {
             this.password = password;
+            return this;
+        }
+
+        public Builder password(String password) {
+            if (VerifyTools.isBlank(password)) {
+                this.password = null;
+            } else {
+                this.password = password.getBytes(StandardCharsets.UTF_8);
+            }
             return this;
         }
 
