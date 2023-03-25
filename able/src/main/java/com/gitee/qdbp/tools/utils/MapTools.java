@@ -132,7 +132,7 @@ public class MapTools {
             return null;
         }
         try {
-            return JsonTools.beanToMap(item);
+            return JsonTools.beanToMap(item, true, false);
         } catch (ServiceException e) {
             if (!throwOnError) {
                 return null;
@@ -456,10 +456,10 @@ public class MapTools {
                 List<Object> objects = ConvertTools.parseList(value);
                 if (objects.size() == 1 && objects.get(0) == value) {
                     // 如果列表容器只有value一个元素, 说明value不是列表
-                    return (T) JsonTools.beanToMap(value);
+                    return (T) toJsonMap((Map<?, ?>) value);
                 } else {
                     // 如果结果是数组, 包装成Map返回
-                    return (T) new LinkedListMap(JsonTools.beanToMaps(objects));
+                    return (T) new LinkedListMap(JsonTools.beanToMaps(objects, true, false));
                 }
             } else {
                 try {
@@ -922,7 +922,7 @@ public class MapTools {
                 Map<String, Object> child = MapTools.toJsonMap((Map<?, ?>) fieldValue);
                 doEachMap(fieldPath, child, interceptor);
             } else if (!ReflectTools.isPrimitive(fieldValue.getClass(), false)) {
-                Map<String, Object> child = JsonTools.beanToMap(fieldValue);
+                Map<String, Object> child = JsonTools.beanToMap(fieldValue, true, false);
                 mapEntry.setValue(child);
                 doEachMap(fieldPath, child, interceptor);
             }
