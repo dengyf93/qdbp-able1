@@ -17,7 +17,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @version 20230311
  * @since 5.5.10
  */
-public class SftpPath extends File implements PathInfo, Serializable {
+class SftpPath extends File implements PathInfo, Serializable {
 
     private static final long serialVersionUID = 5852748641005853109L;
 
