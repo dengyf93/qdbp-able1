@@ -249,7 +249,7 @@ public class SftpChannel implements AutoCloseable {
         return message.contains("no such") || message.contains("not found") || message.contains("not find");
     }
 
-    public SftpPath info(String remotePath) {
+    public PathInfo info(String remotePath) {
         return getFileInfo(RemotePath.of(channel, remotePath));
     }
 
