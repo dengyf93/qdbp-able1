@@ -267,22 +267,37 @@ public class VerifyTools {
 
     /** 是不是JsonObject字符串 **/
     public static boolean isJsonObjectString(String value) {
-        return checkJsonString(value, '{', '}');
+        return checkJsonObjectString(value);
     }
 
     /** 是不是JsonObject字符串 **/
     public static boolean isJsonObjectString(Object value) {
-        return value instanceof String && checkJsonString((String) value, '{', '}');
+        return value instanceof String && checkJsonObjectString((String) value);
+    }
+
+    // 以{开头, 以}结尾, 且中间有冒号
+    private static boolean checkJsonObjectString(String string) {
+        boolean passed = checkJsonString(string, '{', '}');
+        if (!passed) {
+            return false;
+        } else {
+            String content = StringTools.removeLeftRight(string, 1, 1).trim();
+            return content.length() == 0 || content.indexOf(':') > 0;
+        }
     }
 
     /** 是不是JsonArray字符串 **/
     public static boolean isJsonArrayString(String value) {
-        return checkJsonString(value, '[', ']');
+        return checkJsonArrayString(value);
     }
 
     /** 是不是JsonArray字符串 **/
     public static boolean isJsonArrayString(Object value) {
-        return value instanceof String && checkJsonString((String) value, '[', ']');
+        return value instanceof String && checkJsonArrayString((String) value);
+    }
+
+    private static boolean checkJsonArrayString(String string) {
+        return checkJsonString(string, '[', ']');
     }
 
     private static boolean checkJsonString(String value, char first, char last) {
