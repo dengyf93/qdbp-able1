@@ -10,7 +10,7 @@
 
 	<artifactId>qdbp-json</artifactId>
 	<packaging>jar</packaging>
-	<version>5.5.13</version>
+	<version>5.5.14</version>
 	<url>https://gitee.com/qdbp/qdbp-able/</url>
 	<description>qdbp json library</description>
 
@@ -24,7 +24,7 @@
 		<dependency>
 			<groupId>com.gitee.qdbp</groupId>
 			<artifactId>qdbp-able</artifactId>
-			<version>5.5.13</version>
+			<version>5.5.14</version>
 		</dependency>
 
 		<dependency>
