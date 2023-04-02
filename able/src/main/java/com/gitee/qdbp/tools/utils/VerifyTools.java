@@ -277,7 +277,7 @@ public class VerifyTools {
 
     // 以{开头, 以}结尾, 且中间有冒号
     private static boolean checkJsonObjectString(String string) {
-        boolean passed = checkJsonString(string, '{', '}');
+        boolean passed = checkStringFeature(string, '{', '}');
         if (!passed) {
             return false;
         } else {
@@ -297,10 +297,36 @@ public class VerifyTools {
     }
 
     private static boolean checkJsonArrayString(String string) {
-        return checkJsonString(string, '[', ']');
+        return checkStringFeature(string, '[', ']');
     }
 
-    private static boolean checkJsonString(String value, char first, char last) {
+    /**
+     * 是不是XML字符串 (只是简单判断以&lt;开头且以&gt;结尾)
+     *
+     * @param value 判断目标
+     * @return 判断结果
+     * @since 5.5.13
+     */
+    public static boolean isXmlString(String value) {
+        return checkXmlString(value);
+    }
+
+    /**
+     * 是不是XML字符串 (只是简单判断以&lt;开头且以&gt;结尾)
+     *
+     * @param value 判断目标
+     * @return 判断结果
+     * @since 5.5.13
+     */
+    public static boolean isXmlString(Object value) {
+        return value instanceof String && checkXmlString((String) value);
+    }
+
+    private static boolean checkXmlString(String string) {
+        return checkStringFeature(string, '<', '>');
+    }
+
+    private static boolean checkStringFeature(String value, char first, char last) {
         if (value == null) {
             return false;
         }
