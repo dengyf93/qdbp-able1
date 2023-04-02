@@ -22,10 +22,31 @@ public class FormatTools {
     }
 
     /**
+     * 格式化字符串, 支持json和xml的处理
+     * @param string 源字符串
+     * @return 格式化后的字符串
+     * @since 5.5.14
+     */
+    public static String formatString(String string) {
+        if (VerifyTools.isXmlString(string)) {
+            return FormatTools.formatXml(string);
+        } else if (VerifyTools.isJsonObjectString(string)) {
+            Object object = JsonTools.parseAsMap(string);
+            return formatJson(object);
+        } else if (VerifyTools.isJsonArrayString(string)) {
+            Object object = JsonTools.parseAsMaps(string);
+            return formatJson(object);
+        } else {
+            return string;
+        }
+    }
+
+    /**
      * 格式化Json字符串
      *
      * @param json 源字符串
      * @return 格式化后的字符串
+     * @since 5.5.13
      */
     public static String formatJson(String json) {
         if (VerifyTools.isBlank(json)) {
@@ -51,6 +72,7 @@ public class FormatTools {
      *
      * @param object 源对象
      * @return 格式化后的字符串
+     * @since 5.5.13
      */
     public static String formatJson(Object object) {
         Serialization serialization = JsonFeature.serialization()
@@ -65,6 +87,7 @@ public class FormatTools {
      *
      * @param xml 源字符串
      * @return 格式化后的字符串
+     * @since 5.5.13
      */
     public static String formatXml(String xml) {
         if (VerifyTools.isBlank(xml) || !VerifyTools.isXmlString(xml)) {
@@ -79,6 +102,13 @@ public class FormatTools {
         }
     }
 
+    /**
+     * 格式化XML字符串
+     *
+     * @param reader 输入
+     * @param writer 输出
+     * @since 5.5.13
+     */
     public static void formatXml(Reader reader, Writer writer) throws IOException {
         int indent = 0;
         // <text>abcd</text> abcd是xxx标签中间的内容, 这里不能换行
