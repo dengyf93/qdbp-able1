@@ -21,21 +21,6 @@ public class FormatTools {
     private FormatTools() {
     }
 
-    /** 格式化字符串, 支持json和xml的处理 */
-    public static String formatString(String string) {
-        if (VerifyTools.isXmlString(string)) {
-            return FormatTools.formatXml(string);
-        } else if (VerifyTools.isJsonObjectString(string)) {
-            Object object = JsonTools.parseAsMap(string);
-            return formatJson(object);
-        } else if (VerifyTools.isJsonArrayString(string)) {
-            Object object = JsonTools.parseAsMaps(string);
-            return formatJson(object);
-        } else {
-            return string;
-        }
-    }
-
     /**
      * 格式化Json字符串
      *
