@@ -40,14 +40,17 @@ public abstract class JsonServiceForBase implements JsonService {
     public String toJsonString(Object object) {
         return toJsonString(object, serializationFeature);
     }
+
     @Override
     public Map<String, Object> parseAsMap(String jsonString) {
         return parseAsMap(jsonString, deserializationFeature);
     }
+
     @Override
     public <T> List<T> parseAsObjects(String jsonString, Class<T> clazz) {
         return parseAsObjects(jsonString, clazz, deserializationFeature);
     }
+
     @Override
     public List<Map<String, Object>> parseAsMaps(String jsonString) {
         return parseAsMaps(jsonString, deserializationFeature);
