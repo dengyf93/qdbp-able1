@@ -138,7 +138,13 @@ public class JsonTools extends JsonMaps {
     private static final JsonFeature.Serialization UNQUOTE_FIELD_NAME_FEATURE =
             JsonFeature.serialization().setQuoteFieldNames(false).lockToUnmodifiable();
 
-    /** 转换为日志字符串, json的key不会有引号, 可以稍微简化一下结构 **/
+    /** 转换为简化的字符串, json的key不会有引号, 可以稍微简化一下结构 **/
+    // 目前与toLogString相同, 但以后toLogString有可能会更加简化 (因为log不用考虑反序列化)
+    public static String toSimpleString(Object object) {
+        return findDefaultJsonService().toJsonString(object, UNQUOTE_FIELD_NAME_FEATURE);
+    }
+
+    /** 转换为日志字符串, 有可能无法反序列化, json的key不会有引号, 可以稍微简化一下结构 **/
     public static String toLogString(Object object) {
         return findDefaultJsonService().toJsonString(object, UNQUOTE_FIELD_NAME_FEATURE);
     }
