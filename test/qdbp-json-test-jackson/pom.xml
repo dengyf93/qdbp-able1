@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>com.gitee.qdbp</groupId>
 		<artifactId>qdbp-json-test</artifactId>
-		<version>5.5.14</version>
+		<version>5.5.15</version>
 	</parent>
 
 	<artifactId>qdbp-json-test-jackson</artifactId>
