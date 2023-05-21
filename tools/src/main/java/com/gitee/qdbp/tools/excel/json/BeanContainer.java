@@ -4,7 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.tools.excel.exception.ResultSetMismatchException;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.StringTools;
@@ -130,7 +129,7 @@ public class BeanContainer implements Serializable {
 
         List<T> temp = new ArrayList<>();
         for (Object object : list) {
-            temp.add(TypeUtils.castToJavaBean(object, type));
+            temp.add(JsonTools.convert(object, type));
         }
         return temp;
     }

@@ -10,8 +10,9 @@ public class RsaTest {
     }
 
     protected static void testCipher(String string) {
-        RsaCipher rsaCipher = new RsaCipher(512, Base58Codec.INSTANCE);
-        System.out.println("公钥: " + rsaCipher.getPublicKey());
+        RsaCipher rsaCipher = RsaCipher.builder()
+                .byteCodec(Base58Codec.INSTANCE).generateKey(512).build();
+        System.out.println("公钥: " + rsaCipher.options().getPublicKey());
         String ciphertext = rsaCipher.encrypt(string);
         System.out.println("加密: " + ciphertext);
         // A用B的公钥+自己的私钥解密

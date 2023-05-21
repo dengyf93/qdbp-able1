@@ -22,45 +22,45 @@ public class VerifyTools {
     /**
      * 检查指定的对象是否不为null, 如果为null将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNonNull(entity.getEmail(), "email");
-     * 
+     *
      * @param object 待检查的对象
      * @param name 对象的描述或名称
      */
     public static void requireNonNull(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
     }
 
     /**
      * 检查指定的对象是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
-     * 
+     *
      * @param object 待检查的对象
      * @param name 对象的描述或名称
      */
     public static void requireNotBlank(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
         if (isBlank(object)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
         }
     }
 
     /**
      * 检查指定的字符串是否不为空, 如果为空(或为空字符串)将抛出ServiceException异常.<br>
      * 用法: VerifyTools.requireNotBlank(entity.getEmail(), "email");
-     * 
+     *
      * @param string 待检查的对象
      * @param name 对象的描述或名称
      */
     public static void requireNotBlank(String string, String name) {
         if (string == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be null.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
         }
         if (isBlank(string)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED, name + " must not be empty.");
+            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
         }
     }
 
@@ -80,7 +80,7 @@ public class VerifyTools {
     /**
      * 判断字符串是否为空<br>
      * 零长度的字符串将被判定为空
-     * 
+     *
      * @param string 目标对象
      * @return true or false
      */
@@ -90,7 +90,7 @@ public class VerifyTools {
 
     /**
      * 判断字符串是否为非空
-     * 
+     *
      * @param string 目标对象
      * @return true or false
      */
@@ -101,7 +101,7 @@ public class VerifyTools {
     /**
      * 判断对象是否为空<br>
      * 零长度的字符串, length=0的数组, 空的Collection, 空的Map, 空的Iterable都将被判定为空
-     * 
+     *
      * @param object 目标对象
      * @return true or false
      */
@@ -130,7 +130,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否为非空
-     * 
+     *
      * @param object 目标对象
      * @return true or false
      */
@@ -190,7 +190,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否存在于列表中
-     * 
+     *
      * @param object 目标对象
      * @param objects 列表
      * @return 是否存在
@@ -214,7 +214,7 @@ public class VerifyTools {
 
     /**
      * 判断对象是否不存在于列表中
-     * 
+     *
      * @param object 目标对象
      * @param objects 列表
      * @return 是否不存在
@@ -263,5 +263,77 @@ public class VerifyTools {
      */
     public static boolean isChanged(Object value, Object older) {
         return isNotBlank(value) && notEquals(value, older);
+    }
+
+    /** 是不是JsonObject字符串 **/
+    public static boolean isJsonObjectString(String value) {
+        return checkJsonObjectString(value);
+    }
+
+    /** 是不是JsonObject字符串 **/
+    public static boolean isJsonObjectString(Object value) {
+        return value instanceof String && checkJsonObjectString((String) value);
+    }
+
+    // 以{开头, 以}结尾, 且中间有冒号
+    private static boolean checkJsonObjectString(String string) {
+        boolean passed = checkStringFeature(string, '{', '}');
+        if (!passed) {
+            return false;
+        } else {
+            String content = StringTools.removeLeftRight(string, 1, 1).trim();
+            return content.length() == 0 || content.indexOf(':') > 0;
+        }
+    }
+
+    /** 是不是JsonArray字符串 **/
+    public static boolean isJsonArrayString(String value) {
+        return checkJsonArrayString(value);
+    }
+
+    /** 是不是JsonArray字符串 **/
+    public static boolean isJsonArrayString(Object value) {
+        return value instanceof String && checkJsonArrayString((String) value);
+    }
+
+    private static boolean checkJsonArrayString(String string) {
+        return checkStringFeature(string, '[', ']');
+    }
+
+    /**
+     * 是不是XML字符串 (只是简单判断以&lt;开头且以&gt;结尾)
+     *
+     * @param value 判断目标
+     * @return 判断结果
+     * @since 5.5.13
+     */
+    public static boolean isXmlString(String value) {
+        return checkXmlString(value);
+    }
+
+    /**
+     * 是不是XML字符串 (只是简单判断以&lt;开头且以&gt;结尾)
+     *
+     * @param value 判断目标
+     * @return 判断结果
+     * @since 5.5.13
+     */
+    public static boolean isXmlString(Object value) {
+        return value instanceof String && checkXmlString((String) value);
+    }
+
+    private static boolean checkXmlString(String string) {
+        return checkStringFeature(string, '<', '>');
+    }
+
+    private static boolean checkStringFeature(String value, char first, char last) {
+        if (value == null) {
+            return false;
+        }
+        String string = value.trim();
+        if (string.length() > 0 && string.charAt(0) == first && string.charAt(string.length() - 1) == last) {
+            return true;
+        }
+        return false;
     }
 }

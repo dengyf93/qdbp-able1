@@ -119,7 +119,7 @@ public class AssertTools {
         for (int i = 0; i < aLines; i++) {
             String aString = actualLines[i];
             String eString = expectLines[i];
-            if (assertTextEquals(aString, eString)) {
+            if (checkTextEquals(aString, eString)) {
                 continue;
             }
 
@@ -185,7 +185,7 @@ public class AssertTools {
         assertTextLinesEquals(actual, eContent, desc);
     }
 
-    private static boolean assertTextEquals(String aString, String eString) {
+    protected static boolean checkTextEquals(String aString, String eString) {
         if (aString.length() != eString.length()) {
             return false;
         }

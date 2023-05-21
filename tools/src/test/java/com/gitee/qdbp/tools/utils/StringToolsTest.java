@@ -1,5 +1,7 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.util.Arrays;
+import java.util.List;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -142,5 +144,39 @@ public class StringToolsTest {
         Assert.assertFalse(StringTools.isNumber("9,.9"));
         Assert.assertFalse(StringTools.isNumber("9999,.9"));
         Assert.assertFalse(StringTools.isNumber("9,.9999"));
+    }
+
+    public void testSplit() {
+        {
+            char[] delimiter = new char[] {'|'};
+            testSplit("aa|bb|cc", false, delimiter, "aa", "bb", "cc");
+            testSplit("aa|bb||cc", false, delimiter, "aa", "bb", "", "cc");
+            testSplit("aa\\tbb||cc|\\\\dd", false, delimiter, "aa\\tbb", "", "cc", "\\\\dd");
+            testSplit("aa\\|bb||cc|\\\\dd", false, delimiter, "aa\\", "bb", "", "cc", "\\\\dd");
+        }
+        {
+            char[] delimiter = new char[] {'|'};
+            testSplit("aa|bb|cc", true, delimiter, "aa", "bb", "cc");
+            testSplit("aa|bb||cc", true, delimiter, "aa", "bb", "", "cc");
+            testSplit("aa\\tbb||cc|\\\\dd", true, delimiter, "aa\\tbb", "", "cc", "\\dd");
+            testSplit("aa\\|bb||cc|\\\\dd", true, delimiter, "aa|bb", "", "cc", "\\dd");
+        }
+        {
+            char[] delimiter = new char[] {'|', '\t'};
+            testSplit("aa\\tbb||cc|\\\\dd", false, delimiter, "aa\\tbb", "", "cc", "\\\\dd");
+        }
+        {
+            char[] delimiter = new char[] {'|', '\t'};
+            testSplit("aa\\tbb||cc|\\\\dd", true, delimiter, "aa\tbb", "", "cc", "\\dd");
+        }
+    }
+
+    private void testSplit(String source, boolean escape, char[] delimiter, String... targets) {
+        List<String> result = StringTools.splits(source, true, escape, delimiter);
+        System.out.println("escape=" + escape);
+        System.out.println(source);
+        System.out.println(ConvertTools.joinToString(result, ", "));
+        AssertTools.assertDeepEquals(result, Arrays.asList(targets));
+        System.out.println("================");
     }
 }

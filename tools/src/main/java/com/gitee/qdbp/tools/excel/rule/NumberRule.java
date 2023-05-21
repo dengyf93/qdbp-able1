@@ -2,9 +2,9 @@ package com.gitee.qdbp.tools.excel.rule;
 
 import java.io.Serializable;
 import java.util.Map;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.model.CellInfo;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -48,17 +48,17 @@ public class NumberRule implements CellRule, Serializable {
             type = "double";
         }
         if (type.equalsIgnoreCase("int") || type.equalsIgnoreCase("integer")) {
-            return TypeUtils.castToInt(value);
+            return JsonTools.convert(value, Integer.class);
         } else if (type.equalsIgnoreCase("float")) {
-            return TypeUtils.castToFloat(value);
+            return JsonTools.convert(value, Float.class);
         } else if (type.equalsIgnoreCase("long")) {
-            return TypeUtils.castToLong(value);
+            return JsonTools.convert(value, Long.class);
         } else if (type.equalsIgnoreCase("short")) {
-            return TypeUtils.castToShort(value);
+            return JsonTools.convert(value, Short.class);
         } else if (type.equalsIgnoreCase("byte")) {
-            return TypeUtils.castToByte(value);
+            return JsonTools.convert(value, Byte.class);
         } else {
-            return TypeUtils.castToDouble(value);
+            return JsonTools.convert(value, Double.class);
         }
     }
 

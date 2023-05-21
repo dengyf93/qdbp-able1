@@ -31,4 +31,20 @@ public class EqualsFileMatcher extends BaseFileMatcher {
     public EqualsFileMatcher(String pattern, Target target, Matches mode) {
         super(new EqualsStringMatcher(pattern, mode), target);
     }
+
+    public static EqualsFileMatcher ofNameMatches(String pattern) {
+        return new EqualsFileMatcher(pattern, Target.FileName, Matches.Positive);
+    }
+
+    public static EqualsFileMatcher ofPathMatches(String pattern) {
+        return new EqualsFileMatcher(pattern, Target.FilePath, Matches.Positive);
+    }
+
+    public static EqualsFileMatcher ofNameNotMatches(String pattern) {
+        return new EqualsFileMatcher(pattern, Target.FileName, Matches.Negative);
+    }
+
+    public static EqualsFileMatcher ofPathNotMatches(String pattern) {
+        return new EqualsFileMatcher(pattern, Target.FilePath, Matches.Negative);
+    }
 }

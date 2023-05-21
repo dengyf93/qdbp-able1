@@ -36,7 +36,7 @@ class ParseUtils {
         if (string == null) {
             return null;
         }
-        string = StringTools.removeLeftRight(string.trim(), mark);
+        string = StringTools.trimLeftRight(string.trim(), mark);
         StringBuilder buffer = new StringBuilder();
         for (int i = 0, z = string.length() - 1; i <= z; i++) {
             char c = string.charAt(i);

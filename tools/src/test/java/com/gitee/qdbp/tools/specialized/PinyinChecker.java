@@ -13,6 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.tools.files.FileTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.BaseHttpHandler;
@@ -23,8 +25,6 @@ import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 import com.github.stuxuhai.jpinyin.PinyinFormat;
 import com.github.stuxuhai.jpinyin.PinyinHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 拼音正确性检查
@@ -35,8 +35,6 @@ import org.slf4j.LoggerFactory;
 public class PinyinChecker {
 
     private static final Logger log = LoggerFactory.getLogger(PinyinChecker.class);
-
-    private static final Pattern SEPARATOR = Pattern.compile("/");
 
     public static void main(String[] args) throws IOException {
         PinyinChecker checker = new PinyinChecker();
@@ -68,7 +66,7 @@ public class PinyinChecker {
                     writeLine(writer, line);
                     continue;
                 }
-                String[] items = SEPARATOR.split(line);
+                String[] items = StringTools.split(line, '/');
                 if (items.length < 3) {
                     writeLine(writer, line);
                     continue;

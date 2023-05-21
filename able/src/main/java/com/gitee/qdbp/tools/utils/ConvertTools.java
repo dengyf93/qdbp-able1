@@ -5,6 +5,12 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -14,6 +20,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -34,36 +41,20 @@ public class ConvertTools {
 
     /**
      * 将对象解析为列表
-     * 
+     *
      * @param object 待解析的对象
-     * @return 解析后的列表, 如果object=null则返回null
-     * @since 4.1
+     * @return 解析后的列表, 如果object=null将返回空列表
+     * @since 4.1.0
      */
     public static List<Object> parseList(Object object) {
         if (object == null) {
-            return null;
-        } else {
-            return parseListWithoutNull(object);
-        }
-    }
-
-    /**
-     * 将对象解析为列表
-     * 
-     * @param object 待解析的对象
-     * @return 解析后的列表, 如果object=null则返回空列表
-     * @since 4.1.0
-     */
-    public static List<Object> parseListIfNullToEmpty(Object object) {
-        if (object == null) {
             return new ArrayList<>();
-        } else {
-            return parseListWithoutNull(object);
         }
-    }
-
-    private static List<Object> parseListWithoutNull(Object object) {
-        if (object instanceof Collection) {
+        if (object instanceof List) {
+            @SuppressWarnings("unchecked")
+            List<Object> list = (List<Object>) object;
+            return list;
+        } else if (object instanceof Collection) {
             return new ArrayList<>((Collection<?>) object);
         } else if (object.getClass() == int[].class) {
             List<Object> list = new ArrayList<>();
@@ -115,9 +106,8 @@ public class ConvertTools {
             return list;
         } else if (object.getClass().isArray()) {
             return new ArrayList<>(Arrays.asList((Object[]) object));
-        } else if (object instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) object;
-            return new ArrayList<>(map.values());
+        } else if (object instanceof Map && isListLikeness((Map<?, ?>) object)) {
+            return new ArrayList<>(((Map<?, ?>) object).values());
         } else if (object instanceof Iterable) {
             List<Object> values = new ArrayList<>();
             Iterable<?> iterable = (Iterable<?>) object;
@@ -144,36 +134,53 @@ public class ConvertTools {
         }
     }
 
-    /**
-     * List转数组
-     * 
-     * @param list 待转换的List
-     * @param clazz 目标类型
-     * @param <T> 目标类型
-     * @param <C> List内容的类型
-     * @return 转换后的数组, 如果list=null则返回null
-     */
-    public static <T, C extends T> T[] toArray(Collection<C> list, Class<T> clazz) {
-        if (list == null) {
-            return null;
+    // 所有key是从0开始的连续整数, 就判定为类似数组
+    // Yaml的数组有时会解析为key为序号的map, 因此加一个特殊处理
+    private static boolean isListLikeness(Map<?, ?> map) {
+        if (map.isEmpty() || !(map instanceof LinkedHashMap)) {
+            return false;
         }
+        int index = 0;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            Object key = entry.getKey();
+            if (key instanceof Integer) {
+                if (key.equals(index++)) {
+                    continue;
+                }
+            } else if (key instanceof String && StringTools.isDigit((String) key)) {
+                if (Integer.parseInt((String) key) == index++) {
+                    continue;
+                }
+            }
+            return false;
+        }
+        // 所有key是从0开始的连续整数
+        return true;
+    }
 
-        int size = list.size();
-        @SuppressWarnings("unchecked")
-        T[] copy = clazz == Object[].class ? (T[]) new Object[size] : (T[]) Array.newInstance(clazz, size);
-        return size == 0 ? copy : list.toArray(copy);
+    /**
+     * 将对象解析为列表
+     *
+     * @param object 待解析的对象
+     * @return 解析后的列表, 如果object=null则返回空列表
+     * @since 4.1.0
+     * @deprecated 改为 {@linkplain #parseList(Object)}
+     */
+    @Deprecated
+    public static List<Object> parseListIfNullToEmpty(Object object) {
+        return parseList(object);
     }
 
     /**
      * List转数组
-     * 
+     *
      * @param list 待转换的List
      * @param clazz 目标类型
      * @param <T> 目标类型
      * @param <C> List内容的类型
-     * @return 转换后的数组, 如果list=null则返回T[0]
+     * @return 转换后的数组, 如果list=null将返回T[0]
      */
-    public static <T, C extends T> T[] toArrayIfNullToEmpty(Collection<C> list, Class<T> clazz) {
+    public static <T, C extends T> T[] toArray(Collection<C> list, Class<T> clazz) {
         int size = list == null ? 0 : list.size();
         @SuppressWarnings("unchecked")
         T[] copy = clazz == Object[].class ? (T[]) new Object[size] : (T[]) Array.newInstance(clazz, size);
@@ -181,20 +188,35 @@ public class ConvertTools {
     }
 
     /**
+     * List转数组
+     *
+     * @param list 待转换的List
+     * @param clazz 目标类型
+     * @param <T> 目标类型
+     * @param <C> List内容的类型
+     * @return 转换后的数组, 如果list=null则返回T[0]
+     * @deprecated 改为 {@linkplain #toArray(Collection, Class)}
+     */
+    @Deprecated
+    public static <T, C extends T> T[] toArrayIfNullToEmpty(Collection<C> list, Class<T> clazz) {
+        return toArray(list, clazz);
+    }
+
+    /**
      * 数组转List
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的List, 如果array=null则返回null
+     * @return 转换后的List, 如果array=null将返回空List
      */
     @SafeVarargs
     public static <T, C extends T> List<T> toList(C... array) {
         if (array == null) {
-            return null;
+            return new ArrayList<>();
         } else {
             // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("unchecked")
+            @SuppressWarnings("all")
             List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
             return temp;
         }
@@ -202,55 +224,30 @@ public class ConvertTools {
 
     /**
      * 数组转List
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的List, 如果array=null则返回EmptyList
+     * @return 转换后的List, 如果array=null则返回空List
+     * @deprecated 改为 {@linkplain #toList(Object...)}
      */
+    @Deprecated
     @SafeVarargs
     public static <T, C extends T> List<T> toListIfNullToEmpty(C... array) {
-        if (array == null) {
-            return new ArrayList<>();
-        } else {
-            // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("unchecked")
-            List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
-            return temp;
-        }
+        return toList(array);
     }
 
     /**
      * 数组转Set
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
-     * @return 转换后的Set, 如果array=null则返回null
+     * @return 转换后的Set, 如果array=null将返回空Set
      */
     @SafeVarargs
     @SuppressWarnings("unchecked")
     public static <T, C extends T> Set<T> toSet(C... array) {
-        if (array == null) {
-            return null;
-        } else {
-            Set<C> list = new HashSet<>(Arrays.asList(array));
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Set<T>) list;
-        }
-    }
-
-    /**
-     * 数组转Set
-     * 
-     * @param array 数组
-     * @param <T> 目标类型
-     * @param <C> 数组内容的类型
-     * @return 转换后的Set, 如果array=null则返回EmptySet
-     */
-    @SafeVarargs
-    @SuppressWarnings("unchecked")
-    public static <T, C extends T> Set<T> toSetIfNullToEmpty(C... array) {
         if (array == null) {
             return new HashSet<>();
         } else {
@@ -261,18 +258,35 @@ public class ConvertTools {
     }
 
     /**
+     * 数组转Set
+     *
+     * @param array 数组
+     * @param <T> 目标类型
+     * @param <C> 数组内容的类型
+     * @return 转换后的Set, 如果array=null则返回空Set
+     * @deprecated 改为 {@linkplain #toSet(Object...)}
+     */
+    @Deprecated
+    @SafeVarargs
+    public static <T, C extends T> Set<T> toSetIfNullToEmpty(C... array) {
+        return toSet(array);
+    }
+
+    /**
      * 将key转换为map<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toKeyMaps("a,b,c");
-     * 
+     *
      * @param keys KEY
      * @return Map
      */
     public static Map<String, ?> toKeyMaps(String... keys) {
         Map<String, ?> map = new HashMap<>();
-        for (String item : keys) {
-            String[] array = StringTools.split(item, ',');
-            for (String key : array) {
-                map.put(key, null);
+        if (keys != null) {
+            for (String item : keys) {
+                String[] array = StringTools.split(item, ',');
+                for (String key : array) {
+                    map.put(key, null);
+                }
             }
         }
         return map;
@@ -281,16 +295,18 @@ public class ConvertTools {
     /**
      * 将key的字符转换为map<br>
      * Map&lt;Character, ?&gt; maps = ConvertTools.toKeyMaps("abc");
-     * 
+     *
      * @param strings KEY
      * @return Map
      */
     public static Map<Character, ?> toCharMaps(String... strings) {
         Map<Character, ?> map = new HashMap<>();
-        for (String string : strings) {
-            char[] chars = string.toCharArray();
-            for (int i = 0, z = chars.length; i < z; i++) {
-                map.put(chars[i], null);
+        if (strings != null) {
+            for (String string : strings) {
+                char[] chars = string.toCharArray();
+                for (int i = 0, z = chars.length; i < z; i++) {
+                    map.put(chars[i], null);
+                }
             }
         }
         return map;
@@ -300,12 +316,12 @@ public class ConvertTools {
      * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toMap(list);
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回null
+     * @return 转换后的Map, 如果array=null将返回空Map
      */
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array) {
         return toMap(array, null);
@@ -315,18 +331,18 @@ public class ConvertTools {
      * 数组转Map: key=数组项, 所有key都会指向同一个value<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, Boolean&gt; maps = ConvertTools.toMap(list, true);
-     * 
+     *
      * @param array 数组
      * @param value 值
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回null
+     * @return 转换后的Map, 如果array=null将返回空Map
      */
     @SuppressWarnings("unchecked")
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array, V value) {
         if (array == null) {
-            return null;
+            return new HashMap<>();
         } else {
             Map<C, V> map = new HashMap<>();
             for (C field : array) {
@@ -341,41 +357,35 @@ public class ConvertTools {
      * 数组转Map: key=数组项, value=null<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, ?&gt; maps = ConvertTools.toMapIfNullToEmpty(list);
-     * 
+     *
      * @param array 数组
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
+     * @return 转换后的Map, 如果array=null则返回空Map
+     * @deprecated 改为 {@linkplain #toMap(Collection)}
      */
+    @Deprecated
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array) {
-        return toMapIfNullToEmpty(array, null);
+        return toMap(array, null);
     }
 
     /**
      * 数组转Map: key=数组项, 所有key都会指向同一个value<br>
      * List&lt;String&gt; list = Arrays.asList("a", "b", ...);<br>
      * Map&lt;String, Boolean&gt; maps = ConvertTools.toMapIfNullToEmpty(list, true);
-     * 
+     *
      * @param array 数组
      * @param value 值
      * @param <T> 目标类型
      * @param <C> 数组内容的类型
      * @param <V> 值类型
-     * @return 转换后的Map, 如果array=null则返回EmptyHashMap
+     * @return 转换后的Map, 如果array=null则返回空Map
+     * @deprecated 改为 {@linkplain #toMap(Collection, Object)}
      */
-    @SuppressWarnings("unchecked")
+    @Deprecated
     public static <T, C extends T, V> Map<T, V> toMapIfNullToEmpty(Collection<C> array, V value) {
-        if (array == null) {
-            return new HashMap<>();
-        } else {
-            Map<C, V> map = new HashMap<>();
-            for (C field : array) {
-                map.put(field, value);
-            }
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Map<T, V>) map;
-        }
+        return toMap(array, value);
     }
 
     /**
@@ -459,6 +469,116 @@ public class ConvertTools {
     }
 
     /**
+     * 转换为数字, 尽可能按照期望类型输出
+     *
+     * @param number 源数字
+     * @param expect 期望类型
+     * @param maxScale 最大的小数位
+     * @return 数字
+     */
+    public static Number toNumber(BigDecimal number, Class<? extends Number> expect, int maxScale) {
+        if (number == null) {
+            return null;
+        }
+        BigDecimal value = clearTrailingZeros(number);
+        if (value.scale() > maxScale) {
+            value = value.setScale(maxScale, BigDecimal.ROUND_HALF_UP);
+            value = clearTrailingZeros(value);
+        }
+        if (expect == BigDecimal.class) {
+            return value;
+        }
+        if (value.scale() == 0) {
+            if (expect == BigInteger.class) {
+                return value.toBigInteger();
+            }
+            if (expect == Integer.class || expect == int.class) {
+                if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+                    // 在Integer数值范围内, 返回intValue
+                    return value.intValue();
+                }
+            } else if (expect == Long.class || expect == long.class) {
+                if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+                    // 在Long数值范围内, 返回longValue
+                    return value.longValue();
+                }
+            } else if (expect == Double.class || expect == double.class) {
+                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                    // 在Double数值范围内, 返回doubleValue
+                    return value.doubleValue();
+                }
+            } else if (expect == Float.class || expect == float.class) {
+                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                    // 在Float数值范围内, 返回floatValue
+                    return value.floatValue();
+                }
+            } else if (expect == Byte.class || expect == byte.class) {
+                if (isWithinRange(value, Byte.MIN_VALUE, Byte.MAX_VALUE)) {
+                    // 在Byte数值范围内, 返回byteValue
+                    return value.byteValue();
+                }
+            } else if (expect == Short.class || expect == short.class) {
+                if (isWithinRange(value, Short.MIN_VALUE, Short.MAX_VALUE)) {
+                    // 在Short数值范围内, 返回byteValue
+                    return value.shortValue();
+                }
+            }
+            if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+                // 在Integer数值范围内, 返回intValue
+                return value.intValue();
+            } else if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+                // 在Long数值范围内, 返回longValue
+                return value.longValue();
+            } else {
+                // 超过Long的范围, 返回BigDecimal
+                return value;
+            }
+        } else {
+            if (expect == Double.class || expect == double.class) {
+                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                    // 在Double数值范围内, 返回doubleValue
+                    return value.doubleValue();
+                }
+            } else if (expect == Float.class || expect == float.class) {
+                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                    // 在Float数值范围内, 返回floatValue
+                    return value.floatValue();
+                }
+            }
+            if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                // 在Float数值范围内, 返回floatValue
+                return value.floatValue();
+            } else if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                // 在Double数值范围内, 返回doubleValue
+                return value.doubleValue();
+            } else {
+                // 超过Double的范围, 返回BigDecimal
+                return value;
+            }
+        }
+    }
+
+    private static boolean isWithinRange(BigDecimal number, double min, double max) {
+        return number.compareTo(BigDecimal.valueOf(min)) >= 0 && number.compareTo(BigDecimal.valueOf(max)) <= 0;
+    }
+
+    /**
+     * 清除科学计数法
+     *
+     * @param number 目标数字
+     * @return 最终结果
+     */
+    public static BigDecimal clearTrailingZeros(BigDecimal number) {
+        number = number.stripTrailingZeros();
+        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
+        // 此时precision=1,scale=-4; 需要将scale设置为0
+        if (number.scale() < 0) {
+            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+        }
+        return number;
+    }
+
+    /**
      * 转换为数字
      *
      * @param value 源字符串, 支持乘法
@@ -470,8 +590,12 @@ public class ConvertTools {
             throw new NumberFormatException("null");
         }
         Long number = toLong(value, null);
-        if (number == null || number > Integer.MAX_VALUE) {
+        if (number == null) {
             throw new NumberFormatException(value);
+        } else if (number > Integer.MAX_VALUE) {
+            throw new NumberFormatException(value + " greater than Integer.MAX_VALUE");
+        } else if (number < Integer.MIN_VALUE) {
+            throw new NumberFormatException(value + " less than Integer.MIN_VALUE");
         } else {
             return number.intValue();
         }
@@ -486,7 +610,11 @@ public class ConvertTools {
      */
     public static Integer toInteger(String value, Integer defaults) {
         Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults));
-        return number == null || number > Integer.MAX_VALUE ? null : number.intValue();
+        if (number == null || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
+            return defaults;
+        } else {
+            return number.intValue();
+        }
     }
 
     /**
@@ -530,21 +658,24 @@ public class ConvertTools {
         BigInteger number = null;
         if (flagIndex < 0) {
             try {
-                number = new BigInteger(value);
+                number = parseBigInteger(value);
             } catch (NumberFormatException e) {
                 return defaults;
             }
         } else {
             String[] values = StringTools.split(value, '*');
             for (String string : values) {
+                if (string.isEmpty()) {
+                    return defaults; // 格式错误
+                }
                 try {
                     if (number == null) {
-                        number = new BigInteger(string);
+                        number = parseBigInteger(string);
                     } else {
-                        number = number.multiply(new BigInteger(string));
+                        number = number.multiply(parseBigInteger(string));
                     }
                 } catch (NumberFormatException e) {
-                    return defaults;
+                    return defaults; // 格式错误
                 }
             }
         }
@@ -554,6 +685,39 @@ public class ConvertTools {
             return defaults;
         } else {
             return number.longValue();
+        }
+    }
+
+    private static BigInteger parseBigInteger(String s) {
+        if (StringTools.isNumber(s)) {
+            return new BigInteger(s);
+        } else if (StringTools.countCharacter(s, ':') == 2) {
+            try {
+                // 时间, 带毫秒或不带毫秒, 10:20:30, 10:5:8.360
+                return BigInteger.valueOf(DateTools.parseTime(s));
+            } catch (Exception e) {
+                throw new NumberFormatException(s);
+            }
+        } else if (s.startsWith("P") || s.startsWith("p") || s.startsWith("-P") || s.startsWith("-p")) {
+            try {
+                // Duration since jdk8
+                Class.forName("java.time.Duration");
+            } catch (ClassNotFoundException e) {
+                throw new NumberFormatException(s);
+            }
+            try {
+                // P2DT3H4M / PT15H / PT15M
+                return BigInteger.valueOf(java.time.Duration.parse(s).toMillis());
+            } catch (Exception e) {
+                throw new NumberFormatException(s);
+            }
+        } else {
+            Long number = tryParseByteString(s);
+            if (number == null) {
+                throw new NumberFormatException(s);
+            } else {
+                return BigInteger.valueOf(number);
+            }
         }
     }
 
@@ -569,8 +733,12 @@ public class ConvertTools {
             throw new NumberFormatException("null");
         }
         Double number = toDouble(value, null);
-        if (number == null || number > Float.MAX_VALUE) {
+        if (number == null) {
             throw new NumberFormatException(value);
+        } else if (number > Float.MAX_VALUE) {
+            throw new NumberFormatException(value + " greater than Float.MAX_VALUE");
+        } else if (number < Float.MIN_VALUE) {
+            throw new NumberFormatException(value + " less than Float.MIN_VALUE");
         } else {
             return number.floatValue();
         }
@@ -585,7 +753,11 @@ public class ConvertTools {
      */
     public static Float toFloat(String value, Float defaults) {
         Double number = toDouble(value, defaults == null ? null : Double.valueOf(defaults));
-        return number == null || number > Float.MAX_VALUE ? null : number.floatValue();
+        if (number == null || number > Float.MAX_VALUE) {
+            return defaults;
+        } else {
+            return number.floatValue();
+        }
     }
 
     /**
@@ -656,9 +828,28 @@ public class ConvertTools {
         }
     }
 
+    /** 数字转换为BigDecimal **/
+    public static BigDecimal toBigDecimal(Number number) {
+        if (number == null) {
+            return null;
+        } else if (number instanceof BigDecimal) {
+            return (BigDecimal) number;
+        } else {
+            return new BigDecimal(String.valueOf(number));
+        }
+    }
+
+    /** BigDecimal转换为字符串 (清除小数点后末尾的0,不使用科学计数法) **/
+    public static String toPlainString(BigDecimal number) {
+        if (number == null) {
+            return null;
+        }
+        return clearTrailingZeros(number).toPlainString();
+    }
+
     /**
      * 转换为Boolean
-     * 
+     *
      * @param value 源字符串
      * @return 解析结果
      * @throws IllegalArgumentException 格式错误
@@ -667,17 +858,18 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             throw new IllegalArgumentException("null");
         }
-        Boolean number = toBoolean(value, null);
-        if (number == null) {
+        value = value.trim();
+        Boolean b = StringTools.isPositive(value, null);
+        if (b == null) {
             throw new IllegalArgumentException(value);
         } else {
-            return number;
+            return b;
         }
     }
 
     /**
      * 转换为Boolean
-     * 
+     *
      * @param value 源字符串
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 解析结果
@@ -686,16 +878,8 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             return defaults;
         }
-
         value = value.trim();
-
-        if (Boolean.TRUE.equals(StringTools.isPositive(value, null))) {
-            return true;
-        } else if (Boolean.FALSE.equals(StringTools.isNegative(value, null))) {
-            return false;
-        } else {
-            return defaults;
-        }
+        return StringTools.isPositive(value, defaults);
     }
 
     /**
@@ -808,7 +992,8 @@ public class ConvertTools {
     private static final long tebibyte = gibibyte * kibibyte;
     private static final long pebibyte = tebibyte * kibibyte;
     private static final long exbibyte = pebibyte * kibibyte;
-    private static final Map<String, Long> BYTE_UNITS = new HashMap<>();
+    private static final Map<String, Long> BYTE_UNITS = new LinkedHashMap<>();
+
     static { // 单位对应的倍数
         BYTE_UNITS.put("B", 1L);
         BYTE_UNITS.put("KB", kibibyte);
@@ -858,22 +1043,31 @@ public class ConvertTools {
      */
     public static long parseByteString(String string) {
         VerifyTools.requireNotBlank(string, "ByteString");
+        Long number = tryParseByteString(string);
+        if (number == null) {
+            throw new NumberFormatException(string);
+        } else {
+            return number;
+        }
+    }
+
+    private static Long tryParseByteString(String string) {
         // 截取数字和单位
         String number = string.trim();
         String unit = null;
         char[] chars = number.toCharArray();
         for (int i = 0; i < chars.length; i++) {
-            int p = chars.length - 1 - i;
-            if (Character.isDigit(chars[p])) {
+            int p = chars.length - i;
+            if (Character.isDigit(chars[p - 1])) {
                 if (i > 0) {
                     number = string.substring(0, p);
-                    unit = string.substring(p + 1);
+                    unit = string.substring(p);
                 }
                 break;
             }
         }
         if (VerifyTools.isBlank(number)) {
-            throw new NumberFormatException(string);
+            return null;
         }
         // 计算数值
         if (unit == null) {
@@ -881,9 +1075,10 @@ public class ConvertTools {
         } else {
             Long rate = BYTE_UNITS.get(unit.toUpperCase());
             if (rate == null) {
-                throw new NumberFormatException(string);
+                return null;
+            } else {
+                return Long.parseLong(number) * rate;
             }
-            return Long.parseLong(number) * rate;
         }
     }
 
@@ -901,23 +1096,23 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, String seprator) {
-        return joinToString(list, seprator, false);
+    public static String joinToString(Collection<?> list, String separator) {
+        return joinToString(list, separator, false);
     }
 
     /**
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Collection<?> list, char seprator) {
-        return joinToString(list, seprator, false);
+    public static String joinToString(Collection<?> list, char separator) {
+        return joinToString(list, separator, false);
     }
 
     /**
@@ -934,23 +1129,23 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @return 合并后的字符串
      */
-    public static String joinToString(Object[] array, String seprator) {
-        return joinToString(array, seprator, false);
+    public static String joinToString(Object[] array, String separator) {
+        return joinToString(array, separator, false);
     }
 
     /**
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Object[] array, char seprator) {
-        return joinToString(array, seprator, false);
+    public static String joinToString(Object[] array, char separator) {
+        return joinToString(array, separator, false);
     }
 
     /**
@@ -968,19 +1163,19 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, String seprator, boolean wrap) {
+    public static String joinToString(Collection<?> list, String separator, boolean wrap) {
         if (list == null) {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(list)) {
             for (Object tmp : list) {
-                if (seprator != null && buffer.length() > 0) {
-                    buffer.append(seprator);
+                if (separator != null && buffer.length() > 0) {
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -996,11 +1191,11 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param list 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Collection<?> list, char seprator, boolean wrap) {
+    public static String joinToString(Collection<?> list, char separator, boolean wrap) {
         if (list == null) {
             return null;
         }
@@ -1008,7 +1203,7 @@ public class ConvertTools {
         if (VerifyTools.isNotBlank(list)) {
             for (Object tmp : list) {
                 if (buffer.length() > 0) {
-                    buffer.append(seprator);
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1035,19 +1230,19 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符, 可为空
+     * @param separator 分隔符, 可为空
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      */
-    public static String joinToString(Object[] array, String seprator, boolean wrap) {
+    public static String joinToString(Object[] array, String separator, boolean wrap) {
         if (array == null) {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(array)) {
             for (Object tmp : array) {
-                if (seprator != null && buffer.length() > 0) {
-                    buffer.append(seprator);
+                if (separator != null && buffer.length() > 0) {
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1063,12 +1258,12 @@ public class ConvertTools {
      * 将数组合并为字符串
      *
      * @param array 数组
-     * @param seprator 分隔符
+     * @param separator 分隔符
      * @param wrap 是否用括号包起来
      * @return 合并后的字符串
      * @since 4.1.0
      */
-    public static String joinToString(Object[] array, char seprator, boolean wrap) {
+    public static String joinToString(Object[] array, char separator, boolean wrap) {
         if (array == null) {
             return null;
         }
@@ -1076,7 +1271,7 @@ public class ConvertTools {
         if (VerifyTools.isNotBlank(array)) {
             for (Object tmp : array) {
                 if (buffer.length() > 0) {
-                    buffer.append(seprator);
+                    buffer.append(separator);
                 }
                 buffer.append(tmp);
             }
@@ -1089,12 +1284,106 @@ public class ConvertTools {
     }
 
     /**
+     * 解析基本数据类型的字段值
+     *
+     * @param fieldName 字段名
+     * @param fieldValue 字段值
+     * @return 新值
+     */
+    public static Object tryParsePrimitiveValue(String fieldName, String fieldValue) {
+        fieldValue = StringTools.trim(fieldValue);
+        if (VerifyTools.isBlank(fieldValue)) {
+            return null;
+        }
+        if ("true".equals(fieldValue)) {
+            return true;
+        } else if ("false".equals(fieldValue)) {
+            return false;
+        }
+
+        if (StringTools.isNumber(fieldValue)) {
+            if ("0".equals(fieldValue) || fieldValue.startsWith("0.") || !fieldValue.startsWith("0")) {
+                try {
+                    return ConvertTools.toNumber(fieldValue);
+                } catch (NumberFormatException ignore) {
+                }
+            }
+        } else if (fieldName != null) {
+            try {
+                if (fieldName.endsWith("OfMinInDay") || fieldName.endsWith("OfMinDay")) {
+                    Date date = DateTools.parse(fieldValue);
+                    return DateTools.toStartTime(date);
+                } else if (fieldName.endsWith("OfMaxInDay") || fieldName.endsWith("OfMaxDay")) {
+                    Date date = DateTools.parse(fieldValue);
+                    return DateTools.toEndTime(date);
+                } else if (fieldName.endsWith("Date") || fieldName.endsWith("_DATE")) {
+                    return DateTools.parse(fieldValue);
+                } else if (fieldName.endsWith("Time") || fieldName.endsWith("_TIME")) {
+                    return DateTools.parse(fieldValue);
+                } else if (isLikeDateFormat(fieldValue)) {
+                    return DateTools.parse(fieldValue);
+                }
+            } catch (IllegalArgumentException ignore) {
+            }
+        } else if (isLikeDateFormat(fieldValue)) {
+            try {
+                return DateTools.parse(fieldValue);
+            } catch (IllegalArgumentException ignore) {
+            }
+        }
+
+        return fieldValue;
+    }
+
+    /** 支持哪些日期格式 **/
+    private static final List<String> DATE_FORMATS = Arrays.asList(
+            "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.SSS"
+    );
+
+    private static boolean isLikeDateFormat(String source) {
+        for (String format : DATE_FORMATS) {
+            if (isDateFormatMatches(source, format)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 检查字符串是不是日期时间格式
+    private static boolean isDateFormatMatches(String source, String format) {
+        if (VerifyTools.isAnyBlank(source, format)) {
+            return false;
+        }
+        int sLength = source.length();
+        int fLength = format.length();
+        if (sLength != fLength) {
+            return false;
+        }
+        for (int i = 0; i < fLength; i++) {
+            char s = source.charAt(i);
+            char c = format.charAt(i);
+            if (c == 'y' || c == 'M' || c == 'd' || c == 'H' || c == 'h' || c == 'm' || c == 's' || c == 'S') {
+                // 遇到yyyy MM dd HH mm ss SSS之类的字符, 则原字符必须是数字
+                if (s < '0' || s > '9') {
+                    return false;
+                }
+            } else {
+                // 遇到其他字符, 则原字符必须与该字符相等
+                if (s != c) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * 压缩列表, 保留指定数目
      *
-     * @author zhaohuihua
      * @param list 列表
      * @param max 保留数目
      * @return 压缩后的列表
+     * @author zhaohuihua
      */
     public static <T> List<T> compressList(List<T> list, int max) {
         int total = list.size();
@@ -1119,7 +1408,7 @@ public class ConvertTools {
             // 那要取多少次才能减少掉5个点呢, 取最小公倍数
             // 就是210 = 5 * 6 * 7
             int end = diff * interval * (interval + 1);
-            for (int i = 0; i < total;) {
+            for (int i = 0; i < total; ) {
                 compressed.add(list.get(i));
                 i += interval;
                 // 达到end之前多隔一个点取一个
@@ -1134,19 +1423,60 @@ public class ConvertTools {
     }
 
     /**
+     * 生成迪卡尔积
+     *
+     * @param sources 原二维数组
+     * @return 迪卡尔积数组
+     */
+    // http://blog.sina.com.cn/s/blog_a6ae0b3b0101624x.html
+    public static <T> List<List<T>> toCartesianList(List<List<T>> sources) {
+        // 计算出笛卡尔积行数
+        int rows = sources.size() > 0 ? 1 : 0;
+        for (Collection<T> data : sources) {
+            rows *= data.size();
+        }
+
+        // 笛卡尔积索引记录
+        int[] record = new int[sources.size()];
+
+        List<List<T>> results = new ArrayList<>();
+        // 产生笛卡尔积
+        for (int i = 0; i < rows; i++) {
+            List<T> row = new ArrayList<>();
+            // 生成笛卡尔积的每组数据
+            for (int index = 0; index < record.length; index++) {
+                row.add(sources.get(index).get(record[index]));
+            }
+
+            results.add(row);
+            toCartesianList(sources, record, sources.size() - 1);
+        }
+        return results;
+    }
+
+    private static <T> void toCartesianList(List<List<T>> source, int[] record, int level) {
+        record[level] = record[level] + 1;
+
+        if (record[level] >= source.get(level).size() && level > 0) {
+            record[level] = 0;
+            toCartesianList(source, record, level - 1);
+        }
+    }
+
+    /**
      * 清除Map中的空值
-     * 
+     *
      * @param map Map对象
      * @deprecated move to {@link MapTools#clearBlankValue(Map)}
      */
     @Deprecated
-    public static void clearBlankValue(Map<String, Object> map) {
+    public static void clearBlankValue(Map<?, ?> map) {
         MapTools.clearBlankValue(map);
     }
 
     /**
      * 解析请求参数
-     * 
+     *
      * @param params 请求参数
      * @return Map
      * @deprecated move to {@link MapTools#parseRequestParams(String)}
@@ -1158,7 +1488,7 @@ public class ConvertTools {
 
     /**
      * 解析请求参数
-     * 
+     *
      * @param params 请求参数
      * @param charset 字符编码: 如果不为空, 将对value执行URLDecoder.decode(value, charset)
      * @return Map
@@ -1172,7 +1502,7 @@ public class ConvertTools {
     /**
      * 获取字符串类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @return 字符串
@@ -1186,7 +1516,7 @@ public class ConvertTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
@@ -1201,7 +1531,7 @@ public class ConvertTools {
     /**
      * 获取指定类型的Map值<br>
      * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getValue("xxx", Boolean.class)将返回null
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param defaults 值不存在或值类型不匹配时返回的默认值
@@ -1218,7 +1548,7 @@ public class ConvertTools {
      * 获取指定类型的Map值列表<br>
      * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
      * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param clazz 指定类型
@@ -1234,7 +1564,7 @@ public class ConvertTools {
      * 获取指定类型的Map值列表<br>
      * 注意: 该方法不进行类型转换, 如果key指向的对象不是Iterable, 将返回null或空列表<br>
      * 注意: 如果Iterable中存在类型不匹配的元素, 也会返回null或空列表
-     * 
+     *
      * @param map Map容器
      * @param key KEY, 支持多级, 如user.addresses[0].telphone
      * @param nullToEmpty 值不存在或值类型不匹配时是否返回空列表
@@ -1250,15 +1580,15 @@ public class ConvertTools {
     /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        ConvertTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; list = [ { main:{}, detail:{}, subject:{}, finance:[], target:[] } ];
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * ConvertTools.filterFields(list, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param list 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
@@ -1272,15 +1602,15 @@ public class ConvertTools {
     /**
      * 过滤数据字段<br>
      * <pre>
-        Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
-        String mainFields = "main:id,projectName,publishStatus";
-        String detailFields = "detail:id,totalAmount,holdingTime";
-        String subjectFields = "subject:id,customerName,industryCategory";
-        String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
-        String targetFields = "target:id,industryCategory,latestMkt,latestPer";
-        ConvertTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
+     * Map&lt;String, Object&gt; data = { main:{}, detail:{}, subject:{}, finance:[], target:[] };
+     * String mainFields = "main:id,projectName,publishStatus";
+     * String detailFields = "detail:id,totalAmount,holdingTime";
+     * String subjectFields = "subject:id,customerName,industryCategory";
+     * String financeFields = "finance:id,totalAssets,netAssets,netProfits,busiIncome";
+     * String targetFields = "target:id,industryCategory,latestMkt,latestPer";
+     * ConvertTools.filterFields(data, mainFields, detailFields, subjectFields, financeFields, targetFields);
      * </pre>
-     * 
+     *
      * @param data 过滤前的数据
      * @param fields 需要保留的字段列表
      * @return 过滤后的数据
@@ -1291,4 +1621,51 @@ public class ConvertTools {
         return MapTools.filterFields(data, fields);
     }
 
+    /** LocalDateTime转换为Date **/
+    public static Date toDate(LocalDateTime source) {
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = source.atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** LocalDate转换为Date **/
+    public static Date toDate(LocalDate source) {
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = source.atStartOfDay().atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** LocalTime转换为Date **/
+    public static Date toDate(LocalTime source) {
+        LocalDateTime localDateTime = LocalDateTime.of(LocalDate.now(), source);
+        ZoneId zoneId = ZoneId.systemDefault();
+        // Combines this date-time with a time-zone to create a ZonedDateTime.
+        ZonedDateTime zdt = localDateTime.atZone(zoneId);
+        return Date.from(zdt.toInstant());
+    }
+
+    /** Date转换为LocalDateTime **/
+    public static LocalDateTime toLocalDateTime(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        return LocalDateTime.ofInstant(instant, zone);
+    }
+
+    /** Date转换为LocalDate **/
+    public static LocalDate toLocalDate(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
+        return localDateTime.toLocalDate();
+    }
+
+    /** Date转换为LocalTime **/
+    public static LocalTime toLocalTime(Date source) {
+        Instant instant = source.toInstant();
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
+        return localDateTime.toLocalTime();
+    }
 }

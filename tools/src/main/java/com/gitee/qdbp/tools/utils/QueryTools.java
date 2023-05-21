@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.regex.Pattern;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
 import com.gitee.qdbp.able.jdbc.paging.PageList;
 import com.gitee.qdbp.able.jdbc.paging.Paging;
@@ -125,7 +124,6 @@ public class QueryTools {
         }
     }
 
-    private static final Pattern NUMBER = Pattern.compile("^[+\\-]?[\\d,]*(\\.\\d+)?$");
     private static final Pattern DATE = Pattern.compile("^[\\d\\-:. ]+$");
 
     /**
@@ -211,8 +209,11 @@ public class QueryTools {
                 }
                 Object realActualValue = actualValue; // 只支持Date
                 try {
-                    if (actualValue instanceof CharSequence && DATE.matcher(actualValue.toString()).matches()) {
-                        realActualValue = TypeUtils.castToDate(actualValue);
+                    if (actualValue instanceof CharSequence) {
+                        String string = actualValue.toString();
+                        if (DATE.matcher(string).matches()) {
+                            realActualValue = DateTools.parse(string);
+                        }
                     }
                 } catch (Exception e) {
                     continue;
@@ -231,7 +232,7 @@ public class QueryTools {
                 Object realActualValue = actualValue; // 只支持Date
                 try {
                     if (actualValue instanceof CharSequence && DATE.matcher(actualValue.toString()).matches()) {
-                        realActualValue = TypeUtils.castToDate(actualValue);
+                        realActualValue = DateTools.parse(actualValue.toString());
                     }
                 } catch (Exception e) {
                     continue;
@@ -318,10 +319,11 @@ public class QueryTools {
 
     private static Object convertToNumberOrDate(Object actualValue) {
         if (actualValue instanceof CharSequence) {
-            if (NUMBER.matcher(actualValue.toString()).matches()) {
-                return TypeUtils.castToDouble(actualValue);
-            } else if (DATE.matcher(actualValue.toString()).matches()) {
-                return TypeUtils.castToDate(actualValue);
+            String string = actualValue.toString();
+            if (StringTools.isNumber(string)) {
+                return ConvertTools.toNumber(string);
+            } else if (DATE.matcher(string).matches()) {
+                return DateTools.parse(string);
             }
         }
         return actualValue;
@@ -433,8 +435,8 @@ public class QueryTools {
         } else {
             try {
                 double actual = actualValue.doubleValue();
-                Number minNumber = VerifyTools.isBlank(minValue) ? null : TypeUtils.castToDouble(minValue);
-                Number maxNumber = VerifyTools.isBlank(maxValue) ? null : TypeUtils.castToDouble(maxValue);
+                Number minNumber = VerifyTools.isBlank(minValue) ? null : JsonTools.convert(minValue, Double.class);
+                Number maxNumber = VerifyTools.isBlank(maxValue) ? null : JsonTools.convert(maxValue, Double.class);
                 if (minNumber != null && maxNumber != null) {
                     return actual >= minNumber.doubleValue() && actual < maxNumber.doubleValue();
                 } else if (maxNumber != null) {
@@ -467,8 +469,8 @@ public class QueryTools {
         } else {
             try {
                 long actual = actualValue.getTime();
-                Date minDate = VerifyTools.isBlank(minValue) ? null : TypeUtils.castToDate(minValue);
-                Date maxDate = VerifyTools.isBlank(maxValue) ? null : TypeUtils.castToDate(maxValue);
+                Date minDate = VerifyTools.isBlank(minValue) ? null : JsonTools.convert(minValue, Date.class);
+                Date maxDate = VerifyTools.isBlank(maxValue) ? null : JsonTools.convert(maxValue, Date.class);
                 if (minDate != null && maxDate != null) {
                     return actual >= minDate.getTime() && actual < maxDate.getTime();
                 } else if (maxDate != null) {
@@ -631,7 +633,7 @@ public class QueryTools {
             return false;
         } else {
             double actualNumber = actualValue.getTime();
-            double expectNumber = TypeUtils.castToDate(expectValue).getTime();
+            double expectNumber = JsonTools.convert(expectValue, Date.class).getTime();
             return judgeValue(actualNumber, flag, expectNumber);
         }
     }
@@ -650,7 +652,7 @@ public class QueryTools {
             return false;
         } else {
             double actualNumber = actualValue.getTime();
-            Date expectDate = TypeUtils.castToDate(expectValue);
+            Date expectDate = JsonTools.convert(expectValue, Date.class);
             double expectNumber = DateTools.toStartTime(expectDate).getTime();
             return judgeValue(actualNumber, flag, expectNumber);
         }
@@ -670,7 +672,7 @@ public class QueryTools {
             return false;
         } else {
             double actualNumber = actualValue.getTime();
-            Date expectDate = TypeUtils.castToDate(expectValue);
+            Date expectDate = JsonTools.convert(expectValue, Date.class);
             double expectNumber = DateTools.toEndTime(expectDate).getTime();
             return judgeValue(actualNumber, flag, expectNumber);
         }
@@ -690,7 +692,7 @@ public class QueryTools {
             return false;
         } else {
             double actualNumber = actualValue.doubleValue();
-            double expectNumber = TypeUtils.castToDouble(expectValue);
+            double expectNumber = JsonTools.convert(expectValue, Double.class);
             return judgeValue(actualNumber, flag, expectNumber);
         }
     }

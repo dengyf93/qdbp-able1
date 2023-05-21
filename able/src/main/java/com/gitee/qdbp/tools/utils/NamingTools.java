@@ -141,10 +141,10 @@ public class NamingTools {
      * A {@code null} input String returns {@code null}.
      *
      * <pre>
-     * StringTools.capitalize(null)  = null
-     * StringTools.capitalize("")    = ""
-     * StringTools.capitalize("cat") = "Cat"
-     * StringTools.capitalize("cAt") = "CAt"
+     * NamingTools.capitalize(null)  = null
+     * NamingTools.capitalize("")    = ""
+     * NamingTools.capitalize("cat") = "Cat"
+     * NamingTools.capitalize("cAt") = "CAt"
      * </pre>
      *
      * @param str the String to capitalize, may be null

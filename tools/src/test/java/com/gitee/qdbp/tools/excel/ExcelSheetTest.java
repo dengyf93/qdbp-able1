@@ -1,15 +1,17 @@
 package com.gitee.qdbp.tools.excel;
 
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
-import com.gitee.qdbp.tools.excel.utils.ExcelTools;
-import com.gitee.qdbp.tools.files.PathTools;
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.gitee.qdbp.tools.excel.utils.ExcelTools;
+import com.gitee.qdbp.tools.files.PathTools;
 
 /**
  * Sheet页复制(前景色和背景色复制有问题)
@@ -19,19 +21,19 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  */
 public class ExcelSheetTest {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, InvalidFormatException {
         String outFile = "D:/ExcelSheet.xlsx";
 
         URL xlsx = PathTools.findClassResource(ExcelInOutTest.class, "员工信息导入.1.xlsx");
 
-        try (InputStream is = xlsx.openStream(); OutputStream os = new FileOutputStream(outFile);
-                Workbook src = WorkbookFactory.create(is); Workbook wb = new XSSFWorkbook()) {
+        try (InputStream is = xlsx.openStream();
+                OutputStream os = new FileOutputStream(outFile);
+                Workbook src = WorkbookFactory.create(is);
+                Workbook wb = new XSSFWorkbook()) {
             Sheet srcSheet = src.getSheetAt(0);
             Sheet targetSheet = wb.createSheet(srcSheet.getSheetName());
             ExcelTools.copySheet(srcSheet, targetSheet, true);
             wb.write(os);
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
     }

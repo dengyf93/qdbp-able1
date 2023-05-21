@@ -1,7 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
 
 public class KeyValueTest {
 
@@ -10,7 +9,7 @@ public class KeyValueTest {
         KeyValue<String> item = new KeyValue<>("kkk", "vvv");
         // fastjson-1.2.23.jar 输出: {"key":"kkk","value":"vvv"}
         // fastjson-1.2.24.jar 输出: {"kkk":"vvv"}
-        System.out.println(JSON.toJSONString(item));
+        System.out.println(JsonTools.toLogString(item));
     }
 
     protected static class KeyValue<V> implements Map.Entry<String, V> {

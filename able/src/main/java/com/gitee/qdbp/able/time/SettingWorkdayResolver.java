@@ -41,7 +41,7 @@ public abstract class SettingWorkdayResolver extends BaseWorkdayResolver {
         if (!isCached(day)) {
             findSettings(date.getTime());
         }
-        return workdays.containsKey(day) || !isWeekend(date) && !isHoliday(date);
+        return isWorkday(day, date);
     }
 
     @Override
@@ -57,10 +57,18 @@ public abstract class SettingWorkdayResolver extends BaseWorkdayResolver {
         if (!isCached(day)) {
             findSettings(date.getTime());
         }
+        return isHoliday(day, date);
+    }
+
+    protected boolean isWorkday(int day, Calendar date) {
+        return workdays.containsKey(day) || !isWeekend(date) && !isHoliday(day, date);
+    }
+
+    protected boolean isHoliday(int day, Calendar date) {
         return holidays.containsKey(day);
     }
 
-    private void findSettings(Date date) {
+    protected void findSettings(Date date) {
         // 整月的读取节假日, 并前后各多取1个月的数据
         Date minDate = DateTools.toFirstTime(DateTools.addMonth(date, -1), Calendar.MONTH);
         Date maxDate = DateTools.toLastTime(DateTools.addMonth(date, 1), Calendar.MONTH);
@@ -104,20 +112,20 @@ public abstract class SettingWorkdayResolver extends BaseWorkdayResolver {
         return months.containsKey(day / 100);
     }
 
-    private static int getDateValue(Date date) {
+    protected int getDateValue(Date date) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         return getDateValue(calendar);
     }
 
-    private static int getDateValue(Calendar calendar) {
+    private int getDateValue(Calendar calendar) {
         int year = calendar.get(Calendar.YEAR);
         int month = calendar.get(Calendar.MONTH) + 1;
         int day = calendar.get(Calendar.DAY_OF_MONTH);
         return year * 10000 + month * 100 + day;
     }
 
-    protected static class Setting implements Serializable {
+    public static class Setting implements Serializable {
         private static final long serialVersionUID = -4206801241818872929L;
 
         private List<Date> holidays;

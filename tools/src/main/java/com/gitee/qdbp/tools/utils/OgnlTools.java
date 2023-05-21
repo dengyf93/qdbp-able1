@@ -1,13 +1,10 @@
 package com.gitee.qdbp.tools.utils;
 
-import java.lang.reflect.Array;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.exception.FormatException;
+import com.gitee.qdbp.able.model.reusable.ExpressionExecutor;
+import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import ognl.ExpressionSyntaxException;
 import ognl.InappropriateExpressionException;
 import ognl.MethodFailedException;
@@ -112,14 +109,18 @@ public class OgnlTools {
         }
 
         Object vars = root;
-        if (root != null && calcScale != null) {
-            vars = convertFieldToBigDecimal(root, calcScale);
+        if (root != null && calcScale != null && !(root instanceof ExpressionMap)) {
+            Map<String, Object> json = JsonTools.beanToMap(root);
+            ExpressionMap map = new ExpressionMap();
+            map.setDecimalCalcScale(calcScale);
+            map.putAll(json);
+            vars = map;
         }
 
         OgnlContext context = new OgnlContext(null, null, OgnlMemberAccess.ALLOW_ALL_ACCESS);
         try {
             Object result = Ognl.getValue(expression, context, vars);
-            return setResultScale(result, resultScale);
+            return ExpressionExecutor.trySetDecimalScale(result, resultScale);
         } catch (ExpressionSyntaxException e) {
             throw new FormatException("ExpressionSyntaxException: " + expression, e);
         } catch (MethodFailedException e) {
@@ -136,88 +137,6 @@ public class OgnlTools {
             return null;
         } catch (Exception e) {
             throw new FormatException("UnknownException: " + expression, e);
-        }
-    }
-
-    private static Object setResultScale(Object result, Integer scale) {
-        if (result instanceof BigDecimal) {
-            BigDecimal number = (BigDecimal) result;
-            if (scale == null) {
-                return clearTrailingZeros(number);
-            } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
-            }
-        } else if (result instanceof Double) {
-            BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (scale == null) {
-                return clearTrailingZeros(number);
-            } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
-            }
-        } else if (result instanceof Float) {
-            BigDecimal number = new BigDecimal(String.valueOf(result));
-            if (scale == null) {
-                return clearTrailingZeros(number);
-            } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
-            }
-        }
-        return result;
-    }
-
-    private static BigDecimal clearTrailingZeros(BigDecimal number) {
-        number = number.stripTrailingZeros();
-        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
-        // 此时precision=1,scale=-4; 需要将scale设置为0
-        if (number.scale() < 0) {
-            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
-        }
-        return number;
-    }
-
-    private static Object convertFieldToBigDecimal(Object object, int scale) {
-        if (object == null) {
-            return null;
-        }
-        if (object instanceof BigDecimal) {
-            BigDecimal number = (BigDecimal) object;
-            if (number.scale() >= scale) {
-                return number;
-            } else {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
-            }
-        } else if (object instanceof BigInteger) {
-            return new BigDecimal(object.toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
-        } else if (object instanceof Number) {
-            return new BigDecimal(String.valueOf(object)).setScale(scale, BigDecimal.ROUND_HALF_UP);
-        } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
-            return object;
-        } else if (object instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) object;
-            Map<Object, Object> result = new HashMap<>();
-            for (Map.Entry<?, ?> entry : map.entrySet()) {
-                result.put(entry.getKey(), convertFieldToBigDecimal(entry.getValue(), scale));
-            }
-            return result;
-        } else if (object.getClass().isArray()) {
-            List<Object> result = new ArrayList<>();
-            int size = Array.getLength(object);
-            for (int i = 0; i < size; i++) {
-                Object item = Array.get(object, i);
-                result.add(convertFieldToBigDecimal(item, scale));
-            }
-            return result.toArray();
-        } else if (object instanceof Iterable) {
-            Iterable<?> iterable = (Iterable<?>) object;
-            List<Object> result = new ArrayList<>();
-            for (Object item : iterable) {
-                result.add(convertFieldToBigDecimal(item, scale));
-            }
-            return result;
-        } else {
-            // 普通对象不能自动转换为map, 因为EL表达式中有可能会调用对象的方法
-            // Map<String, Object> map = JsonTools.beanToMap(object, true, false);
-            return object;
         }
     }
 

@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.excel.beans;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -9,8 +10,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.poi.POIXMLException;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.slf4j.Logger;
@@ -66,15 +65,20 @@ public class ExcelBeansTest {
             compareHolidays(config);
             // 比较还本计划
             comparePrincipalSchedules(container, firstRepayPrincipalDate);
+        } catch (FileNotFoundException e) {
+            throw new ServiceException(FileErrorCode.FILE_NOT_FOUND);
         } catch (IOException e) {
             log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_READ_ERROR);
-        } catch (POIXMLException e) {
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+        } catch (Exception e) {
+            // poi-ooxml-3.17: org.apache.poi.POIXMLException
+            // poi-ooxml-4.1.2: org.apache.poi.ooxml.POIXMLException
             log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
-        } catch (InvalidFormatException e) {
-            log.error("read excel error.", e);
-            throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR);
+            if ("InvalidFormatException".equals(e.getClass().getSimpleName())) {
+                throw new ServiceException(FileErrorCode.FILE_FORMAT_ERROR, e);
+            } else {
+                throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e);
+            }
         }
     }
 

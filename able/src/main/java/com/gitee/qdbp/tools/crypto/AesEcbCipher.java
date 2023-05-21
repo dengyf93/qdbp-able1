@@ -12,7 +12,9 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  *
  * @author zhaohuihua
  * @version 20200510
+ * @deprecated 改为 {@linkplain AesCipher}
  */
+@Deprecated
 public class AesEcbCipher {
 
     /** 输入输出文本的编解码方式 **/

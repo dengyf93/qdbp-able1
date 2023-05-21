@@ -32,4 +32,19 @@ public class EndsFileMatcher extends BaseFileMatcher {
         super(new EndsStringMatcher(pattern, mode), target);
     }
 
+    public static EndsFileMatcher ofNameMatches(String pattern) {
+        return new EndsFileMatcher(pattern, Target.FileName, Matches.Positive);
+    }
+
+    public static EndsFileMatcher ofPathMatches(String pattern) {
+        return new EndsFileMatcher(pattern, Target.FilePath, Matches.Positive);
+    }
+
+    public static EndsFileMatcher ofNameNotMatches(String pattern) {
+        return new EndsFileMatcher(pattern, Target.FileName, Matches.Negative);
+    }
+
+    public static EndsFileMatcher ofPathNotMatches(String pattern) {
+        return new EndsFileMatcher(pattern, Target.FilePath, Matches.Negative);
+    }
 }

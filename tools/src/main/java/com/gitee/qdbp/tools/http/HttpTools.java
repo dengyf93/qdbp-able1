@@ -9,13 +9,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.util.TypeUtils;
-import com.gitee.qdbp.able.beans.KeyString;
-import com.gitee.qdbp.able.exception.ServiceException;
-import com.gitee.qdbp.able.result.ResponseMessage;
-import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpMessage;
@@ -33,6 +26,12 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResponseMessage;
+import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * HTTP请求工具类<pre>
@@ -40,6 +39,14 @@ import org.slf4j.LoggerFactory;
     HttpTools.form.post("http://127.0.0.1/api/xxx", map);
     // 以json方式提交参数: {x:11,y:22,z:33}
     HttpTools.json.post("http://127.0.0.1/api/xxx", map);
+
+    // 设置Header示例
+    SimpleHttpHandler httpHandler = new SimpleHttpHandler();
+    httpHandler.addHeader("token", "xxx-token");
+    httpHandler.setKeepCookie(true);
+    HttpTools http = new HttpJsonImpl(httpHandler);
+    System.out.println(http.post("http://www.xxx.com/api/xxx"));
+
     // 自定义超时时间示例
     RequestConfig config = RequestConfig.custom() // 自定义配置
             .setConnectionRequestTimeout(1000) // 从连接池获取连接的超时时间
@@ -47,7 +54,6 @@ import org.slf4j.LoggerFactory;
             .setSocketTimeout(10 * 1000) // 客户端从服务器读取数据的超时时间
             .build();
     HttpTools http = new HttpFormImpl(config);
-    System.out.println(http.post("http://www.xxx.com/api/xxx"));
  * </pre>
  * 
  * @author zhaohuihua
@@ -141,7 +147,7 @@ public class HttpTools {
         } catch (RemoteServiceException e) {
             throw e;
         } catch (Exception e) {
-            throw new ResultParseException("Http request success, but JSON.parseObject error. " + hurl, e);
+            throw new ResultParseException("Http request success, but parseJsonObject error. " + hurl, e);
         }
 
         return result;
@@ -178,9 +184,9 @@ public class HttpTools {
         }
 
         try {
-            return TypeUtils.castToJavaBean(body, type);
+            return JsonTools.convert(body, type);
         } catch (Exception e) {
-            throw new ResultParseException("Http request success, but TypeUtils.castToJavaBean error. " + hurl, e);
+            throw new ResultParseException("Http request success, but convertToJavaBean error. " + hurl, e);
         }
     }
 
@@ -216,9 +222,9 @@ public class HttpTools {
 
         if (body instanceof String) {
             try {
-                return JSON.parseArray((String) body, type);
+                return JsonTools.parseAsObjects((String) body, type);
             } catch (Exception e) {
-                throw new ResultParseException("Http request success, but JSON.parseArray error. " + hurl, e);
+                throw new ResultParseException("Http request success, but parseJsonArray error. " + hurl, e);
             }
         }
 
@@ -240,7 +246,7 @@ public class HttpTools {
         List<T> results = new ArrayList<>();
         for (Object item : objects) {
             try {
-                results.add(TypeUtils.castToJavaBean(item, type));
+                results.add(JsonTools.convert(item, type));
             } catch (Exception e) {
                 throw new ResultParseException("Http request success, but TypeUtils.castToJavaBean error. " + hurl, e);
             }
@@ -313,6 +319,9 @@ public class HttpTools {
 
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpGet get = new HttpGet(uri);
@@ -357,6 +366,9 @@ public class HttpTools {
     public <P> String post(String url, Map<String, P> params) throws HttpException {
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpPost post = new HttpPost(url);
@@ -387,6 +399,9 @@ public class HttpTools {
     public <P> String upload(String url, Map<String, P> params) throws HttpException {
         // 创建HttpClientBuilder
         HttpClientBuilder builder = HttpClientBuilder.create();
+        if (httpHandler.getCookieStore() != null) {
+            builder.setDefaultCookieStore(httpHandler.getCookieStore());
+        }
         // HttpClient
         try (CloseableHttpClient client = builder.build()) {
             HttpPost post = new HttpPost(url);
@@ -514,9 +529,9 @@ public class HttpTools {
 
     /** 发送请求前设置header参数等操作 **/
     protected void onBeforeExecute(HttpMessage hm) {
-        Header[] allHeaders = httpHandler.getAllHeaders();
-        if (VerifyTools.isNotBlank(allHeaders)) {
-            hm.setHeaders(allHeaders);
+        Header[] baseHeaders = httpHandler.getBaseHeaders();
+        if (VerifyTools.isNotBlank(baseHeaders)) {
+            hm.setHeaders(baseHeaders);
         }
     }
 

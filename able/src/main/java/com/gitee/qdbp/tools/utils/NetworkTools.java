@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * 网络工具类
- * 
+ *
  * @author zhaohuihua
  * @version 190908
  */
@@ -43,7 +43,7 @@ public class NetworkTools {
 
     /**
      * 获取本机IPv4地址
-     * 
+     *
      * @return 本机IP地址
      * @deprecated use {@link #getLocalIpv4Addresses()}
      */
@@ -68,6 +68,13 @@ public class NetworkTools {
             if (network.isVirtual()) {
                 continue; // 忽略虚拟机的IP地址 (JDK8并没有作用)
             }
+            try {
+                if (network.isLoopback() || !network.isUp()) {
+                    continue;
+                }
+            } catch (SocketException ignore) {
+                continue;
+            }
             String name = network.getDisplayName().toLowerCase();
             if (name.contains("virtual") || name.contains("veth") || name.contains("virbr")
                     || name.contains("docker")) {
@@ -83,6 +90,9 @@ public class NetworkTools {
                 if (address.isLoopbackAddress() || address.getHostAddress().startsWith("127")) {
                     continue; // 忽略127.0.0.1地址, 127.xxx.xxx.xxx属于loopback, 只有本机可见
                 }
+                // if (!address.isReachable(50)) {
+                //     continue;
+                // }
                 if (address.isSiteLocalAddress()) { // 优先返回该地址
                     // 192.168.xxx.xxx属于private私有地址(SiteLocalAddress), 只能在本地局域网可见
                     // 公网地址一般都不会出现在网卡配置中, 都是通过映射访问的

@@ -8,12 +8,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
 import java.net.JarURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -362,6 +364,23 @@ public abstract class PathTools {
             String desc = "Resource location [" + toUriPath(url) + "]";
             throw new ResourceNotFoundException(desc + " connection failed", e);
         }
+    }
+
+    /**
+     * 扫描class资源
+     *
+     * @param packages 包名前缀 (包名不需要输全, com.gitee也可以)
+     * @param className 类名 (如StringTools)
+     * @return 路径列表
+     */
+    public static List<String> scanClassResources(String packages, String className) {
+        String folder = StringTools.replace(packages, ".", "/");
+        List<URL> urls = PathTools.scanResources(folder, className);
+        List<String> result = new ArrayList<>();
+        for (URL url : urls) {
+            result.add(getClasspathRelativePath(url.toString()));
+        }
+        return result;
     }
 
     /**
@@ -877,6 +896,48 @@ public abstract class PathTools {
     }
 
     /**
+     * 获取指定类所在的classpath
+     *
+     * @param clazz 指定类
+     * @return classpath
+     */
+    public static String getClassPath(Class<?> clazz) {
+        // 获取与JAR包自身所在的文件夹
+        // project-path/target/classes/
+        URL url = clazz.getResource("/");
+        if (url != null) {
+            return PathTools.toUriPath(url);
+        } else { // jar包中获取为空
+            // project-path/target/classes/com/gitee/qdbp/.../
+            // jar:file:/F:/project-path/xxx.jar!/com/gitee/qdbp/.../
+            url = clazz.getResource("");
+            assert url != null;
+            String p = PathTools.toUriPath(url);
+            p = StringTools.removePrefix(p, "jar://");
+            p = StringTools.removePrefix(p, "jar:");
+            p = StringTools.removePrefix(p, "file:");
+            int index = p.indexOf('!');
+            if (index > 0) {
+                p = PathTools.removeFileName(p.substring(0, index));
+            }
+            if ((p.length() > 2) && (p.charAt(2) == ':')) {
+                // "/c:/foo/" --> "c:/foo/"
+                p = p.substring(1);
+            }
+            if (!new File(p).exists() && p.contains("%")) {
+                try {
+                    p = URLDecoder.decode(p, "UTF-8");
+                    if (!new File(p).exists()) {
+                        p = URLDecoder.decode(p, "GBK");
+                    }
+                } catch (UnsupportedEncodingException ignore) {
+                }
+            }
+            return p;
+        }
+    }
+
+    /**
      * 计算输出文件夹路径<br>
      * 如果root不是文件, 则一律返回classpath对应文件夹
      * 
@@ -987,7 +1048,7 @@ public abstract class PathTools {
             }
             if (!endsWithSeparator(buffer) && !startsWithSeparator(path)) {
                 buffer.append(SLASH).append(path);
-            } else if (endsWithSeparator(folder) && startsWithSeparator(path)) {
+            } else if (endsWithSeparator(buffer) && startsWithSeparator(path)) {
                 buffer.append(path.substring(1));
             } else {
                 buffer.append(path);
@@ -1279,33 +1340,83 @@ public abstract class PathTools {
     }
 
     /**
-     * 获取classpath相对路径
-     * 
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 都返回 settings/sqls/xxx.properties<br>
+     *
      * @param url URL路径
      * @return 相对路径
      */
     public static String getClasspathRelativePath(URL url) {
-        return getClasspathRelativePath(url.toString());
+        return doGetClasspathRelativePath(url.toString(), false);
     }
 
     /**
-     * 获取classpath相对路径
-     * 
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 都返回 settings/sqls/xxx.properties<br>
+     *
      * @param urlPath URL路径
      * @return 相对路径
      */
     public static String getClasspathRelativePath(String urlPath) {
-        // jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties
-        // file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties
+        return doGetClasspathRelativePath(urlPath, false);
+    }
+
+    /**
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * 返回 xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 返回 classes/settings/sqls/xxx.properties
+     *
+     * @param url URL路径
+     * @return 相对路径
+     */
+    public static String getJarRelativePath(URL url) {
+        return doGetClasspathRelativePath(url.toString(), true);
+    }
+
+    /**
+     * 获取classpath相对路径<br>
+     * jar:file:/E:/repository/com/gitee/qdbp/xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * 返回 xxx-1.0.0.jar!/settings/sqls/xxx.properties<br>
+     * file:/D:/qdbp/qdbp-jdbc/jdbc-core/target/classes/settings/sqls/xxx.properties<br>
+     * 返回 classes/settings/sqls/xxx.properties
+     *
+     * @param urlPath URL路径
+     * @return 相对路径
+     */
+    public static String getJarRelativePath(String urlPath) {
+        return doGetClasspathRelativePath(urlPath, true);
+    }
+
+    private static String doGetClasspathRelativePath(String urlPath, boolean includeJarName) {
         String lowerCase = urlPath.toLowerCase();
         String jarFlag = ".jar!/";
         int jarIndex = lowerCase.indexOf(jarFlag);
         if (jarIndex > 0) {
-            return urlPath.substring(jarIndex + jarFlag.length());
+            if (!includeJarName) {
+                return urlPath.substring(jarIndex + jarFlag.length());
+            } else {
+                int slashIndex = lowerCase.lastIndexOf('/', jarIndex);
+                if (slashIndex >= 0) {
+                    return urlPath.substring(slashIndex + 1);
+                } else {
+                    return urlPath;
+                }
+            }
         }
-        int classesIndex = lowerCase.indexOf("/classes/");
-        if (classesIndex > 0) {
-            return urlPath.substring(classesIndex + "/classes/".length());
+        String classFlag = "/classes/";
+        int classesIndex = lowerCase.lastIndexOf(classFlag);
+        if (classesIndex >= 0) {
+            if (!includeJarName) {
+                return urlPath.substring(classesIndex + classFlag.length());
+            } else {
+                return urlPath.substring(classesIndex + 1);
+            }
         }
         return urlPath;
     }

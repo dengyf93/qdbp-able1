@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.codec;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * 编号处理工具类<br>
@@ -45,6 +46,11 @@ public class CodeTools {
     /** 获取前缀编号 **/
     public String prefix(String code) {
         return prefix(code, start, length);
+    }
+
+    /** 在上级的基础上追加序号生成子级编号 **/
+    public String pad(String parent, int index) {
+        return parent + StringTools.pad(index, length);
     }
 
     /**

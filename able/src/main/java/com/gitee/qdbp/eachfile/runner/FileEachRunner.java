@@ -2,14 +2,10 @@ package com.gitee.qdbp.eachfile.runner;
 
 import java.io.File;
 import java.io.FileFilter;
-import java.io.UnsupportedEncodingException;
-import java.net.URL;
-import java.net.URLDecoder;
 import com.gitee.qdbp.able.debug.ConsoleDebugger;
 import com.gitee.qdbp.able.debug.Debugger;
 import com.gitee.qdbp.eachfile.process.FileProcessor;
 import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.wait.SingleLock;
 
 /**
@@ -25,6 +21,7 @@ public class FileEachRunner extends Thread {
     private final FileFilter fileFilter;
     private final Debugger debugger;
     private SingleLock lock;
+    private boolean alive = true;
 
     public FileEachRunner(String root, FileProcessor processor) {
         this(root, null, processor, null);
@@ -46,20 +43,34 @@ public class FileEachRunner extends Thread {
 
     @Override
     public void run() {
+        try {
+            processor.init(root);
+        } catch (Exception e) {
+            debugger.debug("Failed to call init()", e);
+            return;
+        }
+
         File folder = new File(root);
         if (!checkRoot(folder)) {
             return;
         }
 
-        processor.init();
         try {
             each(folder);
+        } catch (Exception e) {
+            debugger.debug("Failed to each folder", e);
         } finally {
-            processor.destroy();
-        }
-
-        if (lock != null) {
-            lock.signal();
+            try {
+                processor.destroy(root);
+                debugger.debug("Success to each folder, the task has been finished!");
+            } catch (Exception e) {
+                debugger.debug("Failed to call destroy()", e);
+            } finally {
+                this.alive = false;
+                if (lock != null) {
+                    lock.signal();
+                }
+            }
         }
     }
 
@@ -70,7 +81,24 @@ public class FileEachRunner extends Thread {
         }
     }
 
+    /** 取消任务 **/
+    public void cancel(long delay) {
+        // 标记为结束
+        this.alive = false;
+        // 延时强杀
+        new StopTask(this, delay, debugger).start();
+    }
+
+    /** 任务是否仍在运行中 **/
+    public boolean isRunning() {
+        return this.alive;
+    }
+
     protected void each(File folder) {
+        if (!alive) {
+            debugger.debug("The task has been canceled!");
+            return;
+        }
         File[] files;
         if (fileFilter == null) {
             files = folder.listFiles();
@@ -81,6 +109,10 @@ public class FileEachRunner extends Thread {
             return;
         }
         for (File file : files) {
+            if (!alive) {
+                debugger.debug("The task has been canceled!");
+                return;
+            }
             if (file.isFile()) {
                 processor.fileProcess(root, file);
             } else if (file.isDirectory()) {
@@ -94,7 +126,7 @@ public class FileEachRunner extends Thread {
 
     protected boolean checkRoot(File root) {
         if (root.isFile()) {
-            debugger.debug("根路径必须是文件夹");
+            debugger.debug("The root path must be a folder");
             return false;
         } else {
             return true;
@@ -117,45 +149,28 @@ public class FileEachRunner extends Thread {
         return debugger;
     }
 
-    /**
-     * 获取指定类所在的classpath
-     * 
-     * @param clazz 指定类
-     * @return classpath
-     */
-    public static String getClasspath(Class<?> clazz) {
-        // 获取与JAR包自身所在的文件夹
-        // project-path/target/classes/
-        URL url = clazz.getResource("/");
-        if (url != null) {
-            return PathTools.toUriPath(url);
-        } else { // jar包中获取为空
-            // project-path/target/classes/com/gitee/qdbp/.../
-            // jar:file:/F:/project-path/xxx.jar!/com/gitee/qdbp/.../
-            url = clazz.getResource("");
-            assert url != null;
-            String p = PathTools.toUriPath(url);
-            p = StringTools.removePrefix(p, "jar://");
-            p = StringTools.removePrefix(p, "jar:");
-            p = StringTools.removePrefix(p, "file:");
-            int index = p.indexOf('!');
-            if (index > 0) {
-                p = PathTools.removeFileName(p.substring(0, index));
+    private static class StopTask extends Thread {
+        private final Thread thread;
+        private final long delay;
+        private final Debugger debugger;
+
+        private StopTask(Thread thread, long delay, Debugger debugger) {
+            this.thread = thread;
+            this.delay = delay;
+            this.debugger = debugger;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void run() {
+            try {
+                Thread.sleep(delay);
+            } catch (InterruptedException ignore) {
             }
-            if ((p.length() > 2) && (p.charAt(2) == ':')) {
-                // "/c:/foo/" --> "c:/foo/"
-                p = p.substring(1);
+            if (thread.isAlive()) {
+                thread.stop();
+                debugger.debug("The task {} has been killed!", thread.getName());
             }
-            if (!new File(p).exists() && p.contains("%")) {
-                try {
-                    p = URLDecoder.decode(p, "UTF-8");
-                    if (!new File(p).exists()) {
-                        p = URLDecoder.decode(p, "GBK");
-                    }
-                } catch (UnsupportedEncodingException ignore) {
-                }
-            }
-            return p;
         }
     }
 }

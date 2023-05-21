@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.able.matches.StringMatcher.LogicType;
+import com.gitee.qdbp.able.matches.StringMatcher.Matches;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -78,7 +79,7 @@ public class WrapFileMatcher implements FileMatcher {
     @Override
     public String toString() {
         if (this.matchers == null || this.matchers.isEmpty()) {
-            return "NULL";
+            return "{null}";
         }
         StringBuilder buffer = new StringBuilder();
         String logicType = this.logicType == null ? "OR" : this.logicType.name();
@@ -139,16 +140,16 @@ public class WrapFileMatcher implements FileMatcher {
 
     /**
      * 解析FileMatcher规则<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
-     * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
-     * 其余的解析为EqualsStringMatcher<br>
+     * <br>
+     * 例如: name:ant:*.txt, 表示用fileName匹配ant规则*.txt<br>
+     * 例如: path:contains!:bak, 表示filePath不含有bak的<br>
+     * <br>
+     * 第1段, name或path表示匹配目标, 是根据文件名还是文件路径进行比对<br>
+     * 第2段, 匹配规则, 详见 StringMatcher<br>
      * 
      * @param pattern 匹配规则
      * @return FileMatcher
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
      */
     public static FileMatcher parseMatcher(String pattern) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -162,18 +163,12 @@ public class WrapFileMatcher implements FileMatcher {
      * 例如: path:contains!:bak, 表示filePath不含有bak的<br>
      * <br>
      * 第1段, name或path表示匹配目标, 是根据文件名还是文件路径进行比对<br>
-     * 第2段, 匹配规则:<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
-     * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
-     * 其余的, 严格模式下解析为EqualsStringMatcher, 否则解析为ContainsStringMatcher<br>
+     * 第2段, 匹配规则, 详见 StringMatcher<br>
      * 
      * @param pattern 匹配规则
      * @param strict 是否使用严格格式
      * @return FileMatcher
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
      */
     public static FileMatcher parseMatcher(String pattern, boolean strict) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -188,24 +183,23 @@ public class WrapFileMatcher implements FileMatcher {
      * 例如: path:contains!:bak, 表示filePath不含有bak的<br>
      * <br>
      * 第1段, name或path表示匹配目标, 是根据文件名还是文件路径进行比对<br>
-     * 第2段, 匹配规则:<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
-     * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
-     * 其余的, 使用defaultMode指定的匹配方式<br>
-     * 
+     * 第2段, 匹配规则, 详见 StringMatcher<br>
+     *
      * @param pattern 匹配规则
      * @param defaultTarget 默认匹配目标
      * @param defaultMode 默认匹配方式
      * @return FileMatcher
-     * @see WrapStringMatcher#parseMatcher(String, String)
+     * @see WrapStringMatcher.Parsers#parseMatcher(String, String)
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
      * @since 5.2.0
      */
     public static FileMatcher parseMatcher(String pattern, String defaultTarget, String defaultMode) {
         VerifyTools.requireNotBlank(pattern, "pattern");
+        if (pattern.startsWith("extension:")) {
+            return new ExtensionFileMatcher(pattern.substring("extension:".length()));
+        } else if (pattern.startsWith("extension!:")) {
+            return new ExtensionFileMatcher(pattern.substring("extension!:".length()), Matches.Negative);
+        }
         Target target;
         if (pattern.startsWith("name:")) {
             target = Target.FileName;
@@ -225,60 +219,58 @@ public class WrapFileMatcher implements FileMatcher {
     }
 
     /**
-     * 解析FileMatcher规则列表, 以逗号或换行符分隔<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
-     * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
-     * 其余的解析为EqualsStringMatcher<br>
+     * 解析FileMatcher规则列表, 以逗号或换行符分隔
      * 
-     * @param patterns 匹配规则列表
+     * @param rules 匹配规则列表
      * @param logicType 多个匹配规则使用and还是or关联
      * @return FileMatcher
-     * @see WrapStringMatcher#parseMatcher(String, String)
+     * @see WrapStringMatcher.Parsers#parseMatchers(String, LogicType)
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
      * @since 5.2.0
      */
-    public static FileMatcher parseMatchers(String patterns, LogicType logicType) {
-        VerifyTools.requireNotBlank(patterns, "patterns");
-        return parseMatchers(patterns, logicType, "name", "equals", ',', '\n');
+    public static FileMatcher parseMatchers(String rules, LogicType logicType) {
+        VerifyTools.requireNotBlank(rules, "rules");
+        return parseMatchers(rules, logicType, "name", "equals", ',', '\n');
     }
 
     /**
-     * 解析FileMatcher规则列表<br>
-     * 如: parseMatcher(pattern, Logic.OR, "name", "ant", ',', '\n'); // 默认按文件名以ant规则匹配<br>
-     * <br>
-     * 例如: name:ant:*.txt, 表示用fileName匹配ant规则*.txt<br>
-     * 例如: path:contains!:bak, 表示filePath不含有bak的<br>
-     * <br>
-     * 第1段, name或path表示匹配目标, 是根据文件名还是文件路径进行比对<br>
-     * 第2段, 匹配规则:<br>
-     * regexp:开头的解析为RegexpStringMatcher<br>
-     * ant:开头的解析为AntStringMatcher<br>
-     * equals:开头的解析为EqualsStringMatcher<br>
-     * contains:开头的解析为ContainsStringMatcher<br>
-     * starts:开头的解析为StartsStringMatcher<br>
-     * ends:开头的解析为EndsStringMatcher<br>
-     * 其余的, 使用defaultMode指定的匹配方式<br>
+     * 解析FileMatcher规则列表
      * 
-     * @param patterns 匹配规则列表
+     * @param rules 匹配规则列表
      * @param defaultTarget 默认匹配目标
      * @param defaultMode 默认匹配方式
      * @param chars 分隔符
      * @return FileMatcher
-     * @see WrapStringMatcher#parseMatcher(String, String)
+     * @see WrapStringMatcher.Parsers#parseMatchers(String, LogicType, String, char...)
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
      * @since 5.2.0
      */
-    public static FileMatcher parseMatchers(String patterns, LogicType logicType, String defaultTarget,
+    public static FileMatcher parseMatchers(String rules, LogicType logicType, String defaultTarget,
             String defaultMode, char... chars) {
-        VerifyTools.requireNotBlank(patterns, "patterns");
+        VerifyTools.requireNotBlank(rules, "rules");
         if (chars == null || chars.length == 0) {
-            chars = new char[] { ',', '\n' };
+            chars = new char[] {',', '\n'};
         }
-        String[] array = StringTools.split(patterns, chars);
+        List<String> list = StringTools.splits(rules, chars);
+        return parseMatchers(list, logicType, defaultTarget, defaultMode);
+    }
+
+    /**
+     * 解析FileMatcher规则列表
+     *
+     * @param rules 匹配规则列表
+     * @param defaultTarget 默认匹配目标
+     * @param defaultMode 默认匹配方式
+     * @return FileMatcher
+     * @see WrapStringMatcher.Parsers#parseMatchers(List, LogicType, String)
+     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @since 5.4.10
+     */
+    public static FileMatcher parseMatchers(List<String> rules, LogicType logicType, String defaultTarget,
+            String defaultMode) {
+        VerifyTools.requireNotBlank(rules, "rules");
         List<FileMatcher> matchers = new ArrayList<>();
-        for (String pattern : array) {
+        for (String pattern : rules) {
             if (VerifyTools.isNotBlank(pattern)) {
                 matchers.add(parseMatcher(pattern, defaultTarget, defaultMode));
             }

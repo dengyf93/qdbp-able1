@@ -18,6 +18,22 @@ public class StringParser {
      * ( Math.round(user.height), Math.round( Math.abs(user.height) ) )<br>
      * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
      * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
+     *
+     * @param string 字符串
+     * @return 解析结果
+     */
+    public static MethodParamItems parseMethodParams(String string) {
+        return MethodParamParser.parse(string, 0);
+    }
+
+    /**
+     * 解析方法参数, 支持的参数形式如下:<br>
+     * ( user.name, 'xxx', 'xxx,yyy', ['aaa', 'bbb'] )<br>
+     * ( user.name + ', hello!', 'Hello ' + user.name + ', welcome!' )<br>
+     * ( 'Let\'s go', "Let's go", '8,000.00', '8,000.00(元)' )<br>
+     * ( Math.round(user.height), Math.round( Math.abs(user.height) ) )<br>
+     * ( StringTools.removeChars('8,000.00(元)', ',') )<br>
+     * ( {'a':'1','b':'2'} , { a:1, b:'xxx,yyy', c:[ {c1:'3'}, {c2:['aaa', 'bbb']} ] } )
      * 
      * @param string 字符串
      * @param index 开始位置

@@ -59,7 +59,7 @@ public class WithExtensionFileFilter implements FileFilter, Serializable {
         this.include = include;
         this.extensions = new HashMap<>();
         for (String extension : extensions) {
-            this.extensions.put(StringTools.removeLeft(extension.toLowerCase(), '.'), null);
+            this.extensions.put(StringTools.trimLeft(extension.toLowerCase(), '.'), null);
         }
     }
 
