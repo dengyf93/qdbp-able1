@@ -3,6 +3,8 @@ package com.gitee.qdbp.tools.utils;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import org.testng.Assert;
+import org.testng.annotations.Test;
 import com.gitee.qdbp.able.model.reusable.StackWrapper;
 
 /**
@@ -11,9 +13,11 @@ import com.gitee.qdbp.able.model.reusable.StackWrapper;
  * @author zhaohuihua
  * @version 20210808
  */
+@Test
 public class OgnlEvaluatorTest {
 
-    public static void main(String[] args) {
+    @Test
+    public void test() {
         Map<String, Object> user = new HashMap<>();
         user.put("email", "abc@dd.com");
         Map<String, Object> map = new HashMap<>();
@@ -26,6 +30,7 @@ public class OgnlEvaluatorTest {
         // 再在表达式中使用
         Object isEmail = evaluator.evaluate("@StringTools.isEmail(user.email)", map);
         System.out.println("isEmail=" + isEmail);
+        Assert.assertEquals(isEmail, Boolean.TRUE, "isEmail");
 
         user.put("x", 100);
         user.put("y", 200);
@@ -34,9 +39,11 @@ public class OgnlEvaluatorTest {
         // 自定义函数sum来自CustomizedFunctions
         Object sum = evaluator.evaluate("@sum(user.x,user.y,user.z,300)", map);
         System.out.println("sum=" + sum);
+        Assert.assertEquals(sum, new BigDecimal("600"), "sum result");
         // 自定义函数has来自StackWrapper, 判断KEY是否存在
         Object has = evaluator.evaluate("@has(user.a.b.c)", map);
         System.out.println("has=" + has);
+        Assert.assertEquals(has, Boolean.FALSE, "@has(user.a.b.c)");
     }
 
     protected static class CustomizedFunctions extends StackWrapper {

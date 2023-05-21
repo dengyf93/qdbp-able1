@@ -38,7 +38,7 @@ public class QuotationReplacer implements StringReplacer {
     @Override
     public String toString() {
         StringBuilder buffer = new StringBuilder();
-        buffer.append("quotation: ").append(source).append(" -->");
+        buffer.append("quotation: ").append(source).append(" -- ");
         for (char c : targets) {
             buffer.append(' ').append(c);
         }

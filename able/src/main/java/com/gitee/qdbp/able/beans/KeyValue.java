@@ -2,9 +2,10 @@ package com.gitee.qdbp.able.beans;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -59,6 +60,23 @@ public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
         this.value = value;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+        KeyValue<?> keyValue = (KeyValue<?>) o;
+        return Objects.equals(key, keyValue.key) && Objects.equals(value, keyValue.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(key, value);
+    }
+
     /**
      * List转换为Map
      *
@@ -71,7 +89,7 @@ public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
             return null;
         }
 
-        Map<String, V> map = new HashMap<>();
+        Map<String, V> map = new LinkedHashMap<>();
         for (KeyValue<C> i : list) {
             map.put(i.key, i.value);
         }

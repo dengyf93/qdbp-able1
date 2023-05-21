@@ -1,22 +1,18 @@
 package com.gitee.qdbp.tools.http;
 
 import java.net.URL;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.gitee.qdbp.able.result.ResponseMessage;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.codec.DigestTools;
-import com.gitee.qdbp.tools.codec.HexTools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.http.HostUrlConfig.KeyedHttpUrl;
 import com.gitee.qdbp.tools.http.HttpTools.HttpJsonImpl;
 import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.RandomTools;
 
 public class HttpExecutorTest extends HttpExecutor {
@@ -56,7 +52,7 @@ public class HttpExecutorTest extends HttpExecutor {
             String versionSecretKey = config.getString("cim.interface.version.secret.key");
 
             String createTime = new SimpleDateFormat(createTimePattern).format(new Date());
-            long ts = Long.parseLong(RandomTools.generateNumber(5));
+            long ts = RandomTools.generateNumber(10001, 99999);
             String info = account + ts + imeiuuid + appcode + versionSecretKey;
 
             map.put("appCode", appcode);
@@ -66,15 +62,9 @@ public class HttpExecutorTest extends HttpExecutor {
             map.put("sourceType", config.getString("cim.interface.source.type"));
             map.put("createTime", createTime);
             map.put("ts", ts);
+            map.put("digest", DigestTools.md5(info));
             if (data != null) {
                 map.put("jsonData", data);
-            }
-
-            try {
-                byte[] digests = MessageDigest.getInstance("MD5").digest(info.getBytes());
-                map.put("digest", HexTools.toString(digests));
-            } catch (NoSuchAlgorithmException e) {
-                throw new RuntimeException(e);
             }
 
             return map;
@@ -83,19 +73,19 @@ public class HttpExecutorTest extends HttpExecutor {
         @Override
         public ResponseMessage parseResult(HttpUrl hurl, String string) throws Exception {
             // { resultCode:int, resultJson:{ msgCode:string, message:string, data:json } }
-            JSONObject json = JSON.parseObject(string);
+            Map<String, Object> json = JsonTools.parseAsMap(string);
             ResponseMessage result = new ResponseMessage();
-            String resultCode = json.getString("resultCode");
-            if (!resultCode.equals(config.getString("cim.interface.success"))) {
+            String resultCode = MapTools.getString(json, "resultCode");
+            if (resultCode == null || !resultCode.equals(config.getString("cim.interface.success"))) {
                 // 这一类异常不应该抛上去给用户看到了, 直接返回接口调用失败, 日志HttpTools会统一记录的
                 ResultCode code = ResultCode.REMOTE_SERVICE_FAIL;
                 throw new RemoteServiceException(code.getCode(), code.getMessage());
             } else {
-                String resultString = json.getString("resultJson");
-                JSONObject resultJson = JSON.parseObject(resultString);
-                result.setCode(resultJson.getString("msgCode"));
-                result.setMessage(resultJson.getString("message"));
-                result.setBody(resultJson.getString("data"));
+                String resultString = MapTools.getString(json, "resultJson");
+                Map<String, Object> resultJson = JsonTools.parseAsMap(resultString);
+                result.setCode(MapTools.getString(resultJson, "msgCode"));
+                result.setMessage(MapTools.getString(resultJson, "message"));
+                result.setBody(MapTools.getString(resultJson, "data"));
 
                 String key = ((KeyedHttpUrl) hurl).getKey();
                 if (result.getCode().equals(config.getString(key + ".success"))) {

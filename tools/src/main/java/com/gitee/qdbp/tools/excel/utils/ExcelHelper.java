@@ -4,7 +4,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.excel.SheetFillCallback;
@@ -17,12 +22,6 @@ import com.gitee.qdbp.tools.excel.model.FieldInfo;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Row.MissingCellPolicy;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Excel处理类
@@ -37,8 +36,6 @@ public class ExcelHelper {
     }
 
     private static final Logger log = LoggerFactory.getLogger(ExcelHelper.class);
-
-    private static final Pattern IGNORE_SHEET_NAME = Pattern.compile("sheet\\d*", Pattern.CASE_INSENSITIVE);
 
     public static void parse(Sheet sheet, XMetadata metadata, SheetParseCallback cb) {
 
@@ -74,11 +71,7 @@ public class ExcelHelper {
                 parse(sheetName, row, i + 1, columnInfos, metadata, cb);
             } catch (ServiceException e) {
                 cb.addFailed(sheetName, i + 1, e.getDetails(), null, e);
-                if (e.getCause() != null) {
-                    String error = e.getMessage();
-                    String cause = e.getCause().getMessage();
-                    log.error("Sheet[{}], excel parse error, {}, {}", sheetName, error, cause, e);
-                }
+                log.error("Sheet[{}], excel parse error, {}", sheetName, e.getMessage());
             } catch (NumberFormatException e) {
                 cb.addFailed(sheetName, i + 1, ResultCode.PARAMETER_FORMAT_ERROR);
             } catch (IllegalArgumentException e) {
@@ -117,15 +110,19 @@ public class ExcelHelper {
 
         cb.addTotal(1); // 总行数加1
 
-        // Sheet名称填充至指定字段
-        if (VerifyTools.isNotBlank(metadata.getSheetNameFillTo())) {
-            if (!IGNORE_SHEET_NAME.matcher(sheetName).matches()) {
-                map.put(metadata.getSheetNameFillTo(), sheetName);
-            }
-        }
-
         // 生成单元格信息
         Map<String, Object> data = new HashMap<>();
+        // Sheet名称填充至指定字段
+        if (VerifyTools.isNotBlank(metadata.getSheetNameFillTo())) {
+            if (!isIgnoreSheetName(sheetName)) {
+                data.put(metadata.getSheetNameFillTo(), sheetName);
+            }
+        }
+        // 行序号填充至哪个字段
+        if (VerifyTools.isNotBlank(metadata.getRowIndexFillTo())) {
+            data.put(metadata.getRowIndexFillTo(), rowIndex);
+        }
+        // 生成CellInfo列表
         List<CellInfo> cellInfos = newCellInfos(columnInfos, metadata);
         for (CellInfo info : cellInfos) {
             if (info == null) {
@@ -138,24 +135,32 @@ public class ExcelHelper {
                 // 调用转换规则
                 cb.convert(info, data);
             } catch (ServiceException e) {
-                // 拼接[列序号]字段名(单元格的值), 如[D:年龄]100Kg
-                String title = '[' + info.getTitle() + ']';
+                String title = info.getTitle();
+                // 拼接单元格的值, 如[D3]100Kg
+                StringBuilder text = new StringBuilder();
                 if (info.getColumn() != null) {
-                    title = '[' + ExcelTools.columnIndexToName(info.getColumn()) + ':' + info.getTitle() + ']';
+                    String columnIndex = ExcelTools.columnIndexToName(info.getColumn());
+                    text.append('[').append(columnIndex).append(info.getRow()).append(']');
                 }
                 if (VerifyTools.isNotBlank(original)) {
                     // 不知道怎么取Excel单元格的原始文本, 因此日期,时间就不好提示了
                     if (original instanceof String || original instanceof Boolean || original instanceof Number) {
-                        title += StringTools.ellipsis(original.toString(), 30);
+                        text.append(StringTools.ellipsis(original.toString(), 30));
                     }
                 }
-                cb.addFailed(sheetName, rowIndex, title, original, e);
+                cb.addFailed(sheetName, rowIndex, title, text.toString(), e);
                 return;
             }
             { // 检查必填字段
                 Object value = info.getValue();
                 if (info.isRequired() && VerifyTools.isBlank(value)) {
-                    cb.addFailed(sheetName, rowIndex, info.getTitle(), value, ResultCode.PARAMETER_IS_REQUIRED);
+                    String title = info.getTitle();
+                    StringBuilder text = new StringBuilder();
+                    if (info.getColumn() != null) {
+                        String columnIndex = ExcelTools.columnIndexToName(info.getColumn());
+                        text.append('[').append(columnIndex).append(info.getRow()).append(']');
+                    }
+                    cb.addFailed(sheetName, rowIndex, title, text.toString(), ResultCode.PARAMETER_IS_REQUIRED);
                     return;
                 }
             }
@@ -171,6 +176,16 @@ public class ExcelHelper {
         rowInfo.setCells(cellInfos);
         rowInfo.setMetadata(metadata);
         cb.callback(data, rowInfo);
+    }
+
+    private static boolean isIgnoreSheetName(String string) {
+        if (string.startsWith("Sheet") || string.startsWith("sheet")) {
+            String suffix = string.substring(5).trim();
+            if (suffix.length() == 0 || StringTools.isDigit(suffix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void fill(List<?> list, Sheet sheet, XMetadata metadata, SheetFillCallback cb) {

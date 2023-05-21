@@ -10,7 +10,7 @@ import java.util.List;
  * @author zhaohuihua
  * @version 170527
  */
-public class BatchResult implements IBatchResult, Serializable {
+public class BatchResult implements IBatchResult<BatchResult.FailedItem>, Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -19,7 +19,7 @@ public class BatchResult implements IBatchResult, Serializable {
     private Integer total = 0;
 
     /** 失败列表 **/
-    private final List<Failed> failed = new ArrayList<>();
+    private final List<FailedItem> failed = new ArrayList<>();
 
     /** 整条记录失败 **/
     public void addFailed(int row, IResultMessage result) {
@@ -33,7 +33,7 @@ public class BatchResult implements IBatchResult, Serializable {
 
     /** 失败列表 **/
     @Override
-    public List<Failed> getFailed() {
+    public List<FailedItem> getFailed() {
         return failed;
     }
 
@@ -64,7 +64,7 @@ public class BatchResult implements IBatchResult, Serializable {
      * @author zhaohuihua
      * @version 160302
      */
-    public static class FailedItem implements Failed, Serializable {
+    public static class FailedItem implements IBatchResult.Failed, Serializable {
 
         /** 版本序列号 **/
         private static final long serialVersionUID = 1L;

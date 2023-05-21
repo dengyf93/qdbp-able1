@@ -53,4 +53,20 @@ public class RegexpFileMatcher extends BaseFileMatcher {
     public RegexpFileMatcher(Pattern pattern, Target target, Matches mode) {
         super(new RegexpStringMatcher(pattern, mode), target);
     }
+
+    public static RegexpFileMatcher ofNameMatches(String pattern) {
+        return new RegexpFileMatcher(pattern, Target.FileName, Matches.Positive);
+    }
+
+    public static RegexpFileMatcher ofPathMatches(String pattern) {
+        return new RegexpFileMatcher(pattern, Target.FilePath, Matches.Positive);
+    }
+
+    public static RegexpFileMatcher ofNameNotMatches(String pattern) {
+        return new RegexpFileMatcher(pattern, Target.FileName, Matches.Negative);
+    }
+
+    public static RegexpFileMatcher ofPathNotMatches(String pattern) {
+        return new RegexpFileMatcher(pattern, Target.FilePath, Matches.Negative);
+    }
 }

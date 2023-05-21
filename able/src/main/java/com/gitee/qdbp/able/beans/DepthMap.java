@@ -1,15 +1,12 @@
 package com.gitee.qdbp.able.beans;
 
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
-import java.util.regex.Pattern;
-import com.gitee.qdbp.tools.utils.ReflectTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 
 /**
  * 深度路径Map, 用于Ognl取值<br>
@@ -23,7 +20,7 @@ import com.gitee.qdbp.tools.utils.ReflectTools;
  *
  * dpm.put("code.folder.service", "service");
  * dpm.put("code.folder.page", "views");
- * dpm.put("code.folder", "java"); // 该设置无效, 会被忽略掉
+ * // dpm.put("code.folder", "java"); // 该设置会将上面两行覆盖掉
  *
  * Map<String, Object> map = dpm.map();
  *
@@ -39,12 +36,10 @@ import com.gitee.qdbp.tools.utils.ReflectTools;
  * @author zhaohuihua
  * @version 151221
  */
-public class DepthMap implements Serializable {
+public class DepthMap implements Copyable, Serializable {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
-
-    private static final Pattern SEPARATOR = Pattern.compile("\\.");
 
     private Map<String, Object> map = new HashMap<>();
 
@@ -57,46 +52,107 @@ public class DepthMap implements Serializable {
 
     @SuppressWarnings("unchecked")
     public DepthMap put(String key, Object value) {
-        String[] keys = SEPARATOR.split(key);
-
-        List<String> list = Arrays.asList(keys);
-        Iterator<String> iterator = list.iterator();
-
-        Map<String, Object> parent = map;
-        while (parent != null && iterator.hasNext()) {
-            String name = iterator.next();
-
-            Object older = parent.get(name);
-            if (iterator.hasNext()) {
-                // 有下一级
-                if (!(older instanceof Map)) {
-                    // !(older instanceof Map):
-                    // 如果之前有a.b.c, 新加一个a.b.c.d, 覆盖掉a.b.c
-                    older = new HashMap<>();
-                    parent.put(name, older);
-                }
-                parent = (Map<String, Object>) older;
-            } else {
-                // 没有下一级
-                if (older instanceof Map) {
-                    // 如果之前有a.b.c.d, 新加一个a.b.c, 忽略a.b.c
-                    continue;
-                }
-                parent.put(name, value);
-                parent = null; // 没有下一级了, 不需要再处理parent
-            }
-        }
+        MapTools.putValue(map, key, value);
         return this;
     }
 
+    @SuppressWarnings("unchecked")
     public <T> T get(String key) {
-        return ReflectTools.getDepthValue(this.map, key);
+        return (T) MapTools.getValue(map, key);
+    }
+
+    /**
+     * 判断Map中是否存在指定的KEY
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @return 是否存在
+     */
+    public boolean containsKey(String key) {
+        return MapTools.containsKey(map, key);
+    }
+
+    /**
+     * 获取字符串类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100, ConvertTools.getString("xxx")将返回null
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @return 字符串
+     */
+    public String getString(String key) {
+        return MapTools.getString(map, key);
+    }
+
+    /**
+     * 获取Map值
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @return Map值
+     */
+    public Object getValue(String key) {
+        return MapTools.getValue(map, key);
+    }
+
+    /**
+     * 获取指定类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @param clazz 指定类型
+     * @return Map值
+     */
+    public <T> T getValue(String key, Class<T> clazz) {
+        return MapTools.getValue(map, key, clazz);
+    }
+
+    /**
+     * 获取指定类型的Map值<br>
+     * 注意: 该方法不进行类型转换, 如果map中存在xxx=100(Integer), ConvertTools.getValue("xxx", Double.class)将返回null
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @param defaults 值不存在或值类型不匹配时返回的默认值
+     * @param clazz 指定类型
+     * @return Map值
+     */
+    public <T> T getValue(String key, T defaults, Class<T> clazz) {
+        return MapTools.getValue(map, key, defaults, clazz);
+    }
+
+    /**
+     * 获取指定类型的Map值列表
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0].telphone
+     * @param clazz 指定类型
+     * @return Map值列表, 值不存在时将返回空List而不是null
+     */
+    public <T> List<T> getList(String key, Class<T> clazz) {
+        return MapTools.getList(map, key, clazz);
+    }
+
+    /**
+     * 获取子Map
+     *
+     * @param key KEY, 支持多级, 如user.addresses[0]
+     * @return 子Map, 值不存在时将返回空Map而不是null
+     */
+    public Map<String, Object> getSubMap(String key) {
+        return MapTools.getSubMap(map, key);
+    }
+
+    /**
+     * 获取子Map数组
+     *
+     * @param key KEY, 支持多级, 如user.addresses
+     * @return 子Map数组, 值不存在时将返回空List而不是null
+     */
+    public List<Map<String, Object>> getSubMaps(String key) {
+        return MapTools.getSubMaps(map, key);
     }
 
     public Map<String, Object> map() {
         return map;
     }
 
+    @Override
     public DepthMap copy() {
         DepthMap n = new DepthMap();
         n.map.putAll(this.map);

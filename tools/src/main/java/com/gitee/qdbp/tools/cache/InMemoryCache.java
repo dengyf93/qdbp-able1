@@ -7,9 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import com.alibaba.fastjson.JSONArray;
-import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.beans.VolatileData;
+import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -252,7 +251,7 @@ public class InMemoryCache extends BaseCacheService {
         if (hash.isEmpty()) {
             return null;
         } else {
-            return deserializeFeilds(hash, clazz);
+            return deserializeFields(hash, clazz);
         }
     }
 
@@ -305,7 +304,7 @@ public class InMemoryCache extends BaseCacheService {
     @SuppressWarnings("unchecked")
     protected <T> List<T> castToList(String key, Object value, Class<T> clazz) {
         if (value instanceof String) {
-            return JSONArray.parseArray((String) value, clazz);
+            return JsonTools.parseAsObjects((String) value, clazz);
         } else if (value instanceof Collection) {
             if (value instanceof List) { // value就是List对象
                 List<?> list = (List<?>) value;
@@ -325,7 +324,7 @@ public class InMemoryCache extends BaseCacheService {
             List<T> list = new ArrayList<>();
             Collection<?> values = (Collection<?>) value;
             for (Object i : values) { // 逐一转换为目标类
-                list.add(TypeUtils.castToJavaBean(i, clazz));
+                list.add(JsonTools.convert(i, clazz));
             }
             return list;
         } else {

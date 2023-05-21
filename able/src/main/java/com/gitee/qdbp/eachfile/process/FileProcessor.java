@@ -11,10 +11,10 @@ import java.io.File;
 public interface FileProcessor {
 
     /** 初始化 **/
-    void init();
+    void init(String root);
 
     /** 销毁 **/
-    void destroy();
+    void destroy(String root);
 
     /**
      * 处理文件
@@ -29,7 +29,7 @@ public interface FileProcessor {
      * 
      * @param root 根目录
      * @param folder 待处理的文件夹
-     * @return 是否继续, false表示跳过后面的文件
+     * @return 是否继续, false表示跳过文件夹下面的文件
      */
     boolean folderProcess(String root, File folder);
 }

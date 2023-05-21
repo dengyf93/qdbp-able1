@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.KeyValue;
+import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.tools.parse.StringParser;
 
 /**
@@ -32,20 +34,20 @@ public abstract class ReflectTools {
     /**
      * 从对象中获取字段值, 支持多级字段名<br>
      * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
-     * -- findFieldValue(target, "domain.text"); 返回 "baidu"<br>
+     * -- getDepthValue(target, "domain.text"); 返回 "baidu"<br>
      * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
-     * -- findFieldValue(target, "domain.name || domain.text"); 返回 "baidu"<br>
+     * -- getDepthValue(target, "domain.name || domain.text"); 返回 "baidu"<br>
      * 如 list = [{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }]<br>
-     * -- findFieldValue(list, "[1].domain.text"); 返回 "bing"<br>
+     * -- getDepthValue(list, "[1].domain.text"); 返回 "bing"<br>
      * 如 data = { data: [<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
      * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }<br>
      * ] }<br>
-     * -- findFieldValue(list, "data[1].domain.text"); 返回 "bing"<br>
+     * -- getDepthValue(list, "data[1].domain.text"); 返回 "bing"<br>
      *
      * @param target 目标对象, 支持数组/List/Map/Bean
-     * @param fieldNames 字段名, 支持带点的多级字段名和数组下标
+     * @param fieldNames 字段名, 支持带点的多级字段名/数组下标/负数下标
      * @return 字段值
      */
     @SuppressWarnings("unchecked")
@@ -66,34 +68,38 @@ public abstract class ReflectTools {
 
     private static Object doGetDepthValue(Object target, String fields) {
         // 将表达式以.或[]拆分为数组
-        String[] list = StringParser.splitFields(fields);
+        List<String> fieldNames = StringParser.splitsFields(fields);
+        // 清除空值和this
+        clearFieldNames(fieldNames);
         // 逐层取值
         Object value = target;
-        for (int j = 0, z = list == null ? 0 : list.length; value != null && j < z; j++) {
-            String field = list[j];
-            if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
-                if (value instanceof List) {
-                    value = getListFieldValue((List<?>) value, field);
-                } else if (value instanceof Map) {
-                    value = getMapFieldValue((Map<?, ?>) value, field);
-                } else if (value.getClass().isArray()) {
-                    value = getArrayFieldValue(value, field);
-                } else if (value instanceof Iterable) {
-                    value = getIterableFieldValue((Iterable<?>) value, field);
-                } else if (value instanceof Iterator) {
-                    value = getIteratorFieldValue((Iterator<?>) value, field);
-                } else if (value instanceof Enumeration) {
-                    value = getEnumerationFieldValue((Enumeration<?>) value, field);
-                } else {
-                    value = getFieldValue(value, field, false);
-                }
+        for (int i = 0, z = fieldNames.size(); value != null && i < z; i++) {
+            String field = fieldNames.get(i);
+            if (value instanceof List) {
+                value = getListFieldValue((List<?>) value, field);
+            } else if (value instanceof Map) {
+                value = getMapFieldValue((Map<?, ?>) value, field);
+            } else if (value.getClass().isArray()) {
+                value = getArrayFieldValue(value, field);
+            } else if (value instanceof Iterable) {
+                value = getIterableFieldValue((Iterable<?>) value, field);
+            } else if (value instanceof Iterator) {
+                value = getIteratorFieldValue((Iterator<?>) value, field);
+            } else if (value instanceof Enumeration) {
+                value = getEnumerationFieldValue((Enumeration<?>) value, field);
+            } else {
+                value = getFieldValue(value, field, false);
             }
         }
         return value;
     }
 
     private static Object getMapFieldValue(Map<?, ?> map, String fieldName) {
-        return map.get(fieldName);
+        if (map instanceof ExpressionMap) {
+            return ((ExpressionMap) map).getOriginal(fieldName);
+        } else {
+            return map.get(fieldName);
+        }
     }
 
     private static Object getArrayFieldValue(Object array, String fieldName) {
@@ -216,6 +222,195 @@ public abstract class ReflectTools {
             int index = size + number;
             return index < 0 || index >= size ? null : temp.get(index);
         }
+    }
+
+    /**
+     * 从对象中获取字段值, 支持多级字段名<br>
+     * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
+     * -- findDepthValues(target, "domain.text"); 返回 [{ key:"domain.text", value:"baidu" }]<br>
+     * 如 target = { domain:{ text:"baidu", url:"http://baidu.com" } }<br>
+     * -- findDepthValues(target, "domain.name || domain.text"); 返回 [{ key:"domain.text", value:"baidu" }]<br>
+     * 如 list = [{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }]<br>
+     * -- findDepthValues(list, "domain.text");<br>
+     * -- 返回 [{ key:"[0].domain.text", value:"baidu" },{ key:"[1].domain.text", value:"bing" }]<br>
+     * 如 data = { data: [<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"baidu", url:"http://baidu.com" } },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{ text:"bing", url:"http://cn.bing.com" } }<br>
+     * ] }<br>
+     * -- findDepthValues(list, "data.domain.text");<br>
+     * -- 返回 [{ key:"data[0].domain.text", value:"baidu" },{ key:"data[1].domain.text", value:"bing" }]<br>
+     * 如 data = { data: [<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:{} },<br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;{ domain:null }<br>
+     * ] }<br>
+     * -- findDepthValues(list, "data.domain.text");<br>
+     * -- 返回 [{ key:"data[0].domain.text", value:null }] // 上级为空的, 不返回 (第2个domain为空)<br>
+     * 如 data = { data: [] }<br>
+     * -- findDepthValues(list, "data.domain.text"); 返回 []<br>
+     *
+     * @param target 目标对象, 支持数组/List/Map/Bean
+     * @param fieldNames 字段名, 支持带点的多级字段名/数组下标/负数下标
+     * @return 字段值
+     */
+    public static List<KeyValue<Object>> findDepthValues(Object target, String fieldNames) {
+        VerifyTools.requireNotBlank(fieldNames, "field");
+        if (target == null) {
+            return new ArrayList<>();
+        }
+        String[] orFields = StringTools.split(fieldNames, "||");
+        for (int i = 0, z = orFields.length - 1; i <= z; i++) {
+            String fields = orFields[i];
+            List<KeyValue<Object>> result = doFindDepthValues(target, fields);
+            if (i == z) {
+                // 最后一个OR字段, 直接返回
+                return result;
+            } else {
+                // 不是最后一个OR字段, 判断是否存在非空的值
+                boolean existValue = false;
+                for (KeyValue<Object> item : result) {
+                    if (VerifyTools.isNotBlank(item.getValue())) {
+                        existValue = true;
+                    }
+                }
+                if (existValue) {
+                    return result;
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+
+    private static List<KeyValue<Object>> doFindDepthValues(Object target, String fields) {
+        // 将表达式以.或[]拆分为数组
+        List<String> fieldNames = StringParser.splitsFields(fields);
+        // 清除空值和this
+        clearFieldNames(fieldNames);
+        // 逐层取值
+        List<KeyValue<Object>> items = parseListValues(null, target, needExpandList(fieldNames, 0));
+        for (int i = 0, z = fieldNames.size() - 1; i <= z; i++) {
+            String field = fieldNames.get(i);
+            // 是否需要展开 (有下一层且下一层是数字时,不需要展开)
+            boolean expand = needExpandList(fieldNames, i + 1);
+            List<KeyValue<Object>> temp = new ArrayList<>();
+            for (KeyValue<Object> item : items) {
+                // 上级字段名
+                String parentFields = item.getKey();
+                // 本级字段值
+                Object currValue = item.getValue();
+                // 下级字段值
+                Object nextValue;
+                // 下级字段名
+                boolean currList;
+                if (currValue == null) {
+                    nextValue = null;
+                    currList = false;
+                } else if (currValue instanceof List) {
+                    nextValue = getListFieldValue((List<?>) currValue, field);
+                    currList = true;
+                } else if (currValue.getClass().isArray()) {
+                    nextValue = getArrayFieldValue(currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Iterable) {
+                    nextValue = getIterableFieldValue((Iterable<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Iterator) {
+                    nextValue = getIteratorFieldValue((Iterator<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Enumeration) {
+                    nextValue = getEnumerationFieldValue((Enumeration<?>) currValue, field);
+                    currList = true;
+                } else if (currValue instanceof Map) {
+                    nextValue = getMapFieldValue((Map<?, ?>) currValue, field);
+                    currList = false;
+                } else {
+                    nextValue = getFieldValue(currValue, field, false);
+                    currList = false;
+                }
+                String nextField;
+                if (currList) {
+                    nextField = StringTools.concat(parentFields, "[" + field + "]");
+                } else {
+                    nextField = StringTools.concat('.', parentFields, field);
+                }
+                // 最末级即使值为空也要加入结果集, 不是最末级则只要值为空就不再继续
+                boolean isLastField = i >= z;
+                if (isLastField || nextValue != null) {
+                    temp.addAll(parseListValues(nextField, nextValue, expand));
+                }
+            }
+            items = temp;
+        }
+        return items;
+    }
+
+    @SuppressWarnings("all")
+    private static void clearFieldNames(List<String> fieldNames) {
+        // 清除空值和this
+        Iterator<String> iterator = fieldNames.iterator();
+        while (iterator.hasNext()) {
+            String next = iterator.next();
+            if (VerifyTools.isBlank(next) || next.equals("this")) {
+                iterator.remove();
+            }
+        }
+    }
+
+    // 根据字段名判断是否需要展开 (有下一层且下一层是数字时,说明是取数组的其中一项,不需要展开)
+    private static boolean needExpandList(List<String> fields, int index) {
+        if (index >= fields.size()) {
+            return true;
+        } else {
+            String field = fields.get(index);
+            return !StringTools.isNumber(field) || field.indexOf('.') >= 0;
+        }
+    }
+
+    private static List<KeyValue<Object>> parseListValues(String field, Object value, boolean expand) {
+        List<KeyValue<Object>> results = new ArrayList<>();
+        if (!expand) {
+            results.add(new KeyValue<>(field, value));
+        } else {
+            if (value == null) {
+                results.add(new KeyValue<>(field, null));
+            } else if (value instanceof List) {
+                List<?> values = (List<?>) value;
+                for (int i = 0; i < values.size(); i++) {
+                    String key = StringTools.concat(field, "[" + i + "]");
+                    results.add(new KeyValue<>(key, values.get(i)));
+                }
+            } else if (value.getClass().isArray()) {
+                Object[] values = (Object[]) value;
+                for (int i = 0; i < values.length; i++) {
+                    String key = StringTools.concat(field, "[" + i + "]");
+                    results.add(new KeyValue<>(key, values[i]));
+                }
+            } else if (value instanceof Iterable) {
+                Iterable<?> iterable = (Iterable<?>) value;
+                int i = 0;
+                for (Object item : iterable) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, item));
+                }
+            } else if (value instanceof Iterator) {
+                Iterator<?> iterator = (Iterator<?>) value;
+                int i = 0;
+                while (iterator.hasNext()) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, iterator.next()));
+                }
+            } else if (value instanceof Enumeration) {
+                Enumeration<?> enumeration = (Enumeration<?>) value;
+                int i = 0;
+                while (enumeration.hasMoreElements()) {
+                    String key = StringTools.concat(field, "[" + (i++) + "]");
+                    results.add(new KeyValue<>(key, enumeration.nextElement()));
+                }
+            } else {
+                results.add(new KeyValue<>(field, value));
+            }
+        }
+        return results;
     }
 
     /**
@@ -1122,6 +1317,241 @@ public abstract class ReflectTools {
 
         try {
             return (T) method.invoke(target, args);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw renewMethodRuntimeException(e);
+        }
+    }
+
+    /**
+     * 查找无参数的构造函数
+     *
+     * @param clazz 类
+     * @return 构造函数对象, 如果未找到则返回null
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz) {
+        return findConstructor(clazz, false, new Class<?>[0]);
+    }
+
+    /**
+     * 查找无参数的构造函数
+     *
+     * @param clazz 类
+     * @param throwOnNotFound 如果构造函数不存在是否抛出异常
+     * @return 构造函数对象
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, boolean throwOnNotFound) {
+        return findConstructor(clazz, throwOnNotFound, new Class<?>[0]);
+    }
+
+    /**
+     * 优先选择参数类型完全相同的, 其次选择通过装箱/拆箱能匹配的或父子关系能匹配的<br>
+     * 总之:<br>
+     * 如果有一个构造函数Constructor(List&lt;?&gt; list, Integer i)<br>
+     * 通过eachFindConstructor(clazz, List.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, List.class, int.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, int.class);也能找到<br>
+     *
+     * @param clazz 类
+     * @param types 参数列表
+     * @return 构造函数对象, 如果未找到则返回null
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, Class<?>... types) {
+        return findConstructor(clazz, false, types);
+    }
+
+    /**
+     * 优先选择参数类型完全相同的, 其次选择通过装箱/拆箱能匹配的或父子关系能匹配的<br>
+     * 总之:<br>
+     * 如果有一个构造函数Constructor(List&lt;?&gt; list, Integer i)<br>
+     * 通过eachFindConstructor(clazz, List.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, List.class, int.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, Integer.class);能找到<br>
+     * 通过eachFindConstructor(clazz, ArrayList.class, int.class);也能找到<br>
+     *
+     * @param clazz 类
+     * @param throwOnNotFound 如果构造函数不存在是否抛出异常
+     * @param types 参数列表, 如果其中某个参数为null, 则不检查类型
+     * @return 构造函数对象
+     */
+    public static <T> Constructor<T> findConstructor(Class<T> clazz, boolean throwOnNotFound, Class<?>... types) {
+        VerifyTools.requireNonNull(clazz, "clazz");
+
+        try {
+            return clazz.getConstructor(types);
+        } catch (NoSuchMethodException e) {
+            if (types != null && types.length > 0) {
+                return eachFindConstructor(clazz, throwOnNotFound, types);
+            } else {
+                if (throwOnNotFound) {
+                    String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                    throw new IllegalArgumentException(signature + " not found.");
+                } else {
+                    return null;
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings({"unchecked"})
+    private static <T> Constructor<T> eachFindConstructor(Class<T> clazz, boolean throwOnNotFound, Class<?>... types) {
+        // 直接采用clazz.getConstructor(types)的方式
+        // 会出现根据int找不到clazzName(Integer), 根据Integer找不到clazzName(Object)的情况
+
+        List<Constructor<?>> accepted = new ArrayList<>(); // 可接受的(通过装箱/拆箱能匹配的或父子关系能匹配的)
+
+        int length = types.length;
+        Constructor<?>[] methods = clazz.getConstructors();
+
+        for (Constructor<?> m : methods) {
+            Class<?>[] actuals = m.getParameterTypes();
+            if (actuals.length != types.length) {
+                continue; // 参数个数不符
+            }
+            boolean equals = true;
+            boolean accept = true;
+            for (int i = 0; i < length; i++) {
+                Class<?> a = actuals[i];
+                Class<?> t = types[i];
+                if (t == null) {
+                    equals = false;
+                    continue;
+                }
+                if (a != t) {
+                    equals = false;
+                }
+                if (a != t && !a.isAssignableFrom(t) && !isCompatible(a, t)) {
+                    accept = false;
+                }
+            }
+            if (equals) {
+                return (Constructor<T>) m; // 参数类型完全相同, 直接返回
+            }
+            if (accept) {
+                accepted.add(m);
+            }
+        }
+
+        if (accepted.isEmpty()) {
+            if (throwOnNotFound) {
+                String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                throw new IllegalArgumentException(signature + " not found.");
+            } else {
+                return null;
+            }
+        } else { // 没有参数类型完全相同, 但有通过装箱/拆箱能匹配的或父子关系能匹配的
+            if (accepted.size() == 1) { // 如果只有一个这种构造函数, 就选择这个啦
+                return (Constructor<T>) accepted.get(0);
+            } else { // 如果不只一个, 那没办法, 报个错吧
+                String signature = getMethodLogSignature(clazz, clazz.getSimpleName(), types);
+                throw new IllegalArgumentException(signature + " is ambiguous.");
+            }
+        }
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param constructor 构造函数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Constructor<T> constructor) {
+        VerifyTools.requireNonNull(constructor, "constructor");
+        return newInstance(constructor, new Object[0]);
+    }
+
+    /**
+     * 创建新对象实例
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param constructor 构造函数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Constructor<T> constructor, Object... args) {
+        VerifyTools.requireNonNull(constructor, "constructor");
+
+        try {
+            return constructor.newInstance(args);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw renewMethodRuntimeException(e);
+        }
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz) {
+        return newInstance(clazz, true);
+    }
+
+    /**
+     * 执行无参数的构造函数
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param throwOnMethodNotFound 如果默认构造函数不存在是否抛出异常
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, boolean throwOnMethodNotFound) {
+        VerifyTools.requireNotBlank(clazz, "clazz");
+
+        Class<?>[] types = new Class<?>[0];
+        Constructor<T> constructor = findConstructor(clazz, throwOnMethodNotFound, types);
+        if (constructor == null) {
+            return null;
+        }
+        return newInstance(constructor, new Object[0]);
+    }
+
+    /**
+     * 创建新对象实例<br>
+     * 如果根据构造函数名和参数类型找到多个构造函数将抛出IllegalArgumentException异常<br>
+     * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的构造函数将有可能因无法确定目标构造函数而报错
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param args 参数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, Object... args) {
+        return newInstance(clazz, true, args);
+    }
+
+    /**
+     * 创建新对象实例<br>
+     * 如果根据构造函数名和参数类型找到多个构造函数将抛出IllegalArgumentException异常<br>
+     * 在args中如果包含null对象将不会判断参数类型, 如果有多个同名且参数个数相同的构造函数将有可能因无法确定目标构造函数而报错
+     *
+     * @param <T> 返回结果类型, 如果类型不符将抛出ClassCastException异常
+     * @param clazz Class
+     * @param throwOnMethodNotFound 如果构造函数不存在是否抛出异常
+     * @param args 参数
+     * @return 对象实例
+     */
+    public static <T> T newInstance(Class<T> clazz, boolean throwOnMethodNotFound, Object... args) {
+        VerifyTools.requireNotBlank(clazz, "clazz");
+
+        int size = args == null ? 0 : args.length;
+        Class<?>[] types = new Class<?>[size];
+        for (int i = 0; i < size; i++) {
+            types[i] = args[i] == null ? null : args[i].getClass();
+        }
+        Constructor<T> constructor = findConstructor(clazz, throwOnMethodNotFound, types);
+        if (constructor == null) {
+            return null;
+        }
+
+        try {
+            return constructor.newInstance(args);
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {

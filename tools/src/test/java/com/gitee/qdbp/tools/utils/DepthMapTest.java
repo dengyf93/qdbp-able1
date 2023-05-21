@@ -14,13 +14,17 @@ public class DepthMapTest {
 
         dpm.put("code.folder.service", "service");
         dpm.put("code.folder.page", "views");
-        dpm.put("code.folder", "java"); // 该设置无效, 会被忽略掉
 
         System.out.println("author = " + JsonTools.toLogString(dpm.get("author"))); // Map({code=100, name=zhaohuihua})
         System.out.println("author.code = " + dpm.get("author.code")); // 100
         System.out.println("author.name = " + dpm.get("author.name")); // zhaohuihua
 
         System.out.println("code.folder = " + JsonTools.toLogString(dpm.get("code.folder"))); // Map({service=service, page=views})
+        System.out.println("code.folder.service = " + dpm.get("code.folder.service")); // service
+        System.out.println("code.folder.page = " + dpm.get("code.folder.page")); // views
+
+        dpm.put("code.folder", "java"); // 该设置会覆盖掉code.folder.service和code.folder.page
+        System.out.println("code.folder = " + dpm.get("code.folder")); // views
         System.out.println("code.folder.service = " + dpm.get("code.folder.service")); // service
         System.out.println("code.folder.page = " + dpm.get("code.folder.page")); // views
 

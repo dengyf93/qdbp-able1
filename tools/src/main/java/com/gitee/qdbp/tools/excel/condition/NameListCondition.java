@@ -4,8 +4,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -23,9 +21,6 @@ public class NameListCondition implements Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
-
-    /** 以!开头的是排除法配置 **/
-    private static final Pattern EXCLUDE = Pattern.compile("^\\s*!\\s*");
 
     /** 是不是全部允许 **/
     private boolean all = false;
@@ -65,8 +60,11 @@ public class NameListCondition implements Serializable {
     }
 
     private void parse(String text) {
-
-        if (VerifyTools.isBlank(text) || VerifyTools.isBlank(text.trim())) {
+        if (VerifyTools.isBlank(text)) {
+            return;
+        }
+        text = text.trim();
+        if (VerifyTools.isBlank(text)) {
             return;
         }
 
@@ -75,10 +73,10 @@ public class NameListCondition implements Serializable {
             return;
         }
 
-        Matcher em = EXCLUDE.matcher(text);
-        if (em.find()) {
+        // 以感叹号开头的, 是排除规则
+        if (text.charAt(0) == '!') {
             exclude = true;
-            text = em.replaceFirst("").trim();
+            text = text.substring(1).trim();
         }
 
         String[] digits = StringTools.split(text);
@@ -88,7 +86,6 @@ public class NameListCondition implements Serializable {
         }
         this.names = names;
     }
-
 
     public String toString() {
         if (all) {

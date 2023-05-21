@@ -28,4 +28,6 @@ public interface WorkdayResolver {
     /** 加几个工作日 (返回的日期必定是工作日) **/
     Date addWorkday(Date date, int offset);
 
+    /** 统计两个日期之间存在多少个工作日 **/
+    int countWorkday(Date start, Date end);
 }

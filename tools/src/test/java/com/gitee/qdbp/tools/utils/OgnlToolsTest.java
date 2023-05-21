@@ -30,13 +30,18 @@ public class OgnlToolsTest {
 
         String result1 = JsonTools.toLogString(map);
         System.out.println(result1);
-        Assert.assertEquals(result1, "{userBean:{address:{id:\"A0001\",name:\"Home\"}}}");
+        Map<String, Object> actual1 = JsonTools.beanToMap(map);
+        Map<String, Object> expected1 = JsonTools.parseAsMap("{userBean:{address:{id:\"A0001\",name:\"Home\"}}}");
+        AssertTools.assertDeepEquals(actual1, expected1);
         OgnlTools.setValue(map, "userBean.address.details", "Beijing China");
         OgnlTools.setValue(map, "test.address.id", "A0009");
         OgnlTools.setValue(map, "test.address.details", "Nanjing China");
         String result2 = JsonTools.toLogString(map);
         System.out.println(result2);
-        Assert.assertEquals(result2, "{test:{address:{id:\"A0009\",details:\"Nanjing China\"}},userBean:{address:{details:\"Beijing China\",id:\"A0001\",name:\"Home\"}}}");
+        Map<String, Object> actual2 = JsonTools.beanToMap(map);
+        Map<String, Object> expected2 = JsonTools.parseAsMap(
+                "{test:{address:{id:\"A0009\",details:\"Nanjing China\"}},userBean:{address:{details:\"Beijing China\",id:\"A0001\",name:\"Home\"}}}");
+        AssertTools.assertDeepEquals(actual2, expected2);
     }
 
     protected static class Address {

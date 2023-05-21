@@ -70,7 +70,6 @@ public class StringTools {
     /**
      * 判断字符串是不是手机号码
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是手机号码, 如果字符串等于null或空字符串, 返回false
      */
@@ -84,7 +83,6 @@ public class StringTools {
     /**
      * 判断字符串是不是手机号码
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是手机号码, 如果字符串等于null或空字符串, 返回false
      */
@@ -98,7 +96,6 @@ public class StringTools {
     /**
      * 判断字符串是不是邮箱地址
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是邮箱地址, 如果字符串等于null或空字符串, 返回false
      */
@@ -112,7 +109,6 @@ public class StringTools {
     /**
      * 判断字符串是不是邮箱地址
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是邮箱地址, 如果字符串等于null或空字符串, 返回false
      */
@@ -126,7 +122,6 @@ public class StringTools {
     /**
      * 判断字符串是不是网址
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是网址, 如果字符串等于null或空字符串, 返回false
      */
@@ -141,7 +136,6 @@ public class StringTools {
     /**
      * 判断字符串是不是网址
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是网址, 如果字符串等于null或空字符串, 返回false
      */
@@ -155,7 +149,6 @@ public class StringTools {
     /**
      * 判断字符串是不是纯数字
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
@@ -175,7 +168,6 @@ public class StringTools {
     /**
      * 判断字符串是不是纯数字
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
@@ -189,7 +181,6 @@ public class StringTools {
     /**
      * 判断字符串是不是数字 (可带+-号/小数点/逗号)
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
@@ -251,7 +242,6 @@ public class StringTools {
     /**
      * 判断字符串是不是数字 (可带+-号/小数点/逗号)
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是数字, 如果字符串等于null或空字符串, 返回false
      */
@@ -265,7 +255,6 @@ public class StringTools {
     /**
      * 判断字符串是不是英文字符
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是英文字符, 如果字符串等于null或空字符串, 返回false
      */
@@ -285,7 +274,6 @@ public class StringTools {
     /**
      * 判断字符串是不是英文字符
      *
-     * @author zhaohuihua
      * @param string 字符串
      * @return 是不是英文字符, 如果字符串等于null或空字符串, 返回false
      */
@@ -298,7 +286,7 @@ public class StringTools {
 
     /**
      * 是不是单词字符
-     * 
+     *
      * @param c 字符
      * @return 是不是单词字符
      */
@@ -307,8 +295,29 @@ public class StringTools {
     }
 
     /**
+     * 是不是单词字符
+     *
+     * @param c 字符
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词字符
+     */
+    private static boolean isWordChar(char c, char... allowChars) {
+        if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+            return true;
+        }
+        if (allowChars != null) {
+            for (int i = 0; i < allowChars.length; i++) {
+                if (c == allowChars[i]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * 是不是单词
-     * 
+     *
      * @param string 字符串
      * @return 是不是单词
      */
@@ -316,22 +325,13 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] chars = string.toCharArray();
-        char fc = chars[0];
-        if (fc >= '0' && fc <= '9') {
-            return false; // 以数字开头的, 不是单词
-        }
-        for (int i = 0; i < chars.length; i++) {
-            if (!isWordChar(chars[i])) {
-                return false;
-            }
-        }
-        return true;
+        char[] allowChars = { '_', '$' };
+        return checkWordString(string, allowChars);
     }
 
     /**
      * 是不是单词
-     * 
+     *
      * @param string 字符串
      * @return 是不是单词
      */
@@ -339,7 +339,50 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        return isWordString(string.toString());
+        char[] allowChars = { '_', '$' };
+        return checkWordString(string.toString(), allowChars);
+    }
+
+    /**
+     * 是不是单词
+     *
+     * @param string 字符串
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词
+     */
+    public static boolean isWordString(String string, char... allowChars) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return checkWordString(string, allowChars);
+    }
+
+    /**
+     * 是不是单词
+     *
+     * @param string 字符串
+     * @param allowChars 除字母数字以外的允许字符
+     * @return 是不是单词
+     */
+    public static boolean isWordString(CharSequence string, char... allowChars) {
+        if (string == null || string.length() == 0) {
+            return false;
+        }
+        return checkWordString(string.toString(), allowChars);
+    }
+
+    private static boolean checkWordString(String string, char... allowChars) {
+        char fc = string.charAt(0);
+        if (fc >= '0' && fc <= '9') {
+            return false; // 以数字开头的, 不是单词
+        }
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (!isWordChar(c, allowChars)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -353,7 +396,6 @@ public class StringTools {
      * String message = StringTools.format(ptn, params);
      * </pre>
      *
-     * @author zhaohuihua
      * @param string 原字符串
      * @param params 参数键值对
      * @return 参数替换后的字符串
@@ -390,7 +432,6 @@ public class StringTools {
      * String message = StringTools.format(ptn, "nickName", user.getNickName(), "phone", user.getPhone());
      * </pre>
      *
-     * @author zhaohuihua
      * @param string 原字符串
      * @param params 参数键值对, 参数个数必须是2的倍数
      * @return 参数替换后的字符串
@@ -401,14 +442,36 @@ public class StringTools {
         }
 
         if (params.length % 2 != 0) {
-            throw new IllegalArgumentException("参数必须是键值对, 参数个数必须是2的倍数");
+            throw new IllegalArgumentException("The parameter must be a key value pair.");
         }
 
-        Map<String, Object> map = new HashMap<String, Object>();
-        for (int i = 0; i < params.length;) {
+        Map<String, Object> map = new HashMap<>();
+        for (int i = 0; i < params.length; ) {
             map.put(params[i++].toString(), params[i++]);
         }
         return format(string, map);
+    }
+
+    /**
+     * 求目标字符在原字符串中最先出现的位置
+     *
+     * @param string 原字符串
+     * @param chars 目标字符
+     * @return 位置 (均未找到时返回-1)
+     */
+    public static int charIndex(String string, char... chars) {
+        if (string == null || string.length() == 0 || chars == null || chars.length == 0) {
+            return -1;
+        }
+        char[] sChars = string.toCharArray();
+        for (int i = 0; i < sChars.length; i++) {
+            for (int j = 0; j < chars.length; j++) {
+                if (sChars[i] == chars[j]) {
+                    return i;
+                }
+            }
+        }
+        return -1;
     }
 
     /**
@@ -456,7 +519,7 @@ public class StringTools {
             return new String[0];
         }
         if (chars == null || chars.length == 0) {
-            return new String[] { string };
+            return new String[] {string};
         }
         List<String> list = splits(string, trim, chars);
         return list == null ? null : list.toArray(new String[0]);
@@ -497,7 +560,7 @@ public class StringTools {
             return new String[0];
         }
         if (delimiter == null || delimiter.length() == 0) {
-            return new String[] { string };
+            return new String[] {string};
         }
         List<String> list = splits(string, trim, delimiter);
         return list == null ? null : list.toArray(new String[0]);
@@ -544,6 +607,23 @@ public class StringTools {
      * @return 拆分后的字符串数组
      */
     public static List<String> splits(String string, boolean trim, char... chars) {
+        return splits(string, trim, false, chars);
+    }
+
+    /**
+     * 按指定分隔符拆分字符串<br>
+     * splits("aa|bb|cc", '|') --&gt; [aa, bb, cc]<br>
+     * splits("aa|bb||cc", '|') --&gt; [aa, bb, , cc]<br>
+     * splits("aa\\|bb||cc|\\\\d", true, false, '|') --&gt; ["aa\\", "bb", "", "cc", "\\\\d"]<br>
+     * splits("aa\\|bb||cc|\\\\d", true, true, '|') --&gt; ["aa|bb", "", "cc", "\\d"]
+     *
+     * @param string 原字符串
+     * @param trim 每一个子字符串是否执行trim()
+     * @param escape 是否使用转义 (分隔符前面带反斜杠\当前普通字符)
+     * @param chars 分隔符
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(String string, boolean trim, boolean escape, char... chars) {
         if (string == null) {
             return null;
         }
@@ -551,25 +631,49 @@ public class StringTools {
             return new ArrayList<>();
         }
         if (chars == null || chars.length == 0) {
-            return new ArrayList<>(Collections.singletonList(string));
+            List<String> list = new ArrayList<>();
+            list.add(string);
+            return list;
+        }
+        Map<Character, ?> separatorMaps = new HashMap<>();
+        Map<Character, Character> escapeMaps = new HashMap<>();
+        escapeMaps.put('\\', '\\');
+        for (char c : chars) {
+            separatorMaps.put(c, null);
+            if (escape) {
+                if (c == '\r') {
+                    escapeMaps.put('r', '\r');
+                } else if (c == '\n') {
+                    escapeMaps.put('n', '\n');
+                } else if (c == '\t') {
+                    escapeMaps.put('t', '\t');
+                } else if (c == '\f') {
+                    escapeMaps.put('f', '\f');
+                } else {
+                    escapeMaps.put(c, c);
+                }
+            }
         }
         List<String> list = new ArrayList<>();
         StringBuilder buffer = new StringBuilder();
-        char[] textChars = string.toCharArray();
         boolean lastIsSplitChar = false;
-        for (int i = 0; i < textChars.length; i++) {
-            char c = textChars[i];
-            boolean isSplitChar = false;
-            for (int j = 0; j < chars.length; j++) {
-                if (c == chars[j]) {
-                    isSplitChar = true;
-                    break;
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (escape && c == '\\' && i < z - 1) {
+                char next = string.charAt(++i);
+                if (escapeMaps.containsKey(next)) {
+                    // 是转义字符 (只加转换后的字符, 吞掉斜杠)
+                    buffer.append(escapeMaps.get(next));
+                    lastIsSplitChar = false;
+                    continue;
+                } else {
+                    // 斜杠后面不是转义字符, 补上斜杠, 继续处理下一字符
+                    buffer.append(c);
+                    c = next;
                 }
             }
-            if (!isSplitChar) {
-                buffer.append(c);
-                lastIsSplitChar = false;
-            } else {
+            if (separatorMaps.containsKey(c)) {
+                // 遇到分隔符
                 if (trim) {
                     list.add(trim(buffer.toString()));
                 } else {
@@ -577,6 +681,10 @@ public class StringTools {
                 }
                 buffer.setLength(0);
                 lastIsSplitChar = true;
+            } else {
+                // 不是分隔符
+                buffer.append(c);
+                lastIsSplitChar = false;
             }
         }
         if (buffer.length() > 0) {
@@ -655,7 +763,7 @@ public class StringTools {
 
     /**
      * 拆分字段名<br>
-     * 
+     *
      * @param fields 字段名字符串
      * @return 字段名数组
      * @deprecated move to {@link StringParser#splitFields(String)}
@@ -667,7 +775,7 @@ public class StringTools {
 
     /**
      * 拆分字段名
-     * 
+     *
      * @param fields 字段名字符串
      * @return 字段名数组
      * @deprecated move to {@link StringParser#splitsFields(String)}
@@ -682,13 +790,12 @@ public class StringTools {
      * 如果未超过指定长度则返回原字符, length小于20时省略最后部分而不是中间部分<br>
      * 如: 诺贝尔奖是以瑞典著名的 ... 基金创立的
      *
-     * @author zhaohuihua
      * @param string 长文本
      * @param length 指定长度
      * @return 省略中间部分的字符
      */
     public static String ellipsis(String string, int length) {
-        if (string == null || string.length() <= length || length == 0) {
+        if (string == null || string.length() <= length || length <= 0) {
             return string;
         }
         String flag = " ... ";
@@ -703,7 +810,7 @@ public class StringTools {
 
     /**
      * 连接字符串
-     * 
+     *
      * @param parts 字符串片断
      * @return 完整字符串
      * @since 5.0.0
@@ -713,8 +820,7 @@ public class StringTools {
             return null;
         }
         StringBuilder buffer = new StringBuilder();
-        for (int i = 0, len = parts.length; i < len; i++) {
-            String part = parts[i];
+        for (String part : parts) {
             if (part != null && part.length() > 0) {
                 buffer.append(part);
             }
@@ -724,7 +830,7 @@ public class StringTools {
 
     /**
      * 连接字符串
-     * 
+     *
      * @param c 分隔符
      * @param parts 字符串片断
      * @return 完整字符串
@@ -735,7 +841,7 @@ public class StringTools {
 
     /**
      * 连接字符串
-     * 
+     *
      * @param c 分隔符
      * @param parts 字符串片断
      * @param start 起始位置
@@ -748,7 +854,7 @@ public class StringTools {
 
     /**
      * 连接字符串
-     * 
+     *
      * @param c 分隔符
      * @param prefix 前缀
      * @param parts 字符串片断
@@ -797,7 +903,7 @@ public class StringTools {
 
     /**
      * 指定字符串是不是以空白字符开头
-     * 
+     *
      * @param string 指定字符串
      * @return 是不是以空白字符开头
      * @since 5.0.0
@@ -811,7 +917,7 @@ public class StringTools {
 
     /**
      * 指定字符串是不是以空白字符结尾
-     * 
+     *
      * @param string 指定字符串
      * @return 是不是以空白字符结尾
      * @since 5.0.0
@@ -826,7 +932,7 @@ public class StringTools {
     /**
      * 是不是英文空白字符<br>
      * 不能用Character.isWhitespace(' '); 因为中文空格也会返回true
-     * 
+     *
      * @param c 指定字符
      * @return 是不是空白字符
      * @since 5.0.0
@@ -839,7 +945,7 @@ public class StringTools {
 
     /**
      * 指定字符串是否全是英文空白字符
-     * 
+     *
      * @param string 指定字符串
      * @return 是不是空白字符串
      * @since 5.2.0
@@ -896,7 +1002,40 @@ public class StringTools {
 
     /**
      * 删除左右两侧的指定字符
-     * 
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     */
+    public static String trimLeftRight(String string, char... chars) {
+        return removeLeftRight(string, true, true, chars);
+    }
+
+    /**
+     * 删除左侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     */
+    public static String trimLeft(String string, char... chars) {
+        return removeLeftRight(string, true, false, chars);
+    }
+
+    /**
+     * 删除右侧的指定字符
+     *
+     * @param string 原文本
+     * @param chars 待删除的字符
+     * @return 删除后的字符串
+     */
+    public static String trimRight(String string, char... chars) {
+        return removeLeftRight(string, false, true, chars);
+    }
+
+    /**
+     * 删除左右两侧的指定字符
+     *
      * @param string 原文本
      * @param chars 待删除的字符
      * @return 删除后的字符串
@@ -904,43 +1043,52 @@ public class StringTools {
      */
     @Deprecated
     public static String remove(String string, char... chars) {
-        return removeLeftRight(string, chars);
+        return trimLeftRight(string, chars);
     }
 
     /**
      * 删除左右两侧的指定字符
-     * 
+     *
      * @param string 原文本
      * @param chars 待删除的字符
      * @return 删除后的字符串
+     * @deprecated 与removeLeftRight(string, int, int)冲突, 改为trimLeftRight(String string, char... chars)
      */
+    @Deprecated
     public static String removeLeftRight(String string, char... chars) {
         return removeLeftRight(string, true, true, chars);
     }
 
     /**
      * 删除左侧的指定字符
-     * 
+     *
      * @param string 原文本
      * @param chars 待删除的字符
      * @return 删除后的字符串
+     * @deprecated 与removeLeft(string, int)冲突, 改为trimLeft(String string, char... chars)
      */
+    @Deprecated
     public static String removeLeft(String string, char... chars) {
         return removeLeftRight(string, true, false, chars);
     }
 
     /**
      * 删除右侧的指定字符
-     * 
+     *
      * @param string 原文本
      * @param chars 待删除的字符
      * @return 删除后的字符串
+     * @deprecated 与removeRight(string, int)冲突, 改为trimRight(String string, char... chars)
      */
+    @Deprecated
     public static String removeRight(String string, char... chars) {
         return removeLeftRight(string, false, true, chars);
     }
 
     private static String removeLeftRight(String string, boolean left, boolean right, char... chars) {
+        if (string == null) {
+            return null;
+        }
         char[] value = string.toCharArray();
         int length = value.length;
         int start = 0;
@@ -960,7 +1108,7 @@ public class StringTools {
 
     /**
      * 删除中间的字符
-     * 
+     *
      * @param string 原文本
      * @param start 左侧开始删除的数量(左侧保留的数量)
      * @param end 删除到右侧的位置(右侧保留的数量)
@@ -974,7 +1122,7 @@ public class StringTools {
 
     /**
      * 删除中间的字符
-     * 
+     *
      * @param string 原文本
      * @param start 左侧开始删除的数量(左侧保留的数量)
      * @param end 删除到右侧的位置(右侧保留的数量)
@@ -997,7 +1145,7 @@ public class StringTools {
 
     /**
      * 删除左右两侧指定数量的字符
-     * 
+     *
      * @param string 原文本
      * @param left 左侧删除的数量
      * @param right 右侧删除的数量
@@ -1022,7 +1170,7 @@ public class StringTools {
     /**
      * 删除前缀, 如果没有指定的前缀就返回原字符串<br>
      * removePrefix("userNameEquals", "userName") = "Equals"
-     * 
+     *
      * @param string 待处理的字符串
      * @param prefix 指定前缀
      * @return 处理后的字符串
@@ -1040,7 +1188,7 @@ public class StringTools {
     /**
      * 删除后缀, 如果没有指定的后缀就返回原字符串<br>
      * removeSuffix("userNameEquals", "Equals") = "userName"
-     * 
+     *
      * @param string 待处理的字符串
      * @param suffix 指定后缀
      * @return 处理后的字符串
@@ -1059,7 +1207,7 @@ public class StringTools {
     /**
      * 删除前缀和后缀, 如果没有指定的前缀和后缀就返回原字符串<br>
      * removePrefixSuffix("userNameEquals", "user", "Equals") = "Name"
-     * 
+     *
      * @param string 待处理的字符串
      * @param prefix 指定前缀
      * @param suffix 指定后缀
@@ -1085,7 +1233,7 @@ public class StringTools {
      * 删除前缀(删除到最后一个指定字符为止)<br>
      * removePrefixAt("userName$Equals", '$') = "Equals"<br>
      * removePrefixAt("user$Name$Equals", '$') = "Equals"<br>
-     * 
+     *
      * @param string 源字符串
      * @param c 指定字符
      * @return 处理后的字符串, 如果没有指定字符就返回源字符串
@@ -1102,7 +1250,7 @@ public class StringTools {
      * 删除前缀(删除到最后一个指定字符串为止)<br>
      * removePrefixAt("userName$$Equals", "$$") = "Equals"<br>
      * removePrefixAt("user$$Name$$Equals","$$") = "Equals"<br>
-     * 
+     *
      * @param string 源字符串
      * @param c 指定字符串
      * @return 处理后的字符串, 如果没有指定字符串就返回源字符串
@@ -1120,7 +1268,7 @@ public class StringTools {
      * 删除后缀(从第一个指定字符开始删除)<br>
      * removeSuffixAt("userName$Equals", '$') = "userName"<br>
      * removeSuffixAt("user$Name$Equals", '$') = "user"<br>
-     * 
+     *
      * @param string 源字符串
      * @param c 指定字符
      * @return 处理后的字符串, 如果没有指定字符就返回源字符串
@@ -1137,7 +1285,7 @@ public class StringTools {
      * 删除后缀(从第一个指定字符串开始删除)<br>
      * removeSuffixAt("userName$$Equals", "$$") = "userName"<br>
      * removeSuffixAt("user$$Name$$Equals", "$$") = "user"<br>
-     * 
+     *
      * @param string 源字符串
      * @param c 指定字符串
      * @return 处理后的字符串, 如果没有指定字符串就返回源字符串
@@ -1154,12 +1302,15 @@ public class StringTools {
     /**
      * 删除指定的子字符串<br>
      * 如: removeSubStrings("11223344", "22", "33") 输出 1144<br>
-     * 
+     *
      * @param string 源字符串
      * @param sub 待删除的字符串
      * @return 删除后的字符串
      */
     public static String removeSubStrings(String string, String... sub) {
+        if (string == null || sub == null || sub.length == 0) {
+            return string;
+        }
         for (String s : sub) {
             string = removeSubString(string, s);
         }
@@ -1169,12 +1320,15 @@ public class StringTools {
     /**
      * 删除指定的子字符串<br>
      * 如: removeSubString("11223344", "22") 输出 113344<br>
-     * 
+     *
      * @param string 源字符串
      * @param sub 待删除的字符串
      * @return 删除后的字符串
      */
     public static String removeSubString(String string, String sub) {
+        if (string == null || sub == null || sub.length() == 0) {
+            return string;
+        }
         StringBuilder buffer = new StringBuilder();
         int index = 0;
         int startIndex;
@@ -1193,24 +1347,27 @@ public class StringTools {
     /**
      * 删除指定的字符<br>
      * 如: removeChars("11223344", '2','3') 输出 1144<br>
-     * 
+     *
      * @param string 源字符串
      * @param chars 待删除的字符
      * @return 删除后的字符串
      */
     public static String removeChars(String string, char... chars) {
+        if (string == null || chars == null || chars.length == 0) {
+            return string;
+        }
         StringBuilder buffer = new StringBuilder();
         char[] sources = string.toCharArray();
-        for (int i = 0; i < sources.length; i++) {
+        for (char source : sources) {
             int index = -1;
             for (int j = 0; j < chars.length; j++) {
-                if (sources[i] == chars[j]) {
+                if (source == chars[j]) {
                     index = j;
                     break;
                 }
             }
             if (index < 0) {
-                buffer.append(sources[i]);
+                buffer.append(source);
             }
         }
         return buffer.toString();
@@ -1220,13 +1377,16 @@ public class StringTools {
      * 删除成对的符号及包含在中间的内容<br>
      * 如: removeInPairedSymbol("111<!--xxx-->222<!--xxx-->333", "<!--", "-->") 输出 111222333<br>
      * 如: removeInPairedSymbol("111/&#42;xxx&#42;/222/&#42;xxx&#42;/333", "/&#42;", "&#42;/") 输出 111222333<br>
-     * 
+     *
      * @param string 源字符串
      * @param leftSymbol 左侧的符号
      * @param rightSymbol 右侧的符号
      * @return 删除后的字符串
      */
     public static String removeInPairedSymbol(String string, String leftSymbol, String rightSymbol) {
+        if (string == null || leftSymbol == null || rightSymbol == null) {
+            return null;
+        }
         StringBuilder buffer = new StringBuilder();
         int index = 0;
         int leftIndex;
@@ -1250,7 +1410,7 @@ public class StringTools {
      * 获取成对符号之间的内容<br>
      * 如: getSubstringInPairedSymbol("111<!--222-->333", "<!--", "-->") 输出 222<br>
      * 如: getSubstringInPairedSymbol("111/&#42;222&#42;/333", "/&#42;", "&#42;/") 输出 222<br>
-     * 
+     *
      * @param string 源字符串
      * @param leftSymbol 左侧的符号
      * @param rightSymbol 右侧的符号
@@ -1258,6 +1418,9 @@ public class StringTools {
      * @since 5.0.0
      */
     public static String getSubstringInPairedSymbol(String string, String leftSymbol, String rightSymbol) {
+        if (string == null || leftSymbol == null || rightSymbol == null) {
+            return null;
+        }
         int startIndex = string.indexOf(leftSymbol);
         if (startIndex < 0) {
             return null;
@@ -1271,10 +1434,44 @@ public class StringTools {
     }
 
     /**
+     * 替换相同长度的前缀
+     *
+     * @param string 源字符串
+     * @param prefix 新的前缀
+     * @return 替换后的字符串
+     */
+    public static String replacePrefix(String string, String prefix) {
+        if (string == null || prefix == null) {
+            return string;
+        }
+        if (prefix.length() == 0 || string.length() < prefix.length()) {
+            return string;
+        }
+        return prefix + removeLeftRight(string, prefix.length(), 0);
+    }
+
+    /**
+     * 替换相同长度的后缀
+     *
+     * @param string 源字符串
+     * @param suffix 新的后缀
+     * @return 替换后的字符串
+     */
+    public static String replaceSuffix(String string, String suffix) {
+        if (string == null || suffix == null) {
+            return string;
+        }
+        if (suffix.length() == 0 || string.length() < suffix.length()) {
+            return string;
+        }
+        return removeLeftRight(string, 0, suffix.length()) + suffix;
+    }
+
+    /**
      * 字符串替换(非正则)<br>
      * 例如: \t替换为空格, \r\n替换为\n<br>
      * StringTools.replace("abc\tdef\r\nxyz", "\t", " ", "\r\n", "\n");
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @return 替换后的字符串
@@ -1299,7 +1496,7 @@ public class StringTools {
      * 字符串替换(非正则)<br>
      * 例如: \t替换为空格, \r\n替换为\n<br>
      * StringTools.replace("abc\tdef\r\nxyz", "\t", " ", "\r\n", "\n");
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @since 5.0.0
@@ -1320,7 +1517,7 @@ public class StringTools {
      * 字符串替换(非正则)<br>
      * 例如: \t替换为空格, \r\n替换为\n<br>
      * StringTools.replace("abc\tdef\r\nxyz", "\t", " ", "\r\n", "\n");
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @since 5.0.0
@@ -1338,7 +1535,7 @@ public class StringTools {
 
     /**
      * 字符串替换(非正则)
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @since 5.0.0
@@ -1358,7 +1555,7 @@ public class StringTools {
 
     /**
      * 字符串替换(非正则)
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @since 5.0.0
@@ -1382,7 +1579,7 @@ public class StringTools {
 
     /**
      * 字符串替换(非正则)
-     * 
+     *
      * @param string 源字符串
      * @param patterns 替换规则
      * @since 5.0.0
@@ -1406,7 +1603,7 @@ public class StringTools {
 
     /**
      * 字符串替换(非正则)
-     * 
+     *
      * @param string 源字符串
      * @param pattern 替换规则
      * @param replacement 替换目标
@@ -1442,7 +1639,7 @@ public class StringTools {
 
     /**
      * 字符串替换(非正则)
-     * 
+     *
      * @param string 源字符串
      * @param pattern 替换规则
      * @param replacement 替换目标
@@ -1485,7 +1682,7 @@ public class StringTools {
         }
 
         List<KeyString> list = new ArrayList<>();
-        for (int i = 0; i < patterns.length;) {
+        for (int i = 0; i < patterns.length; ) {
             list.add(new KeyString(patterns[i++], patterns[i++]));
         }
 
@@ -1493,8 +1690,8 @@ public class StringTools {
     }
 
     private static boolean inArray(char c, char[] array) {
-        for (int i = 0, len = array.length; i < len; i++) {
-            if (array[i] == c) {
+        for (char item : array) {
+            if (c == item) {
                 return true;
             }
         }
@@ -1519,7 +1716,7 @@ public class StringTools {
     /**
      * 左侧补字符<br>
      * pad("12345", '_', 10) 返回 _____12345<br>
-     * 
+     *
      * @param string 原字符串
      * @param c 补充的字符
      * @param length 目标长度
@@ -1532,7 +1729,7 @@ public class StringTools {
     /**
      * 左侧或右侧补字符<br>
      * pad("12345", '_', false, 10) 返回 12345_____<br>
-     * 
+     *
      * @param string 原字符串
      * @param c 补充的字符
      * @param left 左侧补(true)还是右侧补(false)
@@ -1551,7 +1748,7 @@ public class StringTools {
 
     /**
      * 统计子字符串出现次数
-     * 
+     *
      * @param string 源字符串
      * @param substring 子字符串
      * @return 次数
@@ -1566,16 +1763,16 @@ public class StringTools {
 
     /**
      * 统计字符出现次数
-     * 
+     *
      * @param string 源字符串
      * @param character 目标字符
      * @return 次数
      */
     public static int countCharacter(String string, char character) {
         int count = 0;
-        char[] chars = string.toCharArray();
-        for (int i = 0, z = chars.length; i < z; i++) {
-            if (chars[i] == character) {
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (c == character) {
                 count++;
             }
         }
@@ -1614,7 +1811,7 @@ public class StringTools {
 
     /**
      * 判断指定字符串是不是字段名称
-     * 
+     *
      * @param string 字符串
      * @return 是不是字段名称
      */
@@ -1638,9 +1835,9 @@ public class StringTools {
     }
 
     private static boolean isFieldString(CharSequence string) {
-        char[] chars = string.toString().toCharArray();
-        for (int i = 0; i < chars.length; i++) {
-            if (!isFieldChar(chars[i])) {
+        for (int i = 0, z = string.length(); i < z; i++) {
+            char c = string.charAt(i);
+            if (!isFieldChar(c)) {
                 return false;
             }
         }
@@ -1649,13 +1846,13 @@ public class StringTools {
 
     /**
      * 是不是单词字符
-     * 
+     *
      * @param c 字符
      * @return 是不是单词字符
      */
     private static boolean isFieldChar(char c) {
         return c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9'
-        // 支持这些特殊字符
+                // 支持这些特殊字符
                 || c == '$' || c == '_' || c == '-' || c == ':' || c == '.';
     }
 
@@ -1699,7 +1896,7 @@ public class StringTools {
 
     /**
      * 是否存在指定单词
-     * 
+     *
      * @param string 字符串
      * @param keyword 指定单词
      * @return 是否存在指定单词
@@ -1737,7 +1934,7 @@ public class StringTools {
      *
      * @param string 手机号码邮箱或名字
      * @return 隐藏后的字符串, 如: 139****1382, zh****ua@126.com, <br>
-     *         黄山-〇山, 昆仑山-〇〇山, 黄山毛峰-〇〇毛峰
+     * 黄山-〇山, 昆仑山-〇〇山, 黄山毛峰-〇〇毛峰
      */
     public static String hidden(String string) {
         if (string == null || string.length() == 0) {
@@ -1793,7 +1990,7 @@ public class StringTools {
     /**
      * 获取UTF8编码格式的长度<br>
      * 0-127长度为1, 如英文字符; 128~2047长度为2, 如ð; emoji为4, 如😎; 其他为3, 如中文字符
-     * 
+     *
      * @param string 字符串
      * @return 长度
      */
@@ -1817,10 +2014,10 @@ public class StringTools {
 
     /**
      * 如果全是大写字母, 则转换为小写字母
-     * 
+     *
      * @param name 待转换的名称
      * @return 转换后的名称
-     * @deprecated 改为{@link NamingTools#toLowerCaseIfAllUpperCase(String)}
+     * @deprecated 改为 {@link NamingTools#toLowerCaseIfAllUpperCase(String)}
      */
     @Deprecated
     public static String toLowerCaseIfAllUpperCase(String name) {
@@ -1831,10 +2028,9 @@ public class StringTools {
      * 转换为驼峰命名法格式<br>
      * 如: user_name = userName, iuser_service = iuserService, i_user_service = iUserService
      *
-     * @author zhaohuihua
      * @param name 待转换的名称
      * @return 驼峰命名法名称
-     * @deprecated 改为{@link NamingTools#toCamelString(String)}
+     * @deprecated 改为 {@link NamingTools#toCamelString(String)}
      */
     @Deprecated
     public static String toCamelNaming(String name) {
@@ -1846,11 +2042,10 @@ public class StringTools {
      * 如startsWithUpperCase=true时:<br>
      * user_name = UserName, iuser_service = IuserService, i_user_service = IUserService
      *
-     * @author zhaohuihua
      * @param name 待转换的名称
      * @param startsWithUpperCase 是否以大写字母开头
      * @return 驼峰命名法名称
-     * @deprecated 改为{@link NamingTools#toCamelString(String, boolean)}
+     * @deprecated 改为 {@link NamingTools#toCamelString(String, boolean)}
      */
     @Deprecated
     public static String toCamelNaming(String name, boolean startsWithUpperCase) {
@@ -1862,10 +2057,9 @@ public class StringTools {
      * 如: userName = user_name, SiteURL = site_url, IUserService = iuser_service<br>
      * user$Name = user$name, user_Name = user_name, user name = user_name, md5String = md5_string
      *
-     * @author zhaohuihua
      * @param name 待转换的名称
      * @return 下划线命名法名称
-     * @deprecated 改为{@link NamingTools#toUnderlineNaming(String)}
+     * @deprecated 改为 {@link NamingTools#toUnderlineString(String)}
      */
     @Deprecated
     public static String toUnderlineNaming(String name) {
@@ -1893,7 +2087,7 @@ public class StringTools {
      * @param string the String to capitalize, may be null
      * @return the capitalized String, {@code null} if null String input
      * @since 2.0
-     * @deprecated 改为{@link NamingTools#capitalize(String)}
+     * @deprecated 改为 {@link NamingTools#capitalize(String)}
      */
     @Deprecated
     public static String capitalize(final String string) {

@@ -4,12 +4,9 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
-import com.gitee.qdbp.tools.utils.ConvertTools;
-import com.gitee.qdbp.tools.utils.StringTools;
-import com.gitee.qdbp.tools.utils.VerifyTools;
 import org.lionsoul.jcseg.tokenizer.core.ADictionary;
 import org.lionsoul.jcseg.tokenizer.core.DictionaryFactory;
 import org.lionsoul.jcseg.tokenizer.core.ISegment;
@@ -17,6 +14,9 @@ import org.lionsoul.jcseg.tokenizer.core.IWord;
 import org.lionsoul.jcseg.tokenizer.core.JcsegException;
 import org.lionsoul.jcseg.tokenizer.core.JcsegTaskConfig;
 import org.lionsoul.jcseg.tokenizer.core.SegmentFactory;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 关键字收集
@@ -26,7 +26,7 @@ import org.lionsoul.jcseg.tokenizer.core.SegmentFactory;
  */
 public class KeywordHandler {
 
-    private final Set<String> container = new TreeSet<>();
+    private final Set<String> container = new LinkedHashSet<>();
 
     private static final JcsegTaskConfig CONFIG = new JcsegTaskConfig(true);
     private static final ADictionary DICTIONARY = DictionaryFactory.createDefaultDictionary(CONFIG, true);

@@ -2,12 +2,12 @@ package com.gitee.qdbp.tools.http;
 
 import java.util.List;
 import java.util.Map;
-import com.alibaba.fastjson.JSON;
-import com.gitee.qdbp.able.beans.KeyString;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
+import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.tools.utils.JsonTools;
 
 /**
  * 以application/json的方式提交请求参数
@@ -29,7 +29,7 @@ public class ParamSetterForJson implements IParamSetter {
 
     @Override
     public <P> void setPostParams(HttpPost method, Map<String, P> params, List<KeyString> logs) {
-        String json = JSON.toJSONString(params);
+        String json = JsonTools.toJsonString(params);
         if (logs != null) {
             logs.add(new KeyString(null, json));
         }

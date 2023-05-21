@@ -8,7 +8,7 @@ import java.util.List;
  * @author zhaohuihua
  * @version 150305
  */
-public interface IBatchResult {
+public interface IBatchResult<T extends IBatchResult.Failed> {
 
     /**
      * 失败记录
@@ -38,5 +38,5 @@ public interface IBatchResult {
      *
      * @return 失败列表
      */
-    List<Failed> getFailed();
+    List<T> getFailed();
 }

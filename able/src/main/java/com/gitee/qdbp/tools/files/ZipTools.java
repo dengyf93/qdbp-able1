@@ -37,13 +37,24 @@ public class ZipTools {
      * @param saveFolder 保存文件的路径
      */
     public static void decompression(String srcPath, String saveFolder) throws IOException {
+        decompression(srcPath, saveFolder, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * ZIP文件解压
+     *
+     * @param srcPath 源文件
+     * @param saveFolder 保存文件的路径
+     * @param charset 编码格式
+     */
+    public static void decompression(String srcPath, String saveFolder, Charset charset) throws IOException {
         File srcFile = new File(srcPath);
         if (!srcFile.exists()) { // 判断源文件是否存在
             throw new ResourceNotFoundException(srcPath);
         }
         String fileName = PathTools.removeExtension(new File(srcPath).getName()) + '/';
         // 开始解压
-        try (ZipFile zipFile = new ZipFile(srcFile)) {
+        try (ZipFile zipFile = new ZipFile(srcFile, charset)) {
             Enumeration<?> entries = zipFile.entries();
             while (entries.hasMoreElements()) {
                 ZipEntry entry = (ZipEntry) entries.nextElement();

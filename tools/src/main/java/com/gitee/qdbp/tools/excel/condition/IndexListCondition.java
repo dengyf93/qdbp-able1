@@ -3,13 +3,11 @@ package com.gitee.qdbp.tools.excel.condition;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 序号列表配置类<br>
@@ -28,12 +26,6 @@ public class IndexListCondition implements Serializable {
 
     /** 日志对象 **/
     private static final Logger log = LoggerFactory.getLogger(IndexListCondition.class);
-
-    /** 以!开头的是排除法配置 **/
-    private static final Pattern EXCLUDE = Pattern.compile("^\\s*!\\s*");
-
-    /** 开始序号至结束序号 **/
-    private static final Pattern BETWEEN = Pattern.compile("^\\s*(\\d+)\\s*-\\s*(\\d+)\\s*$");
 
     /** 是不是全部允许 **/
     private boolean all = false;
@@ -84,46 +76,47 @@ public class IndexListCondition implements Serializable {
     }
 
     private void parse(String text, int startBy) {
-
-        if (VerifyTools.isBlank(text) || VerifyTools.isBlank(text.trim())) {
+        if (VerifyTools.isBlank(text)) {
             return;
         }
-
-        if ("*".equals(text.trim())) {
+        text = text.trim();
+        if (VerifyTools.isBlank(text)) {
+            return;
+        }
+        if ("*".equals(text)) {
             this.all = true;
             return;
         }
 
-        Matcher em = EXCLUDE.matcher(text);
-        if (em.find()) {
+        // 以感叹号开头的, 是排除规则
+        if (text.charAt(0) == '!') {
             exclude = true;
-            text = em.replaceFirst("").trim();
+            text = text.substring(1).trim();
         }
         String[] digits = StringTools.split(text);
-        List<Integer> indexs = new ArrayList<>();
+        List<Integer> indexes = new ArrayList<>();
         for (String digit : digits) {
-            digit = digit.trim();
             if (StringTools.isDigit(digit)) {
-                indexs.add(ConvertTools.toInteger(digit) - startBy);
-            } else {
-                Matcher bm = BETWEEN.matcher(digit);
-                if (bm.matches()) {
-                    int start = ConvertTools.toInteger(bm.group(1)) - startBy;
-                    int end = ConvertTools.toInteger(bm.group(2)) - startBy;
-                    if (start > end) {
-                        int temp = start;
-                        start = end;
-                        end = temp;
-                    }
-                    for (int i = start; i <= end; i++) {
-                        indexs.add(i);
-                    }
-                } else {
-                    log.warn("ExcelIndexError: " + digit);
-                }
+                indexes.add(ConvertTools.toInteger(digit) - startBy);
+                continue;
+            }
+            String[] ranges = StringTools.split(digit, '-');
+            if (ranges.length != 2 || !StringTools.isDigit(ranges[0]) || !StringTools.isDigit(ranges[1])) {
+                log.warn("ExcelIndexError: " + digit);
+                continue;
+            }
+            int start = ConvertTools.toInteger(ranges[0]) - startBy;
+            int end = ConvertTools.toInteger(ranges[1]) - startBy;
+            if (start > end) {
+                int temp = start;
+                start = end;
+                end = temp;
+            }
+            for (int i = start; i <= end; i++) {
+                indexes.add(i);
             }
         }
-        this.indexs = indexs;
+        this.indexs = indexes;
     }
 
     public String toString() {

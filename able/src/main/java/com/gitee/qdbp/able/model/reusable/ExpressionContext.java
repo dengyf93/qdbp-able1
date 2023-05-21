@@ -23,7 +23,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 public class ExpressionContext {
 
     /** 预置环境变量, 通过#{xxx}取值 **/
-    private final Map<String, Object> preset = new HashMap<>();
+    private final ExpressionMap preset = new ExpressionMap();
     /** 类的导入信息, key=&#64;类名简称, value=类名全称 **/
     private final Map<String, String> imports = new HashMap<>();
     /** 值栈包装类的构造函数 **/

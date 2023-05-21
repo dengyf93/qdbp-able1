@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import org.apache.poi.ss.usermodel.Row;
 import com.gitee.qdbp.tools.excel.condition.IndexListCondition;
 import com.gitee.qdbp.tools.excel.condition.IndexRangeCondition;
 import com.gitee.qdbp.tools.excel.condition.MatchesRowCondition;
@@ -17,10 +18,9 @@ import com.gitee.qdbp.tools.excel.rule.CellRule;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
 import com.gitee.qdbp.tools.utils.Config;
 import com.gitee.qdbp.tools.utils.VerifyTools;
-import org.apache.poi.ss.usermodel.Row;
 
 /**
- * excel配置数据<br>
+ * Excel配置数据<br>
  * 有哪些配置项详见{@link MetadataTools#parseProperties(Properties)}<br>
  *
  * @author zhaohuihua
@@ -52,6 +52,8 @@ public class XMetadata implements Serializable {
     private IndexRangeCondition footerRows;
     /** Sheet名称填充至哪个字段 **/
     private String sheetNameFillTo;
+    /** 行序号填充至哪个字段 **/
+    private String rowIndexFillTo;
     /** Sheet序号配置, 默认读取第1个Sheet **/
     private IndexListCondition sheetIndexs = new IndexListCondition(0);
     /** Sheet名称配置, 默认全部匹配 **/
@@ -67,7 +69,7 @@ public class XMetadata implements Serializable {
 
     /**
      * 构造函数
-     * 
+     *
      * @param config 配置项
      * @deprecated 改为{@link MetadataTools#parseProperties(Properties)}
      */
@@ -82,6 +84,7 @@ public class XMetadata implements Serializable {
         this.setHeaderRows(metadata.getHeaderRows()); // 表头所在的行号
         this.setFooterRows(metadata.getFooterRows()); // 页脚所在的行号
         this.setSheetNameFillTo(metadata.getSheetNameFillTo()); // Sheet名称填充至哪个字段
+        this.setRowIndexFillTo(metadata.getRowIndexFillTo()); // 行序号填充至哪个字段
         this.setSheetIndexs(metadata.getSheetIndexs()); // Sheet序号配置
         this.setSheetNames(metadata.getSheetNames()); // Sheet名称配置
     }
@@ -233,6 +236,16 @@ public class XMetadata implements Serializable {
         this.sheetNameFillTo = sheetNameFillTo;
     }
 
+    /** 行序号填充至哪个字段 **/
+    public String getRowIndexFillTo() {
+        return rowIndexFillTo;
+    }
+
+    /** 行序号填充至哪个字段 **/
+    public void setRowIndexFillTo(String rowIndexFillTo) {
+        this.rowIndexFillTo = rowIndexFillTo;
+    }
+
     /** 字段与转换规则的映射表 **/
     public Map<String, List<CellRule>> getRules() {
         return rules;
@@ -244,11 +257,20 @@ public class XMetadata implements Serializable {
     }
 
     /** 增加转换规则 **/
-    public void addRule(String column, List<CellRule> rule) {
+    public void addRule(String column, CellRule rule) {
+        addRule(column, Collections.singletonList(rule));
+    }
+
+    /** 增加转换规则 **/
+    public void addRule(String column, List<CellRule> rules) {
         if (this.rules == null) {
             this.rules = new HashMap<>();
+            this.rules.put(column, new ArrayList<>(rules));
+        } else if (this.rules.containsKey(column)) {
+            this.rules.get(column).addAll(rules);
+        } else {
+            this.rules.put(column, new ArrayList<>(rules));
         }
-        this.rules.put(column, rule);
     }
 
     /** 获取指定列的转换规则 **/
@@ -299,10 +321,27 @@ public class XMetadata implements Serializable {
         instance.setHeaderRows(this.getHeaderRows()); // 表头所在的行号
         instance.setFooterRows(this.getFooterRows()); // 页脚所在的行号
         instance.setSheetNameFillTo(this.getSheetNameFillTo()); // Sheet名称填充至哪个字段
+        instance.setRowIndexFillTo(this.getRowIndexFillTo()); // 行序号填充至哪个字段
         instance.setSheetIndexs(this.getSheetIndexs()); // Sheet序号配置
         instance.setSheetNames(this.getSheetNames()); // Sheet名称配置
         instance.setCopyConcatFields(this.getCopyConcatFields()); // 字段复制合并参数 
         return instance;
     }
 
+    /**
+     * 创建最简单的XMetadata
+     *
+     * @param skipRows 跳过几行, skip.rows = 5
+     * @param fieldNames 字段名配置, field.names = *id|*name|positive|height||birthday|gender|subsidy
+     * @return XMetadata
+     */
+    public static XMetadata of(int skipRows, String fieldNames) {
+        XMetadata instance = new XMetadata();
+        instance.setSkipRows(skipRows);
+        instance.setFieldInfos(MetadataTools.parseFieldInfoByText(fieldNames));
+        instance.setSheetNames(new NameListCondition());
+        instance.setSheetNameFillTo("sheetName");
+        instance.setRowIndexFillTo("rowIndex");
+        return instance;
+    }
 }

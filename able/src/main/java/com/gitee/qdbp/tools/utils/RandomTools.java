@@ -98,14 +98,16 @@ public final class RandomTools {
      * @return 随机数
      */
     public static String generateNumber(final int length) {
+        if (length <= 0) {
+            return "";
+        }
+        if (length <= 18) {
+            return String.valueOf(generateLongNumber(length));
+        }
         StringBuilder buffer = new StringBuilder();
-        if (length > 0) {
-            // 确保第1位不是0
-            buffer.append(generateNumber(1, 9));
-        }
-        if (length > 1) {
-            buffer.append(generateString(NUMBER_SOURCE, length - 1));
-        }
+        // 确保第1位不是0
+        buffer.append(generateNumber(1, 9));
+        buffer.append(generateString(NUMBER_SOURCE, length - 1));
         return buffer.toString();
     }
 
@@ -141,7 +143,39 @@ public final class RandomTools {
      * @return 随机数
      */
     public static long generateNumber(final long min, final long max) {
-        return min + RANDOM.nextLong() % (max - min + 1);
+        return min + Math.abs(RANDOM.nextLong()) % (max - min + 1);
+    }
+
+    /**
+     * 生成指定长度的随机数
+     *
+     * @param length 随机数长度 (最大9位)
+     * @return 随机数
+     * @author zhaohuihua
+     */
+    public static int generateIntNumber(final int length) {
+        if (length >= 10) {
+            throw new IllegalArgumentException("length must be less than 10.");
+        }
+        int min = (int) Math.pow(10, length - 1);
+        int max = (int) Math.pow(10, length) - 1;
+        return generateNumber(min, max);
+    }
+
+    /**
+     * 生成指定长度的随机数
+     *
+     * @param length 随机数长度 (最大18位)
+     * @return 随机数
+     * @author zhaohuihua
+     */
+    public static long generateLongNumber(final int length) {
+        if (length >= 19) {
+            throw new IllegalArgumentException("length must be less than 19.");
+        }
+        long min = (long) Math.pow(10, length - 1);
+        long max = (long) Math.pow(10, length) - 1;
+        return generateNumber(min, max);
     }
 
     /**
@@ -150,6 +184,6 @@ public final class RandomTools {
      * @return 序列号
      */
     public static String generateUuid() {
-        return UUID.randomUUID().toString().replace("-", "").toUpperCase();
+        return StringTools.removeChars(UUID.randomUUID().toString(), '-').toUpperCase();
     }
 }
