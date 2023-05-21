@@ -1048,7 +1048,7 @@ public abstract class PathTools {
             }
             if (!endsWithSeparator(buffer) && !startsWithSeparator(path)) {
                 buffer.append(SLASH).append(path);
-            } else if (endsWithSeparator(folder) && startsWithSeparator(path)) {
+            } else if (endsWithSeparator(buffer) && startsWithSeparator(path)) {
                 buffer.append(path.substring(1));
             } else {
                 buffer.append(path);
