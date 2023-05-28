@@ -12,13 +12,13 @@
     <dependency>
         <groupId>com.gitee.qdbp</groupId>
         <artifactId>qdbp-able</artifactId>
-        <version>5.5.15</version>
+        <version>5.6.0</version>
     </dependency>
 ```
 ```xml
     <dependency>
         <groupId>com.gitee.qdbp</groupId>
         <artifactId>qdbp-tools</artifactId>
-        <version>5.5.15</version>
+        <version>5.6.0</version>
     </dependency>
 ```
