@@ -70,7 +70,7 @@ public enum ResultCode implements IResultMessage {
     /** 系统配置错误 **/
     SYSTEM_CONFIG_ERROR,
 
-    /** 暂不支持该操作 **/
+    /** 不支持该操作 **/
     UNSUPPORTED_OPERATION;
 
     /** {@inheritDoc} **/
