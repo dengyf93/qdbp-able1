@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -482,7 +483,7 @@ public class ConvertTools {
         }
         BigDecimal value = clearTrailingZeros(number);
         if (value.scale() > maxScale) {
-            value = value.setScale(maxScale, BigDecimal.ROUND_HALF_UP);
+            value = value.setScale(maxScale, RoundingMode.HALF_UP);
             value = clearTrailingZeros(value);
         }
         if (expect == BigDecimal.class) {
@@ -573,7 +574,7 @@ public class ConvertTools {
         // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
         // 此时precision=1,scale=-4; 需要将scale设置为0
         if (number.scale() < 0) {
-            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+            number = number.setScale(0, RoundingMode.HALF_UP);
         }
         return number;
     }
