@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import com.gitee.qdbp.able.function.BaseFunction;
+import com.gitee.qdbp.able.function.BinaryConsumer;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -32,7 +33,8 @@ public class TreeNodes<E> {
         this(list, false, keyGetter, parentGetter);
     }
 
-    public TreeNodes(List<E> list, boolean upgrade, BaseFunction<E, String> keyGetter, BaseFunction<E, String> parentGetter) {
+    public TreeNodes(List<E> list, boolean upgrade, BaseFunction<E, String> keyGetter,
+            BaseFunction<E, String> parentGetter) {
         Node<E> container = new Node<>(null);
         String rootCode = "0";
         List<Node<E>> all = new ArrayList<>();
@@ -172,6 +174,24 @@ public class TreeNodes<E> {
         return this.keysOfWithoutParent;
     }
 
+    /**
+     * 转换为树形数据, 即从code+parent形式的平行列表转换为element+children形式的树形层级结构<br>
+     * 使用方式:<br>
+     * TreeNodes&lt;TreeNode&gt; tree = new TreeNodes&lt;&gt;(beans, TreeNode::getCode, TreeNode::getParent);<br>
+     * List&lt;TreeNode&gt; list = tree.toTreeList(TreeNode::setChildren);<br>
+     *
+     * @param childSetter 子节点设置方法
+     * @return 树形数据的根节点
+     */
+    public List<E> toTreeList(BinaryConsumer<E, List<E>> childSetter) {
+        List<E> list = new ArrayList<>();
+        for (Node<E> child : container.children) {
+            child.fillAllChildren(childSetter);
+            list.add(child.element);
+        }
+        return list;
+    }
+
     /** 广度优先遍历 **/
     public Iterator<E> breadthFirstIterator() {
         return container.breadthFirstElementIterator();
@@ -180,6 +200,30 @@ public class TreeNodes<E> {
     /** 深度度优先遍历 **/
     public Iterator<E> depthFirstIterator() {
         return container.depthFirstElementIterator();
+    }
+
+    /**
+     * 转换为树形数据, 即从code+parent形式的平行列表转换为element+children形式的树形层级结构<br>
+     * 使用方式:<br>
+     * List&lt;TreeNode&gt; list = TreeNodes.toTreeList(beans, <br>
+     * &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TreeNode::getCode, TreeNode::getParent, TreeNode::setChildren);<br>
+     *
+     * @param list 原始列表
+     * @param keyGetter KEY的获取方法
+     * @param parentGetter 上级的获取方法
+     * @param childSetter 子级的设置方法
+     * @return 树形数据列表
+     * @param <T> 数据类型
+     */
+    public static <T> List<T> toTreeList(List<T> list, BaseFunction<T, String> keyGetter,
+            BaseFunction<T, String> parentGetter, BinaryConsumer<T, List<T>> childSetter) {
+        return toTreeList(list, false, keyGetter, parentGetter, childSetter);
+    }
+
+    public static <T> List<T> toTreeList(List<T> list, boolean upgrade, BaseFunction<T, String> keyGetter,
+            BaseFunction<T, String> parentGetter, BinaryConsumer<T, List<T>> childSetter) {
+        TreeNodes<T> tree = new TreeNodes<>(list, upgrade, keyGetter, parentGetter);
+        return tree.toTreeList(childSetter);
     }
 
     public static class Node<T> {
@@ -298,6 +342,26 @@ public class TreeNodes<E> {
         /** 深度度优先遍历节点 **/
         public Iterator<Node<T>> depthFirstNodeIterator() {
             return new DepthFirstNodeIterator<>(this);
+        }
+
+        /** 设置所有后代元素的Children属性 **/
+        public void fillAllChildren(BinaryConsumer<T, List<T>> childSetter) {
+            Iterator<Node<T>> iterator = this.depthFirstNodeIterator();
+            List<T> myChildren = new ArrayList<>();
+            while (iterator.hasNext()) {
+                Node<T> node = iterator.next();
+                if (node.parent == this) {
+                    myChildren.add(node.element);
+                } else {
+                    List<Node<T>> children = node.children;
+                    List<T> temp = new ArrayList<>();
+                    for (Node<T> child : children) {
+                        temp.add(child.element);
+                    }
+                    childSetter.accept(node.element, temp);
+                }
+            }
+            childSetter.accept(this.element, myChildren);
         }
 
         @Override
