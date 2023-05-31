@@ -22,11 +22,15 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.TreeSet;
+import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.tools.beans.MapPlus;
 
 /**
  * 格式转换工具
@@ -1668,5 +1672,83 @@ public class ConvertTools {
         ZoneId zone = ZoneId.systemDefault();
         LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
         return localDateTime.toLocalTime();
+    }
+
+    /**
+     * 复制对象<br>
+     * 调用Copyable的copy()方法进行复制<br>
+     * List/Set/Map容器将会循环递归复制其中的内容<br>
+     *
+     * @param value 原对象
+     * @return 复制后的对象
+     * @throws IllegalArgumentException 如果value既不是原生对象也不是容器对象, 又没有实现Copyable接口, 将会抛出异常
+     * @param <T> 对象类型
+     */
+    public static <T> T copyObject(T value) {
+        T result = doCopyObject(value);
+        if (result != null && result == value) {
+            if (value instanceof Copyable || ReflectTools.isPrimitive(value.getClass(), false)) {
+                return result;
+            } else {
+                // 如果不是原生对象又没有实现Copyable接口, 就抛出异常
+                throw new IllegalArgumentException("Cannot copy object that do not implement the 'Copyable' interface");
+            }
+        }
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T doCopyObject(T value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Copyable) {
+            return (T) ((Copyable) value).copy();
+        }
+        if (value instanceof List) {
+            List<?> older = (List<?>) value;
+            List<Object> newer = new ArrayList<>();
+            for (Object o : older) {
+                newer.add(doCopyObject(o));
+            }
+            return (T) newer;
+        }
+        if (value instanceof Set) {
+            Set<Object> newer;
+            if (value instanceof TreeSet) {
+                newer = new TreeSet<>();
+            } else if (value instanceof LinkedHashSet) {
+                newer = new LinkedHashSet<>();
+            } else {
+                newer = new HashSet<>();
+            }
+            Set<?> older = (Set<?>) value;
+            for (Object o : older) {
+                newer.add(doCopyObject(o));
+            }
+            return (T) newer;
+        }
+        if (value instanceof MapPlus) {
+            MapPlus newer = new MapPlus();
+            MapPlus older = (MapPlus) value;
+            for (Map.Entry<String, Object> entry : older.entrySet()) {
+                newer.put(entry.getKey(), doCopyObject(entry.getValue()));
+            }
+            return (T) newer;
+        }
+        if (value instanceof Map) {
+            Map<Object, Object> newer;
+            if (value instanceof LinkedHashMap) {
+                newer = new LinkedHashMap<>();
+            } else {
+                newer = new HashMap<>();
+            }
+            Map<?, ?> older = (Map<?, ?>) value;
+            for (Map.Entry<?, ?> entry : older.entrySet()) {
+                newer.put(entry.getKey(), doCopyObject(entry.getValue()));
+            }
+            return (T) newer;
+        }
+        return value;
     }
 }
