@@ -20,33 +20,33 @@ import com.gitee.qdbp.tools.utils.StringTools;
 @Test
 public class TreeNodesTest {
 
-    private static final CodeTools codeTools = new CodeTools(1, 2);
+    static final CodeTools codeTools = new CodeTools(1, 2);
 
-    public void test() {
+    public void test1() {
         List<String> list = generateTestData();
 
-        TreeNodes<String> container = new TreeNodes<>(list, true, new KeyGetter(), new ParentGetter());
+        TreeNodes<String> tree = new TreeNodes<>(list, new KeyGetter(), new ParentGetter());
 
-        List<String> rootElements = container.getRootElements();
+        List<String> rootElements = tree.getRootElements();
         AssertTools.assertDeepEquals(rootElements, Arrays.asList("T01", "T02", "T03"));
 
-        List<String> t01Children = container.findChildElements("T02");
+        List<String> t01Children = tree.findChildElements("T02");
         AssertTools.assertDeepEquals(t01Children, Arrays.asList("T0201", "T0202", "T0203"));
 
-        List<String> t020304Children = container.findChildElements("T020304");
+        List<String> t020304Children = tree.findChildElements("T020304");
         Assert.assertEquals(t020304Children.size(), 0);
 
-        List<String> t020304Ancestors = container.findAllAncestorElements("T020304");
+        List<String> t020304Ancestors = tree.findAllAncestorElements("T020304");
         AssertTools.assertDeepEquals(t020304Ancestors, Arrays.asList("T02", "T0203"));
 
-        List<String> t02Descendants = container.findAllDescendantElements("T02");
+        List<String> t02Descendants = tree.findAllDescendantElements("T02");
         AssertTools.assertDeepEquals(t02Descendants, Arrays.asList(
                 "T0201", "T020101", "T020102", "T020103", "T020104",
                 "T0202", "T020201", "T020202", "T020203", "T020204",
                 "T0203", "T020301", "T020302", "T020303", "T020304"));
 
         { // 深度优先遍历
-            TreeNodes.Node<String> t01Node = container.findNode("T01");
+            TreeNodes.Node<String> t01Node = tree.findNode("T01");
             Iterator<TreeNodes.Node<String>> t01NodeIterator = t01Node.depthFirstNodeIterator();
             while (t01NodeIterator.hasNext()) {
                 TreeNodes.Node<String> next = t01NodeIterator.next();
@@ -76,7 +76,7 @@ public class TreeNodesTest {
         }
 
         { // 广度优先遍历
-            TreeNodes.Node<String> t03Node = container.findNode("T03");
+            TreeNodes.Node<String> t03Node = tree.findNode("T03");
             Iterator<TreeNodes.Node<String>> t03NodeIterator = t03Node.depthFirstNodeIterator();
             while (t03NodeIterator.hasNext()) {
                 TreeNodes.Node<String> next = t03NodeIterator.next();
@@ -104,6 +104,121 @@ public class TreeNodesTest {
                     "T0301", "T030101", "T030103", "T030104", "T030105",
                     "T0303", "T030301", "T030303", "T030304", "T030305"));
         }
+    }
+
+    public void test2() {
+        List<TreeNode> beans = generateNodeData();
+        TreeNodes<TreeNode> tree = new TreeNodes<>(beans, true,
+                TreeNode::getCode, TreeNode::getParent);
+
+        List<TreeNode> rootElements = tree.getRootElements();
+        AssertTools.assertDeepEquals(rootElements, asTreeNodeList("T01", "T02", "T03"));
+
+        List<TreeNode> t01Children = tree.findChildElements("T02");
+        AssertTools.assertDeepEquals(t01Children, asTreeNodeList("T0201", "T0202", "T0203"));
+
+        List<TreeNode> t020304Children = tree.findChildElements("T020304");
+        Assert.assertEquals(t020304Children.size(), 0);
+
+        List<TreeNode> t020304Ancestors = tree.findAllAncestorElements("T020304");
+        AssertTools.assertDeepEquals(t020304Ancestors, asTreeNodeList("T02", "T0203"));
+
+        List<TreeNode> t02Descendants = tree.findAllDescendantElements("T02");
+        AssertTools.assertDeepEquals(t02Descendants, asTreeNodeList(
+                "T0201", "T020101", "T020102", "T020103", "T020104",
+                "T0202", "T020201", "T020202", "T020203", "T020204",
+                "T0203", "T020301", "T020302", "T020303", "T020304"));
+
+        { // 深度优先遍历
+            TreeNodes.Node<TreeNode> t01Node = tree.findNode("T01");
+            Iterator<TreeNodes.Node<TreeNode>> t01NodeIterator = t01Node.depthFirstNodeIterator();
+            while (t01NodeIterator.hasNext()) {
+                TreeNodes.Node<TreeNode> next = t01NodeIterator.next();
+                TreeNode element = next.getElement();
+                String nodeCode = element.getCode();
+                if (nodeCode.endsWith("04")) {
+                    String newCode = StringTools.replaceSuffix(nodeCode, "05");
+                    next.getParentNode().addChildElement(new TreeNode(newCode));
+                }
+            }
+            List<TreeNode> t01Descendants = t01Node.getAllDescendantElements();
+            AssertTools.assertDeepEquals(t01Descendants, asTreeNodeList(
+                    "T0101", "T010101", "T010102", "T010103", "T010104", "T010105",
+                    "T0102", "T010201", "T010202", "T010203", "T010204", "T010205",
+                    "T0103", "T010301", "T010302", "T010303", "T010304", "T010305"));
+
+            Iterator<TreeNodes.Node<TreeNode>> t01NodeIterator2 = t01Node.depthFirstNodeIterator();
+            while (t01NodeIterator2.hasNext()) {
+                TreeNodes.Node<TreeNode> next = t01NodeIterator2.next();
+                TreeNode element = next.getElement();
+                String nodeCode = element.getCode();
+                if (nodeCode.contains("02")) {
+                    t01NodeIterator2.remove();
+                }
+            }
+            List<TreeNode> t01Descendants2 = t01Node.getAllDescendantElements();
+            AssertTools.assertDeepEquals(t01Descendants2, asTreeNodeList(
+                    "T0101", "T010101", "T010103", "T010104", "T010105",
+                    "T0103", "T010301", "T010303", "T010304", "T010305"));
+        }
+
+        { // 广度优先遍历
+            TreeNodes.Node<TreeNode> t03Node = tree.findNode("T03");
+            Iterator<TreeNodes.Node<TreeNode>> t03NodeIterator = t03Node.depthFirstNodeIterator();
+            while (t03NodeIterator.hasNext()) {
+                TreeNodes.Node<TreeNode> next = t03NodeIterator.next();
+                TreeNode element = next.getElement();
+                String nodeCode = element.getCode();
+                if (nodeCode.endsWith("04")) {
+                    String newCode = StringTools.replaceSuffix(nodeCode, "05");
+                    next.getParentNode().addChildElement(new TreeNode(newCode));
+                }
+            }
+            List<TreeNode> t03Descendants = t03Node.getAllDescendantElements();
+            AssertTools.assertDeepEquals(t03Descendants, asTreeNodeList(
+                    "T0301", "T030101", "T030102", "T030103", "T030104", "T030105",
+                    "T0302", "T030201", "T030202", "T030203", "T030204", "T030205",
+                    "T0303", "T030301", "T030302", "T030303", "T030304", "T030305"));
+
+            Iterator<TreeNodes.Node<TreeNode>> t03NodeIterator2 = t03Node.depthFirstNodeIterator();
+            while (t03NodeIterator2.hasNext()) {
+                TreeNodes.Node<TreeNode> next = t03NodeIterator2.next();
+                TreeNode element = next.getElement();
+                String nodeCode = element.getCode();
+                if (nodeCode.contains("02")) {
+                    t03NodeIterator2.remove();
+                }
+            }
+            List<TreeNode> t03Descendants2 = t03Node.getAllDescendantElements();
+            AssertTools.assertDeepEquals(t03Descendants2, asTreeNodeList(
+                    "T0301", "T030101", "T030103", "T030104", "T030105",
+                    "T0303", "T030301", "T030303", "T030304", "T030305"));
+        }
+    }
+
+
+    public void test3() {
+        List<TreeNode> beans = generateNodeData();
+        TreeNodes<TreeNode> tree = new TreeNodes<>(beans, TreeNode::getCode, TreeNode::getParent);
+        List<TreeNode> treeList = tree.toTreeList(TreeNode::setChildren);
+        AssertTools.assertDeepEquals(treeList, asTreeNodeList("T01", "T02", "T03"));
+    }
+
+    private List<TreeNode> generateNodeData() {
+        List<String> list = generateTestData();
+        List<TreeNode> beans = new ArrayList<>();
+        for (String item : list) {
+            beans.add(new TreeNode(item));
+        }
+        return beans;
+    }
+
+    private List<TreeNode> asTreeNodeList(String ... codes) {
+        List<TreeNode> beans = new ArrayList<>();
+        for (String item : codes) {
+            beans.add(new TreeNode(item));
+        }
+        return beans;
     }
 
     private List<String> generateTestData() {
