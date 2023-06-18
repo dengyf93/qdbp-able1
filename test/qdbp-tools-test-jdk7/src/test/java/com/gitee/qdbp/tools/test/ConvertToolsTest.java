@@ -7,6 +7,7 @@ import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.YamlTools;
 
 /**
  * 数据转换工具类
@@ -66,10 +67,18 @@ public class ConvertToolsTest {
         map.put(0, "A");
         map.put(1, "B");
         map.put(2, "C");
-        List<Object> objects = ConvertTools.parseList(map);
-        Assert.assertEquals(objects.size(), 3);
-        Assert.assertEquals(objects.get(0), "A");
-        System.out.println(objects);
+        {
+            List<Object> objects = ConvertTools.parseList(map);
+            Assert.assertEquals(objects.size(), 1);
+            Assert.assertEquals(objects.get(0), map);
+            System.out.println(objects);
+        }
+        {
+            List<Object> objects = YamlTools.parseList(map);
+            Assert.assertEquals(objects.size(), 3);
+            Assert.assertEquals(objects.get(0), "A");
+            System.out.println(objects);
+        }
     }
 
     @Test
@@ -78,10 +87,18 @@ public class ConvertToolsTest {
         map.put("0", "A");
         map.put("1", "B");
         map.put("2", "C");
-        List<Object> objects = ConvertTools.parseList(map);
-        Assert.assertEquals(objects.size(), 3);
-        Assert.assertEquals(objects.get(0), "A");
-        System.out.println(objects);
+        {
+            List<Object> objects = ConvertTools.parseList(map);
+            Assert.assertEquals(objects.size(), 1);
+            Assert.assertEquals(objects.get(0), map);
+            System.out.println(objects);
+        }
+        {
+            List<Object> objects = YamlTools.parseList(map);
+            Assert.assertEquals(objects.size(), 3);
+            Assert.assertEquals(objects.get(0), "A");
+            System.out.println(objects);
+        }
     }
 
     @Test
