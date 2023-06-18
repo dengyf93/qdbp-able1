@@ -18,6 +18,11 @@ public class ObjectsEntryItem extends BaseEntryItem {
         this.object = object;
     }
 
+    @Override
+    public boolean isCollection() {
+        return true;
+    }
+
     public ObjectsEntryItem init(String path, String name, int index, Object value) {
         super.init(path, name, value);
         this.index = index;

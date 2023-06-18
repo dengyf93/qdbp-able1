@@ -21,6 +21,11 @@ public class ListEntryItem extends BaseEntryItem {
         this.list = list;
     }
 
+    @Override
+    public boolean isCollection() {
+        return true;
+    }
+
     public ListEntryItem init(String path, String name, int index, Object value) {
         super.init(path, name, value);
         this.index = index;
