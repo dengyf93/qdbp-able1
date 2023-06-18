@@ -1103,6 +1103,56 @@ public abstract class ReflectTools {
     }
 
     /**
+     * 查找类的所有方法
+     *
+     * @param clazz 类
+     * @return 方法列表
+     */
+    public static List<Method> findAllMethods(Class<?> clazz) {
+        return doFindMethods(clazz, null);
+    }
+
+    /**
+     * 按方法名查找方法对象
+     *
+     * @param clazz 类
+     * @param methodName 方法名
+     * @return 方法列表
+     */
+    public static List<Method> findMethods(Class<?> clazz, String methodName) {
+        return doFindMethods(clazz, methodName);
+    }
+
+    private static List<Method> doFindMethods(Class<?> clazz, String methodName) {
+        List<Method> result = new ArrayList<>();
+        Class<?> temp = clazz;
+        while (temp != null && temp != Object.class) {
+            Method[] declaredMethods = temp.getDeclaredMethods();
+            List<Method> methods = new ArrayList<>();
+            for (Method method : declaredMethods) {
+                if (Modifier.isStatic(method.getModifiers())) {
+                    continue; // 去掉静态方法
+                }
+                if (Modifier.isAbstract(method.getModifiers())) {
+                    continue; // 去掉抽象方法
+                }
+                if (!Modifier.isPublic(method.getModifiers())) {
+                    continue; // 去掉非公开的方法
+                }
+                if (methodName == null || methodName.equals(method.getName())) {
+                    methods.add(method);
+                }
+            }
+            if (!methods.isEmpty()) {
+                // 父类字段放在前面
+                result.addAll(0, methods);
+            }
+            temp = temp.getSuperclass();
+        }
+        return result;
+    }
+
+    /**
      * 查找无参数的方法
      *
      * @param clazz 类
