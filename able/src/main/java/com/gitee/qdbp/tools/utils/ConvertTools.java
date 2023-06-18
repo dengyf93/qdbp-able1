@@ -216,13 +216,15 @@ public class ConvertTools {
      * @return 转换后的List, 如果array=null将返回空List
      */
     @SafeVarargs
+    @SuppressWarnings("all")
     public static <T, C extends T> List<T> toList(C... array) {
         if (array == null) {
             return new ArrayList<>();
         } else {
-            // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("all")
-            List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
+            List<T> temp = new ArrayList<>();
+            for (C item : array) {
+                temp.add(item);
+            }
             return temp;
         }
     }
@@ -251,14 +253,16 @@ public class ConvertTools {
      * @return 转换后的Set, 如果array=null将返回空Set
      */
     @SafeVarargs
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("all")
     public static <T, C extends T> Set<T> toSet(C... array) {
         if (array == null) {
             return new HashSet<>();
         } else {
-            Set<C> list = new HashSet<>(Arrays.asList(array));
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Set<T>) list;
+            Set<T> temp = new LinkedHashSet<>();
+            for (C item : array) {
+                temp.add(item);
+            }
+            return temp;
         }
     }
 
@@ -285,7 +289,7 @@ public class ConvertTools {
      * @return Map
      */
     public static Map<String, ?> toKeyMaps(String... keys) {
-        Map<String, ?> map = new HashMap<>();
+        Map<String, ?> map = new LinkedHashMap<>();
         if (keys != null) {
             for (String item : keys) {
                 String[] array = StringTools.split(item, ',');
@@ -304,8 +308,9 @@ public class ConvertTools {
      * @param strings KEY
      * @return Map
      */
+    @SuppressWarnings("all")
     public static Map<Character, ?> toCharMaps(String... strings) {
-        Map<Character, ?> map = new HashMap<>();
+        Map<Character, ?> map = new LinkedHashMap<>();
         if (strings != null) {
             for (String string : strings) {
                 char[] chars = string.toCharArray();
@@ -347,9 +352,9 @@ public class ConvertTools {
     @SuppressWarnings("unchecked")
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array, V value) {
         if (array == null) {
-            return new HashMap<>();
+            return new LinkedHashMap<>();
         } else {
-            Map<C, V> map = new HashMap<>();
+            Map<C, V> map = new LinkedHashMap<>();
             for (C field : array) {
                 map.put(field, value);
             }
@@ -1675,7 +1680,17 @@ public class ConvertTools {
     }
 
     /**
-     * 复制对象<br>
+     * 深度复制对象
+     *
+     * @deprecated 修改方法名, 此方法名不能描述功能, 改为 {@linkplain #deepCopyObject(Object)}
+     */
+    @Deprecated
+    public static <T> T copyObject(T value) {
+        return deepCopyObject(value);
+    }
+
+    /**
+     * 深度复制对象<br>
      * 调用Copyable的copy()方法进行复制<br>
      * List/Set/Map容器将会循环递归复制其中的内容<br>
      *
@@ -1684,8 +1699,8 @@ public class ConvertTools {
      * @throws IllegalArgumentException 如果value既不是原生对象也不是容器对象, 又没有实现Copyable接口, 将会抛出异常
      * @param <T> 对象类型
      */
-    public static <T> T copyObject(T value) {
-        T result = doCopyObject(value);
+    public static <T> T deepCopyObject(T value) {
+        T result = doDeepCopyObject(value);
         if (result != null && result == value) {
             if (value instanceof Copyable || ReflectTools.isPrimitive(value.getClass(), false)) {
                 return result;
@@ -1698,7 +1713,7 @@ public class ConvertTools {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T doCopyObject(T value) {
+    private static <T> T doDeepCopyObject(T value) {
         if (value == null) {
             return null;
         }
@@ -1709,7 +1724,7 @@ public class ConvertTools {
             List<?> older = (List<?>) value;
             List<Object> newer = new ArrayList<>();
             for (Object o : older) {
-                newer.add(doCopyObject(o));
+                newer.add(doDeepCopyObject(o));
             }
             return (T) newer;
         }
@@ -1724,7 +1739,7 @@ public class ConvertTools {
             }
             Set<?> older = (Set<?>) value;
             for (Object o : older) {
-                newer.add(doCopyObject(o));
+                newer.add(doDeepCopyObject(o));
             }
             return (T) newer;
         }
@@ -1732,7 +1747,7 @@ public class ConvertTools {
             MapPlus newer = new MapPlus();
             MapPlus older = (MapPlus) value;
             for (Map.Entry<String, Object> entry : older.entrySet()) {
-                newer.put(entry.getKey(), doCopyObject(entry.getValue()));
+                newer.put(entry.getKey(), doDeepCopyObject(entry.getValue()));
             }
             return (T) newer;
         }
@@ -1745,7 +1760,7 @@ public class ConvertTools {
             }
             Map<?, ?> older = (Map<?, ?>) value;
             for (Map.Entry<?, ?> entry : older.entrySet()) {
-                newer.put(entry.getKey(), doCopyObject(entry.getValue()));
+                newer.put(entry.getKey(), doDeepCopyObject(entry.getValue()));
             }
             return (T) newer;
         }
