@@ -390,7 +390,7 @@ public abstract class ReflectTools {
                     for (Object item : iterable) {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ReadonlyEntryItem(iterable).init(path, name, item));
+                        results.add(new ReadonlyEntryItem(iterable, true).init(path, name, item));
                     }
                 } else if (fieldValue instanceof Iterator) {
                     Iterator<?> iterator = (Iterator<?>) fieldValue;
@@ -398,7 +398,8 @@ public abstract class ReflectTools {
                     while (iterator.hasNext()) {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ReadonlyEntryItem(iterator).init(path, name, iterator.next()));
+                        Object next = iterator.next();
+                        results.add(new ReadonlyEntryItem(iterator, true).init(path, name, next));
                     }
                 } else if (fieldValue instanceof Enumeration) {
                     Enumeration<?> enumeration = (Enumeration<?>) fieldValue;
@@ -406,7 +407,8 @@ public abstract class ReflectTools {
                     while (enumeration.hasMoreElements()) {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ReadonlyEntryItem(enumeration).init(path, name, enumeration.nextElement()));
+                        Object next = enumeration.nextElement();
+                        results.add(new ReadonlyEntryItem(enumeration, true).init(path, name, next));
                     }
                 } else {
                     results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, fieldValue));
@@ -419,6 +421,7 @@ public abstract class ReflectTools {
     private static EntryItem newObjectEntryItem(Object parent, String parentPath, boolean parentList,
             String fieldName, Object fieldValue) {
         if (!parentList) {
+            // 上级不是list
             String path = concatFieldPaths(parentPath, fieldName);
             if (parent instanceof Map) {
                 return new MapEntryItem((Map<?, ?>) parent).init(path, fieldName, fieldValue);
@@ -426,6 +429,7 @@ public abstract class ReflectTools {
                 return new ObjectEntryItem(parent).init(path, fieldName, fieldValue);
             }
         } else {
+            // 上级是list, fieldName就应该是序号, 可以解析为数字
             Integer index = ConvertTools.toInteger(fieldName, null);
             String name = "[" + fieldName + "]";
             String path = concatFieldPaths(parentPath, name);
@@ -434,7 +438,7 @@ public abstract class ReflectTools {
             } else if (index != null && parent.getClass().isArray()) {
                 return new ObjectsEntryItem(parent).init(path, name, index, fieldValue);
             } else {
-                return new ReadonlyEntryItem(parent).init(path, name, fieldValue);
+                return new ReadonlyEntryItem(parent, true).init(path, name, fieldValue);
             }
         }
     }
