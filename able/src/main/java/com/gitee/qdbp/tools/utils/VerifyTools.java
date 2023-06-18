@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.Map;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -165,7 +166,7 @@ public class VerifyTools {
      * @return 是否全都为空
      */
     public static boolean isAllBlank(Object... objects) {
-        if (objects == null || objects.length == 0) {
+        if (objects == null) {
             return true;
         }
 
@@ -189,6 +190,47 @@ public class VerifyTools {
     }
 
     /**
+     * 判断是不是集合对象, 能转换为list就是集合对象
+     *
+     * @param object 目标对象
+     * @return 是否集合对象
+     * @see ConvertTools#parseList(Object)
+     */
+    public static boolean isCollection(Object object) {
+        if (object == null) {
+            return false;
+        } else if (object.getClass().isArray()) {
+            return true;
+        } else if (object instanceof Collection) {
+            return true;
+        } else if (object instanceof Iterator) {
+            return true;
+        } else if (object instanceof Iterable) {
+            return true;
+        } else if (object instanceof Enumeration) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * 判断是不是普通对象, 能转换为map就是普通对象, 不能是原始类型也不能是列表
+     *
+     * @param object 目标对象
+     * @return 是否普通对象
+     */
+    public static boolean isPlainObject(Object object) {
+        if (object == null) {
+            return false;
+        } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
+            return false;
+        } else {
+            return !isCollection(object);
+        }
+    }
+
+    /**
      * 判断对象是否存在于列表中
      *
      * @param object 目标对象
@@ -197,7 +239,7 @@ public class VerifyTools {
      */
     @SafeVarargs
     public static <T> boolean isExists(T object, T... objects) {
-        if (objects == null || objects.length == 0) {
+        if (objects == null) {
             return false;
         }
         for (Object i : objects) {
