@@ -18,6 +18,9 @@ public interface EntryItem {
     /** 名称, path的最后一段, 如 [1] **/
     String getName();
 
+    /** 是不是集合对象 **/
+    boolean isCollection();
+
     /** 值 **/
     Object getValue();
 

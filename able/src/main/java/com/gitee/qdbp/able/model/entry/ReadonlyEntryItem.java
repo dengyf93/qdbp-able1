@@ -14,8 +14,16 @@ public class ReadonlyEntryItem extends BaseEntryItem {
 
     private final Object object;
 
-    public ReadonlyEntryItem(Object object) {
+    private final boolean isCollection;
+
+    public ReadonlyEntryItem(Object object, boolean isCollection) {
         this.object = object;
+        this.isCollection = isCollection;
+    }
+
+    @Override
+    public boolean isCollection() {
+        return isCollection;
     }
 
     public ReadonlyEntryItem init(String key, String name, Object value) {
@@ -29,5 +37,4 @@ public class ReadonlyEntryItem extends BaseEntryItem {
         throw new ServiceException(ResultCode.UNSUPPORTED_OPERATION)
                 .setDetails("Cannot set field value for " + className + ", --> " + key);
     }
-
 }

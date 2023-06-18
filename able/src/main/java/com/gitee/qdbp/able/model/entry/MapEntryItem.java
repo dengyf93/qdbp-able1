@@ -17,6 +17,11 @@ public class MapEntryItem extends BaseEntryItem {
         this.map = map;
     }
 
+    @Override
+    public boolean isCollection() {
+        return false;
+    }
+
     public MapEntryItem init(String key, String name, Object value) {
         super.init(key, name, value);
         return this;

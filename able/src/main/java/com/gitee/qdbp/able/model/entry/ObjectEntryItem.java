@@ -19,6 +19,11 @@ public class ObjectEntryItem extends BaseEntryItem {
         this.object = object;
     }
 
+    @Override
+    public boolean isCollection() {
+        return false;
+    }
+
     public ObjectEntryItem init(String key, String name, Object value) {
         super.init(key, name, value);
         return this;
