@@ -25,6 +25,7 @@
 		<module>qdbp-json-test-gson</module>
 		<module>qdbp-json-test-jackson</module>
 		<module>qdbp-tools-test-jdk7</module>
+		<module>qdbp-tools-test-jdk8</module>
 	</modules>
 
 	<build>
