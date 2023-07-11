@@ -35,7 +35,8 @@ public class YamlTools {
     /** 将Yaml字符串解析为Map对象 **/
     public static Map<String, Object> parseAsMap(String string) {
         Map<String, Object> map = doParseAsMap(string);
-        return map != null ? map : new LinkedHashMap<>();
+        // explicit type argument string on jdk7
+        return map != null ? map : new LinkedHashMap<String, Object>();
     }
 
     private static Map<String, Object> doParseAsMap(String string) {
@@ -60,7 +61,8 @@ public class YamlTools {
     /** 将Yaml字符串解析为Map数组 **/
     public static List<Map<String, Object>> parseAsMaps(String string) {
         List<Map<String, Object>> maps = doParseAsMaps(string);
-        return maps != null ? maps : new ArrayList<>();
+        // explicit type argument string on jdk7
+        return maps != null ? maps : new ArrayList<Map<String, Object>>();
     }
 
     public static List<Map<String, Object>> doParseAsMaps(String string) {
