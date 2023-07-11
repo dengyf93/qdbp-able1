@@ -375,14 +375,14 @@ public abstract class ReflectTools {
                     for (int i = 0; i < values.size(); i++) {
                         String name = "[" + i + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ListEntryItem(values).init(path, name, i, values.get(i)));
+                        results.add(new ListEntryItem(values, path, name, i, values.get(i)));
                     }
                 } else if (fieldValue.getClass().isArray()) {
                     Object[] values = (Object[]) fieldValue;
                     for (int i = 0; i < values.length; i++) {
                         String name = "[" + i + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ObjectsEntryItem(values).init(path, name, i, values[i]));
+                        results.add(new ObjectsEntryItem(values, path, name, i, values[i]));
                     }
                 } else if (fieldValue instanceof Iterable) {
                     Iterable<?> iterable = (Iterable<?>) fieldValue;
@@ -390,7 +390,7 @@ public abstract class ReflectTools {
                     for (Object item : iterable) {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
-                        results.add(new ReadonlyEntryItem(iterable, true).init(path, name, item));
+                        results.add(new ReadonlyEntryItem(iterable, path, name, item));
                     }
                 } else if (fieldValue instanceof Iterator) {
                     Iterator<?> iterator = (Iterator<?>) fieldValue;
@@ -399,7 +399,7 @@ public abstract class ReflectTools {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
                         Object next = iterator.next();
-                        results.add(new ReadonlyEntryItem(iterator, true).init(path, name, next));
+                        results.add(new ReadonlyEntryItem(iterator, path, name, next));
                     }
                 } else if (fieldValue instanceof Enumeration) {
                     Enumeration<?> enumeration = (Enumeration<?>) fieldValue;
@@ -408,7 +408,7 @@ public abstract class ReflectTools {
                         String name = "[" + (i++) + "]";
                         String path = concatFieldPaths(parentPath, realFieldName, name);
                         Object next = enumeration.nextElement();
-                        results.add(new ReadonlyEntryItem(enumeration, true).init(path, name, next));
+                        results.add(new ReadonlyEntryItem(enumeration, path, name, next));
                     }
                 } else {
                     results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, fieldValue));
@@ -424,9 +424,9 @@ public abstract class ReflectTools {
             // 上级不是list
             String path = concatFieldPaths(parentPath, fieldName);
             if (parent instanceof Map) {
-                return new MapEntryItem((Map<?, ?>) parent).init(path, fieldName, fieldValue);
+                return new MapEntryItem((Map<?, ?>) parent, path, fieldName, fieldValue);
             } else {
-                return new ObjectEntryItem(parent).init(path, fieldName, fieldValue);
+                return new ObjectEntryItem(parent, path, fieldName, fieldValue);
             }
         } else {
             // 上级是list, fieldName就应该是序号, 可以解析为数字
@@ -434,11 +434,11 @@ public abstract class ReflectTools {
             String name = "[" + fieldName + "]";
             String path = concatFieldPaths(parentPath, name);
             if (index != null && parent instanceof List) {
-                return new ListEntryItem((List<?>) parent).init(path, name, index, fieldValue);
+                return new ListEntryItem((List<?>) parent, path, name, index, fieldValue);
             } else if (index != null && parent.getClass().isArray()) {
-                return new ObjectsEntryItem(parent).init(path, name, index, fieldValue);
+                return new ObjectsEntryItem(parent, path, name, index, fieldValue);
             } else {
-                return new ReadonlyEntryItem(parent, true).init(path, name, fieldValue);
+                return new ReadonlyEntryItem(parent, path, name, fieldValue);
             }
         }
     }

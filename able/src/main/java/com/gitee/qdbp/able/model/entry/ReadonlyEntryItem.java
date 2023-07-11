@@ -14,21 +14,9 @@ public class ReadonlyEntryItem extends BaseEntryItem {
 
     private final Object object;
 
-    private final boolean isCollection;
-
-    public ReadonlyEntryItem(Object object, boolean isCollection) {
+    public ReadonlyEntryItem(Object object, String key, String name, Object value) {
+        super(key, name, value);
         this.object = object;
-        this.isCollection = isCollection;
-    }
-
-    @Override
-    public boolean isCollection() {
-        return isCollection;
-    }
-
-    public ReadonlyEntryItem init(String key, String name, Object value) {
-        super.init(key, name, value);
-        return this;
     }
 
     @Override

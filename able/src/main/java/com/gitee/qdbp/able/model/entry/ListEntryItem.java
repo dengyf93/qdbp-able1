@@ -15,21 +15,12 @@ import com.gitee.qdbp.able.result.ResultCode;
 public class ListEntryItem extends BaseEntryItem {
 
     private final Collection<?> list;
-    private int index;
+    private final int index;
 
-    public ListEntryItem(Collection<?> list) {
+    public ListEntryItem(Collection<?> list, String path, String name, int index, Object value) {
+        super(path, name, value);
         this.list = list;
-    }
-
-    @Override
-    public boolean isCollection() {
-        return true;
-    }
-
-    public ListEntryItem init(String path, String name, int index, Object value) {
-        super.init(path, name, value);
         this.index = index;
-        return this;
     }
 
     @Override
