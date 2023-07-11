@@ -15,17 +15,11 @@ public class ListEachEntry extends ListEntryItem implements EachEntry, EachEntry
     private boolean skipAfter;
     private boolean skipEnter;
 
-    public ListEachEntry(Collection<?> list) {
-        super(list);
-    }
-
-    @Override
-    public ListEachEntry init(String path, String name, int index, Object value) {
-        super.init(path, name, index, value);
+    public ListEachEntry(Collection<?> list, String path, String name, int index, Object value) {
+        super(list, path, name, index, value);
         this.skipAll = false;
         this.skipAfter = false;
         this.skipEnter = false;
-        return this;
     }
 
     public void skipAll() {

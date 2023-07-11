@@ -885,7 +885,6 @@ public class MapTools {
     }
 
     private static boolean doEachMap(String parentPath, Map<String, Object> map, EachInterceptor interceptor) {
-        MapEachEntry mapEntry = new MapEachEntry(map);
         for (Map.Entry<String, Object> item : map.entrySet()) {
             if (item.getKey() == null || item.getKey().trim().length() == 0) {
                 continue;
@@ -893,20 +892,20 @@ public class MapTools {
             String fieldName = item.getKey();
             String fieldPath = StringTools.concat('.', parentPath, fieldName);
             Object fieldValue = item.getValue();
-            mapEntry.init(fieldPath, fieldName, fieldValue);
+            MapEachEntry entry = new MapEachEntry(map, fieldPath, fieldName, fieldValue);
             // 调用拦截函数
-            interceptor.intercept(mapEntry);
-            if (mapEntry.isSkipAll()) {
+            interceptor.intercept(entry);
+            if (entry.isSkipAll()) {
                 // 跳过全部
                 return false;
             }
-            if (mapEntry.isSkipAfter()) {
+            if (entry.isSkipAfter()) {
                 // 跳过当前容器中的后续字段
                 break;
             }
-            if (!mapEntry.isSkipEnter() && mapEntry.getValue() != null) {
+            if (!entry.isSkipEnter() && entry.getValue() != null) {
                 // 递归进入字段内部
-                boolean isContinue = doEnterEntryValue(mapEntry, interceptor);
+                boolean isContinue = doEnterEntryValue(entry, interceptor);
                 if (!isContinue) {
                     return false;
                 }
@@ -916,24 +915,23 @@ public class MapTools {
     }
 
     private static boolean doEachList(String parentPath, List<?> list, EachInterceptor interceptor) {
-        ListEachEntry listEntry = new ListEachEntry(list);
         for (int i = 0; i < list.size(); i++) {
             String childName = "[" + i + "]";
             String childPath = ReflectTools.concatFieldPaths(parentPath, childName);
             Object childValue = list.get(i);
-            listEntry.init(childPath, childName, i, childValue);
+            ListEachEntry entry = new ListEachEntry(list, childPath, childName, i, childValue);
             // 调用拦截函数
-            interceptor.intercept(listEntry);
-            if (listEntry.isSkipAll()) {
+            interceptor.intercept(entry);
+            if (entry.isSkipAll()) {
                 // 跳过全部
                 return false;
             }
-            if (listEntry.isSkipAfter()) {
+            if (entry.isSkipAfter()) {
                 // 跳过当前容器中的后续字段
                 break;
             }
-            if (!listEntry.isSkipEnter() && listEntry.getValue() != null) {
-                boolean isContinue = doEnterEntryValue(listEntry, interceptor);
+            if (!entry.isSkipEnter() && entry.getValue() != null) {
+                boolean isContinue = doEnterEntryValue(entry, interceptor);
                 if (!isContinue) {
                     return false;
                 }

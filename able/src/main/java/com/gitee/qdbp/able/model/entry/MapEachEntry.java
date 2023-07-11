@@ -15,17 +15,11 @@ public class MapEachEntry extends MapEntryItem implements EachEntry, EachEntry.B
     private boolean skipAfter;
     private boolean skipEnter;
 
-    public MapEachEntry(Map<String, Object> map) {
-        super(map);
-    }
-
-    @Override
-    public MapEachEntry init(String key, String name, Object value) {
-        super.init(key, name, value);
+    public MapEachEntry(Map<String, Object> map, String key, String name, Object value) {
+        super(map, key, name, value);
         this.skipAll = false;
         this.skipAfter = false;
         this.skipEnter = false;
-        return this;
     }
 
     public void skipAll() {

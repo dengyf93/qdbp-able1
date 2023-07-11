@@ -12,21 +12,12 @@ import java.lang.reflect.Array;
 public class ObjectsEntryItem extends BaseEntryItem {
 
     private final Object object;
-    private int index;
+    private final int index;
 
-    public ObjectsEntryItem(Object object) {
+    public ObjectsEntryItem(Object object, String key, String name, int index, Object value) {
+        super(key, name, value);
         this.object = object;
-    }
-
-    @Override
-    public boolean isCollection() {
-        return true;
-    }
-
-    public ObjectsEntryItem init(String path, String name, int index, Object value) {
-        super.init(path, name, value);
         this.index = index;
-        return this;
     }
 
     @Override
