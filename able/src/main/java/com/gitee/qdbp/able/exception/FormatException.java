@@ -1,6 +1,8 @@
 package com.gitee.qdbp.able.exception;
 
 
+import com.gitee.qdbp.able.result.ResultCode;
+
 /**
  * 格式错误异常类
  * 
@@ -8,14 +10,14 @@ package com.gitee.qdbp.able.exception;
  * @version 20210220
  * @since 3.2.11
  */
-public class FormatException extends EditableException {
+public class FormatException extends ServiceException {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 7269605602712999273L;
 
     /** 构造函数 **/
     public FormatException() {
-        super();
+        super(ResultCode.PARAMETER_FORMAT_ERROR);
     }
 
     /**
@@ -24,7 +26,8 @@ public class FormatException extends EditableException {
      * @param message 异常信息
      */
     public FormatException(String message) {
-        super(message);
+        super(ResultCode.PARAMETER_FORMAT_ERROR);
+        this.setMessage(message);
     }
 
     /**
@@ -33,7 +36,7 @@ public class FormatException extends EditableException {
      * @param cause 引发原因
      */
     public FormatException(Throwable cause) {
-        super(cause);
+        super(ResultCode.PARAMETER_FORMAT_ERROR, cause);
     }
 
     /**
@@ -43,6 +46,7 @@ public class FormatException extends EditableException {
      * @param cause 引发原因
      */
     public FormatException(String message, Throwable cause) {
-        super(message, cause);
+        super(ResultCode.PARAMETER_FORMAT_ERROR, cause);
+        this.setMessage(message);
     }
 }

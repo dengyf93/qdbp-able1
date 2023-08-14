@@ -1,6 +1,8 @@
 package com.gitee.qdbp.tools.excel.exception;
 
-import com.gitee.qdbp.able.exception.EditableException;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.IResultMessage;
+import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * 结果集不匹配
@@ -8,7 +10,7 @@ import com.gitee.qdbp.able.exception.EditableException;
  * @author zhaohuihua
  * @version 190324
  */
-public class ResultSetMismatchException extends EditableException {
+public class ResultSetMismatchException extends ServiceException {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
@@ -19,16 +21,22 @@ public class ResultSetMismatchException extends EditableException {
      * @param message 异常消息
      */
     public ResultSetMismatchException(String message) {
-        super(message);
+        super(ErrorCode.RESULT_SET_MISMATCH);
+        super.setMessage(message);
     }
 
-    /**
-     * 构造函数
-     * 
-     * @param message 异常消息
-     * @param cause 异常原因
-     */
-    public ResultSetMismatchException(String message, Throwable cause) {
-        super(message, cause);
+    private enum ErrorCode implements IResultMessage {
+
+        RESULT_SET_MISMATCH;
+
+        @Override
+        public String getCode() {
+            return this.name();
+        }
+
+        @Override
+        public String getMessage() {
+            return StringTools.replace(this.name(), "_", " ", ".", "");
+        }
     }
 }

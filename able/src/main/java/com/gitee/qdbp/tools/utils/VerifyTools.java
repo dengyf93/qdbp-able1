@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.Map;
-import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.exception.FormFieldException;
 import com.gitee.qdbp.able.result.ResultCode;
 
 /**
@@ -29,7 +29,8 @@ public class VerifyTools {
      */
     public static void requireNonNull(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
+            throw new FormFieldException(name, ResultCode.PARAMETER_IS_REQUIRED)
+                    .setDetails(name + " must not be null.");
         }
     }
 
@@ -42,10 +43,12 @@ public class VerifyTools {
      */
     public static void requireNotBlank(Object object, String name) {
         if (object == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
+            throw new FormFieldException(name, ResultCode.PARAMETER_IS_REQUIRED)
+                    .setDetails(name + " must not be null.");
         }
         if (isBlank(object)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
+            throw new FormFieldException(name, ResultCode.PARAMETER_IS_REQUIRED)
+                    .setDetails(name + " must not be empty.");
         }
     }
 
@@ -58,10 +61,12 @@ public class VerifyTools {
      */
     public static void requireNotBlank(String string, String name) {
         if (string == null) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be null.");
+            throw new FormFieldException(name, ResultCode.PARAMETER_IS_REQUIRED)
+                    .setDetails(name + " must not be null.");
         }
         if (isBlank(string)) {
-            throw new ServiceException(ResultCode.PARAMETER_IS_REQUIRED).setDetails(name + " must not be empty.");
+            throw new FormFieldException(name, ResultCode.PARAMETER_IS_REQUIRED)
+                    .setDetails(name + " must not be empty.");
         }
     }
 

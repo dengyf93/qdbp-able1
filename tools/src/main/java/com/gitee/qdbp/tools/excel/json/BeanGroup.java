@@ -501,7 +501,7 @@ public class BeanGroup implements Serializable {
 
     private String finalMismatchSummary(Map<String, String> resources, int total, List<String> errors) {
         //  summary.single = The item don't match.
-        //  summary.multiple = The are {total} items in total, {mismatch} of which don't match.
+        //  summary.multiple = They are {total} items in total, {mismatch} of which don't match.
         String pattern = resources.get(total > 1 ? "summary.multiple" : "summary.single");
         Map<String, Object> params = new HashMap<>();
         params.put("total", total);
