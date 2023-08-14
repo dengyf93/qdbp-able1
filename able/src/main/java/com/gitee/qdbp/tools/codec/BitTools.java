@@ -87,4 +87,153 @@ public abstract class BitTools {
     public static boolean state(byte b, int p) {
         return get(b, p) == 1;
     }
+
+    /**
+     * 布尔值转换为字节数组
+     *
+     * @param data 一个布尔值
+     * @return 长度为 1 的字节数组
+     */
+    public static byte[] toBytes(boolean data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * short型数字转换为字节数组
+     *
+     * @param data short型数字
+     * @return 长度为 2 的字节数组
+     */
+    public static byte[] toBytes(short data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * char型字符转换为字节数组
+     *
+     * @param data 字符
+     * @return 长度为 2 的字节数组
+     */
+    public static byte[] toBytes(char data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * 整形数字转换为字节数组
+     *
+     * @param data 整形数字
+     * @return 长度为 4 的字节数组
+     */
+    public static byte[] toBytes(int data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * long形数字转换为字节数组
+     *
+     * @param data long形数字
+     * @return 长度为 4 的字节数组
+     */
+    public static byte[] toBytes(long data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * float形数字转换为字节数组
+     *
+     * @param data float形数字
+     * @return 长度为 4 的字节数组
+     */
+    public static byte[] toBytes(float data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * double形数字转换为字节数组
+     *
+     * @param data double形数字
+     * @return 长度为 8 的字节数组
+     */
+    public static byte[] toBytes(double data) {
+        return BitConverter.getBytes(data);
+    }
+
+    /**
+     * 字节数组转换为布尔值
+     *
+     * @param bytes 字节数组 (只会取前1位)
+     * @return 布尔值
+     */
+    public static boolean toBoolean(byte[] bytes) {
+        return BitConverter.toBoolean(bytes);
+    }
+
+    /**
+     * 字节数组转换为short型数字
+     *
+     * @param bytes 字节数组 (只会取前2位)
+     * @return short型数字
+     */
+    public static short toShort(byte[] bytes) {
+        return BitConverter.toShort(bytes);
+    }
+
+    /**
+     * 字节数组转换为整形数字
+     *
+     * @param bytes 字节数组 (只会取前4位)
+     * @return 整形数字
+     */
+    public static int toInteger(byte[] bytes) {
+        return BitConverter.toInt(bytes);
+    }
+
+    /**
+     * 字节数组转换为long形数字
+     *
+     * @param bytes 字节数组 (只会取前8位)
+     * @return long形数字
+     */
+    public static long toLong(byte[] bytes) {
+        if (bytes.length == 4) {
+            return BitConverter.toInt(bytes);
+        } else {
+            return BitConverter.toLong(bytes);
+        }
+    }
+
+    /**
+     * 字节数组转换为float形数字
+     *
+     * @param bytes 字节数组 (只会取前4位)
+     * @return float形数字
+     */
+    public static float toFloat(byte[] bytes) {
+        return BitConverter.toFloat(bytes);
+    }
+
+    /**
+     * 字节数组转换为double形数字
+     *
+     * @param bytes 字节数组 (只会取前8位)
+     * @return double形数字
+     */
+    public static double toDouble(byte[] bytes) {
+        if (bytes.length == 4) {
+            return BitConverter.toFloat(bytes);
+        } else {
+            return BitConverter.toDouble(bytes);
+        }
+    }
+
+
+    /**
+     * 字节数组转换为char字符
+     *
+     * @param bytes 字节数组 (只会取前2位)
+     * @return char字符
+     */
+    public static char toCharacter(byte[] bytes) {
+        return BitConverter.toChar(bytes);
+    }
 }
