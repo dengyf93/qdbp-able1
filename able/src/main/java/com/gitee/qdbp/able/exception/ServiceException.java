@@ -119,7 +119,7 @@ public class ServiceException extends RuntimeException implements IResultExcepti
      */
     @Override
     public String getSimpleMessage() {
-        return super.getMessage();
+        return message;
     }
 
     @Override
