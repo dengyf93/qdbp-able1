@@ -1,6 +1,7 @@
 package com.gitee.qdbp.json;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,6 +30,12 @@ public class JsonServiceForJackson extends JsonServiceForBase {
     public <T> T convert(Object object, Class<T> clazz) {
         String string = toJsonString(object, serializationFeature);
         return parseAsObject(string, clazz, deserializationFeature);
+    }
+
+    @Override
+    public <T> T convert(Object object, Type type) {
+        String string = toJsonString(object, serializationFeature);
+        return parseAsObject(string, type, deserializationFeature);
     }
 
     @Override
@@ -68,6 +75,20 @@ public class JsonServiceForJackson extends JsonServiceForBase {
             return mapper.readValue(jsonString, new TypeReference<List<Map<String, Object>>>() {});
         } catch (IOException e) {
             throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json array string error");
+        }
+    }
+
+    @Override
+    public <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature) {
+        if (jsonString == null || jsonString.trim().length() == 0) {
+            return null;
+        }
+        ObjectMapper mapper = generateObjectMapper(serializationFeature, feature);
+        JavaType javaType = mapper.getTypeFactory().constructType(type);
+        try {
+            return mapper.readValue(jsonString, javaType);
+        } catch (IOException e) {
+            throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e).setDetails("parse json object string error");
         }
     }
 

@@ -8,6 +8,8 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.google.gson.ExclusionStrategy;
+import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -25,6 +27,12 @@ import com.google.gson.reflect.TypeToken;
  * @version 20211207
  */
 public class JsonServiceForGson extends JsonServiceForBase {
+
+    @Override
+    public <T> T convert(Object object, Type type) {
+        String string = toJsonString(object, serializationFeature);
+        return parseAsObject(string, type, deserializationFeature);
+    }
 
     @Override
     public <T> T convert(Object object, Class<T> clazz) {
@@ -62,6 +70,15 @@ public class JsonServiceForGson extends JsonServiceForBase {
     }
 
     @Override
+    public <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature) {
+        if (jsonString == null || jsonString.trim().length() == 0) {
+            return null;
+        }
+        Gson gson = generateGson(serializationFeature, feature);
+        return gson.fromJson(jsonString, type);
+    }
+
+    @Override
     public <T> T parseAsObject(String jsonString, Class<T> clazz, JsonFeature.Deserialization feature) {
         if (jsonString == null || jsonString.trim().length() == 0) {
             return null;
@@ -88,6 +105,14 @@ public class JsonServiceForGson extends JsonServiceForBase {
         builder.setLenient();
         // 默认的转数字策略是ToNumberPolicy.DOUBLE, 导致所有的整数全转换为double了
         builder.setObjectToNumberStrategy(ToNumberPolicy.LAZILY_PARSED_NUMBER);
+        // 排除STATIC/FINAL字段
+        builder.excludeFieldsWithModifiers(Modifier.STATIC);
+        builder.excludeFieldsWithModifiers(Modifier.FINAL);
+        // 是否跳过transient修饰的字段
+        if (sf.isSkipTransientField()) {
+            builder.excludeFieldsWithModifiers(Modifier.TRANSIENT);
+        }
+        builder.addDeserializationExclusionStrategy(new GsonExclusionStrategy(sf));
 
         // 是否处理循环引用 (设置为true时不应该报错)
         // mapper.configure(SerializationFeature.FAIL_ON_SELF_REFERENCES, false);
@@ -128,10 +153,6 @@ public class JsonServiceForGson extends JsonServiceForBase {
         if (sf.isWriteBigDecimalAsPlain()) {
             builder.registerTypeAdapter(BigDecimal.class, new BigDecimalToPlainStringSerializer());
         }
-        // 是否跳过transient修饰的字段
-        if (sf.isSkipTransientField()) {
-            builder.excludeFieldsWithModifiers(Modifier.TRANSIENT);
-        }
         // 是否输出格式化后的Json字符串
         if (sf.isPrettyFormat()) {
             builder.setPrettyPrinting();
@@ -160,6 +181,24 @@ public class JsonServiceForGson extends JsonServiceForBase {
         // // feature.isReadNullStringAsEmpty()
 
         return builder.create();
+    }
+
+    private static class GsonExclusionStrategy implements ExclusionStrategy {
+        private final JsonFeature.Serialization sf;
+        public GsonExclusionStrategy(JsonFeature.Serialization sf) {
+            this.sf = sf;
+        }
+
+        @Override
+        public boolean shouldSkipField(FieldAttributes f) {
+            return f.hasModifier(Modifier.FINAL) || f.hasModifier(Modifier.STATIC) ||
+                    sf.isSkipTransientField() && f.hasModifier(Modifier.TRANSIENT);
+        }
+
+        @Override
+        public boolean shouldSkipClass(Class<?> clazz) {
+            return false;
+        }
     }
 
     private static class BigDecimalToPlainStringSerializer implements JsonSerializer<BigDecimal> {
