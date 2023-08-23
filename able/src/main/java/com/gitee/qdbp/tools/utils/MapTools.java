@@ -395,6 +395,9 @@ public class MapTools {
      * @return 是否存在
      */
     public static boolean containsKey(Map<?, ?> map, String key) {
+        if (map == null) {
+            return false;
+        }
         if (key == null || map.containsKey(key)) {
             return map.containsKey(key);
         } else if (isComplexKey(key)) {
@@ -424,6 +427,9 @@ public class MapTools {
      * @return Map值
      */
     public static Object getValue(Map<?, ?> map, String key) {
+        if (map == null) {
+            return null;
+        }
         if (key == null || map.containsKey(key)) {
             if (map instanceof ExpressionMap) {
                 return ((ExpressionMap) map).getOriginal(key);
