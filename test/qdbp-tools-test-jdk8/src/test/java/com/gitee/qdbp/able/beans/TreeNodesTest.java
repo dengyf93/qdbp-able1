@@ -104,6 +104,12 @@ public class TreeNodesTest {
                     "T0301", "T030101", "T030103", "T030104", "T030105",
                     "T0303", "T030301", "T030303", "T030304", "T030305"));
         }
+
+        tree.removeElements("T02");
+        List<String> currElements = tree.getAllLeafElements();
+        AssertTools.assertDeepEquals(currElements, Arrays.asList(
+                "T010101", "T010103", "T010104", "T010105", "T010301", "T010303", "T010304", "T010305",
+                "T030101", "T030103", "T030104", "T030105", "T030301", "T030303", "T030304", "T030305"));
     }
 
     public void test2() {
@@ -194,6 +200,12 @@ public class TreeNodesTest {
                     "T0301", "T030101", "T030103", "T030104", "T030105",
                     "T0303", "T030301", "T030303", "T030304", "T030305"));
         }
+
+        tree.removeElements("T02");
+        List<TreeNode> currElements = tree.getAllLeafElements();
+        AssertTools.assertDeepEquals(currElements, asTreeNodeList(
+                "T010101", "T010103", "T010104", "T010105", "T010301", "T010303", "T010304", "T010305",
+                "T030101", "T030103", "T030104", "T030105", "T030301", "T030303", "T030304", "T030305"));
     }
 
 
@@ -213,7 +225,7 @@ public class TreeNodesTest {
         return beans;
     }
 
-    private List<TreeNode> asTreeNodeList(String ... codes) {
+    private List<TreeNode> asTreeNodeList(String... codes) {
         List<TreeNode> beans = new ArrayList<>();
         for (String item : codes) {
             beans.add(new TreeNode(item));
