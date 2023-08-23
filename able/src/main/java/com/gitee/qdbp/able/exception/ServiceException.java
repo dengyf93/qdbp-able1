@@ -88,6 +88,11 @@ public class ServiceException extends RuntimeException implements IResultExcepti
         this.details = details;
     }
 
+    /** 判断是不是特定的异常 **/
+    public boolean is(IResultMessage rm) {
+        return rm.getCode().equals(this.getCode());
+    }
+
     /**
      * 获取错误返回码
      *
