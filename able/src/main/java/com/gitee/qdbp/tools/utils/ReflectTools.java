@@ -1069,6 +1069,19 @@ public abstract class ReflectTools {
     /**
      * 获取方法签名的简要描述
      *
+     * @param method 方法
+     * @return 方法签名描述
+     */
+    public static String getMethodLogSignature(Method method) {
+        Class<?> clazz = method.getDeclaringClass();
+        String methodName = method.getName();
+        Class<?>[] parameterTypes = method.getParameterTypes();
+        return getMethodLogSignature(clazz, methodName, parameterTypes);
+    }
+
+    /**
+     * 获取方法签名的简要描述
+     *
      * @param clazz 类名
      * @param methodName 方法名
      * @param types 方法参数

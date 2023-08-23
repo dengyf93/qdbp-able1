@@ -40,8 +40,9 @@ public class ThrowableToStrings {
         int size = 0;
         for (int i = 0; i < (ste.length - numberOfcommonFrames); i++) {
             // size<1, 保留报错的那一行信息
-            if (size < 1 || matcher == null || matcher.matches(ste[i].getClassName())) {
-                strList.add("\tat " + ste[i].toString());
+            String trace = ste[i].toString();
+            if (size < 1 || matcher == null || matcher.matches(trace)) {
+                strList.add("\tat " + trace);
                 size++;
             }
         }
