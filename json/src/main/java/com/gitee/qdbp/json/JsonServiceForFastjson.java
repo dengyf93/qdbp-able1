@@ -1,6 +1,7 @@
 package com.gitee.qdbp.json;
 
 import java.lang.reflect.Array;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -76,6 +77,12 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
     }
 
     @Override
+    public <T> T convert(Object object, Type type) {
+        ParserConfig parserConfig = ParserConfig.getGlobalInstance();
+        return TypeUtils.cast(object, type, parserConfig);
+    }
+
+    @Override
     public String toJsonString(Object object, JsonFeature.Serialization feature) {
         if (object == null) {
             return null;
@@ -85,6 +92,15 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
             serializer.write(object);
             return out.toString();
         }
+    }
+
+    @Override
+    public <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature) {
+        if (jsonString == null || jsonString.trim().length() == 0) {
+            return null;
+        }
+        Feature[] features = generateParserFeatures(feature);
+        return JSON.parseObject(jsonString, type, features);
     }
 
     @Override

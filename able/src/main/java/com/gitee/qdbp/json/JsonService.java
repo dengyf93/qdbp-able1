@@ -1,5 +1,6 @@
 package com.gitee.qdbp.json;
 
+import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,9 @@ import java.util.Map;
  * @version 20211207
  */
 public interface JsonService {
+
+    /** 数据类型转换 **/
+    <T> T convert(Object object, Type type);
 
     /** 数据类型转换 **/
     <T> T convert(Object object, Class<T> clazz);
@@ -32,6 +36,12 @@ public interface JsonService {
 
     /** 解析Json字符串数组 **/
     List<Map<String, Object>> parseAsMaps(String jsonString, JsonFeature.Deserialization feature);
+
+    /** 解析Json字符串对象 **/
+    <T> T parseAsObject(String jsonString, Type type);
+
+    /** 解析Json字符串对象 **/
+    <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature);
 
     /** 解析Json字符串对象 **/
     <T> T parseAsObject(String jsonString, Class<T> clazz);

@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
@@ -22,6 +23,11 @@ public class JsonTools extends JsonMaps {
 
     /** 静态工具类私有构造方法 **/
     private JsonTools() {
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T> T convert(Object object, Type type) {
+        return findDefaultJsonService().convert(object, type);
     }
 
     @SuppressWarnings("unchecked")
@@ -170,6 +176,16 @@ public class JsonTools extends JsonMaps {
     /** 解析Json字符串数组 **/
     public static List<Map<String, Object>> parseAsMaps(String jsonString, JsonFeature.Deserialization feature) {
         return findDefaultJsonService().parseAsMaps(jsonString, feature);
+    }
+
+    /** 解析Json字符串对象 **/
+    public static <T> T parseAsObject(String jsonString, Type type) {
+        return findDefaultJsonService().parseAsObject(jsonString, type);
+    }
+
+    /** 解析Json字符串对象 **/
+    public static <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature) {
+        return findDefaultJsonService().parseAsObject(jsonString, type, feature);
     }
 
     /** 解析Json字符串对象 **/
