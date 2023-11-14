@@ -43,7 +43,7 @@ public class VolatileData<T> implements Copyable, Serializable {
     }
 
     /** 设置过期时间(绝对时间) **/
-    public VolatileData<T> setExpireTime(Long expireTime) {
+    public VolatileData<T> expireAt(Long expireTime) {
         this.expireTime = expireTime;
         return this;
     }
