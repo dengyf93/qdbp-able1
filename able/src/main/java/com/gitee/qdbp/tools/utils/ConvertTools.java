@@ -1686,6 +1686,20 @@ public class ConvertTools {
         return result;
     }
 
+    /**
+     * 深度复制对象<br>
+     * 调用Copyable的copy()方法进行复制<br>
+     * List/Set/Map容器将会循环递归复制其中的内容<br>
+     * 与deepCopyObject的不同是, 这个方法不会抛出异常
+     *
+     * @param value 原对象
+     * @return 复制后的对象
+     * @param <T> 对象类型
+     */
+    public static <T> T tryCopyObject(T value) {
+        return doDeepCopyObject(value);
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> T doDeepCopyObject(T value) {
         if (value == null) {
