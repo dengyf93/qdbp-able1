@@ -79,6 +79,12 @@ public enum ResultCode implements IResultMessage {
     /** 系统配置错误 **/
     SYSTEM_CONFIG_ERROR,
 
+    /** 系统配置不存在 **/
+    SYSTEM_CONFIG_NOT_FOUND,
+
+    /** 数据转换失败 **/
+    DATA_CONVERT_ERROR,
+
     /** 不支持该操作 **/
     UNSUPPORTED_OPERATION;
 
