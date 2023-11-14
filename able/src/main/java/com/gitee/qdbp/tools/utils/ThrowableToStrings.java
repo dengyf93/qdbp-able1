@@ -34,11 +34,11 @@ public class ThrowableToStrings {
             StringMatcher matcher) {
 
         StackTraceElement[] ste = t.getStackTrace();
-        final int numberOfcommonFrames = findNumberOfCommonFrames(ste, parentSTE);
+        final int numberOfCommonFrames = findNumberOfCommonFrames(ste, parentSTE);
 
         strList.add(formatFirstLine(t, parentSTE));
         int size = 0;
-        for (int i = 0; i < (ste.length - numberOfcommonFrames); i++) {
+        for (int i = 0; i < (ste.length - numberOfCommonFrames); i++) {
             // size<1, 保留报错的那一行信息
             String trace = ste[i].toString();
             if (size < 1 || matcher == null || matcher.matches(trace)) {
@@ -47,8 +47,8 @@ public class ThrowableToStrings {
             }
         }
 
-        // if (numberOfcommonFrames != 0) {
-        //     strList.add("\t... " + numberOfcommonFrames + " common frames omitted");
+        // if (numberOfCommonFrames != 0) {
+        //     strList.add("\t... " + numberOfCommonFrames + " common frames omitted");
         // }
 
         Throwable cause = t.getCause();
