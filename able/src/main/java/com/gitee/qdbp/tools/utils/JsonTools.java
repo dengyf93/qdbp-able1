@@ -6,10 +6,14 @@ import java.math.BigInteger;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import com.gitee.qdbp.able.beans.LinkedListMap;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.json.JsonFeature;
 
 /**
@@ -43,6 +47,12 @@ public class JsonTools extends JsonMaps {
         }
         if (object instanceof String) {
             return convertStringValue((String) object, clazz);
+        }
+        if (clazz == Map.class) {
+            return convertObjectToMap(object);
+        }
+        if (clazz == boolean.class || clazz == Boolean.class) {
+            return (T) convertObjectToBoolean(object, clazz);
         }
         return findDefaultJsonService().convert(object, clazz);
     }
@@ -95,6 +105,26 @@ public class JsonTools extends JsonMaps {
         }
     }
 
+    private static Boolean convertObjectToBoolean(Object object, Class<?> clazz) {
+        if (object instanceof Boolean) {
+            return ((Boolean) object);
+        }
+        if (object instanceof Number) {
+            return ((Number) object).doubleValue() != 0;
+        }
+        if (object instanceof CharSequence || object instanceof Character) {
+            String string = object.toString();
+            Boolean result = StringTools.isPositive(string, null);
+            if (result != null) {
+                return result;
+            }
+            throw new ServiceException(ResultCode.DATA_CONVERT_ERROR)
+                    .setDetails(StringTools.ellipsis(string, 30) + " can't convert to " + clazz.getSimpleName());
+        }
+        throw new ServiceException(ResultCode.DATA_CONVERT_ERROR)
+                .setDetails(object.getClass().getSimpleName() + " can't convert to " + clazz.getSimpleName());
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> T convertStringValue(String string, Class<T> clazz) {
         if (clazz == Date.class) {
@@ -115,12 +145,21 @@ public class JsonTools extends JsonMaps {
         if (clazz == boolean.class || clazz == Boolean.class) {
             return (T) Boolean.valueOf(ConvertTools.toBoolean(string));
         }
+        if (clazz == byte.class || clazz == Byte.class) {
+            return (T) Byte.valueOf(string);
+        }
+        if (clazz == short.class || clazz == Short.class) {
+            return (T) Short.valueOf(string);
+        }
         if (VerifyTools.isJsonObjectString(string)) {
             if (clazz == Map.class) {
                 return (T) parseAsMap(string);
             }
             if (clazz == HashMap.class) {
                 return (T) new HashMap<>(parseAsMap(string));
+            }
+            if (clazz == LinkedHashMap.class) {
+                return (T) new LinkedHashMap<>(parseAsMap(string));
             }
             if (!ReflectTools.isPrimitive(clazz, false)
                     && !clazz.isArray() && !Collection.class.isAssignableFrom(clazz)) {
@@ -129,6 +168,22 @@ public class JsonTools extends JsonMaps {
             }
         }
         return findDefaultJsonService().convert(string, clazz);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T convertObjectToMap(Object object) {
+        if (object instanceof Map) {
+            return (T) MapTools.toJsonMap((Map<?, ?>) object);
+        } else if (VerifyTools.isPlainObject(object)) {
+            return (T) beanToMap(object, true, false);
+        } else if (VerifyTools.isCollection(object)) {
+            // 如果结果是数组, 包装成Map返回
+            List<Object> objects = ConvertTools.parseList(object);
+            return (T) new LinkedListMap(beanToMaps(objects, true, false));
+        } else {
+            throw new ServiceException(ResultCode.DATA_CONVERT_ERROR)
+                    .setDetails(object.getClass().getSimpleName() + " can't convert to Map");
+        }
     }
 
     /** 对象转换为字符串 **/
