@@ -1,0 +1,13 @@
+network-tools:
+  # 是否缓存IP地址
+  cacheEnabled: true
+  # 忽略的网卡名
+  ignoreNames: virtual,veth,virbr,docker
+  # 可达检测的等待时长(毫秒), 0表示不检测
+  reachableWaitMillis: 0
+  # -Dhost.ip=192.168.8.88
+  hostIpKey: host.ip
+  # -Dnetwork.ignore=virtual,veth,virbr,docker
+  ignoreKey: network.ignore
+  # -Dnetwork.reachable=50
+  reachableWaitKey: network.reachable
