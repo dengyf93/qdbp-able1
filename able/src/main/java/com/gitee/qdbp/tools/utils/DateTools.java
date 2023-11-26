@@ -1294,4 +1294,47 @@ public class DateTools {
             return d.getTime();
         }
     }
+
+    /** 检查字符串是不是日期时间格式 **/
+    public static boolean isLikeDateFormat(String source) {
+        return isLikeDateFormat(source, PATTERN_GENERAL_DATE, PATTERN_GENERAL_DATETIME, PATTERN_GENERAL_NORMATIVE);
+    }
+
+    /** 检查字符串是不是日期时间格式 **/
+    public static boolean isLikeDateFormat(String source, String... formats) {
+        for (String format : formats) {
+            if (isDateFormatMatches(source, format)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 检查字符串是不是日期时间格式 **/
+    private static boolean isDateFormatMatches(String source, String format) {
+        if (VerifyTools.isAnyBlank(source, format)) {
+            return false;
+        }
+        int sLength = source.length();
+        int fLength = format.length();
+        if (sLength != fLength) {
+            return false;
+        }
+        for (int i = 0; i < fLength; i++) {
+            char s = source.charAt(i);
+            char c = format.charAt(i);
+            if (c == 'y' || c == 'M' || c == 'd' || c == 'H' || c == 'h' || c == 'm' || c == 's' || c == 'S') {
+                // 遇到yyyy MM dd HH mm ss SSS之类的字符, 则原字符必须是数字
+                if (s < '0' || s > '9') {
+                    return false;
+                }
+            } else {
+                // 遇到其他字符, 则原字符必须与该字符相等
+                if (s != c) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
 }
