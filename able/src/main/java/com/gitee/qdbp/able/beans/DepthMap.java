@@ -50,7 +50,6 @@ public class DepthMap implements Copyable, Serializable {
         this.map = map;
     }
 
-    @SuppressWarnings("unchecked")
     public DepthMap put(String key, Object value) {
         MapTools.putValue(map, key, value);
         return this;

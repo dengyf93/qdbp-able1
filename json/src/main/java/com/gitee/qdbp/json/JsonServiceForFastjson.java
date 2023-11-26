@@ -20,7 +20,6 @@ import com.alibaba.fastjson.parser.Feature;
 import com.alibaba.fastjson.parser.JSONLexer;
 import com.alibaba.fastjson.parser.JSONToken;
 import com.alibaba.fastjson.parser.ParserConfig;
-import com.alibaba.fastjson.parser.deserializer.JavaBeanDeserializer;
 import com.alibaba.fastjson.serializer.DoubleSerializer;
 import com.alibaba.fastjson.serializer.JSONSerializable;
 import com.alibaba.fastjson.serializer.JSONSerializer;
@@ -33,6 +32,7 @@ import com.alibaba.fastjson.serializer.SimpleDateFormatSerializer;
 import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.json.fastjson.MapFillToBeanHandler;
 import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.ReflectTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -77,6 +77,12 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
     }
 
     @Override
+    public <T> T convert(Object object, Type type) {
+        ParserConfig parserConfig = ParserConfig.getGlobalInstance();
+        return TypeUtils.cast(object, type, parserConfig);
+    }
+
+    @Override
     public String toJsonString(Object object, JsonFeature.Serialization feature) {
         if (object == null) {
             return null;
@@ -86,6 +92,15 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
             serializer.write(object);
             return out.toString();
         }
+    }
+
+    @Override
+    public <T> T parseAsObject(String jsonString, Type type, JsonFeature.Deserialization feature) {
+        if (jsonString == null || jsonString.trim().length() == 0) {
+            return null;
+        }
+        Feature[] features = generateParserFeatures(feature);
+        return JSON.parseObject(jsonString, type, features);
     }
 
     @Override
@@ -550,22 +565,5 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         supportErrorOnEnumNotMatch = existField(Feature.class, "ErrorOnEnumNotMatch");
         supportNonStringKeyAsString = existField(Feature.class, "NonStringKeyAsString");
         serializerHasGetJsonType = existField(JavaBeanSerializer.class, "getJSONType");
-    }
-
-    private static class MapFillToBeanHandler extends JavaBeanDeserializer {
-        private final Object bean;
-
-        public MapFillToBeanHandler(Object bean, ParserConfig config) {
-            super(config, bean.getClass());
-            this.bean = bean;
-        }
-
-        @Override
-        public Object createInstance(DefaultJSONParser parser, Type type) {
-            // 调用此方法时: JavaBeanDeserializer.createInstance(Map<String, Object> map, ParserConfig config)
-            // 会调用本方法: createInstance(DefaultJSONParser parser, Type type)
-            // 这里直接返回构造方法中传入的bean, 达到将map赋值给已知对象的目的
-            return bean;
-        }
     }
 }

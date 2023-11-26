@@ -1,6 +1,8 @@
 package com.gitee.qdbp.tools.parse;
 
+import java.util.Iterator;
 import java.util.List;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 字符串解析
@@ -73,7 +75,22 @@ public class StringParser {
      * @return 字段名数组
      */
     public static List<String> splitsFields(String fields) {
-        return SplitFields.split(fields);
+        List<String> fieldNames = SplitFields.split(fields);
+        // 清除空值和this
+        clearFieldNames(fieldNames);
+        return fieldNames;
+    }
+
+    @SuppressWarnings("all")
+    private static void clearFieldNames(List<String> fieldNames) {
+        // 清除空值和this
+        Iterator<String> iterator = fieldNames.iterator();
+        while (iterator.hasNext()) {
+            String next = iterator.next();
+            if (VerifyTools.isBlank(next) || next.equals("this")) {
+                iterator.remove();
+            }
+        }
     }
 
     /**

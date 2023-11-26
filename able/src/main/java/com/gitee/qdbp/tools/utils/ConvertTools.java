@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -21,11 +22,15 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.TreeSet;
+import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.tools.beans.MapPlus;
 
 /**
  * 格式转换工具
@@ -106,8 +111,6 @@ public class ConvertTools {
             return list;
         } else if (object.getClass().isArray()) {
             return new ArrayList<>(Arrays.asList((Object[]) object));
-        } else if (object instanceof Map && isListLikeness((Map<?, ?>) object)) {
-            return new ArrayList<>(((Map<?, ?>) object).values());
         } else if (object instanceof Iterable) {
             List<Object> values = new ArrayList<>();
             Iterable<?> iterable = (Iterable<?>) object;
@@ -132,30 +135,6 @@ public class ConvertTools {
         } else {
             return new ArrayList<>(Collections.singletonList(object));
         }
-    }
-
-    // 所有key是从0开始的连续整数, 就判定为类似数组
-    // Yaml的数组有时会解析为key为序号的map, 因此加一个特殊处理
-    private static boolean isListLikeness(Map<?, ?> map) {
-        if (map.isEmpty() || !(map instanceof LinkedHashMap)) {
-            return false;
-        }
-        int index = 0;
-        for (Map.Entry<?, ?> entry : map.entrySet()) {
-            Object key = entry.getKey();
-            if (key instanceof Integer) {
-                if (key.equals(index++)) {
-                    continue;
-                }
-            } else if (key instanceof String && StringTools.isDigit((String) key)) {
-                if (Integer.parseInt((String) key) == index++) {
-                    continue;
-                }
-            }
-            return false;
-        }
-        // 所有key是从0开始的连续整数
-        return true;
     }
 
     /**
@@ -211,13 +190,15 @@ public class ConvertTools {
      * @return 转换后的List, 如果array=null将返回空List
      */
     @SafeVarargs
+    @SuppressWarnings("all")
     public static <T, C extends T> List<T> toList(C... array) {
         if (array == null) {
             return new ArrayList<>();
         } else {
-            // JDK1.7必须强转, JDK1.8不需要
-            @SuppressWarnings("all")
-            List<T> temp = (List<T>) new ArrayList<>(Arrays.asList(array));
+            List<T> temp = new ArrayList<>();
+            for (C item : array) {
+                temp.add(item);
+            }
             return temp;
         }
     }
@@ -246,14 +227,16 @@ public class ConvertTools {
      * @return 转换后的Set, 如果array=null将返回空Set
      */
     @SafeVarargs
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings("all")
     public static <T, C extends T> Set<T> toSet(C... array) {
         if (array == null) {
             return new HashSet<>();
         } else {
-            Set<C> list = new HashSet<>(Arrays.asList(array));
-            // JDK1.7必须强转, JDK1.8不需要
-            return (Set<T>) list;
+            Set<T> temp = new LinkedHashSet<>();
+            for (C item : array) {
+                temp.add(item);
+            }
+            return temp;
         }
     }
 
@@ -280,7 +263,7 @@ public class ConvertTools {
      * @return Map
      */
     public static Map<String, ?> toKeyMaps(String... keys) {
-        Map<String, ?> map = new HashMap<>();
+        Map<String, ?> map = new LinkedHashMap<>();
         if (keys != null) {
             for (String item : keys) {
                 String[] array = StringTools.split(item, ',');
@@ -299,8 +282,9 @@ public class ConvertTools {
      * @param strings KEY
      * @return Map
      */
+    @SuppressWarnings("all")
     public static Map<Character, ?> toCharMaps(String... strings) {
-        Map<Character, ?> map = new HashMap<>();
+        Map<Character, ?> map = new LinkedHashMap<>();
         if (strings != null) {
             for (String string : strings) {
                 char[] chars = string.toCharArray();
@@ -342,9 +326,9 @@ public class ConvertTools {
     @SuppressWarnings("unchecked")
     public static <T, C extends T, V> Map<T, V> toMap(Collection<C> array, V value) {
         if (array == null) {
-            return new HashMap<>();
+            return new LinkedHashMap<>();
         } else {
-            Map<C, V> map = new HashMap<>();
+            Map<C, V> map = new LinkedHashMap<>();
             for (C field : array) {
                 map.put(field, value);
             }
@@ -482,7 +466,7 @@ public class ConvertTools {
         }
         BigDecimal value = clearTrailingZeros(number);
         if (value.scale() > maxScale) {
-            value = value.setScale(maxScale, BigDecimal.ROUND_HALF_UP);
+            value = value.setScale(maxScale, RoundingMode.HALF_UP);
             value = clearTrailingZeros(value);
         }
         if (expect == BigDecimal.class) {
@@ -573,7 +557,7 @@ public class ConvertTools {
         // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
         // 此时precision=1,scale=-4; 需要将scale设置为0
         if (number.scale() < 0) {
-            number = number.setScale(0, BigDecimal.ROUND_HALF_UP);
+            number = number.setScale(0, RoundingMode.HALF_UP);
         }
         return number;
     }
@@ -1310,22 +1294,21 @@ public class ConvertTools {
             }
         } else if (fieldName != null) {
             try {
-                if (fieldName.endsWith("OfMinInDay") || fieldName.endsWith("OfMinDay")) {
+                if (fieldName.endsWith("OfMinWithDay") || fieldName.endsWith("OfMinDay")) {
                     Date date = DateTools.parse(fieldValue);
                     return DateTools.toStartTime(date);
-                } else if (fieldName.endsWith("OfMaxInDay") || fieldName.endsWith("OfMaxDay")) {
+                } else if (fieldName.endsWith("OfMaxWithDay") || fieldName.endsWith("OfMaxDay")) {
                     Date date = DateTools.parse(fieldValue);
                     return DateTools.toEndTime(date);
                 } else if (fieldName.endsWith("Date") || fieldName.endsWith("_DATE")) {
                     return DateTools.parse(fieldValue);
                 } else if (fieldName.endsWith("Time") || fieldName.endsWith("_TIME")) {
                     return DateTools.parse(fieldValue);
-                } else if (isLikeDateFormat(fieldValue)) {
-                    return DateTools.parse(fieldValue);
                 }
             } catch (IllegalArgumentException ignore) {
             }
-        } else if (isLikeDateFormat(fieldValue)) {
+        }
+        if (DateTools.isLikeDateFormat(fieldValue)) {
             try {
                 return DateTools.parse(fieldValue);
             } catch (IllegalArgumentException ignore) {
@@ -1333,48 +1316,6 @@ public class ConvertTools {
         }
 
         return fieldValue;
-    }
-
-    /** 支持哪些日期格式 **/
-    private static final List<String> DATE_FORMATS = Arrays.asList(
-            "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.SSS"
-    );
-
-    private static boolean isLikeDateFormat(String source) {
-        for (String format : DATE_FORMATS) {
-            if (isDateFormatMatches(source, format)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // 检查字符串是不是日期时间格式
-    private static boolean isDateFormatMatches(String source, String format) {
-        if (VerifyTools.isAnyBlank(source, format)) {
-            return false;
-        }
-        int sLength = source.length();
-        int fLength = format.length();
-        if (sLength != fLength) {
-            return false;
-        }
-        for (int i = 0; i < fLength; i++) {
-            char s = source.charAt(i);
-            char c = format.charAt(i);
-            if (c == 'y' || c == 'M' || c == 'd' || c == 'H' || c == 'h' || c == 'm' || c == 's' || c == 'S') {
-                // 遇到yyyy MM dd HH mm ss SSS之类的字符, 则原字符必须是数字
-                if (s < '0' || s > '9') {
-                    return false;
-                }
-            } else {
-                // 遇到其他字符, 则原字符必须与该字符相等
-                if (s != c) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     /**
@@ -1667,5 +1608,107 @@ public class ConvertTools {
         ZoneId zone = ZoneId.systemDefault();
         LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, zone);
         return localDateTime.toLocalTime();
+    }
+
+    /**
+     * 深度复制对象
+     *
+     * @deprecated 修改方法名, 此方法名不能描述功能, 改为 {@linkplain #deepCopyObject(Object)}
+     */
+    @Deprecated
+    public static <T> T copyObject(T value) {
+        return deepCopyObject(value);
+    }
+
+    /**
+     * 深度复制对象<br>
+     * 调用Copyable的copy()方法进行复制<br>
+     * List/Set/Map容器将会循环递归复制其中的内容<br>
+     *
+     * @param value 原对象
+     * @return 复制后的对象
+     * @throws IllegalArgumentException 如果value既不是原生对象也不是容器对象, 又没有实现Copyable接口, 将会抛出异常
+     * @param <T> 对象类型
+     */
+    public static <T> T deepCopyObject(T value) {
+        T result = doDeepCopyObject(value);
+        if (result != null && result == value) {
+            if (value instanceof Copyable || ReflectTools.isPrimitive(value.getClass(), false)) {
+                return result;
+            } else {
+                // 如果不是原生对象又没有实现Copyable接口, 就抛出异常
+                throw new IllegalArgumentException("Cannot copy object that do not implement the 'Copyable' interface");
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 深度复制对象<br>
+     * 调用Copyable的copy()方法进行复制<br>
+     * List/Set/Map容器将会循环递归复制其中的内容<br>
+     * 与deepCopyObject的不同是, 这个方法不会抛出异常
+     *
+     * @param value 原对象
+     * @return 复制后的对象
+     * @param <T> 对象类型
+     */
+    public static <T> T tryCopyObject(T value) {
+        return doDeepCopyObject(value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T doDeepCopyObject(T value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Copyable) {
+            return (T) ((Copyable) value).copy();
+        }
+        if (value instanceof List) {
+            List<?> older = (List<?>) value;
+            List<Object> newer = new ArrayList<>();
+            for (Object o : older) {
+                newer.add(doDeepCopyObject(o));
+            }
+            return (T) newer;
+        }
+        if (value instanceof Set) {
+            Set<Object> newer;
+            if (value instanceof TreeSet) {
+                newer = new TreeSet<>();
+            } else if (value instanceof LinkedHashSet) {
+                newer = new LinkedHashSet<>();
+            } else {
+                newer = new HashSet<>();
+            }
+            Set<?> older = (Set<?>) value;
+            for (Object o : older) {
+                newer.add(doDeepCopyObject(o));
+            }
+            return (T) newer;
+        }
+        if (value instanceof MapPlus) {
+            MapPlus newer = new MapPlus();
+            MapPlus older = (MapPlus) value;
+            for (Map.Entry<String, Object> entry : older.entrySet()) {
+                newer.put(entry.getKey(), doDeepCopyObject(entry.getValue()));
+            }
+            return (T) newer;
+        }
+        if (value instanceof Map) {
+            Map<Object, Object> newer;
+            if (value instanceof LinkedHashMap) {
+                newer = new LinkedHashMap<>();
+            } else {
+                newer = new HashMap<>();
+            }
+            Map<?, ?> older = (Map<?, ?>) value;
+            for (Map.Entry<?, ?> entry : older.entrySet()) {
+                newer.put(entry.getKey(), doDeepCopyObject(entry.getValue()));
+            }
+            return (T) newer;
+        }
+        return value;
     }
 }

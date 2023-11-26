@@ -88,14 +88,103 @@ public abstract class FileTools {
         if (!file.exists()) {
             throw new FileNotFoundException(file.getAbsolutePath());
         }
+        try (FileInputStream fis = new FileInputStream(file)) {
+            return readTextContent(fis, maxSize);
+        }
+    }
+
+    /**
+     * 读取文件的文本内容
+     *
+     * @param input 待读取的文件流
+     * @return 文本内容
+     */
+    public static String readTextContent(InputStream input) throws IOException {
+        return readTextContent(input, 0);
+    }
+
+    /**
+     * 读取文件的文本内容
+     *
+     * @param input 待读取的文件流
+     * @param maxSize 允许读取的最大字节数, 0表示无限制
+     * @return 文本内容
+     */
+    public static String readTextContent(InputStream input, long maxSize) throws IOException {
         byte[] bytes;
-        try (FileInputStream fis = new FileInputStream(file);
-                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            copy(fis, bos, maxSize);
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            copy(input, bos, maxSize);
             bytes = bos.toByteArray();
         }
 
         return bytesToString(bytes, CHARSET);
+    }
+
+    /**
+     * 读取文件的二进制内容
+     *
+     * @param file 待读取的文件
+     * @return 二进制内容
+     */
+    public static byte[] readByteContent(String file) throws IOException {
+        return readByteContent(new File(file));
+    }
+
+    /**
+     * 读取文件的二进制内容
+     *
+     * @param file 待读取的文件
+     * @return 二进制内容
+     */
+    public static byte[] readByteContent(File file) throws IOException {
+        if (!file.exists()) {
+            throw new FileNotFoundException(file.getAbsolutePath());
+        }
+        try (FileInputStream fis = new FileInputStream(file);
+                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            copy(fis, bos);
+            return bos.toByteArray();
+        }
+    }
+
+    /**
+     * 读取文件的二进制内容
+     *
+     * @param file 待读取的文件
+     * @param maxSize 允许读取的最大字节数, 0表示无限制
+     * @return 二进制内容
+     */
+    public static byte[] readByteContent(File file, long maxSize) throws IOException {
+        if (!file.exists()) {
+            throw new FileNotFoundException(file.getAbsolutePath());
+        }
+        try (FileInputStream fis = new FileInputStream(file)) {
+            return readByteContent(fis, maxSize);
+        }
+    }
+
+    /**
+     * 读取文件的二进制内容
+     *
+     * @param input 待读取的文件流
+     * @return 二进制内容
+     */
+    public static byte[] readByteContent(InputStream input) throws IOException {
+        return readByteContent(input, 0);
+    }
+
+    /**
+     * 读取文件的二进制内容
+     *
+     * @param input 待读取的文件流
+     * @param maxSize 允许读取的最大字节数, 0表示无限制
+     * @return 二进制内容
+     */
+    public static byte[] readByteContent(InputStream input, long maxSize) throws IOException {
+        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            copy(input, bos, maxSize);
+            return bos.toByteArray();
+        }
     }
 
     static String bytesToString(byte[] bytes, Charset defaultCharset) throws IOException {
@@ -527,7 +616,7 @@ public abstract class FileTools {
             // 是文件夹, 目标路径已经存在或目标路径在源路径之中(移到源路径下面), 则只能遍历一个个的移动
             File sfile = spath.toFile();
             File[] files = sfile.listFiles();
-            if (files != null && files.length > 0) {
+            if (files != null) {
                 for (File next : files) {
                     boolean continues = move(next.toPath(), dpath.resolve(next.getName()), exceptionWatcher);
                     if (!continues) {

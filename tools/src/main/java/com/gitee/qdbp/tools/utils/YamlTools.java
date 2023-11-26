@@ -1,10 +1,14 @@
 package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.model.entry.EachEntry;
+import com.gitee.qdbp.able.result.ResultCode;
 
 /**
  * Yaml工具类
@@ -20,41 +24,80 @@ public class YamlTools {
 
     /** 将Java对象转换为Yaml字符串 **/
     public static String toYamlString(Object object) {
-        Yaml yaml = createYaml();
-        return yaml.dump(object);
+        if (object == null) {
+            return null;
+        } else {
+            Yaml yaml = createYaml();
+            return yaml.dump(object);
+        }
     }
 
     /** 将Yaml字符串解析为Map对象 **/
     public static Map<String, Object> parseAsMap(String string) {
+        Map<String, Object> map = doParseAsMap(string);
+        // explicit type argument string on jdk7
+        return map != null ? map : new LinkedHashMap<String, Object>();
+    }
+
+    private static Map<String, Object> doParseAsMap(String string) {
+        if (string == null) {
+            return null;
+        }
         Yaml yaml = createYaml();
         Object result = yaml.load(string);
-        return JsonTools.beanToMap(result, false, false);
+        if (result == null) {
+            return null;
+        } else if (result instanceof Map) {
+            Map<String, Object> map = MapTools.toJsonMap((Map<?, ?>) result);
+            normalizeMap(map);
+            return map;
+        } else {
+            String msg = "Expected format is map yaml, actual result type is {}: {}";
+            throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR)
+                    .setDetails(msg, result.getClass().getSimpleName(), string);
+        }
     }
 
     /** 将Yaml字符串解析为Map数组 **/
     public static List<Map<String, Object>> parseAsMaps(String string) {
+        List<Map<String, Object>> maps = doParseAsMaps(string);
+        // explicit type argument string on jdk7
+        return maps != null ? maps : new ArrayList<Map<String, Object>>();
+    }
+
+    public static List<Map<String, Object>> doParseAsMaps(String string) {
+        if (string == null) {
+            return null;
+        }
         Yaml yaml = createYaml();
         Object object = yaml.load(string);
-        List<Object> list = ConvertTools.parseList(object);
-        return JsonTools.beanToMaps(list, false, false);
+
+        if (object == null) {
+            return null;
+        } else if (object instanceof Map) {
+            Map<String, Object> map = MapTools.toJsonMap((Map<?, ?>) object);
+            normalizeMap(map);
+            List<Map<String, Object>> list = new ArrayList<>();
+            list.add(map);
+            return list;
+        } else {
+            List<Object> list = ConvertTools.parseList(object);
+            List<Map<String, Object>> maps = MapTools.toJsonMaps(list);
+            normalizeMaps(maps);
+            return maps;
+        }
     }
 
     /** 将Yaml字符串解析为Java对象 **/
     public static <T> T parseAsObject(String string, Class<T> clazz) {
-        Yaml yaml = createYaml();
-        return yaml.loadAs(string, clazz);
+        Map<String, Object> map = doParseAsMap(string);
+        return map == null ? null : JsonTools.mapToBean(map, clazz);
     }
 
     /** 将Yaml字符串解析为Java对象列表 **/
     public static <T> List<T> parseAsObjects(String string, Class<T> clazz) {
-        Yaml yaml = createYaml();
-        Object object = yaml.load(string);
-        List<Object> list = ConvertTools.parseList(object);
-        List<T> results = new ArrayList<>();
-        for (Object item : list) {
-            results.add(JsonTools.convert(item, clazz));
-        }
-        return results;
+        List<Map<String, Object>> maps = doParseAsMaps(string);
+        return maps == null ? null : JsonTools.mapToBeans(maps, clazz);
     }
 
     private static Yaml createYaml() {
@@ -64,5 +107,117 @@ public class YamlTools {
         // spring boot 是这么设置的
         options.setMaxAliasesForCollections(Integer.MAX_VALUE);
         return new Yaml(options);
+    }
+
+    /**
+     * 规范化处理<br>
+     * Yaml中的数组有时会解析成以数字序号为key的map, 因此加一个规范化处理<br>
+     * { "0": "string1", "1": "string2", "2": "string3" }<br>
+     * 处理成: [ "string1", "string2", "string3" ]<br>
+     *
+     * @param map Map对象
+     */
+    public static void normalizeMap(Map<String, Object> map) {
+        MapTools.each(map, LIST_LIKENESS_CLEANER);
+    }
+
+    /**
+     * 规范化处理<br>
+     * Yaml中的数组有时会解析成以数字序号为key的map, 因此加一个规范化处理<br>
+     * { "0": "string1", "1": "string2", "2": "string3" }<br>
+     * 处理成: [ "string1", "string2", "string3" ]<br>
+     *
+     * @param maps Map列表
+     */
+    public static void normalizeMaps(List<Map<String, Object>> maps) {
+        MapTools.each(maps, LIST_LIKENESS_CLEANER);
+    }
+
+    /**
+     * 规范化成为一个新副本<br>
+     * Yaml中的数组有时会解析成以数字序号为key的map, 因此加一个规范化处理<br>
+     * { "0": "string1", "1": "string2", "2": "string3" }<br>
+     * 处理成: [ "string1", "string2", "string3" ]<br>
+     *
+     * @param map Map对象
+     * @return 返回Map对象的副本
+     */
+    public static Map<String, Object> normalizeAsCopy(Map<String, Object> map) {
+        Map<String, Object> newer = ConvertTools.deepCopyObject(map);
+        MapTools.each(newer, LIST_LIKENESS_CLEANER);
+        return newer;
+    }
+
+    /**
+     * 规范化成为一个新副本<br>
+     * Yaml中的数组有时会解析成以数字序号为key的map, 因此加一个规范化处理<br>
+     * { "0": "string1", "1": "string2", "2": "string3" }<br>
+     * 处理成: [ "string1", "string2", "string3" ]<br>
+     *
+     * @param maps Map列表
+     * @return 返回Map列表的副本
+     */
+    public static List<Map<String, Object>> normalizeAsCopy(List<Map<String, Object>> maps) {
+        List<Map<String, Object>> newer = ConvertTools.deepCopyObject(maps);
+        MapTools.each(newer, LIST_LIKENESS_CLEANER);
+        return newer;
+    }
+
+    /**
+     * 将对象解析为列表<br>
+     * 如果是以连续数字序号为key的map, 将返回map.values()
+     *
+     * @param object 待解析的对象
+     * @return 解析后的列表, 如果object=null将返回空列表
+     * @since 5.6.230618
+     */
+    public static List<Object> parseList(Object object) {
+        if (object instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) object;
+            if (isListLikeness(map)) {
+                return new ArrayList<>(map.values());
+            }
+        }
+        return ConvertTools.parseList(object);
+    }
+
+    // 所有key是从0开始的连续整数, 就判定为类似数组
+    // Yaml的数组有时会解析成以key为序号的map, 因此加一个特殊处理
+    private static boolean isListLikeness(Map<?, ?> map) {
+        if (map.isEmpty() || !(map instanceof LinkedHashMap)) {
+            return false;
+        }
+        int index = 0;
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+            Object key = entry.getKey();
+            if (key instanceof Integer) {
+                if (key.equals(index++)) {
+                    continue;
+                }
+            } else if (key instanceof String && StringTools.isDigit((String) key)) {
+                if (Integer.parseInt((String) key) == index++) {
+                    continue;
+                }
+            }
+            return false;
+        }
+        // 所有key是从0开始的连续整数
+        return true;
+    }
+
+    private static final ListLikenessCleaner LIST_LIKENESS_CLEANER = new ListLikenessCleaner();
+
+    /** Yaml的数组有时会解析成以key为序号的map, 因此加一个特殊处理 **/
+    private static class ListLikenessCleaner implements MapTools.EachInterceptor {
+        @Override
+        public void intercept(EachEntry entry) {
+            if (entry.getValue() instanceof Map) {
+                Map<?, ?> map = (Map<?, ?>) entry.getValue();
+                if (isListLikeness(map)) {
+                    ArrayList<?> list = new ArrayList<>((map).values());
+                    entry.setValue(list);
+                }
+            }
+        }
     }
 }

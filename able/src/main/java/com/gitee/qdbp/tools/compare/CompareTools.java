@@ -52,25 +52,37 @@ public class CompareTools {
      */
     @SuppressWarnings("all")
     public static void sort(List<Map<String, Object>> list, Orderings orderings) {
+        sort(list, orderings, false);
+    }
+
+    /**
+     * 对Map列表进行排序
+     *
+     * @param list 列表数据
+     * @param orderings 排序规则, e.g. Orderings.of("dept desc, birthday asc, name desc");
+     * @param nullsLow 空值优先级: true=空值排最前, false=空值排最后
+     */
+    @SuppressWarnings("all")
+    public static void sort(List<Map<String, Object>> list, Orderings orderings, boolean nullsLow) {
         if (list == null || list.isEmpty() || orderings == null || orderings.isEmpty()) {
             return;
         }
         if (orderings.size() == 1) {
-            Collections.sort(list, newMapFieldComparator(orderings.get(0)));
+            Collections.sort(list, newMapFieldComparator(orderings.get(0), nullsLow));
             return;
         }
         // dept desc, birthday asc, name desc
         ComplexComparator<Map<String, Object>> comparator = new ComplexComparator<>();
         for (Ordering ordering : orderings) {
-            comparator.addComparator(newMapFieldComparator(ordering));
+            comparator.addComparator(newMapFieldComparator(ordering, nullsLow));
         }
         Collections.sort(list, comparator);
     }
 
-    private static MapFieldComparator<String, Object> newMapFieldComparator(Ordering ordering) {
+    private static MapFieldComparator<String, Object> newMapFieldComparator(Ordering ordering, boolean nullsLow) {
         String orderBy = ordering.getOrderBy();
         boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-        return new MapFieldComparator<>(orderBy, ascending);
+        return new MapFieldComparator<>(orderBy, nullsLow, ascending);
     }
 
     /** 链式比较多个字段 **/

@@ -65,7 +65,7 @@ public abstract class BaseDebugger implements Debugger {
             buffer.append(format);
         } else {
             String fmt = StringTools.replace(format, "{}", "%s");
-            Object[] params = new String[args.length];
+            Object[] params = new Object[args.length];
             for (int i = 0; i < args.length; i++) {
                 Object item = args[i];
                 if (item instanceof Date) {

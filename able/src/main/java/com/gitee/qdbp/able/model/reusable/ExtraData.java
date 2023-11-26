@@ -46,8 +46,9 @@ public class ExtraData implements Serializable, ExtraBase {
 
     /** 获取指定的附加数据 **/
     @Override
-    public Object getExtra(String key) {
-        return this.extra == null ? null : this.extra.get(key);
+    @SuppressWarnings("unchecked")
+    public <T> T getExtra(String key) {
+        return this.extra == null ? null : (T) this.extra.get(key);
     }
 
     /** 获取指定类型的附加数据 **/

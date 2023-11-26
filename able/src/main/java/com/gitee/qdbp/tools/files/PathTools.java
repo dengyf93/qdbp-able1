@@ -33,12 +33,16 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.zip.ZipException;
+import com.gitee.qdbp.able.beans.KeyString;
+import com.gitee.qdbp.able.enums.FileErrorCode;
 import com.gitee.qdbp.able.exception.ResourceNotFoundException;
+import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.matches.AntFileMatcher;
 import com.gitee.qdbp.able.matches.FileMatcher;
 import com.gitee.qdbp.able.matches.FileMatcher.Target;
 import com.gitee.qdbp.able.matches.StringMatcher.LogicType;
 import com.gitee.qdbp.able.matches.WrapFileMatcher;
+import com.gitee.qdbp.tools.utils.ClassTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -205,23 +209,9 @@ public abstract class PathTools {
         }
     }
 
+    @Deprecated
     public static ClassLoader getDefaultClassLoader() {
-        ClassLoader cl = null;
-        try {
-            cl = Thread.currentThread().getContextClassLoader();
-        } catch (Throwable ex) {
-            // Cannot access thread context ClassLoader - falling back...
-        }
-        if (cl == null) {
-            // No thread context class loader -> use class loader of this class.
-            // getClassLoader() returning null indicates the bootstrap ClassLoader
-            try {
-                cl = ClassLoader.getSystemClassLoader();
-            } catch (Throwable ex) {
-                // Cannot access system ClassLoader - oh well, maybe the caller can live with null...
-            }
-        }
-        return cl;
+        return ClassTools.getDefaultClassLoader();
     }
 
     /**
@@ -564,6 +554,28 @@ public abstract class PathTools {
     }
 
     /**
+     * 按名称扫描文本资源并返回文件内容
+     *
+     * @param resource 资源路径, 不支持通配符
+     * @return 资源内容, key=文件路径, value=文件内容
+     * @throws ResourceNotFoundException 资源查找失败, 资源不存在
+     */
+    public static KeyString scanTextResource(String resource) {
+        List<URL> urls = PathTools.scanResources(resource);
+        if (urls.isEmpty()) {
+            throw new ResourceNotFoundException().setDetails(resource);
+        }
+        URL url = urls.get(0);
+        String urlPath = PathTools.getJarRelativePath(url);
+        try {
+            String content = PathTools.downloadString(url);
+            return new KeyString(urlPath, content);
+        } catch (IOException e) {
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(urlPath);
+        }
+    }
+
+    /**
      * 查找资源<br>
      * classpath:/mmm/nnn.txt = classpath:mmm/nnn.txt -- 相对路径<br>
      * http://mmm/nnn.txt -- 绝对路径<br>
@@ -863,7 +875,7 @@ public abstract class PathTools {
     }
 
     private static URL getClassLoaderResource(String path) {
-        ClassLoader cl = getDefaultClassLoader();
+        ClassLoader cl = ClassTools.getDefaultClassLoader();
         String temp = path;
         if (path.startsWith("/") || path.startsWith("\\")) {
             temp = path.substring(1); // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
@@ -872,7 +884,7 @@ public abstract class PathTools {
     }
 
     private static Enumeration<URL> getClassLoaderResources(String path) throws IOException {
-        ClassLoader cl = getDefaultClassLoader();
+        ClassLoader cl = ClassTools.getDefaultClassLoader();
         String temp = path;
         if (path.startsWith("/") || path.startsWith("\\")) {
             temp = path.substring(1); // 通过ClassLoader获取, 如果路径是/开头的, 会获取失败
@@ -881,7 +893,7 @@ public abstract class PathTools {
     }
 
     private static URL getClassPathUrl() {
-        ClassLoader cl = getDefaultClassLoader();
+        ClassLoader cl = ClassTools.getDefaultClassLoader();
         return cl != null ? cl.getResource("") : ClassLoader.getSystemResource("");
     }
 

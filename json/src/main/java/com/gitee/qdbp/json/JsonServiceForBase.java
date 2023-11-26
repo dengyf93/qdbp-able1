@@ -1,6 +1,7 @@
 package com.gitee.qdbp.json;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -29,6 +30,11 @@ public abstract class JsonServiceForBase implements JsonService {
             JsonFeature.Deserialization deserializationFeature) {
         this.serializationFeature = serializationFeature.copy().lockToUnmodifiable();
         this.deserializationFeature = deserializationFeature.copy().lockToUnmodifiable();
+    }
+
+    @Override
+    public <T> T parseAsObject(String jsonString, Type type) {
+        return parseAsObject(jsonString, type, deserializationFeature);
     }
 
     @Override
@@ -68,7 +74,7 @@ public abstract class JsonServiceForBase implements JsonService {
         if (bean == null) {
             return null;
         }
-        return beanToMap(bean, true, true);
+        return beanToMap(bean, true, false);
     }
 
     /**
