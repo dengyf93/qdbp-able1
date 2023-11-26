@@ -20,7 +20,7 @@ public interface ExtraBase {
     boolean containsExtra(String key);
 
     /** 获取指定的附加数据 **/
-    Object getExtra(String key);
+    <T> T getExtra(String key);
 
     /** 获取指定类型的附加数据 **/
     <T> T getExtra(String key, Class<T> clazz);
