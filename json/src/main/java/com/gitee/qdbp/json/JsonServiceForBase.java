@@ -74,7 +74,7 @@ public abstract class JsonServiceForBase implements JsonService {
         if (bean == null) {
             return null;
         }
-        return beanToMap(bean, true, true);
+        return beanToMap(bean, true, false);
     }
 
     /**
