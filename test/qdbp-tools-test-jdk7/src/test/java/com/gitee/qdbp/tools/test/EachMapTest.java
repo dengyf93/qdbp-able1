@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.tools.beans.MapPlus;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.MapTools;
@@ -47,12 +48,14 @@ public class EachMapTest {
         Assert.assertEquals(address1.getClass(), MapPlus.class);
         Assert.assertSame(address1, address);
 
+        System.out.println("-------------------------------");
+
         final Map<String, Object> result = new LinkedHashMap<>();
         MapTools.each(root, new MapTools.EachInterceptor() {
             @Override
-            public void intercept(MapTools.FieldEntry entry) {
-                String fieldPath = entry.getFieldPath();
-                Object fieldValue = entry.getFieldValue();
+            public void intercept(EachEntry entry) {
+                String fieldPath = entry.getKey();
+                Object fieldValue = entry.getValue();
                 if (fieldValue == null) {
                     result.put(fieldPath, null);
                 } else if (ReflectTools.isPrimitive(fieldValue.getClass(), false)) {
@@ -70,5 +73,29 @@ public class EachMapTest {
         Assert.assertEquals(result.get("entity.user.address[0].city"), "nanjing");
         Assert.assertEquals(result.get("entity.user.address[0].phones[0]"), "1301112222");
         Assert.assertEquals(result.get("entity.user.address[0].phones[1]"), "13044445555");
+
+        System.out.println("-------------------------------");
+
+        final Map<String, Object> aResult = new LinkedHashMap<>();
+        MapTools.each(addresses, new MapTools.EachInterceptor() {
+            @Override
+            public void intercept(EachEntry entry) {
+                String fieldPath = entry.getKey();
+                Object fieldValue = entry.getValue();
+                if (fieldValue == null) {
+                    aResult.put(fieldPath, null);
+                } else if (ReflectTools.isPrimitive(fieldValue.getClass(), false)) {
+                    aResult.put(fieldPath, fieldValue);
+                }
+            }
+        });
+        System.out.println(JsonTools.toLogString(aResult));
+        Assert.assertTrue(aResult.containsKey("[0].city"));
+        Assert.assertTrue(aResult.containsKey("[0].phones[0]"));
+        Assert.assertTrue(aResult.containsKey("[0].phones[1]"));
+
+        Assert.assertEquals(aResult.get("[0].city"), "nanjing");
+        Assert.assertEquals(aResult.get("[0].phones[0]"), "1301112222");
+        Assert.assertEquals(aResult.get("[0].phones[1]"), "13044445555");
     }
 }

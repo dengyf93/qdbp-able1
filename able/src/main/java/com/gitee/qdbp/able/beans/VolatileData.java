@@ -1,6 +1,7 @@
 package com.gitee.qdbp.able.beans;
 
 import java.io.Serializable;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
  * 带有过期时间的数据
@@ -8,7 +9,7 @@ import java.io.Serializable;
  * @author zhaohuihua
  * @version 180223
  */
-public class VolatileData<T> implements Serializable {
+public class VolatileData<T> implements Copyable, Serializable {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
@@ -33,7 +34,7 @@ public class VolatileData<T> implements Serializable {
         return this.value;
     }
 
-    // 设置过期时间(相对时间)
+    /** 设置过期时间(相对时间) **/
     public VolatileData<T> expire(Long expire) {
         if (expire != null) {
             this.expireTime = System.currentTimeMillis() + expire;
@@ -41,13 +42,33 @@ public class VolatileData<T> implements Serializable {
         return this;
     }
 
-    // 移除过期时间
+    /** 设置过期时间(绝对时间) **/
+    public VolatileData<T> expireAt(Long expireTime) {
+        this.expireTime = expireTime;
+        return this;
+    }
+
+    /** 获取过期时间(绝对时间) **/
+    public Long getExpireTime() {
+        return expireTime;
+    }
+
+    /** 移除过期时间 **/
     public VolatileData<T> persist() {
         this.expireTime = null;
         return this;
     }
 
+    /** 判断是否已过期 **/
     public boolean expired() {
         return this.expireTime != null && this.expireTime < System.currentTimeMillis();
+    }
+
+    @Override
+    public VolatileData<T> copy() {
+        VolatileData<T> newer = new VolatileData<>();
+        newer.value = ConvertTools.tryCopyObject(this.value);
+        newer.expireTime = this.expireTime;
+        return newer;
     }
 }

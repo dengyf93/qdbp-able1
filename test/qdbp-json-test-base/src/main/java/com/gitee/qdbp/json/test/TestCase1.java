@@ -1,18 +1,25 @@
 package com.gitee.qdbp.json.test;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.testng.Assert;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.json.JsonFeature;
 import com.gitee.qdbp.json.JsonService;
 import com.gitee.qdbp.json.test.entity.Address;
 import com.gitee.qdbp.json.test.entity.Child;
 import com.gitee.qdbp.json.test.entity.Father;
 import com.gitee.qdbp.json.test.entity.Gender;
+import com.gitee.qdbp.tools.utils.AssertTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.MapTools;
+import com.gitee.qdbp.tools.utils.ReflectTools;
 
 /**
  * TestCase1
@@ -108,5 +115,29 @@ public class TestCase1 {
     public void test6() {
         int n1 = JsonTools.convert(null, int.class);
         Assert.assertEquals(n1, 0);
+    }
+
+    public void test7() {
+        Method method = ReflectTools.findMethod(ResultType.class, "test");
+        Type returnType = method.getGenericReturnType();
+        KeyValue<Integer> item = new KeyValue<>("A001", 10001);
+        Map<String, Object> source = new LinkedHashMap<>();
+        source.put("1", item);
+
+        String jsonString = JsonTools.toJsonString(source);
+        System.out.println(jsonString);
+        Map<Integer, KeyValue<Long>> result = JsonTools.parseAsObject(jsonString, returnType);
+
+        AssertTools.assertDeepEquals(result.keySet(), Collections.singleton(1));
+        KeyValue<Long> object = result.get(1);
+        Assert.assertEquals(object.getClass(), KeyValue.class);
+        Assert.assertEquals(object.getValue().getClass(), Long.class);
+    }
+
+    public static class ResultType {
+
+        public Map<Integer, KeyValue<Long>> test() {
+            return null;
+        }
     }
 }

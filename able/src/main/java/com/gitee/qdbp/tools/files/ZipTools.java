@@ -4,7 +4,6 @@ import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -13,6 +12,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -32,12 +32,13 @@ public class ZipTools {
 
     /**
      * ZIP文件解压
-     * 
+     *
      * @param srcPath 源文件
      * @param saveFolder 保存文件的路径
+     * @return 解压后的文件相对路径
      */
-    public static void decompression(String srcPath, String saveFolder) throws IOException {
-        decompression(srcPath, saveFolder, StandardCharsets.UTF_8);
+    public static List<String> decompression(String srcPath, String saveFolder) throws IOException {
+        return decompression(new File(srcPath), saveFolder, StandardCharsets.UTF_8);
     }
 
     /**
@@ -46,13 +47,37 @@ public class ZipTools {
      * @param srcPath 源文件
      * @param saveFolder 保存文件的路径
      * @param charset 编码格式
+     * @return 解压后的文件相对路径
      */
-    public static void decompression(String srcPath, String saveFolder, Charset charset) throws IOException {
-        File srcFile = new File(srcPath);
+    public static List<String> decompression(String srcPath, String saveFolder, Charset charset) throws IOException {
+        return decompression(new File(srcPath), saveFolder, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * ZIP文件解压
+     * 
+     * @param srcFile 源文件
+     * @param saveFolder 保存文件的路径
+     * @return 解压后的文件相对路径
+     */
+    public static List<String> decompression(File srcFile, String saveFolder) throws IOException {
+        return decompression(srcFile, saveFolder, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * ZIP文件解压
+     *
+     * @param srcFile 源文件
+     * @param saveFolder 保存文件的路径
+     * @param charset 编码格式
+     * @return 解压后的文件相对路径
+     */
+    public static List<String> decompression(File srcFile, String saveFolder, Charset charset) throws IOException {
         if (!srcFile.exists()) { // 判断源文件是否存在
-            throw new ResourceNotFoundException(srcPath);
+            throw new ResourceNotFoundException(srcFile.getPath());
         }
-        String fileName = PathTools.removeExtension(new File(srcPath).getName()) + '/';
+        List<String> relativePaths = new ArrayList<>();
+        String fileName = PathTools.removeExtension(srcFile.getName()) + '/';
         // 开始解压
         try (ZipFile zipFile = new ZipFile(srcFile, charset)) {
             Enumeration<?> entries = zipFile.entries();
@@ -76,9 +101,11 @@ public class ZipTools {
                 // 将压缩文件内容写入文件中
                 try (InputStream is = zipFile.getInputStream(entry); FileOutputStream os = new FileOutputStream(file)) {
                     FileTools.copy(is, os);
+                    relativePaths.add(relativePath);
                 }
             }
         }
+        return relativePaths;
     }
 
     /**
@@ -311,7 +338,7 @@ public class ZipTools {
 
         @Override
         public InputStream getInputStream() throws IOException {
-            return new FileInputStream(file);
+            return Files.newInputStream(file.toPath());
         }
     }
 

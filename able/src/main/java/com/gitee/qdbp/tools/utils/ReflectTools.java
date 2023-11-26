@@ -15,7 +15,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import com.gitee.qdbp.able.beans.KeyValue;
+import com.gitee.qdbp.able.model.entry.EntryItem;
+import com.gitee.qdbp.able.model.entry.ListEntryItem;
+import com.gitee.qdbp.able.model.entry.MapEntryItem;
+import com.gitee.qdbp.able.model.entry.ObjectEntryItem;
+import com.gitee.qdbp.able.model.entry.ObjectsEntryItem;
+import com.gitee.qdbp.able.model.entry.ReadonlyEntryItem;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.tools.parse.StringParser;
 
@@ -69,8 +74,6 @@ public abstract class ReflectTools {
     private static Object doGetDepthValue(Object target, String fields) {
         // 将表达式以.或[]拆分为数组
         List<String> fieldNames = StringParser.splitsFields(fields);
-        // 清除空值和this
-        clearFieldNames(fieldNames);
         // 逐层取值
         Object value = target;
         for (int i = 0, z = fieldNames.size(); value != null && i < z; i++) {
@@ -103,41 +106,38 @@ public abstract class ReflectTools {
     }
 
     private static Object getArrayFieldValue(Object array, String fieldName) {
+        Integer index = ConvertTools.toInteger(fieldName, null);
+        return index == null ? null : getArrayFieldValue(array, index);
+    }
+
+    private static Object getArrayFieldValue(Object array, int index) {
         int size = Array.getLength(array);
-        Integer number = ConvertTools.toInteger(fieldName, null);
-        if (number == null) {
-            return null;
-        } else {
-            int index = number;
-            if (number < 0) {
-                index = size + number;
-            }
-            return index < 0 || index >= size ? null : Array.get(array, index);
-        }
+        int i = index >= 0 ? index : size + index;
+        return i < 0 || i >= size ? null : Array.get(array, i);
     }
 
     private static Object getListFieldValue(List<?> list, String fieldName) {
-        Integer number = ConvertTools.toInteger(fieldName, null);
-        if (number == null) {
-            return null;
-        }
-        int index = number;
-        if (number < 0) {
-            index = list.size() + number;
-        }
-        return index < 0 || index >= list.size() ? null : list.get(index);
+        Integer index = ConvertTools.toInteger(fieldName, null);
+        return index == null ? null : getListFieldValue(list, index);
+    }
+
+    private static Object getListFieldValue(List<?> list, int index) {
+        int size = list.size();
+        int i = index >= 0 ? index : size + index;
+        return i < 0 || i >= size ? null : list.get(i);
     }
 
     private static Object getIterableFieldValue(Iterable<?> iterable, String fieldName) {
-        Integer number = ConvertTools.toInteger(fieldName, null);
-        if (number == null) {
-            return null;
-        }
-        if (number >= 0) {
-            int index = number;
+        Integer index = ConvertTools.toInteger(fieldName, null);
+        return index == null ? null : getIterableFieldValue(iterable, index);
+    }
+
+    private static Object getIterableFieldValue(Iterable<?> iterable, int index) {
+        if (index >= 0) {
+            int number = index;
             int i = 0;
             for (Object value : iterable) {
-                if (i++ == index) {
+                if (i++ == number) {
                     return value;
                 }
             }
@@ -150,8 +150,8 @@ public abstract class ReflectTools {
                     size++;
                 }
             }
-            int index = size + number;
-            if (index < 0 || index >= size) {
+            int number = size + index;
+            if (number < 0 || number >= size) {
                 return null;
             }
             { // 再次循环, 获取对象
@@ -159,7 +159,7 @@ public abstract class ReflectTools {
                 int i = 0;
                 while (iterator.hasNext()) {
                     Object value = iterator.next();
-                    if (i++ == index) {
+                    if (i++ == i) {
                         return value;
                     }
                 }
@@ -169,12 +169,12 @@ public abstract class ReflectTools {
     }
 
     private static Object getIteratorFieldValue(Iterator<?> iterator, String fieldName) {
-        Integer number = ConvertTools.toInteger(fieldName, null);
-        if (number == null) {
-            return null;
-        }
-        if (number >= 0) {
-            int index = number;
+        Integer index = ConvertTools.toInteger(fieldName, null);
+        return index == null ? null : getIteratorFieldValue(iterator, index);
+    }
+
+    private static Object getIteratorFieldValue(Iterator<?> iterator, int index) {
+        if (index >= 0) {
             int i = 0;
             while (iterator.hasNext()) {
                 Object value = iterator.next();
@@ -191,18 +191,18 @@ public abstract class ReflectTools {
                 size++;
                 temp.add(iterator.next());
             }
-            int index = size + number;
-            return index < 0 || index >= size ? null : temp.get(index);
+            int i = size + index;
+            return i < 0 || i >= size ? null : temp.get(i);
         }
     }
 
     private static Object getEnumerationFieldValue(Enumeration<?> enumeration, String fieldName) {
-        Integer number = ConvertTools.toInteger(fieldName, null);
-        if (number == null) {
-            return null;
-        }
-        if (number >= 0) {
-            int index = number;
+        Integer index = ConvertTools.toInteger(fieldName, null);
+        return index == null ? null : getEnumerationFieldValue(enumeration, index);
+    }
+
+    private static Object getEnumerationFieldValue(Enumeration<?> enumeration, int index) {
+        if (index >= 0) {
             int i = 0;
             while (enumeration.hasMoreElements()) {
                 Object value = enumeration.nextElement();
@@ -219,8 +219,8 @@ public abstract class ReflectTools {
                 size++;
                 temp.add(enumeration.nextElement());
             }
-            int index = size + number;
-            return index < 0 || index >= size ? null : temp.get(index);
+            int i = size + index;
+            return i < 0 || i >= size ? null : temp.get(i);
         }
     }
 
@@ -251,9 +251,9 @@ public abstract class ReflectTools {
      *
      * @param target 目标对象, 支持数组/List/Map/Bean
      * @param fieldNames 字段名, 支持带点的多级字段名/数组下标/负数下标
-     * @return 字段值
+     * @return EntryItem字段对象 (支持修改字段值)
      */
-    public static List<KeyValue<Object>> findDepthValues(Object target, String fieldNames) {
+    public static List<EntryItem> findDepthValues(Object target, String fieldNames) {
         VerifyTools.requireNotBlank(fieldNames, "field");
         if (target == null) {
             return new ArrayList<>();
@@ -261,14 +261,14 @@ public abstract class ReflectTools {
         String[] orFields = StringTools.split(fieldNames, "||");
         for (int i = 0, z = orFields.length - 1; i <= z; i++) {
             String fields = orFields[i];
-            List<KeyValue<Object>> result = doFindDepthValues(target, fields);
+            List<EntryItem> result = doFindDepthValues(target, fields);
             if (i == z) {
                 // 最后一个OR字段, 直接返回
                 return result;
             } else {
                 // 不是最后一个OR字段, 判断是否存在非空的值
                 boolean existValue = false;
-                for (KeyValue<Object> item : result) {
+                for (EntryItem item : result) {
                     if (VerifyTools.isNotBlank(item.getValue())) {
                         existValue = true;
                     }
@@ -281,21 +281,22 @@ public abstract class ReflectTools {
         return new ArrayList<>();
     }
 
-    private static List<KeyValue<Object>> doFindDepthValues(Object target, String fields) {
+    private static List<EntryItem> doFindDepthValues(Object target, String fields) {
+        VerifyTools.requireNotBlank(fields, "fields");
         // 将表达式以.或[]拆分为数组
         List<String> fieldNames = StringParser.splitsFields(fields);
-        // 清除空值和this
-        clearFieldNames(fieldNames);
+        // 如果target是对象, 将target装入list, 此时entry中的容器对象为null
+        // 如果target是数组或列表, 转换为list返回, 此时entry中的容器对象为target
+        List<EntryItem> items = parseRootValues(target, needExpandList(fieldNames, 0));
         // 逐层取值
-        List<KeyValue<Object>> items = parseListValues(null, target, needExpandList(fieldNames, 0));
         for (int i = 0, z = fieldNames.size() - 1; i <= z; i++) {
             String field = fieldNames.get(i);
             // 是否需要展开 (有下一层且下一层是数字时,不需要展开)
             boolean expand = needExpandList(fieldNames, i + 1);
-            List<KeyValue<Object>> temp = new ArrayList<>();
-            for (KeyValue<Object> item : items) {
-                // 上级字段名
-                String parentFields = item.getKey();
+            List<EntryItem> temp = new ArrayList<>();
+            for (EntryItem item : items) {
+                // 本级字段路径
+                String currPath = item.getKey();
                 // 本级字段值
                 Object currValue = item.getValue();
                 // 下级字段值
@@ -304,6 +305,9 @@ public abstract class ReflectTools {
                 boolean currList;
                 if (currValue == null) {
                     nextValue = null;
+                    currList = false;
+                } else if (currValue instanceof Map) {
+                    nextValue = getMapFieldValue((Map<?, ?>) currValue, field);
                     currList = false;
                 } else if (currValue instanceof List) {
                     nextValue = getListFieldValue((List<?>) currValue, field);
@@ -320,23 +324,14 @@ public abstract class ReflectTools {
                 } else if (currValue instanceof Enumeration) {
                     nextValue = getEnumerationFieldValue((Enumeration<?>) currValue, field);
                     currList = true;
-                } else if (currValue instanceof Map) {
-                    nextValue = getMapFieldValue((Map<?, ?>) currValue, field);
-                    currList = false;
                 } else {
                     nextValue = getFieldValue(currValue, field, false);
                     currList = false;
                 }
-                String nextField;
-                if (currList) {
-                    nextField = StringTools.concat(parentFields, "[" + field + "]");
-                } else {
-                    nextField = StringTools.concat('.', parentFields, field);
-                }
                 // 最末级即使值为空也要加入结果集, 不是最末级则只要值为空就不再继续
                 boolean isLastField = i >= z;
                 if (isLastField || nextValue != null) {
-                    temp.addAll(parseListValues(nextField, nextValue, expand));
+                    temp.addAll(parseListValues(currValue, currPath, currList, field, nextValue, expand));
                 }
             }
             items = temp;
@@ -344,73 +339,125 @@ public abstract class ReflectTools {
         return items;
     }
 
-    @SuppressWarnings("all")
-    private static void clearFieldNames(List<String> fieldNames) {
-        // 清除空值和this
-        Iterator<String> iterator = fieldNames.iterator();
-        while (iterator.hasNext()) {
-            String next = iterator.next();
-            if (VerifyTools.isBlank(next) || next.equals("this")) {
-                iterator.remove();
-            }
-        }
-    }
-
-    // 根据字段名判断是否需要展开 (有下一层且下一层是数字时,说明是取数组的其中一项,不需要展开)
+    // 根据字段名判断是否需要展开
+    // 没有下一层,说明已经是最末级字段了,不需要展开
+    // 有下一层且下一层是数字时,说明是取数组的其中一项,不需要展开
     private static boolean needExpandList(List<String> fields, int index) {
         if (index >= fields.size()) {
-            return true;
+            return false;
         } else {
             String field = fields.get(index);
             return !StringTools.isNumber(field) || field.indexOf('.') >= 0;
         }
     }
 
-    private static List<KeyValue<Object>> parseListValues(String field, Object value, boolean expand) {
-        List<KeyValue<Object>> results = new ArrayList<>();
+    private static List<EntryItem> parseRootValues(Object fieldValue, boolean expand) {
+        return parseListValues(null, null, false, null, fieldValue, expand);
+    }
+
+    // 为了简化处理, 单个对象也转换为list
+    // 如果parent是对象, 返回的list只有一个元素: EntryItem的容器是parent, 值是fieldValue
+    // 如果parent是列表, 返回的list是列表的每个元素: EntryItem的容器是fieldValue, 值是fieldValue[i]
+    private static List<EntryItem> parseListValues(Object parent, String parentPath, boolean parentList,
+            String fieldName, Object fieldValue, boolean expand) {
+        List<EntryItem> results = new ArrayList<>();
         if (!expand) {
-            results.add(new KeyValue<>(field, value));
+            results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, fieldValue));
         } else {
-            if (value == null) {
-                results.add(new KeyValue<>(field, null));
-            } else if (value instanceof List) {
-                List<?> values = (List<?>) value;
-                for (int i = 0; i < values.size(); i++) {
-                    String key = StringTools.concat(field, "[" + i + "]");
-                    results.add(new KeyValue<>(key, values.get(i)));
-                }
-            } else if (value.getClass().isArray()) {
-                Object[] values = (Object[]) value;
-                for (int i = 0; i < values.length; i++) {
-                    String key = StringTools.concat(field, "[" + i + "]");
-                    results.add(new KeyValue<>(key, values[i]));
-                }
-            } else if (value instanceof Iterable) {
-                Iterable<?> iterable = (Iterable<?>) value;
-                int i = 0;
-                for (Object item : iterable) {
-                    String key = StringTools.concat(field, "[" + (i++) + "]");
-                    results.add(new KeyValue<>(key, item));
-                }
-            } else if (value instanceof Iterator) {
-                Iterator<?> iterator = (Iterator<?>) value;
-                int i = 0;
-                while (iterator.hasNext()) {
-                    String key = StringTools.concat(field, "[" + (i++) + "]");
-                    results.add(new KeyValue<>(key, iterator.next()));
-                }
-            } else if (value instanceof Enumeration) {
-                Enumeration<?> enumeration = (Enumeration<?>) value;
-                int i = 0;
-                while (enumeration.hasMoreElements()) {
-                    String key = StringTools.concat(field, "[" + (i++) + "]");
-                    results.add(new KeyValue<>(key, enumeration.nextElement()));
-                }
+            if (fieldValue == null) {
+                results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, null));
+            } else if (fieldValue instanceof Map) {
+                results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, fieldValue));
             } else {
-                results.add(new KeyValue<>(field, value));
+                String realFieldName = parentList ? "[" + fieldName + "]" : fieldName;
+                if (fieldValue instanceof List) {
+                    List<?> values = (List<?>) fieldValue;
+                    for (int i = 0; i < values.size(); i++) {
+                        String name = "[" + i + "]";
+                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        results.add(new ListEntryItem(values, path, name, i, values.get(i)));
+                    }
+                } else if (fieldValue.getClass().isArray()) {
+                    Object[] values = (Object[]) fieldValue;
+                    for (int i = 0; i < values.length; i++) {
+                        String name = "[" + i + "]";
+                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        results.add(new ObjectsEntryItem(values, path, name, i, values[i]));
+                    }
+                } else if (fieldValue instanceof Iterable) {
+                    Iterable<?> iterable = (Iterable<?>) fieldValue;
+                    int i = 0;
+                    for (Object item : iterable) {
+                        String name = "[" + (i++) + "]";
+                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        results.add(new ReadonlyEntryItem(iterable, path, name, item));
+                    }
+                } else if (fieldValue instanceof Iterator) {
+                    Iterator<?> iterator = (Iterator<?>) fieldValue;
+                    int i = 0;
+                    while (iterator.hasNext()) {
+                        String name = "[" + (i++) + "]";
+                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        Object next = iterator.next();
+                        results.add(new ReadonlyEntryItem(iterator, path, name, next));
+                    }
+                } else if (fieldValue instanceof Enumeration) {
+                    Enumeration<?> enumeration = (Enumeration<?>) fieldValue;
+                    int i = 0;
+                    while (enumeration.hasMoreElements()) {
+                        String name = "[" + (i++) + "]";
+                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        Object next = enumeration.nextElement();
+                        results.add(new ReadonlyEntryItem(enumeration, path, name, next));
+                    }
+                } else {
+                    results.add(newObjectEntryItem(parent, parentPath, parentList, fieldName, fieldValue));
+                }
             }
         }
         return results;
+    }
+
+    private static EntryItem newObjectEntryItem(Object parent, String parentPath, boolean parentList,
+            String fieldName, Object fieldValue) {
+        if (!parentList) {
+            // 上级不是list
+            String path = concatFieldPaths(parentPath, fieldName);
+            if (parent instanceof Map) {
+                return new MapEntryItem((Map<?, ?>) parent, path, fieldName, fieldValue);
+            } else {
+                return new ObjectEntryItem(parent, path, fieldName, fieldValue);
+            }
+        } else {
+            // 上级是list, fieldName就应该是序号, 可以解析为数字
+            Integer index = ConvertTools.toInteger(fieldName, null);
+            String name = "[" + fieldName + "]";
+            String path = concatFieldPaths(parentPath, name);
+            if (index != null && parent instanceof List) {
+                return new ListEntryItem((List<?>) parent, path, name, index, fieldValue);
+            } else if (index != null && parent.getClass().isArray()) {
+                return new ObjectsEntryItem(parent, path, name, index, fieldValue);
+            } else {
+                return new ReadonlyEntryItem(parent, path, name, fieldValue);
+            }
+        }
+    }
+
+    static String concatFieldPaths(String... parts) {
+        StringBuilder buffer = new StringBuilder();
+        for (String part : parts) {
+            if (part == null || part.length() == 0) {
+                continue;
+            }
+            if (buffer.length() == 0) {
+                buffer.append(part);
+            } else if (StringTools.startsWithChar(part, '[')) {
+                buffer.append(part);
+            } else {
+                buffer.append('.').append(part);
+            }
+        }
+        return buffer.length() == 0 ? null : buffer.toString();
     }
 
     /**
@@ -441,7 +488,7 @@ public abstract class ReflectTools {
         // 逐层取值
         for (int j = 0, z = list == null ? 0 : list.length; value != null && j < z; j++) {
             String field = list[j];
-            if (VerifyTools.isNotBlank(field) && !field.equals("this")) {
+            if (VerifyTools.isNotBlank(field)) {
                 if (value instanceof List) {
                     if (containsListIndex((List<?>) value, field)) {
                         value = getListFieldValue((List<?>) value, field);
@@ -606,7 +653,8 @@ public abstract class ReflectTools {
         }
 
         if (throwOnNotFound) {
-            throw new IllegalArgumentException(clazz.getSimpleName() + "." + fieldName + " not found.");
+            String fieldPath = concatFieldPaths(clazz.getSimpleName(), fieldName);
+            throw new IllegalArgumentException(fieldPath + " not found.");
         } else {
             return null;
         }
@@ -1021,6 +1069,19 @@ public abstract class ReflectTools {
     /**
      * 获取方法签名的简要描述
      *
+     * @param method 方法
+     * @return 方法签名描述
+     */
+    public static String getMethodLogSignature(Method method) {
+        Class<?> clazz = method.getDeclaringClass();
+        String methodName = method.getName();
+        Class<?>[] parameterTypes = method.getParameterTypes();
+        return getMethodLogSignature(clazz, methodName, parameterTypes);
+    }
+
+    /**
+     * 获取方法签名的简要描述
+     *
      * @param clazz 类名
      * @param methodName 方法名
      * @param types 方法参数
@@ -1052,6 +1113,56 @@ public abstract class ReflectTools {
         }
         buffer.append(')');
         return buffer.toString();
+    }
+
+    /**
+     * 查找类的所有方法
+     *
+     * @param clazz 类
+     * @return 方法列表
+     */
+    public static List<Method> findAllMethods(Class<?> clazz) {
+        return doFindMethods(clazz, null);
+    }
+
+    /**
+     * 按方法名查找方法对象
+     *
+     * @param clazz 类
+     * @param methodName 方法名
+     * @return 方法列表
+     */
+    public static List<Method> findMethods(Class<?> clazz, String methodName) {
+        return doFindMethods(clazz, methodName);
+    }
+
+    private static List<Method> doFindMethods(Class<?> clazz, String methodName) {
+        List<Method> result = new ArrayList<>();
+        Class<?> temp = clazz;
+        while (temp != null && temp != Object.class) {
+            Method[] declaredMethods = temp.getDeclaredMethods();
+            List<Method> methods = new ArrayList<>();
+            for (Method method : declaredMethods) {
+                if (Modifier.isStatic(method.getModifiers())) {
+                    continue; // 去掉静态方法
+                }
+                if (Modifier.isAbstract(method.getModifiers())) {
+                    continue; // 去掉抽象方法
+                }
+                if (!Modifier.isPublic(method.getModifiers())) {
+                    continue; // 去掉非公开的方法
+                }
+                if (methodName == null || methodName.equals(method.getName())) {
+                    methods.add(method);
+                }
+            }
+            if (!methods.isEmpty()) {
+                // 父类字段放在前面
+                result.addAll(0, methods);
+            }
+            temp = temp.getSuperclass();
+        }
+        return result;
     }
 
     /**

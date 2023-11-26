@@ -34,6 +34,15 @@ public enum ResultCode implements IResultMessage {
     /** 远程服务对方返回失败 **/
     REMOTE_SERVICE_FAIL,
 
+    /** 远程服务未找到 **/
+    REMOTE_SERVICE_NOT_FOUND,
+
+    /** 远程服务请求超时 **/
+    REMOTE_SERVICE_TIMEOUT,
+
+    /** 资源不存在 **/
+    RESOURCE_NOT_FOUND,
+
     /** 数据库INSERT失败 **/
     DB_INSERT_ERROR,
 
@@ -70,7 +79,13 @@ public enum ResultCode implements IResultMessage {
     /** 系统配置错误 **/
     SYSTEM_CONFIG_ERROR,
 
-    /** 暂不支持该操作 **/
+    /** 系统配置不存在 **/
+    SYSTEM_CONFIG_NOT_FOUND,
+
+    /** 数据转换失败 **/
+    DATA_CONVERT_ERROR,
+
+    /** 不支持该操作 **/
     UNSUPPORTED_OPERATION;
 
     /** {@inheritDoc} **/
