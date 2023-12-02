@@ -3,8 +3,8 @@ package com.gitee.qdbp.able.matches;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.tools.utils.RuleTools;
-import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -88,16 +88,8 @@ public class RegexpStringReplacer implements StringReplacer {
      * @return 规则对象
      */
     public static RegexpStringReplacer parseReplacer(String pattern, String delimiter) {
-        int splitIndex = pattern.indexOf(delimiter);
-        if (splitIndex < 0) {
-            return null;
-        }
-        String source = StringTools.trimRight(pattern.substring(0, splitIndex));
-        String target = StringTools.trimLeft(pattern.substring(splitIndex + delimiter.length()));
-        if ("{null}".equals(target)) {
-            target = "";
-        }
-        return new RegexpStringReplacer(source, target);
+        KeyString pairs = WrapStringReplacer.parseReplaceKeyValue(pattern, delimiter);
+        return pairs == null ? null : new RegexpStringReplacer(pairs.getKey(), pairs.getValue());
     }
 
     /**

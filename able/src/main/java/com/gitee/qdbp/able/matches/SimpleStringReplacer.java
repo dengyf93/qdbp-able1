@@ -1,5 +1,6 @@
 package com.gitee.qdbp.able.matches;
 
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 
@@ -42,15 +43,7 @@ public class SimpleStringReplacer implements StringReplacer {
      * @return 规则对象
      */
     public static StringReplacer parseReplacer(String pattern, String delimiter) {
-        int splitIndex = pattern.indexOf(delimiter);
-        if (splitIndex < 0) {
-            return null;
-        }
-        String source = StringTools.trimRight(pattern.substring(0, splitIndex));
-        String target = StringTools.trimLeft(pattern.substring(splitIndex + delimiter.length()));
-        if ("{null}".equals(target)) {
-            target = "";
-        }
-        return new SimpleStringReplacer(source, target);
+        KeyString pairs = WrapStringReplacer.parseReplaceKeyValue(pattern, delimiter);
+        return pairs == null ? null : new SimpleStringReplacer(pairs.getKey(), pairs.getValue());
     }
 }

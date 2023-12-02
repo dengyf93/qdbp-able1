@@ -105,7 +105,7 @@ public class WrapStringMatcher implements StringMatcher {
 
     /** 增加匹配规则 **/
     private void addMatchers(String... rules) {
-        if (rules != null && rules.length > 0) {
+        if (rules != null) {
             for (String rule : rules) {
                 this.matchers.add(parseMatcher(rule, true));
             }
@@ -319,12 +319,12 @@ public class WrapStringMatcher implements StringMatcher {
             return parseMatcherWithExcludeParser(rule, defaultMode, null);
         }
 
-        protected StringMatcher parseMatcherWithExcludeParser(String rule, String defaultMode, Object excludeParser) {
+        protected StringMatcher parseMatcherWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
             StringMatcher matcher = doParseMatcherWithExcludeParser(rule, defaultMode, excludeParser);
             return matcher != null ? matcher : new FixedStringMatcher(false);
         }
 
-        private StringMatcher doParseMatcherWithExcludeParser(String rule, String defaultMode, Object excludeParser) {
+        private StringMatcher doParseMatcherWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
             // 先遍历判断解析器是否支持
             for (ParserByBase parser : this.baseParsers) {
                 if (parser != null && parser != excludeParser && parser.supports(rule)) {
@@ -467,7 +467,7 @@ public class WrapStringMatcher implements StringMatcher {
         }
     }
 
-    public static abstract class RecursiveParser {
+    public static abstract class RecursiveParser implements Parser {
         private Parsers parsers;
 
         public StringMatcher recursiveParse(String rule, String defaultMode) {
