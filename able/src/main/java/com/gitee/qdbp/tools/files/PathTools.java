@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipException;
 import com.gitee.qdbp.able.beans.KeyString;
@@ -1450,6 +1451,22 @@ public abstract class PathTools {
      */
     public static void sortResources(List<URL> urls, Map<String, Integer> types) {
         Collections.sort(urls, new ResourceComparator(types));
+    }
+
+    private static final Pattern JAR_PATH = Pattern.compile("jar:file:.*/([^/]+)\\.jar!/.*\\.class",
+            Pattern.CASE_INSENSITIVE);
+
+    /** 查找类所在的jar包名称 (可用于可执行jar包取与jar同名的配置文件) **/
+    public static String findJarName(Class<?> clazz) {
+        String classPath = clazz.getName().replace('.', '/');
+        URL resource = findClasspathResource(classPath + ".class");
+        if (resource != null) {
+            Matcher matcher = JAR_PATH.matcher(resource.toString());
+            if (matcher.matches()) {
+                return matcher.group(1);
+            }
+        }
+        return null;
     }
 
     protected static final ResourceComparator RESOURCE_COMPARATOR = new QdbpResourceComparator();
