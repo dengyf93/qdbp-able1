@@ -15,8 +15,13 @@ public class IndentTools {
     private IndentTools() {
     }
 
-    public static final Operator tabs = new Operator(true);
-    public static final Operator space = new Operator(false);
+    private static final char[] TAB_INDENT_CHARS = new char[] { '\t' };
+    private static final char[] SPACE_INDENT_CHARS = new char[] { ' ', ' ', ' ', ' ' };
+    private static final char[] COMPACT_INDENT_CHARS = new char[] { ' ', ' ' };
+
+    public static final Operator tabs = new Operator(TAB_INDENT_CHARS);
+    public static final Operator space = new Operator(SPACE_INDENT_CHARS);
+    public static final Operator compact = new Operator(COMPACT_INDENT_CHARS);
 
     /**
      * 获取缩进字符
@@ -26,7 +31,7 @@ public class IndentTools {
      */
     @Deprecated
     public static char[] getIndenTabs(int size) {
-        return getIndentTabs(size, false);
+        return getIndentTabs(size, SPACE_INDENT_CHARS);
     }
 
     /**
@@ -57,31 +62,25 @@ public class IndentTools {
      * @return 缩进字符
      */
     public static char[] getIndentTabs(int size, boolean useTab) {
-        if (size <= 0) {
-            return new char[0];
-        }
-        if (useTab) {
-            if (size == 1) {
-                return new char[] { '\t' };
-            } else {
-                char[] tabs = new char[size];
-                for (int i = 0; i < size; i++) {
-                    tabs[i] = '\t';
-                }
-                return tabs;
-            }
+        return getIndentTabs(size, useTab ? TAB_INDENT_CHARS : SPACE_INDENT_CHARS);
+    }
+
+    /**
+     * 获取缩进字符
+     * @param size 缩进数量
+     * @param spaces 缩进字符
+     * @return 缩进字符
+     */
+    public static char[] getIndentTabs(int size, char[] spaces) {
+        if (size == 1) {
+            return spaces;
         } else {
-            char[] spaces = new char[] { ' ', ' ', ' ', ' ' };
-            if (size == 1) {
-                return spaces;
-            } else {
-                int length = spaces.length;
-                char[] tabs = new char[size * length];
-                for (int i = 0, z = tabs.length; i < z; i += length) {
-                    System.arraycopy(spaces, 0, tabs, i, length);
-                }
-                return tabs;
+            int length = spaces.length;
+            char[] tabs = new char[size * length];
+            for (int i = 0, z = tabs.length; i < z; i += length) {
+                System.arraycopy(spaces, 0, tabs, i, length);
             }
+            return tabs;
         }
     }
 
@@ -449,14 +448,19 @@ public class IndentTools {
 
     public static class Operator {
 
-        private final boolean useTab;
+        private final char[] spaces;
 
-        protected Operator(boolean useTab) {
-            this.useTab = useTab;
+        protected Operator(char[] spaces) {
+            this.spaces = spaces;
         }
 
+        @Deprecated // 单词写错, 改为getIndentTabs
         public char[] getIndenTabs(int size) {
-            return IndentTools.getIndentTabs(size, useTab);
+            return getIndentTabs(size);
+        }
+
+        public char[] getIndentTabs(int size) {
+            return IndentTools.getIndentTabs(size, spaces);
         }
 
         /**
@@ -618,7 +622,7 @@ public class IndentTools {
                 string.insert(0, '\n');
             }
             if (size > 0) {
-                char[] tabs = getIndenTabs(size);
+                char[] tabs = getIndentTabs(size);
                 for (int i = string.length() - 1; i >= 0; i--) {
                     if (string.charAt(i) == '\n' && (blankLineIndent || !isBlankLine(string, i + 1))) {
                         string.insert(i + 1, tabs);
@@ -691,7 +695,7 @@ public class IndentTools {
                 int indent = findLastIndentSize(string, position);
                 StringBuilder temp = new StringBuilder(message);
                 if (indent > 0) {
-                    temp.insert(0, getIndenTabs(indent));
+                    temp.insert(0, getIndentTabs(indent));
                 }
                 temp.append('\n');
                 // +1是为了插入到换行符之后
