@@ -8,11 +8,13 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.gitee.qdbp.able.beans.DepthMap;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.able.model.entry.ListEachEntry;
@@ -32,6 +34,94 @@ public class MapTools {
 
     /** 静态工具类私有构造方法 **/
     private MapTools() {
+    }
+
+    /** 生成Map对象<br>Map&lt;String, Integer> map = MapTools.create("age", 22); **/
+    public static <V> Map<String, V> create(String key, V value) {
+        Map<String, V> map = new LinkedHashMap<>();
+        map.put(key, value);
+        return map;
+    }
+
+    /** 生成Map对象<br>Map&lt;String, Number> map = MapTools.create("height", 1.85D, "weight", 65L); **/
+    public static <V> Map<String, V> create(String key1, V value1, String key2, V value2) {
+        Map<String, V> map = new LinkedHashMap<>();
+        map.put(key1, value1);
+        map.put(key2, value2);
+        return map;
+    }
+
+    /** 生成Map对象<br>Map&lt;String, Number> map = MapTools.create("age", 22, "height", 1.85D, "weight", 65L); **/
+    public static <V> Map<String, V> create(String key1, V value1, String key2, V value2, String key3, V value3) {
+        Map<String, V> map = new LinkedHashMap<>();
+        map.put(key1, value1);
+        map.put(key2, value2);
+        map.put(key3, value3);
+        return map;
+    }
+
+    /** 将List中的对象映射为Map **/
+    public static <T, S extends T, K> Map<K, T> mapping(List<S> list, BaseFunction<? super S, K> keyGetter) {
+        Map<K, T> result = new LinkedHashMap<>();
+        for (S item : list) {
+            K key = keyGetter.apply(item);
+            if (VerifyTools.isNotBlank(key)) {
+                result.put(key, item);
+            }
+        }
+        return result;
+    }
+
+    /** 将List中的对象字段映射为Map **/
+    public static <T, K, V> Map<K, V> mapping(List<T> list,
+            BaseFunction<? super T, K> keyGetter, BaseFunction<? super T, V> valueGetter) {
+        Map<K, V> result = new LinkedHashMap<>();
+        for (T item : list) {
+            K key = keyGetter.apply(item);
+            V value = valueGetter.apply(item);
+            if (VerifyTools.isNoneBlank(key, value)) {
+                result.put(key, value);
+            }
+        }
+        return result;
+    }
+
+    /** 将List中的对象根据Key分组映射为Map **/
+    public static <T, S extends T, K> Map<K, List<T>> grouping(List<S> list, BaseFunction<? super S, K> keyGetter) {
+        Map<K, List<T>> result = new LinkedHashMap<>();
+        for (S item : list) {
+            K key = keyGetter.apply(item);
+            if (VerifyTools.isNotBlank(key)) {
+                if (result.containsKey(key)) {
+                    result.get(key).add(item);
+                } else {
+                    List<T> temp = new ArrayList<>();
+                    temp.add(item);
+                    result.put(key, temp);
+                }
+            }
+        }
+        return result;
+    }
+
+    /** 将List中的对象字段映射为Map, 根据Key分组, 收集Value数据 **/
+    public static <T, K, V> Map<K, Set<V>> grouping(List<T> list,
+            BaseFunction<? super T, K> keyGetter, BaseFunction<? super T, V> valueGetter) {
+        Map<K, Set<V>> result = new LinkedHashMap<>();
+        for (T item : list) {
+            K key = keyGetter.apply(item);
+            V value = valueGetter.apply(item);
+            if (VerifyTools.isNoneBlank(key, value)) {
+                if (result.containsKey(key)) {
+                    result.get(key).add(value);
+                } else {
+                    Set<V> temp = new LinkedHashSet<>();
+                    temp.add(value);
+                    result.put(key, temp);
+                }
+            }
+        }
+        return result;
     }
 
     /**
