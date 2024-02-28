@@ -7,7 +7,7 @@ import com.gitee.qdbp.able.instance.PlaceholderFormatter;
 public class PlaceholderFormatterTest {
 
     public static void main(String[] args) {
-        PlaceholderFormatter formatter = PlaceholderFormatter.defaults();
+        PlaceholderFormatter formatter = PlaceholderFormatter.me;
         System.out.println(formatter.format("temp/{yyyyMMdd}/{HHmmss}{SSS}{random:10}.{ext}", null));
 
         Map<String, Object> map = new HashMap<>();

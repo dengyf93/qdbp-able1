@@ -1,13 +1,15 @@
 package com.gitee.qdbp.able.instance;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.ModifyStatus;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
+import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.RandomTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 
@@ -19,33 +21,55 @@ import com.gitee.qdbp.tools.utils.StringTools;
  */
 public class PlaceholderFormatter {
 
-    private String startFlag = "{";
-    private String endFlag = "}";
-    private Replacer exceptional;
-    private final List<Replacer> replacers;
-
-    public PlaceholderFormatter() {
-        this(new ArrayList<Replacer>());
+    /** 默认实例 **/
+    public static final PlaceholderFormatter me;
+    static {
+        me = defaults();
+        me.modifyStatus.setModifiable(false);
     }
 
+    /** 占位符开始标记 **/
+    private String startFlag = "{";
+    /** 占位符结束标记 **/
+    private String endFlag = "}";
+    /** 例外处理器 **/
+    private Replacer exceptional;
+    /** 替换类集合, 后加入的优先级高 **/
+    private final List<Replacer> replacers;
+    /** 修改状态 **/
+    private final ModifyStatus modifyStatus = new ModifyStatus();
+
+    /** 构造函数 **/
+    public PlaceholderFormatter() {
+        this(new ArrayList<>());
+    }
+
+    /** 构造函数 **/
     public PlaceholderFormatter(List<Replacer> replacers) {
         this.replacers = replacers;
     }
 
+    /** 创建默认实例 **/
     public static PlaceholderFormatter defaults() {
         PlaceholderFormatter bean = new PlaceholderFormatter();
         bean.addReplacer(new UuidReplacer());
         bean.addReplacer(new RandomNumberReplacer());
         bean.addReplacer(new SuffixReplacer());
         bean.addReplacer(new PrefixReplacer());
-        bean.addReplacer(TimeReplacer.defaults());
+        bean.addReplacer(DatePartsReplacer.defaults());
+        bean.addReplacer(DateFormatReplacer.defaults());
         bean.setExceptional(new ExceptionalReplacer());
         return bean;
     }
 
+    /** 设置修改状态 **/
+    public void setModifiable(boolean modifiable) {
+        this.modifyStatus.setModifiable(modifiable);
+    }
+
     /** 格式化字符串 **/
     public String format(String string, Map<String, Object> data) {
-        Map<String, Object> realData = data != null ? data : new HashMap<String, Object>();
+        Map<String, Object> realData = data != null ? data : new HashMap<>();
         Map<String, Object> context = new HashMap<>();
         context.put("now", new Date());
 
@@ -64,8 +88,8 @@ public class PlaceholderFormatter {
                 buffer.append(string, index, startIndex);
             }
             String placeholder = string.substring(startIndex + startFlag.length(), endIndex);
-            if (realData.containsKey(placeholder)) {
-                Object value = realData.get(placeholder);
+            if (MapTools.containsKey(realData, placeholder)) {
+                Object value = MapTools.getValue(realData, placeholder);
                 if (value == null && exceptional != null) {
                     value = exceptional.replace(placeholder, realData, context);
                 }
@@ -74,7 +98,9 @@ public class PlaceholderFormatter {
                 }
             } else {
                 String replacement = null;
-                for (Replacer replacer : replacers) {
+                // 后加入的优先级高
+                for (int i = replacers.size() - 1; i >= 0; i--) {
+                    Replacer replacer = replacers.get(i);
                     String temp = replacer.replace(placeholder, realData, context);
                     if (temp != null) {
                         replacement = temp;
@@ -98,23 +124,77 @@ public class PlaceholderFormatter {
 
     /** 增加替换规则 **/
     public void addReplacer(Replacer... replacers) {
-        this.replacers.addAll(Arrays.asList(replacers));
+        this.modifyStatus.checkModifiable();
+        for (Replacer replacer : replacers) {
+            this.replacers.add(replacer);
+            if (replacer instanceof ModifiableReplacer) {
+                ((ModifiableReplacer) replacer).setModifyStatus(this.modifyStatus);
+            }
+        }
     }
 
     /** 设置例外处理器 **/
     public void setExceptional(Replacer replacer) {
+        this.modifyStatus.checkModifiable();
         this.exceptional = replacer;
+        if (replacer instanceof ModifiableReplacer) {
+            ((ModifiableReplacer) replacer).setModifyStatus(this.modifyStatus);
+        }
     }
 
     /** 设置语法标记 **/
     public void setSyntaxFlag(String startFlag, String endFlag) {
+        this.modifyStatus.checkModifiable();
         this.startFlag = startFlag;
         this.endFlag = endFlag;
     }
 
+    /** 查找当前时间 **/
+    protected static Date findNowValue(Map<String, Object> data, Map<String, Object> context) {
+        Date now;
+        if (data.containsKey("now") && data.get("now") instanceof Date) {
+            now = (Date) data.get("now");
+        } else if (context.containsKey("now")) {
+            now = (Date) context.get("now");
+        } else {
+            context.put("now", now = new Date());
+        }
+        return now;
+    }
+
+    /**
+     * 占位符替换接口
+     *
+     * @author zhaohuihua
+     * @version 20210227
+     */
     public interface Replacer {
 
         String replace(String placeholder, Map<String, Object> data, Map<String, Object> context);
+    }
+
+    /**
+     * 可变的占位符替换接口 (提供检查修改状态的方法, 防止作为全局变量时被修改)
+     *
+     * @author zhaohuihua
+     * @version 20210227
+     */
+    public static abstract class ModifiableReplacer implements Replacer {
+
+        /** 修改状态 **/
+        private ModifyStatus modifyStatus;
+
+        /** 设置修改状态对象 **/
+        protected void setModifyStatus(ModifyStatus modifyStatus) {
+            this.modifyStatus = modifyStatus;
+        }
+
+        /** 检查是否可修改 **/
+        protected void checkModifiable() {
+            if (this.modifyStatus != null) {
+                this.modifyStatus.checkModifiable();
+            }
+        }
     }
 
     /** 随机数占位符处理类, 例如{random:10}替换为10位随机数 **/
@@ -125,7 +205,11 @@ public class PlaceholderFormatter {
             if (!placeholder.startsWith("random:")) {
                 return null;
             }
-            int number = ConvertTools.toInteger(placeholder.substring("random:".length()));
+            String suffix = placeholder.substring("random:".length());
+            if (!StringTools.isDigit(suffix)) {
+                return null;
+            }
+            int number = ConvertTools.toInteger(suffix);
             return RandomTools.generateNumber(number);
         }
     }
@@ -139,32 +223,37 @@ public class PlaceholderFormatter {
 
         @Override
         public String replace(String placeholder, Map<String, Object> data, Map<String, Object> context) {
-            return supports(placeholder) ? RandomTools.generateUuid().toLowerCase() : null;
+            return supports(placeholder) ? RandomTools.generateUuid() : null;
         }
     }
 
-    /** 时间占位符处理类, 例如{yyyy}替换为当前年份, {yyyyMMdd}替换为当前年月日 **/
-    public static class TimeReplacer implements Replacer {
+    /** 日期时间命名参数占位符处理类, 例如{year}替换为当前年份, {month}替换为当前月份 **/
+    public static class DatePartsReplacer extends ModifiableReplacer {
 
-        private final List<String> formats = new ArrayList<>();
+        private final Map<String, String> dateParts = new LinkedHashMap<>();
 
-        public TimeReplacer() {
-        }
-
-        public static TimeReplacer defaults() {
-            TimeReplacer replacer = new TimeReplacer();
-            replacer.addFormat("yyyy,MM,dd,HH,mm,ss,SSS,yyyyMM,yyyyMMdd,HHmmss,HHmmssSSS");
-            replacer.addFormat("yyyyMMddHHmmss,yyyyMMddHHmmssSSS");
-            replacer.addFormat("yy,yyMM,yyMMdd,yyMMddHHmmss,yyMMddHHmmssSSS");
+        public static DatePartsReplacer defaults() {
+            DatePartsReplacer replacer = new DatePartsReplacer();
+            replacer.addParts("year", "yyyy");
+            replacer.addParts("month", "MM");
+            replacer.addParts("day", "dd");
+            replacer.addParts("hour", "HH");
+            replacer.addParts("minute", "mm");
+            replacer.addParts("second", "ss");
+            replacer.addParts("millis", "SSS");
+            replacer.addParts("millisecond", "SSS");
             return replacer;
         }
 
-        public void addFormat(String string) {
-            this.formats.addAll(StringTools.splits(string, ','));
+        /** 增加日期模式 **/
+        public void addParts(String key, String pattern) {
+            this.checkModifiable();
+            this.dateParts.put(key, pattern);
         }
 
+        /** 判断是否支持指定占位符 **/
         protected boolean supports(String placeholder) {
-            return formats.contains(placeholder);
+            return dateParts.containsKey(placeholder);
         }
 
         @Override
@@ -172,12 +261,42 @@ public class PlaceholderFormatter {
             if (!supports(placeholder)) {
                 return null;
             }
-            Date now;
-            if (context.containsKey("now")) {
-                now = (Date) context.get("now");
-            } else {
-                context.put("now", now = new Date());
+            Date now = findNowValue(data, context);
+            String pattern = dateParts.get(placeholder);
+            return DateTools.format(now, pattern);
+        }
+    }
+
+    /** 日期时间占位符处理类, 例如{yyyy}替换为当前年份, {yyyyMMdd}替换为当前年月日 **/
+    public static class DateFormatReplacer extends ModifiableReplacer {
+
+        private final List<String> patterns = new ArrayList<>();
+
+        public static DateFormatReplacer defaults() {
+            DateFormatReplacer replacer = new DateFormatReplacer();
+            replacer.addPattern("yyyy,MM,dd,HH,mm,ss,SSS,yyyyMM,yyyyMMdd,HHmmss,HHmmssSSS");
+            replacer.addPattern("yyyyMMddHHmmss,yyyyMMddHHmmssSSS");
+            replacer.addPattern("yy,yyMM,yyMMdd,yyMMddHHmmss,yyMMddHHmmssSSS");
+            return replacer;
+        }
+
+        /** 增加日期模式 **/
+        public void addPattern(String string) {
+            this.checkModifiable();
+            this.patterns.addAll(StringTools.splits(string, ','));
+        }
+
+        /** 判断是否支持指定占位符 **/
+        protected boolean supports(String placeholder) {
+            return patterns.contains(placeholder);
+        }
+
+        @Override
+        public String replace(String placeholder, Map<String, Object> data, Map<String, Object> context) {
+            if (!supports(placeholder)) {
+                return null;
             }
+            Date now = findNowValue(data, context);
             return DateTools.format(now, placeholder);
         }
     }
@@ -208,6 +327,7 @@ public class PlaceholderFormatter {
         }
     }
 
+    /** 字符串截取处理类, id:suffix:3 or id:prefix:3 **/
     public abstract static class SubstringReplacer implements Replacer {
 
         private final String keyword;
