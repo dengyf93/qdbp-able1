@@ -325,7 +325,7 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] allowChars = { '_', '$' };
+        char[] allowChars = {'_', '$'};
         return checkWordString(string, allowChars);
     }
 
@@ -339,7 +339,7 @@ public class StringTools {
         if (string == null || string.length() == 0) {
             return false;
         }
-        char[] allowChars = { '_', '$' };
+        char[] allowChars = {'_', '$'};
         return checkWordString(string.toString(), allowChars);
     }
 
@@ -1927,6 +1927,124 @@ public class StringTools {
             lastIsWord = currIsWord;
         }
         return matches;
+    }
+
+    /**
+     * 判断字符是否以指定前缀开头<br>
+     * <table>
+     * <tr><th>方法</th><th>text="fail"</th><th>text="failed"</th><th>text="failCont"</th></tr>
+     * <tr center><td right>startsWith(text, "fail")</td><td>true</td><td>true</td><td>true</td></tr>
+     * <tr center><td right>startsWord(text, "fail")</td><td>true</td><td>false</td><td>true</td></tr>
+     * </table>
+     *
+     * @param text 字符串
+     * @param prefixes 前缀
+     * @return 是否
+     * @see #startsWord(String, String...)
+     * @since 5.6.20240316
+     */
+    public static boolean startsWith(String text, String... prefixes) {
+        return doCheckStartsWith(text, false, prefixes);
+    }
+
+    /**
+     * 判断字符是否以指定单词开头<br>
+     * <table>
+     * <tr><th>方法</th><th>text="fail"</th><th>text="failed"</th><th>text="failCont"</th></tr>
+     * <tr center><td right>startsWith(text, "fail")</td><td>true</td><td>true</td><td>true</td></tr>
+     * <tr center><td right>startsWord(text, "fail")</td><td>true</td><td>false</td><td>true</td></tr>
+     * </table>
+     *
+     * @param text 字符串
+     * @param words 单词
+     * @return 是否
+     * @see #startsWith(String, String...)
+     * @since 5.6.20240316
+     */
+    public static boolean startsWord(String text, String... words) {
+        return doCheckStartsWith(text, true, words);
+    }
+
+    private static boolean doCheckStartsWith(String text, boolean word, String... prefixes) {
+        if (text == null || prefixes == null) {
+            return false;
+        }
+        for (String prefix : prefixes) {
+            if (text.startsWith(prefix)) {
+                if (!word) {
+                    // 不按单词匹配, 直接返回true
+                    return true;
+                } else {
+                    // 按单词匹配, 还需要继续判断
+                    if (text.length() == prefix.length() || !Character.isLowerCase(text.charAt(prefix.length()))) {
+                        // 长度一致 或 下个字符不是小写字母, 说明当前单词结束了, 返回true
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 判断字符是否以指定前缀结尾<br>
+     * <table>
+     * <tr><th>方法</th><th>text="FileId"</th><th>text="fileId"</th><th>text="profileId"</th></tr>
+     * <tr center><td right>endsWith(text, "FieldId")</td><td>true</td><td>false</td><td>false</td></tr>
+     * <tr center><td right>endsWord(text, "FieldId")</td><td>true</td><td>true</td><td>false</td></tr>
+     * <tr center><td right>endsWith(text, "fieldId")</td><td>false</td><td>true</td><td>true</td></tr>
+     * <tr center><td right>endsWord(text, "fieldId")</td><td colspan=3>同上(说明此方法使用小写word无效)</td></tr>
+     * </table>
+     *
+     * @param text 字符串
+     * @param suffixes 前缀
+     * @return 是否
+     * @see #endsWord(String, String...) 
+     * @since 5.6.20240316
+     */
+    public static boolean endsWith(String text, String... suffixes) {
+        return doCheckEndsWith(text, false, suffixes);
+    }
+
+    /**
+     * 判断字符是否以指定单词结尾<br>
+     * <table>
+     * <tr><th>方法</th><th>text="FileId"</th><th>text="fileId"</th><th>text="profileId"</th></tr>
+     * <tr center><td right>endsWith(text, "FieldId")</td><td>true</td><td>false</td><td>false</td></tr>
+     * <tr center><td right>endsWord(text, "FieldId")</td><td>true</td><td>true</td><td>false</td></tr>
+     * <tr center><td right>endsWith(text, "fieldId")</td><td>false</td><td>true</td><td>true</td></tr>
+     * <tr center><td right>endsWord(text, "fieldId")</td><td colspan=3>同上(说明此方法使用小写word无效)</td></tr>
+     * </table>
+     *
+     * @param text 字符串
+     * @param words 单词
+     * @return 是否
+     * @see #endsWith(String, String...)
+     * @since 5.6.20240316
+     */
+    public static boolean endsWord(String text, String... words) {
+        return doCheckEndsWith(text, true, words);
+    }
+
+    private static boolean doCheckEndsWith(String text, boolean word, String... suffixes) {
+        if (text == null || suffixes == null) {
+            return false;
+        }
+        for (String suffix : suffixes) {
+            if (!word) {
+                if (text.endsWith(suffix)) {
+                    // 不按单词匹配, 直接返回true
+                    return true;
+                }
+            } else {
+                // endsWord("fileId", "FileId")也返回true, 将"fileId"的首字母转换为大写再与"FileId"对比
+                if (text.endsWith(suffix)
+                        || (Character.toUpperCase(text.charAt(0)) + text.substring(1)).equals(suffix)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

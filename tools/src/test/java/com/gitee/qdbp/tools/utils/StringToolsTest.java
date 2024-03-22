@@ -9,6 +9,36 @@ import org.testng.annotations.Test;
 public class StringToolsTest {
 
     @Test
+    public void testStartsWith() {
+        Assert.assertTrue(StringTools.startsWith("fail", "fail"));
+        Assert.assertTrue(StringTools.startsWith("failed", "fail"));
+        Assert.assertTrue(StringTools.startsWith("failCont", "fail"));
+
+        Assert.assertTrue(StringTools.startsWord("fail", "fail"));
+        Assert.assertFalse(StringTools.startsWord("failed", "fail"));
+        Assert.assertTrue(StringTools.startsWord("failCont", "fail"));
+    }
+
+    @Test
+    public void testEndsWith() {
+        Assert.assertTrue(StringTools.endsWith("FileId", "FileId"));
+        Assert.assertFalse(StringTools.endsWith("fileId", "FileId"));
+        Assert.assertFalse(StringTools.endsWith("profileId", "FileId"));
+
+        Assert.assertTrue(StringTools.endsWord("FileId", "FileId"));
+        Assert.assertTrue(StringTools.endsWord("fileId", "FileId"));
+        Assert.assertFalse(StringTools.endsWord("profileId", "FileId"));
+
+        Assert.assertFalse(StringTools.endsWith("FileId", "fileId"));
+        Assert.assertTrue(StringTools.endsWith("fileId", "fileId"));
+        Assert.assertTrue(StringTools.endsWith("profileId", "fileId"));
+
+        Assert.assertFalse(StringTools.endsWord("FileId", "fileId"));
+        Assert.assertTrue(StringTools.endsWord("fileId", "fileId"));
+        Assert.assertTrue(StringTools.endsWord("profileId", "fileId"));
+    }
+
+    @Test
     public void testIsAscii() {
         Assert.assertTrue(StringTools.isAscii("1234567890"));
         Assert.assertTrue(StringTools.isAscii("qwertyuiopasdfghjklzxcvbnm"));
