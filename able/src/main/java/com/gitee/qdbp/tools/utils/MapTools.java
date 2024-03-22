@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.utils;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,6 +16,7 @@ import java.util.Set;
 import com.gitee.qdbp.able.beans.DepthMap;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.function.BaseFunction;
+import com.gitee.qdbp.able.jdbc.ordering.Orderings;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.able.model.entry.ListEachEntry;
@@ -61,8 +63,11 @@ public class MapTools {
     }
 
     /** 将List中的对象映射为Map **/
-    public static <T, S extends T, K> Map<K, T> mapping(List<S> list, BaseFunction<? super S, K> keyGetter) {
+    public static <T, S extends T, K> Map<K, T> mapping(Collection<S> list, BaseFunction<? super S, K> keyGetter) {
         Map<K, T> result = new LinkedHashMap<>();
+        if (list == null || list.isEmpty()) {
+            return result;
+        }
         for (S item : list) {
             K key = keyGetter.apply(item);
             if (VerifyTools.isNotBlank(key)) {
@@ -73,9 +78,12 @@ public class MapTools {
     }
 
     /** 将List中的对象字段映射为Map **/
-    public static <T, K, V> Map<K, V> mapping(List<T> list,
+    public static <T, K, V> Map<K, V> mapping(Collection<T> list,
             BaseFunction<? super T, K> keyGetter, BaseFunction<? super T, V> valueGetter) {
         Map<K, V> result = new LinkedHashMap<>();
+        if (list == null || list.isEmpty()) {
+            return result;
+        }
         for (T item : list) {
             K key = keyGetter.apply(item);
             V value = valueGetter.apply(item);
@@ -87,8 +95,12 @@ public class MapTools {
     }
 
     /** 将List中的对象根据Key分组映射为Map **/
-    public static <T, S extends T, K> Map<K, List<T>> grouping(List<S> list, BaseFunction<? super S, K> keyGetter) {
+    public static <T, S extends T, K> Map<K, List<T>> grouping(Collection<S> list,
+            BaseFunction<? super S, K> keyGetter) {
         Map<K, List<T>> result = new LinkedHashMap<>();
+        if (list == null || list.isEmpty()) {
+            return result;
+        }
         for (S item : list) {
             K key = keyGetter.apply(item);
             if (VerifyTools.isNotBlank(key)) {
@@ -105,9 +117,12 @@ public class MapTools {
     }
 
     /** 将List中的对象字段映射为Map, 根据Key分组, 收集Value数据 **/
-    public static <T, K, V> Map<K, Set<V>> grouping(List<T> list,
+    public static <T, K, V> Map<K, Set<V>> grouping(Collection<T> list,
             BaseFunction<? super T, K> keyGetter, BaseFunction<? super T, V> valueGetter) {
         Map<K, Set<V>> result = new LinkedHashMap<>();
+        if (list == null || list.isEmpty()) {
+            return result;
+        }
         for (T item : list) {
             K key = keyGetter.apply(item);
             V value = valueGetter.apply(item);
@@ -122,6 +137,21 @@ public class MapTools {
             }
         }
         return result;
+    }
+
+    /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
+    public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b) {
+        return MapMerging.merging(a, b);
+    }
+
+    /** 合并两个List **/
+    public static List<?> merging(Collection<?> a, Collection<?> b) {
+        return MapMerging.merging(a, b, null);
+    }
+
+    /** 合并两个List **/
+    public static List<?> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
+        return MapMerging.merging(a, b, options);
     }
 
     /**
@@ -1069,4 +1099,124 @@ public class MapTools {
         void intercept(EachEntry entry);
     }
 
+    /**
+     * 数组合并方式<br>
+     *
+     * @author zhaohuihua
+     * @version 20240302
+     * @since 5.6.240302
+     */
+    public enum MergeMode {
+        /** 交织合并, a/b数组, 以b为准, a的元素向中插入; q,w,e,r,t + w,s,x,e,t = q,w,s,x,e,r,t **/
+        AUTO,
+        /** 向后追加, b比a多的部分, 追加到a的后面; q,w,e,r,t + w,s,x,e,t = q,w,e,r,t,s,x **/
+        APPEND,
+        /** 向前追加, b比a多的部分, 追加到a的前面; q,w,e,r,t + w,s,x,e,t = s,x,q,w,e,r,t **/
+        PREPEND,
+        /** 覆盖, a/b数组, 只要存在b就取b数组 **/
+        OVERRIDE;
+
+        /** 根据字符串转换为枚举值 **/
+        public static MergeMode of(String mode) {
+            for (MergeMode item : MergeMode.values()) {
+                if (item.name().equalsIgnoreCase(mode)) {
+                    return item;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * 数组合并选项<br>
+     * $merge$: { mode:'append', keys:'type+code', orderBy:'sortIndex asc, createTime desc' }<br>
+     *
+     * @author zhaohuihua
+     * @version 20240302
+     * @since 5.6.240302
+     */
+    public static class MergeOptions {
+        /** 合并方式, 支持auto/append/prepend/override **/
+        protected MergeMode mode;
+        /** 对象唯一性识别字段列表 **/
+        protected List<String> keys;
+        /** 排序方式 **/
+        protected Orderings orderBy;
+
+        /** 获取合并方式 **/
+        public MergeMode getMode() {
+            return mode;
+        }
+
+        /** 设置合并方式 **/
+        public MergeOptions setMode(MergeMode mode) {
+            this.mode = mode;
+            return this;
+        }
+
+        /** 设置合并方式 **/
+        public MergeOptions setMode(String mode) {
+            this.mode = MergeMode.of(mode);
+            return this;
+        }
+
+        /** 获取对象唯一性识别字段列表 **/
+        public List<String> getKeys() {
+            return keys;
+        }
+
+        /** 设置对象唯一性识别字段列表 **/
+        public MergeOptions setKeys(List<String> keys) {
+            this.keys = keys;
+            return this;
+        }
+
+        /** 增加对象唯一性识别字段列表 **/
+        public MergeOptions addKeys(String... keys) {
+            if (VerifyTools.isBlank(keys)) {
+                return this;
+            }
+            if (this.keys == null) {
+                this.keys = new ArrayList<>();
+            }
+            this.keys.addAll(Arrays.asList(keys));
+            return this;
+        }
+
+        /** 获取排序方式 **/
+        public Orderings getOrderBy() {
+            return orderBy;
+        }
+
+        /** 设置排序方式 **/
+        public MergeOptions setOrderBy(Orderings orderBy) {
+            this.orderBy = orderBy;
+            return this;
+        }
+
+        /** 设置排序方式 **/
+        public MergeOptions setOrderBy(String orderBy) {
+            this.orderBy = Orderings.of(orderBy);
+            return this;
+        }
+
+        /** 根据字符串转换为合并选项对象 **/
+        public static MergeOptions of(String string) {
+            MergeMode mode = MergeMode.of(string);
+            if (mode != null) {
+                return new MergeOptions().setMode(mode);
+            } else {
+                return new MergeOptions().setKeys(StringTools.splits(string, '+'));
+            }
+        }
+
+        /** 根据Map转换为合并选项对象 **/
+        public static MergeOptions of(Map<String, Object> map) {
+            MergeOptions result = new MergeOptions();
+            result.setMode(MapTools.getString(map, "mode"));
+            result.setKeys(StringTools.splits(MapTools.getString(map, "keys||key"), '+'));
+            result.setOrderBy(MapTools.getString(map, "orderBy"));
+            return result;
+        }
+    }
 }
