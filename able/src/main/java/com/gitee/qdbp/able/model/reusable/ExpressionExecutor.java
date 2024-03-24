@@ -2,9 +2,10 @@ package com.gitee.qdbp.able.model.reusable;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.util.Map;
 import com.gitee.qdbp.able.exception.FormatException;
-import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.NumberTools;
 
 /**
  * ExpressionExecutor
@@ -123,12 +124,12 @@ public abstract class ExpressionExecutor extends ExpressionContext {
             if (number.scale() >= scale) {
                 return number;
             } else {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
+                return number.setScale(scale, RoundingMode.HALF_UP);
             }
         } else if (object instanceof BigInteger) {
-            return new BigDecimal(object.toString()).setScale(scale, BigDecimal.ROUND_HALF_UP);
+            return new BigDecimal(object.toString()).setScale(scale, RoundingMode.HALF_UP);
         } else if (object instanceof Number) {
-            return new BigDecimal(String.valueOf(object)).setScale(scale, BigDecimal.ROUND_HALF_UP);
+            return new BigDecimal(String.valueOf(object)).setScale(scale, RoundingMode.HALF_UP);
         } else {
             return object;
         }
@@ -144,23 +145,23 @@ public abstract class ExpressionExecutor extends ExpressionContext {
         if (object instanceof BigDecimal) {
             BigDecimal number = (BigDecimal) object;
             if (scale == null) {
-                return ConvertTools.clearTrailingZeros(number);
+                return NumberTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP);
+                return number.setScale(scale, RoundingMode.HALF_UP);
             }
         } else if (object instanceof Double) {
             BigDecimal number = new BigDecimal(String.valueOf(object));
             if (scale == null) {
-                return ConvertTools.clearTrailingZeros(number);
+                return NumberTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).doubleValue();
+                return number.setScale(scale, RoundingMode.HALF_UP).doubleValue();
             }
         } else if (object instanceof Float) {
             BigDecimal number = new BigDecimal(String.valueOf(object));
             if (scale == null) {
-                return ConvertTools.clearTrailingZeros(number);
+                return NumberTools.clearTrailingZeros(number);
             } else if (number.scale() > scale) {
-                return number.setScale(scale, BigDecimal.ROUND_HALF_UP).floatValue();
+                return number.setScale(scale, RoundingMode.HALF_UP).floatValue();
             }
         }
         return object;

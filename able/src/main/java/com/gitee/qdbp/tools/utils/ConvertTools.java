@@ -2,10 +2,6 @@ package com.gitee.qdbp.tools.utils;
 
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.RoundingMode;
-import java.text.DecimalFormat;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,10 +20,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TimeZone;
 import java.util.TreeSet;
 import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.tools.beans.MapPlus;
@@ -395,17 +389,11 @@ public class ConvertTools {
      * @return 数字
      * @throws NumberFormatException 数字格式错误
      * @since 4.1.0
+     * @deprecated 改为 {@linkplain NumberTools#toNumber(String)}
      */
+    @Deprecated
     public static Number toNumber(String value) throws NumberFormatException {
-        if (VerifyTools.isBlank(value)) {
-            throw new NumberFormatException("null");
-        }
-        Number number = toNumber(value, null);
-        if (number == null) {
-            throw new NumberFormatException(value);
-        } else {
-            return number;
-        }
+        return NumberTools.toNumber(value);
     }
 
     /**
@@ -420,19 +408,11 @@ public class ConvertTools {
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
      * @since 4.1.0
+     * @deprecated 改为 {@linkplain NumberTools#toNumber(String, Number)}
      */
+    @Deprecated
     public static Number toNumber(String value, Number defaults) {
-        if (VerifyTools.isBlank(value)) {
-            return defaults;
-        }
-        value = value.trim();
-        BigDecimal number;
-        try {
-            number = new BigDecimal(value);
-        } catch (NumberFormatException e) {
-            return defaults;
-        }
-        return toNumber(number, null, -1);
+        return NumberTools.toNumber(value, defaults);
     }
 
     /**
@@ -442,105 +422,11 @@ public class ConvertTools {
      * @param expect 期望类型 (可为空)
      * @param maxScale 最大的小数位, -1表示不处理
      * @return 数字
+     * @deprecated 改为 {@linkplain NumberTools#toNumber(BigDecimal, Class, int)}
      */
+    @Deprecated
     public static Number toNumber(BigDecimal number, Class<? extends Number> expect, int maxScale) {
-        if (number == null) {
-            return null;
-        }
-        BigDecimal value = clearTrailingZeros(number);
-        if (maxScale >= 0 && value.scale() > maxScale) {
-            value = value.setScale(maxScale, RoundingMode.HALF_UP);
-            value = clearTrailingZeros(value);
-        }
-        if (expect == BigDecimal.class) {
-            return value;
-        }
-        if (value.scale() == 0) {
-            if (expect == BigInteger.class) {
-                return value.toBigInteger();
-            } else if (expect == Integer.class || expect == int.class) {
-                if (withinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
-                    // 在Integer数值范围内, 返回intValue
-                    return value.intValue();
-                }
-            } else if (expect == Long.class || expect == long.class) {
-                if (withinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
-                    // 在Long数值范围内, 返回longValue
-                    return value.longValue();
-                }
-            } else if (expect == Double.class || expect == double.class) {
-                if (withinDoubleRange(value)) {
-                    // 在Double数值范围内, 返回doubleValue
-                    return value.doubleValue();
-                }
-            } else if (expect == Float.class || expect == float.class) {
-                if (withinFloatRange(value)) {
-                    // 在Float数值范围内, 返回floatValue
-                    return value.floatValue();
-                }
-            } else if (expect == Byte.class || expect == byte.class) {
-                if (withinRange(value, Byte.MIN_VALUE, Byte.MAX_VALUE)) {
-                    // 在Byte数值范围内, 返回byteValue
-                    return value.byteValue();
-                }
-            } else if (expect == Short.class || expect == short.class) {
-                if (withinRange(value, Short.MIN_VALUE, Short.MAX_VALUE)) {
-                    // 在Short数值范围内, 返回byteValue
-                    return value.shortValue();
-                }
-            }
-            if (withinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
-                // 在Integer数值范围内, 返回intValue
-                return value.intValue();
-            } else if (withinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
-                // 在Long数值范围内, 返回longValue
-                return value.longValue();
-            } else {
-                // 超过Long的范围, 返回BigDecimal
-                return value;
-            }
-        } else {
-            if (expect == Double.class || expect == double.class) {
-                if (withinDoubleRange(value)) {
-                    // 在Double数值范围内, 返回doubleValue
-                    return value.doubleValue();
-                }
-            } else if (expect == Float.class || expect == float.class) {
-                if (withinDoubleRange(value)) {
-                    // 在Float数值范围内, 返回floatValue
-                    return value.floatValue();
-                }
-            }
-            if (withinDoubleRange(value)) {
-                // 在Float数值范围内, 返回floatValue
-                return value.floatValue();
-            } else if (withinDoubleRange(value)) {
-                // 在Double数值范围内, 返回doubleValue
-                return value.doubleValue();
-            } else {
-                // 超过Double的范围, 返回BigDecimal
-                return value;
-            }
-        }
-    }
-
-    /** 判断数字是否在指定范围内 **/
-    private static boolean withinRange(BigDecimal number, long min, long max) {
-        return number.compareTo(BigDecimal.valueOf(min)) >= 0 && number.compareTo(BigDecimal.valueOf(max)) <= 0;
-    }
-
-    /** 判断数字是否在double范围内 **/
-    private static boolean withinDoubleRange(BigDecimal number) {
-        // 如果转换为double之后与原值不符, 说明已经超出double的存储范围
-        // 不能判断double的最小值, 因为Double.MIN_VALUE=4.9e-324, 是一个比0略大的数字!
-        return number != null && number.compareTo(toBigDecimal(number.doubleValue())) == 0;
-    }
-
-    /** 判断数字是否在float范围内 **/
-    private static boolean withinFloatRange(BigDecimal number) {
-        // 如果转换为float之后与原值不符, 说明已经超出float的存储范围
-        // 不能判断float的最小值, 因为Double.MIN_VALUE=1.4e-45, 是一个比0略大的数字!
-        return number != null && number.compareTo(toBigDecimal(number.floatValue())) == 0;
+        return NumberTools.toNumber(number, expect, maxScale);
     }
 
     /**
@@ -548,15 +434,11 @@ public class ConvertTools {
      *
      * @param number 目标数字
      * @return 最终结果
+     * @deprecated 改为 {@linkplain NumberTools#clearTrailingZeros(BigDecimal)}
      */
+    @Deprecated
     public static BigDecimal clearTrailingZeros(BigDecimal number) {
-        number = number.stripTrailingZeros();
-        // new BigDecimal(20000).stripTrailingZeros(); = 2E+4 (科学计数法)
-        // 此时precision=1,scale=-4; 需要将scale设置为0
-        if (number.scale() < 0) {
-            number = number.setScale(0, RoundingMode.HALF_UP);
-        }
-        return number;
+        return NumberTools.clearTrailingZeros(number);
     }
 
     /**
@@ -565,21 +447,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @return 数字
      * @throws NumberFormatException 数字格式错误
+     * @see NumberTools#toInteger(String)
      */
     public static int toInteger(String value) throws NumberFormatException {
-        if (VerifyTools.isBlank(value)) {
-            throw new NumberFormatException("null");
-        }
-        Long number = toLong(value, null);
-        if (number == null) {
-            throw new NumberFormatException(value);
-        } else if (number > Integer.MAX_VALUE) {
-            throw new NumberFormatException(value + " greater than Integer.MAX_VALUE");
-        } else if (number < Integer.MIN_VALUE) {
-            throw new NumberFormatException(value + " less than Integer.MIN_VALUE");
-        } else {
-            return number.intValue();
-        }
+        return NumberTools.toInteger(value);
     }
 
     /**
@@ -588,14 +459,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
+     * @see NumberTools#toInteger(String, Integer)
      */
     public static Integer toInteger(String value, Integer defaults) {
-        Long number = toLong(value, defaults == null ? null : Long.valueOf(defaults));
-        if (number == null || number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
-            return defaults;
-        } else {
-            return number.intValue();
-        }
+        return NumberTools.toInteger(value, defaults);
     }
 
     /**
@@ -604,17 +471,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @return 数字
      * @throws NumberFormatException 数字格式错误
+     * @see NumberTools#toLong(String)
      */
     public static long toLong(String value) throws NumberFormatException {
-        if (VerifyTools.isBlank(value)) {
-            throw new NumberFormatException("null");
-        }
-        Long number = toLong(value, null);
-        if (number == null) {
-            throw new NumberFormatException(value);
-        } else {
-            return number;
-        }
+        return NumberTools.toLong(value);
     }
 
     /**
@@ -623,83 +483,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
+     * @see NumberTools#toLong(String, Long)
      */
     public static Long toLong(String value, Long defaults) {
-        if (VerifyTools.isBlank(value)) {
-            return defaults;
-        }
-
-        value = value.trim();
-
-        int flagIndex = value.indexOf('*');
-        if (flagIndex == 0) {
-            return defaults; // 格式错误
-        }
-
-        BigInteger number = null;
-        if (flagIndex < 0) {
-            try {
-                number = parseBigInteger(value);
-            } catch (NumberFormatException e) {
-                return defaults;
-            }
-        } else {
-            String[] values = StringTools.split(value, '*');
-            for (String string : values) {
-                if (string.isEmpty()) {
-                    return defaults; // 格式错误
-                }
-                try {
-                    if (number == null) {
-                        number = parseBigInteger(string);
-                    } else {
-                        number = number.multiply(parseBigInteger(string));
-                    }
-                } catch (NumberFormatException e) {
-                    return defaults; // 格式错误
-                }
-            }
-        }
-
-        if (number == null || number.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0
-                || number.compareTo(BigInteger.valueOf(Long.MIN_VALUE)) < 0) {
-            return defaults;
-        } else {
-            return number.longValue();
-        }
-    }
-
-    private static BigInteger parseBigInteger(String s) {
-        if (StringTools.isNumber(s)) {
-            return new BigInteger(s);
-        } else if (StringTools.countCharacter(s, ':') == 2) {
-            try {
-                // 时间, 带毫秒或不带毫秒, 10:20:30, 10:5:8.360
-                return BigInteger.valueOf(DateTools.parseTime(s));
-            } catch (Exception e) {
-                throw new NumberFormatException(s);
-            }
-        } else if (s.startsWith("P") || s.startsWith("p") || s.startsWith("-P") || s.startsWith("-p")) {
-            try {
-                // Duration since jdk8
-                Class.forName("java.time.Duration");
-            } catch (ClassNotFoundException e) {
-                throw new NumberFormatException(s);
-            }
-            try {
-                // P2DT3H4M / PT15H / PT15M
-                return BigInteger.valueOf(java.time.Duration.parse(s).toMillis());
-            } catch (Exception e) {
-                throw new NumberFormatException(s);
-            }
-        } else {
-            Long number = tryParseByteString(s);
-            if (number == null) {
-                throw new NumberFormatException(s);
-            } else {
-                return BigInteger.valueOf(number);
-            }
-        }
+        return NumberTools.toLong(value, defaults);
     }
 
     /**
@@ -708,19 +495,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @return 数字
      * @throws NumberFormatException 数字格式错误
+     * @see NumberTools#toFloat(String)
      */
     public static float toFloat(String value) throws NumberFormatException {
-        if (VerifyTools.isBlank(value)) {
-            throw new NumberFormatException("null");
-        }
-        BigDecimal number = parseBigDecimal(value);
-        if (number == null) {
-            throw new NumberFormatException(value);
-        } else if (withinFloatRange(number)) {
-            return number.floatValue();
-        } else {
-            throw new NumberFormatException(value + " out of the float range");
-        }
+        return NumberTools.toFloat(value);
     }
 
     /**
@@ -729,10 +507,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
+     * @see NumberTools#toFloat(String, Float)
      */
     public static Float toFloat(String value, Float defaults) {
-        BigDecimal number = parseBigDecimal(value);
-        return withinFloatRange(number) ? Float.valueOf(number.floatValue()) : defaults;
+        return NumberTools.toFloat(value, defaults);
     }
 
     /**
@@ -741,19 +519,10 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @return 数字
      * @throws NumberFormatException 数字格式错误
+     * @see NumberTools#toDouble(String)
      */
     public static double toDouble(String value) throws NumberFormatException {
-        if (VerifyTools.isBlank(value)) {
-            throw new NumberFormatException("null");
-        }
-        BigDecimal number = parseBigDecimal(value);
-        if (number == null) {
-            throw new NumberFormatException(value);
-        } else if (withinDoubleRange(number)) {
-            return number.doubleValue();
-        } else {
-            throw new NumberFormatException(value + " out of the double range");
-        }
+        return NumberTools.toDouble(value);
     }
 
     /**
@@ -762,58 +531,24 @@ public class ConvertTools {
      * @param value 源字符串, 支持乘法
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
+     * @see NumberTools#toDouble(String, Double)
      */
     public static Double toDouble(String value, Double defaults) throws NumberFormatException {
-        BigDecimal number = parseBigDecimal(value);
-        return withinDoubleRange(number) ? Double.valueOf(number.doubleValue()) : defaults;
+        return NumberTools.toDouble(value, defaults);
     }
 
-    private static BigDecimal parseBigDecimal(String value) {
-        if (VerifyTools.isBlank(value)) {
-            return null;
-        }
-
-        value = value.trim();
-
-        int flagIndex = value.indexOf('*');
-        if (flagIndex == 0) {
-            return null; // 格式错误
-        }
-
-        if (flagIndex < 0) {
-            try {
-                return new BigDecimal(value);
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        } else {
-            // 解析带乘号的数字: 5 * 1024 * 1024
-            BigDecimal number = null;
-            String[] values = StringTools.split(value, '*');
-            for (String string : values) {
-                try {
-                    if (number == null) {
-                        number = new BigDecimal(string);
-                    } else {
-                        number = number.multiply(new BigDecimal(string));
-                    }
-                } catch (NumberFormatException e) {
-                    return null;
-                }
-            }
-            return number;
-        }
-    }
-
-    /** 数字转换为BigDecimal **/
+    /**
+     * 数字转换为BigDecimal<br>
+     * 不能直接使用new BigDecimal(number)<br>
+     * new BigDecimal(8.88); // 值为8.8800000000000007815970093361102044582366943359375
+     *
+     * @param number 源数字
+     * @return BigDecimal数字
+     * @deprecated 改为 {@linkplain NumberTools#toBigDecimal(Number)}
+     */
+    @Deprecated
     public static BigDecimal toBigDecimal(Number number) {
-        if (number == null) {
-            return null;
-        } else if (number instanceof BigDecimal) {
-            return (BigDecimal) number;
-        } else {
-            return new BigDecimal(String.valueOf(number));
-        }
+        return NumberTools.toBigDecimal(number);
     }
 
     /**
@@ -823,20 +558,11 @@ public class ConvertTools {
      *
      * @param number 源数字
      * @return 普通字符串
+     * @deprecated 改为 {@linkplain NumberTools#toPlainString(Number)}
      */
+    @Deprecated
     public static String toPlainString(Number number) {
-        if (number == null) {
-            return null;
-        }
-        BigDecimal decimal;
-        if (number instanceof BigDecimal) {
-            decimal = (BigDecimal) number;
-        } else {
-            // 不能直接使用new BigDecimal(number)
-            // new BigDecimal(8.88); // 值为8.8800000000000007815970093361102044582366943359375
-            decimal = new BigDecimal(number.toString());
-        }
-        return clearTrailingZeros(decimal).toPlainString();
+        return NumberTools.toPlainString(number);
     }
 
     /**
@@ -885,9 +611,10 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param end 结束时间
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(Date, Date)
      */
     public static String toDuration(Date begin, Date end) {
-        return toDuration(begin, end, false);
+        return NumberTools.toDuration(begin, end);
     }
 
     /**
@@ -901,9 +628,10 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(Date, Date, boolean)
      */
     public static String toDuration(Date begin, Date end, boolean useMillisecond) {
-        return toDuration(end.getTime() - begin.getTime(), useMillisecond);
+        return NumberTools.toDuration(begin, end, useMillisecond);
     }
 
     /**
@@ -916,9 +644,10 @@ public class ConvertTools {
      *
      * @param begin 开始时间
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(Date)
      */
     public static String toDuration(Date begin) {
-        return toDuration(begin, false);
+        return NumberTools.toDuration(begin);
     }
 
     /**
@@ -932,9 +661,10 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(Date, boolean)
      */
     public static String toDuration(Date begin, boolean useMillisecond) {
-        return toDuration(System.currentTimeMillis() - begin.getTime(), useMillisecond);
+        return NumberTools.toDuration(begin, useMillisecond);
     }
 
     /**
@@ -947,9 +677,10 @@ public class ConvertTools {
      *
      * @param time 持续时间
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(long)
      */
     public static String toDuration(long time) {
-        return toDuration(time, false);
+        return NumberTools.toDuration(time);
     }
 
     /**
@@ -963,43 +694,10 @@ public class ConvertTools {
      * @param time 持续时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
+     * @see NumberTools#toDuration(long, boolean)
      */
     public static String toDuration(long time, boolean useMillisecond) {
-        long day = 24 * 60 * 60 * 1000;
-        String pattern = useMillisecond ? "HH:mm:ss.SSS" : "HH:mm:ss";
-        SimpleDateFormat fmt = new SimpleDateFormat(pattern, Locale.US);
-        fmt.setTimeZone(TimeZone.getTimeZone("GMT+0"));
-        String string = fmt.format(new Date(time));
-        if (time >= day) {
-            string = (time / day) + "天" + string;
-        }
-        return string;
-    }
-
-    // KB/MB/GB/TB/PB/EB/ZB/YB
-    // zebibyte/yobibyte已超出long范围
-    private static final long kibibyte = 1024;
-    private static final long mebibyte = kibibyte * kibibyte;
-    private static final long gibibyte = mebibyte * kibibyte;
-    private static final long tebibyte = gibibyte * kibibyte;
-    private static final long pebibyte = tebibyte * kibibyte;
-    private static final long exbibyte = pebibyte * kibibyte;
-    private static final Map<String, Long> BYTE_UNITS = new LinkedHashMap<>();
-
-    static { // 单位对应的倍数
-        BYTE_UNITS.put("B", 1L);
-        BYTE_UNITS.put("KB", kibibyte);
-        BYTE_UNITS.put("MB", mebibyte);
-        BYTE_UNITS.put("GB", gibibyte);
-        BYTE_UNITS.put("TB", tebibyte);
-        BYTE_UNITS.put("PB", pebibyte);
-        BYTE_UNITS.put("EB", exbibyte);
-        BYTE_UNITS.put("KiB".toUpperCase(), kibibyte);
-        BYTE_UNITS.put("MiB".toUpperCase(), mebibyte);
-        BYTE_UNITS.put("GiB".toUpperCase(), gibibyte);
-        BYTE_UNITS.put("TiB".toUpperCase(), tebibyte);
-        BYTE_UNITS.put("PiB".toUpperCase(), pebibyte);
-        BYTE_UNITS.put("EiB".toUpperCase(), exbibyte);
+        return NumberTools.toDuration(time, useMillisecond);
     }
 
     /**
@@ -1007,24 +705,10 @@ public class ConvertTools {
      *
      * @param size B
      * @return B/KB/MB/GB/TB/PB/EB/ZB/YB
+     * @see NumberTools#toByteString(long)
      */
     public static String toByteString(long size) {
-        DecimalFormat df = new DecimalFormat("0.##");
-        if (size < kibibyte) {
-            return df.format(size) + "B";
-        } else if (size < mebibyte) {
-            return df.format(1.0 * size / kibibyte) + "KB";
-        } else if (size < gibibyte) {
-            return df.format(1.0 * size / mebibyte) + "MB";
-        } else if (size < tebibyte) {
-            return df.format(1.0 * size / gibibyte) + "GB";
-        } else if (size < pebibyte) {
-            return df.format(1.0 * size / tebibyte) + "TB";
-        } else if (size < exbibyte) {
-            return df.format(1.0 * size / pebibyte) + "PB";
-        } else {
-            return df.format(1.0 * size / exbibyte) + "EB";
-        }
+        return NumberTools.toByteString(size);
     }
 
     /**
@@ -1032,46 +716,10 @@ public class ConvertTools {
      *
      * @param string B/KB/MB/GB/TB/PB/EB/ZB/YB
      * @return number of bytes
+     * @see NumberTools#parseByteString(String)
      */
     public static long parseByteString(String string) {
-        VerifyTools.requireNotBlank(string, "ByteString");
-        Long number = tryParseByteString(string);
-        if (number == null) {
-            throw new NumberFormatException(string);
-        } else {
-            return number;
-        }
-    }
-
-    private static Long tryParseByteString(String string) {
-        // 截取数字和单位
-        String number = string.trim();
-        String unit = null;
-        char[] chars = number.toCharArray();
-        for (int i = 0; i < chars.length; i++) {
-            int p = chars.length - i;
-            if (Character.isDigit(chars[p - 1])) {
-                if (i > 0) {
-                    number = string.substring(0, p);
-                    unit = string.substring(p);
-                }
-                break;
-            }
-        }
-        if (VerifyTools.isBlank(number)) {
-            return null;
-        }
-        // 计算数值
-        if (unit == null) {
-            return Long.parseLong(number);
-        } else {
-            Long rate = BYTE_UNITS.get(unit.toUpperCase());
-            if (rate == null) {
-                return null;
-            } else {
-                return Long.parseLong(number) * rate;
-            }
-        }
+        return NumberTools.parseByteString(string);
     }
 
     /**
@@ -1296,7 +944,7 @@ public class ConvertTools {
         if (StringTools.isNumber(fieldValue)) {
             if ("0".equals(fieldValue) || fieldValue.startsWith("0.") || !fieldValue.startsWith("0")) {
                 try {
-                    return ConvertTools.toNumber(fieldValue);
+                    return NumberTools.toNumber(fieldValue);
                 } catch (NumberFormatException ignore) {
                 }
             }

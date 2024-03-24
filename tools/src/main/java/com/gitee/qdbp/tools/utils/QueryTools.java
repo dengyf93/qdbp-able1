@@ -321,7 +321,7 @@ public class QueryTools {
         if (actualValue instanceof CharSequence) {
             String string = actualValue.toString();
             if (StringTools.isNumber(string)) {
-                return ConvertTools.toNumber(string);
+                return NumberTools.toNumber(string);
             } else if (DATE.matcher(string).matches()) {
                 return DateTools.parse(string);
             }

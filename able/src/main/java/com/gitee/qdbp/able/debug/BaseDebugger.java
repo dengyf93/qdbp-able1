@@ -7,6 +7,7 @@ import java.util.List;
 import com.gitee.qdbp.able.matches.StringMatcher;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
+import com.gitee.qdbp.tools.utils.NumberTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.ThrowableToStrings;
 
@@ -72,8 +73,8 @@ public abstract class BaseDebugger implements Debugger {
                     params[i] = DateTools.toAutoString((Date) item);
                 } else if (item instanceof Double) {
                     params[i] = new DecimalFormat(DECIMAL_FORMAT).format(item);
-                } else if (item instanceof BigDecimal) {
-                    params[i] = ConvertTools.toPlainString((BigDecimal) item);
+                } else if (item instanceof Number) {
+                    params[i] = NumberTools.toPlainString((BigDecimal) item);
                 } else {
                     params[i] = item;
                 }
