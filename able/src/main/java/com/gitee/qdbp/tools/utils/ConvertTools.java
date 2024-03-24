@@ -419,45 +419,28 @@ public class ConvertTools {
      * @param value 源字符串
      * @param defaults 默认值, 在表达式为空/表达式格式错误/表达式结果不是数字时返回默认值
      * @return 数字
-     * @throws NumberFormatException 数字格式错误
      * @since 4.1.0
      */
-    public static Number toNumber(String value, Number defaults) throws NumberFormatException {
+    public static Number toNumber(String value, Number defaults) {
         if (VerifyTools.isBlank(value)) {
             return defaults;
         }
         value = value.trim();
-        char firstChar = value.charAt(0);
-        // 再怎么特殊的数字, 首字母也不外乎数字和点: 0x7FFFFFFF, 1.0E10, .001
-        if ((firstChar < '0' || firstChar > '9') && firstChar != '.') {
-            return defaults; // 首字母既不是数字也不是点, 应该就不是数字
+        BigDecimal number;
+        try {
+            number = new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            return defaults;
         }
-        if (value.contains(".") || value.contains("E") || value.contains("e")) {
-            try {
-                return Double.parseDouble(value);
-            } catch (NumberFormatException e) {
-                return defaults;
-            }
-        } else {
-            try {
-                long n = Long.parseLong(value);
-                if (n < Integer.MIN_VALUE || n > Integer.MAX_VALUE) {
-                    return n;
-                } else {
-                    return (int) n;
-                }
-            } catch (NumberFormatException e) {
-                return defaults;
-            }
-        }
+        return toNumber(number, null, -1);
     }
 
     /**
      * 转换为数字, 尽可能按照期望类型输出
      *
      * @param number 源数字
-     * @param expect 期望类型
-     * @param maxScale 最大的小数位
+     * @param expect 期望类型 (可为空)
+     * @param maxScale 最大的小数位, -1表示不处理
      * @return 数字
      */
     public static Number toNumber(BigDecimal number, Class<? extends Number> expect, int maxScale) {
@@ -465,7 +448,7 @@ public class ConvertTools {
             return null;
         }
         BigDecimal value = clearTrailingZeros(number);
-        if (value.scale() > maxScale) {
+        if (maxScale >= 0 && value.scale() > maxScale) {
             value = value.setScale(maxScale, RoundingMode.HALF_UP);
             value = clearTrailingZeros(value);
         }
@@ -475,42 +458,41 @@ public class ConvertTools {
         if (value.scale() == 0) {
             if (expect == BigInteger.class) {
                 return value.toBigInteger();
-            }
-            if (expect == Integer.class || expect == int.class) {
-                if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+            } else if (expect == Integer.class || expect == int.class) {
+                if (withinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
                     // 在Integer数值范围内, 返回intValue
                     return value.intValue();
                 }
             } else if (expect == Long.class || expect == long.class) {
-                if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+                if (withinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
                     // 在Long数值范围内, 返回longValue
                     return value.longValue();
                 }
             } else if (expect == Double.class || expect == double.class) {
-                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                if (withinDoubleRange(value)) {
                     // 在Double数值范围内, 返回doubleValue
                     return value.doubleValue();
                 }
             } else if (expect == Float.class || expect == float.class) {
-                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                if (withinFloatRange(value)) {
                     // 在Float数值范围内, 返回floatValue
                     return value.floatValue();
                 }
             } else if (expect == Byte.class || expect == byte.class) {
-                if (isWithinRange(value, Byte.MIN_VALUE, Byte.MAX_VALUE)) {
+                if (withinRange(value, Byte.MIN_VALUE, Byte.MAX_VALUE)) {
                     // 在Byte数值范围内, 返回byteValue
                     return value.byteValue();
                 }
             } else if (expect == Short.class || expect == short.class) {
-                if (isWithinRange(value, Short.MIN_VALUE, Short.MAX_VALUE)) {
+                if (withinRange(value, Short.MIN_VALUE, Short.MAX_VALUE)) {
                     // 在Short数值范围内, 返回byteValue
                     return value.shortValue();
                 }
             }
-            if (isWithinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
+            if (withinRange(value, Integer.MIN_VALUE, Integer.MAX_VALUE)) {
                 // 在Integer数值范围内, 返回intValue
                 return value.intValue();
-            } else if (isWithinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
+            } else if (withinRange(value, Long.MIN_VALUE, Long.MAX_VALUE)) {
                 // 在Long数值范围内, 返回longValue
                 return value.longValue();
             } else {
@@ -519,20 +501,20 @@ public class ConvertTools {
             }
         } else {
             if (expect == Double.class || expect == double.class) {
-                if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+                if (withinDoubleRange(value)) {
                     // 在Double数值范围内, 返回doubleValue
                     return value.doubleValue();
                 }
             } else if (expect == Float.class || expect == float.class) {
-                if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+                if (withinDoubleRange(value)) {
                     // 在Float数值范围内, 返回floatValue
                     return value.floatValue();
                 }
             }
-            if (isWithinRange(value, Float.MIN_VALUE, Float.MAX_VALUE)) {
+            if (withinDoubleRange(value)) {
                 // 在Float数值范围内, 返回floatValue
                 return value.floatValue();
-            } else if (isWithinRange(value, Double.MIN_VALUE, Double.MAX_VALUE)) {
+            } else if (withinDoubleRange(value)) {
                 // 在Double数值范围内, 返回doubleValue
                 return value.doubleValue();
             } else {
@@ -542,8 +524,23 @@ public class ConvertTools {
         }
     }
 
-    private static boolean isWithinRange(BigDecimal number, double min, double max) {
+    /** 判断数字是否在指定范围内 **/
+    private static boolean withinRange(BigDecimal number, long min, long max) {
         return number.compareTo(BigDecimal.valueOf(min)) >= 0 && number.compareTo(BigDecimal.valueOf(max)) <= 0;
+    }
+
+    /** 判断数字是否在double范围内 **/
+    private static boolean withinDoubleRange(BigDecimal number) {
+        // 如果转换为double之后与原值不符, 说明已经超出double的存储范围
+        // 不能判断double的最小值, 因为Double.MIN_VALUE=4.9e-324, 是一个比0略大的数字!
+        return number != null && number.compareTo(toBigDecimal(number.doubleValue())) == 0;
+    }
+
+    /** 判断数字是否在float范围内 **/
+    private static boolean withinFloatRange(BigDecimal number) {
+        // 如果转换为float之后与原值不符, 说明已经超出float的存储范围
+        // 不能判断float的最小值, 因为Double.MIN_VALUE=1.4e-45, 是一个比0略大的数字!
+        return number != null && number.compareTo(toBigDecimal(number.floatValue())) == 0;
     }
 
     /**
@@ -716,15 +713,13 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             throw new NumberFormatException("null");
         }
-        Double number = toDouble(value, null);
+        BigDecimal number = parseBigDecimal(value);
         if (number == null) {
             throw new NumberFormatException(value);
-        } else if (number > Float.MAX_VALUE) {
-            throw new NumberFormatException(value + " greater than Float.MAX_VALUE");
-        } else if (number < Float.MIN_VALUE) {
-            throw new NumberFormatException(value + " less than Float.MIN_VALUE");
-        } else {
+        } else if (withinFloatRange(number)) {
             return number.floatValue();
+        } else {
+            throw new NumberFormatException(value + " out of the float range");
         }
     }
 
@@ -736,12 +731,8 @@ public class ConvertTools {
      * @return 数字
      */
     public static Float toFloat(String value, Float defaults) {
-        Double number = toDouble(value, defaults == null ? null : Double.valueOf(defaults));
-        if (number == null || number > Float.MAX_VALUE) {
-            return defaults;
-        } else {
-            return number.floatValue();
-        }
+        BigDecimal number = parseBigDecimal(value);
+        return withinFloatRange(number) ? Float.valueOf(number.floatValue()) : defaults;
     }
 
     /**
@@ -755,11 +746,13 @@ public class ConvertTools {
         if (VerifyTools.isBlank(value)) {
             throw new NumberFormatException("null");
         }
-        Double number = toDouble(value, null);
+        BigDecimal number = parseBigDecimal(value);
         if (number == null) {
             throw new NumberFormatException(value);
+        } else if (withinDoubleRange(number)) {
+            return number.doubleValue();
         } else {
-            return number;
+            throw new NumberFormatException(value + " out of the double range");
         }
     }
 
@@ -771,25 +764,31 @@ public class ConvertTools {
      * @return 数字
      */
     public static Double toDouble(String value, Double defaults) throws NumberFormatException {
+        BigDecimal number = parseBigDecimal(value);
+        return withinDoubleRange(number) ? Double.valueOf(number.doubleValue()) : defaults;
+    }
+
+    private static BigDecimal parseBigDecimal(String value) {
         if (VerifyTools.isBlank(value)) {
-            return defaults;
+            return null;
         }
 
         value = value.trim();
 
         int flagIndex = value.indexOf('*');
         if (flagIndex == 0) {
-            return defaults; // 格式错误
+            return null; // 格式错误
         }
 
-        BigDecimal number = null;
         if (flagIndex < 0) {
             try {
-                number = new BigDecimal(value);
+                return new BigDecimal(value);
             } catch (NumberFormatException e) {
-                return defaults;
+                return null;
             }
         } else {
+            // 解析带乘号的数字: 5 * 1024 * 1024
+            BigDecimal number = null;
             String[] values = StringTools.split(value, '*');
             for (String string : values) {
                 try {
@@ -799,16 +798,10 @@ public class ConvertTools {
                         number = number.multiply(new BigDecimal(string));
                     }
                 } catch (NumberFormatException e) {
-                    return defaults;
+                    return null;
                 }
             }
-        }
-
-        if (number == null || number.compareTo(BigDecimal.valueOf(Double.MAX_VALUE)) > 0
-                || number.compareTo(BigDecimal.valueOf(Double.MIN_VALUE)) < 0) {
-            return defaults;
-        } else {
-            return number.doubleValue();
+            return number;
         }
     }
 
@@ -823,12 +816,27 @@ public class ConvertTools {
         }
     }
 
-    /** BigDecimal转换为字符串 (清除小数点后末尾的0,不使用科学计数法) **/
-    public static String toPlainString(BigDecimal number) {
+    /**
+     * 数字转换为普通字符串 (避免使用科学计数法)<br>
+     * String string = String.valueOf(88888888.88); // 值为8.888888888E7<br>
+     * String string = ConvertTools.toPlainString(88888888.88); // 值为88888888.88
+     *
+     * @param number 源数字
+     * @return 普通字符串
+     */
+    public static String toPlainString(Number number) {
         if (number == null) {
             return null;
         }
-        return clearTrailingZeros(number).toPlainString();
+        BigDecimal decimal;
+        if (number instanceof BigDecimal) {
+            decimal = (BigDecimal) number;
+        } else {
+            // 不能直接使用new BigDecimal(number)
+            // new BigDecimal(8.88); // 值为8.8800000000000007815970093361102044582366943359375
+            decimal = new BigDecimal(number.toString());
+        }
+        return clearTrailingZeros(decimal).toPlainString();
     }
 
     /**
