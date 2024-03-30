@@ -2,18 +2,13 @@ package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import com.gitee.qdbp.able.beans.Copyable;
-import com.gitee.qdbp.able.instance.ComplexComparator;
-import com.gitee.qdbp.able.instance.MapFieldComparator;
-import com.gitee.qdbp.able.jdbc.ordering.OrderType;
-import com.gitee.qdbp.able.jdbc.ordering.Ordering;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
-import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
+import com.gitee.qdbp.tools.compare.CompareTools;
 import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
+import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
 
 /**
  * Map合并工具类
@@ -24,19 +19,27 @@ import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
  */
 class MapMerging {
 
-    /** 保存数组合并选项的字段名 **/
-    private static final String MERGE_OPTION_FIELD = "$merge$";
-
     /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
     public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b) {
-        Map<String, Object> result = doMergeMaps(null, a, b);
-        doRecursiveClearMergeOptions(result);
+        return merging(a, b, new MergeOptions());
+    }
+
+    /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
+    public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
+        if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
+            return new LinkedHashMap<>();
+        }
+        options = options != null ? options : new MergeOptions();
+        Map<String, Object> result = doMergeMaps(null, a, b, options);
+        if (VerifyTools.isNoneBlank(options.getOptionField())) {
+            doRecursiveClearMergeOptions(result, options);
+        }
         return result;
     }
 
     /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     public static List<?> merging(Collection<?> a, Collection<?> b) {
-        return merging(a, b, null);
+        return merging(a, b, new MergeOptions());
     }
 
     /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
@@ -44,100 +47,106 @@ class MapMerging {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new ArrayList<>();
         }
+        options = options != null ? options : new MergeOptions();
         List<?> results;
         if (VerifyTools.isBlank(a)) {
-            results = new ArrayList<>(deepCopyObject(b));
+            results = new ArrayList<>(options.resolveNewValue(null, b));
+        } else if (b != null && b.isEmpty() && options.getMode() == MergeMode.OVERRIDE) {
+            // 覆盖模式下b是空数组应返回b
+            results = new ArrayList<>(options.resolveNewValue(null, b));
         } else if (VerifyTools.isBlank(b)) {
-            results = new ArrayList<>(deepCopyObject(a));
+            results = new ArrayList<>(options.resolveOldValue(null, a));
         } else {
-            results = doMergeCollections(null, a, b, options);
+            results = doMergeNotNullCollections(null, a, b, options);
         }
-        doRecursiveClearMergeOptions(results);
+        if (VerifyTools.isNoneBlank(options.getOptionField())) {
+            doRecursiveClearMergeOptions(results, options);
+        }
         return results;
     }
 
-    private static <T> T deepCopyObject(T value) {
-        if (value == null) {
-            return null;
-        } else if (ReflectTools.isPrimitive(value.getClass(), false)) {
-            return value;
-        } else if (value instanceof Copyable || value instanceof Map || value instanceof Collection) {
-            return ConvertTools.deepCopyObject(value);
-        } else {
-            return value;
-        }
-    }
-
-    private static Map<String, Object> doMergeMaps(String parentPath, Map<String, Object> a, Map<String, Object> b) {
+    private static Map<String, Object> doMergeMaps(String parentPath, Map<String, Object> a, Map<String, Object> b,
+            MergeOptions options) {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
-            return deepCopyObject(b);
+            return options.resolveNewValue(parentPath, b);
         } else if (VerifyTools.isBlank(a)) {
-            return deepCopyObject(b);
+            return options.resolveNewValue(parentPath, b);
         } else if (VerifyTools.isBlank(b)) {
-            return deepCopyObject(a);
+            return options.resolveOldValue(parentPath, a);
         } else {
             Map<String, Object> result = new LinkedHashMap<>();
-            String mapPath = StringTools.concat('.', parentPath, "mapKey");
-            List<?> keys = doMergeCollections(mapPath, null, a.keySet(), b.keySet());
-            for (Object item : keys) {
-                String key = item.toString();
+            Collection<String> keys = doMergeNotNullKeys(a.keySet(), b.keySet());
+            for (String key : keys) {
+                String fieldPath = StringTools.concat('.', parentPath, key);
                 if (a.containsKey(key) && b.containsKey(key)) {
-                    String fieldPath = StringTools.concat('.', parentPath, key);
-                    result.put(key, doMergeValue(fieldPath, a.get(key), b.get(key)));
+                    result.put(key, doMergeValue(fieldPath, a.get(key), b.get(key), options));
                 } else if (!a.containsKey(key)) {
-                    result.put(key, deepCopyObject(b.get(key)));
+                    result.put(key, options.resolveNewValue(fieldPath, b.get(key)));
                 } else if (!b.containsKey(key)) {
-                    result.put(key, deepCopyObject(a.get(key)));
+                    result.put(key, options.resolveOldValue(fieldPath, a.get(key)));
                 }
             }
             return result;
         }
     }
 
-    private static Object doMergeValue(String field, Object a, Object b) {
+    private static Object doMergeValue(String field, Object a, Object b, MergeOptions options) {
         if (VerifyTools.isBlank(a)) {
-            return deepCopyObject(b);
+            return options.resolveNewValue(field, b);
+        } else if (options.isForceNullValue(b)) {
+            return options.resolveNewValue(field, a, null);
         } else if (VerifyTools.isBlank(b)) {
-            return deepCopyObject(a);
+            return options.resolveOldValue(field, a);
         }
         if (a instanceof Map && b instanceof Map) {
-            return doMergeMaps(field, MapTools.toJsonMap((Map<?, ?>) a), MapTools.toJsonMap((Map<?, ?>) b));
+            return doMergeMaps(field, MapTools.toJsonMap((Map<?, ?>) a), MapTools.toJsonMap((Map<?, ?>) b), options);
         }
         if (a instanceof Collection || b instanceof Collection) {
-            return doMergeCollections(field, ConvertTools.parseList(a), ConvertTools.parseList(b));
+            return doMergeNotNullCollections(field, ConvertTools.parseList(a), ConvertTools.parseList(b), options);
         } else {
-            return b instanceof String && "null".equalsIgnoreCase(b.toString()) ? null : deepCopyObject(b);
+            return options.resolveNewValue(field, a, b);
         }
     }
 
-    private static List<?> doMergeCollections(String field, Collection<?> ac, Collection<?> bc) {
-        return doMergeCollections(field, ac, bc, null);
+    /** 合并MapKeys的内部方法 (ac/bc都不为空) **/
+    private static Collection<String> doMergeNotNullKeys(Collection<String> ac, Collection<String> bc) {
+        List<String> a = new ArrayList<>(ac);
+        List<String> b = new ArrayList<>(bc);
+        int bi = 0;
+        List<String> result = new ArrayList<>();
+        for (String aItem : a) {
+            int bIndex = b.indexOf(aItem);
+            result.add(bIndex < 0 ? aItem : b.get(bi));
+        }
+        for (; bi < b.size(); bi++) {
+            String bItem = b.get(bi);
+            result.add(bItem);
+        }
+        return result;
     }
 
-    private static List<?> doMergeCollections(String field, Collection<?> ac, Collection<?> bc, MergeOptions o) {
-        List<?> a = new ArrayList<>(deepCopyObject(ac));
-        List<?> b = new ArrayList<>(deepCopyObject(bc));
+    /** 合并数组的内部方法 (ac/bc都不为空) **/
+    private static List<?> doMergeNotNullCollections(String field, Collection<?> ac, Collection<?> bc,
+            MergeOptions defaults) {
+        List<?> a = new ArrayList<>(ConvertTools.tryCopyObject(ac));
+        List<?> b = new ArrayList<>(ConvertTools.tryCopyObject(bc));
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        MergeOptions options = findMergeOptions(a, b, false, o);
-        if (options.mode == MergeMode.OVERRIDE) {
-            return doSortCollections(b, options.orderBy);
-        }
-        if (a.isEmpty()) {
-            return doSortCollections(b, options.orderBy);
-        } else if (b.isEmpty()) {
-            return doSortCollections(a, options.orderBy);
+        MergeOptions options = defaults.findMergeOptions(a, b, false);
+        MergeMode mergeMode = options.getMode();
+        if (mergeMode == MergeMode.OVERRIDE) {
+            return doSortCollections(b, options.getOrderBy());
         }
         List<?> result;
-        if (options.mode == MergeMode.APPEND) {
-            result = doMergeForPendObjects(field, true, options.keys, a, b);
-        } else if (options.mode == MergeMode.PREPEND) {
-            result = doMergeForPendObjects(field, false, options.keys, a, b);
+        if (mergeMode == MergeMode.APPEND) {
+            result = doMergeListForPend(field, true, a, b, options);
+        } else if (mergeMode == MergeMode.PREPEND) {
+            result = doMergeListForPend(field, false, a, b, options);
         } else {
-            result = doMergeListObjects(field, options.keys, a, b);
+            result = doMergeListForAuto(field, a, b, options);
         }
         // 排序
-        return doSortCollections(result, options.orderBy);
+        return doSortCollections(result, options.getOrderBy());
     }
 
     private static List<?> doSortCollections(List<?> collection, Orderings orderBy) {
@@ -156,76 +165,35 @@ class MapMerging {
             }
         }
         // 排序
-        sort(maps, orderBy);
+        CompareTools.sort(maps, orderBy, true);
         return maps;
     }
 
-    /**
-     * 对Map列表进行排序
-     *
-     * @param list 列表数据
-     * @param orderings 排序规则, e.g. Orderings.of("dept desc, birthday asc, name desc");
-     */
-    private static void sort(List<Map<String, Object>> list, Orderings orderings) {
-        if (list == null || list.isEmpty() || orderings == null || orderings.isEmpty()) {
-            return;
-        }
-        if (orderings.size() == 1) {
-            list.sort(newMapFieldComparator(orderings.get(0)));
-            return;
-        }
-        // dept desc, birthday asc, name desc
-        ComplexComparator<Map<String, Object>> comparator = new ComplexComparator<>();
-        for (Ordering ordering : orderings) {
-            comparator.addComparator(newMapFieldComparator(ordering));
-        }
-        list.sort(comparator);
-    }
-
-    private static MapFieldComparator<String, Object> newMapFieldComparator(Ordering ordering) {
-        String orderBy = ordering.getOrderBy();
-        boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-        return new MapFieldComparator<>(orderBy, true, ascending);
-    }
-
     /** 交织合并两个数组 **/
     // q,w,e,r,t + w,s,x,e,t = q,w,s,x,e,r,t
-    private static List<?> doMergeCollections(String field, List<String> keys, Collection<?> ac, Collection<?> bc) {
-        List<?> a = new ArrayList<>(ac);
-        List<?> b = new ArrayList<>(bc);
-        return doMergeListObjects(field, keys, a, b);
-    }
-
-    /** 交织合并两个数组 **/
-    // q,w,e,r,t + w,s,x,e,t = q,w,s,x,e,r,t
-    private static List<?> doMergeListObjects(String field, List<String> keys, List<?> a, List<?> b) {
-        if (a.isEmpty()) {
-            return b;
-        } else if (b.isEmpty()) {
-            return a;
-        }
+    private static List<?> doMergeListForAuto(String field, List<?> a, List<?> b, MergeOptions options) {
         int bi = 0;
         List<Object> result = new ArrayList<>();
         for (Object aItem : a) {
-            if (isMergeOptions(aItem)) {
+            if (options.isMergeOptions(aItem)) {
                 continue;
             }
-            int bIndex = findInList(aItem, b, keys);
+            int bIndex = options.findInList(aItem, b);
             if (bIndex < 0) {
                 result.add(aItem);
             } else {
                 for (; bi <= bIndex; bi++) {
                     String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
                     Object bItem = b.get(bi);
-                    if (!isMergeOptions(bItem)) {
-                        result.add(doMergeValue(fieldKey, aItem, bItem));
+                    if (!options.isMergeOptions(bItem)) {
+                        result.add(doMergeValue(fieldKey, aItem, bItem, options));
                     }
                 }
             }
         }
         for (; bi < b.size(); bi++) {
             Object bItem = b.get(bi);
-            if (!isMergeOptions(bItem)) {
+            if (!options.isMergeOptions(bItem)) {
                 result.add(bItem);
             }
         }
@@ -235,8 +203,8 @@ class MapMerging {
     /** 追加合并两个数组 **/
     // 向后追加: q,w,e,r,t + w,s,x,e,t = q,w,e,r,t,s,x
     // 向前追加: q,w,e,r,t + w,s,x,e,t = s,x,q,w,e,r,t
-    private static List<?> doMergeForPendObjects(String field, boolean append, List<String> keys, List<?> a,
-            List<?> b) {
+    private static List<?> doMergeListForPend(String field, boolean append, List<?> a, List<?> b,
+            MergeOptions options) {
         if (a.isEmpty()) {
             return b;
         } else if (b.isEmpty()) {
@@ -245,23 +213,23 @@ class MapMerging {
         // 以追加方式合并两个列表, b列表在a列表中不存在的数据, 追加到a列表的前面或后面
         List<Object> result = new ArrayList<>();
         for (Object aItem : a) {
-            if (!isMergeOptions(aItem)) {
+            if (!options.isMergeOptions(aItem)) {
                 result.add(aItem);
             }
         }
         // 查找b列表在a列表中不存在的数据
         List<Object> temp = new ArrayList<>();
         for (Object bItem : b) {
-            if (isMergeOptions(bItem)) {
+            if (options.isMergeOptions(bItem)) {
                 continue;
             }
-            int index = findInList(bItem, result, keys);
+            int index = options.findInList(bItem, result);
             if (index < 0) {
                 temp.add(bItem);
             } else {
                 String fieldKey = StringTools.concat('.', field, "[" + index + "]");
                 Object aItem = result.get(index);
-                temp.add(doMergeValue(fieldKey, aItem, bItem));
+                temp.add(doMergeValue(fieldKey, aItem, bItem, options));
             }
         }
         if (!temp.isEmpty()) {
@@ -275,131 +243,26 @@ class MapMerging {
         return result;
     }
 
-    private static int findInList(Object object, List<?> list, List<String> keys) {
-        if (!VerifyTools.isPlainObject(object) || VerifyTools.isBlank(keys)) {
-            return list.indexOf(object);
-        }
-        Map<String, Object> amap = JsonTools.beanToMap(object);
-        for (int i = 0; i < list.size(); i++) {
-            Object item = list.get(i);
-            if (VerifyTools.equals(object, item)) {
-                return i;
-            }
-            if (VerifyTools.isPlainObject(item)) {
-                Map<String, Object> bmap = JsonTools.beanToMap(item);
-                if (isMapFieldEquals(amap, bmap, keys)) {
-                    return i;
-                }
-            }
-        }
-        return -1;
-    }
-
-    private static boolean isMapFieldEquals(Map<String, Object> amap, Map<String, Object> bmap, List<String> keys) {
-        if (VerifyTools.isBlank(keys)) {
-            return VerifyTools.equals(amap, bmap);
-        }
-        for (String key : keys) {
-            if (amap.containsKey(key) != bmap.containsKey(key)) {
-                return false;
-            }
-            Object av = amap.get(key);
-            Object bv = bmap.get(key);
-            if (VerifyTools.notEquals(av, bv)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean isMergeOptions(Object object) {
-        return object instanceof Map && ((Map<?, ?>) object).containsKey(MERGE_OPTION_FIELD);
-    }
-
-    /** 插入合并规则 **/
-    // 合并方式, mode支持auto/append/prepend/override
-    // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-    @SuppressWarnings("unchecked")
-    public static void insertMergeOptions(List<?> list, MergeMode mode, String key, String orderBy) {
-        if (findMergeOptions(list, false) == null) {
-            Map<String, Object> merge = new LinkedHashMap<>();
-            if (mode != null) {
-                merge.put("mode", mode.name().toLowerCase());
-            }
-            if (VerifyTools.isNoneBlank(key)) {
-                merge.put("key", key);
-            }
-            if (VerifyTools.isNoneBlank(orderBy)) {
-                merge.put("orderBy", orderBy);
-            }
-            Map<String, Object> options = new LinkedHashMap<>();
-            options.put("$merge$", merge);
-            ((List<Object>) list).add(0, options);
-        }
-    }
-
-    private static MergeOptions findMergeOptions(List<?> a, List<?> b, boolean clear, MergeOptions defaults) {
-        MergeOptions options = findMergeOptions(b, clear);
-        if (options == null) {
-            options = findMergeOptions(a, clear);
-        }
-        return VerifyTools.nvl(options, defaults, new MergeOptions());
-    }
-
-    // 合并方式, mode支持auto/append/prepend/override
-    // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-    private static MergeOptions findMergeOptions(List<?> list, boolean clear) {
-        if (VerifyTools.isBlank(list)) {
-            return null;
-        }
-        Iterator<?> iterator = list.iterator();
-        Object options = null;
-        while (iterator.hasNext()) {
-            Object item = iterator.next();
-            if (item instanceof Map) {
-                Map<?, ?> map = (Map<?, ?>) item;
-                if (map.containsKey(MERGE_OPTION_FIELD)) {
-                    Object value = clear ? map.remove(MERGE_OPTION_FIELD) : map.get(MERGE_OPTION_FIELD);
-                    if (options == null) {
-                        // 只取第1个
-                        options = value;
-                    }
-                    if (clear && map.isEmpty()) {
-                        iterator.remove();
-                    }
-                }
-            }
-        }
-        if (options == null) {
-            return null;
-        }
-        if (options instanceof String) {
-            return MergeOptions.of((String) options);
-        } else if (options instanceof Map) {
-            return MergeOptions.of(MapTools.toJsonMap((Map<?, ?>) options));
-        } else {
-            return null;
-        }
-    }
-
-    private static void doRecursiveClearMergeOptions(Map<String, Object> object) {
+    /** 递归清除合并选项 **/
+    private static void doRecursiveClearMergeOptions(Map<String, Object> object, MergeOptions defaults) {
         if (VerifyTools.isBlank(object)) {
             return;
         }
-        object.remove(MERGE_OPTION_FIELD);
+        object.remove(defaults.getOptionField());
         for (Map.Entry<String, Object> entry : object.entrySet()) {
             if (entry.getValue() instanceof Map) {
                 Map<String, Object> child = MapTools.toJsonMap((Map<?, ?>) entry.getValue());
-                doRecursiveClearMergeOptions(child);
+                doRecursiveClearMergeOptions(child, defaults);
                 entry.setValue(child);
             } else if (VerifyTools.isCollection(entry.getValue())) {
                 List<?> list = ConvertTools.parseList(entry.getValue());
-                doRecursiveClearMergeOptions(list);
+                doRecursiveClearMergeOptions(list, defaults);
             }
         }
     }
 
-    private static void doRecursiveClearMergeOptions(List<?> objects) {
+    /** 递归清除合并选项 **/
+    private static void doRecursiveClearMergeOptions(List<?> objects, MergeOptions defaults) {
         if (VerifyTools.isBlank(objects)) {
             return;
         }
@@ -410,13 +273,13 @@ class MapMerging {
         }
 
         List<Map<String, Object>> maps = MapTools.toJsonMaps(objects);
-        MergeOptions options = findMergeOptions(maps, true);
-        if (options != null && options.orderBy != null) {
-            sort(maps, options.orderBy);
+        MergeOptions options = defaults.findMergeOptions(maps, true);
+        if (options != null && options.getOrderBy() != null) {
+            CompareTools.sort(maps, options.getOrderBy(), true);
         }
         for (Map<String, Object> map : maps) {
             if (map != null) {
-                doRecursiveClearMergeOptions(map);
+                doRecursiveClearMergeOptions(map, options);
             }
         }
     }
