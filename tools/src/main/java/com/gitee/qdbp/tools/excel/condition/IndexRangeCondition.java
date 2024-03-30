@@ -74,7 +74,7 @@ public class IndexRangeCondition implements Serializable {
         if (VerifyTools.isBlank(text)) {
             return;
         }
-        String[] digits = StringTools.split(text);
+        String[] digits = StringTools.split(text, '|');
         this.indexs = new ArrayList<>();
         for (String digit : digits) {
             if (StringTools.isDigit(digit)) {

@@ -79,7 +79,7 @@ public class NameListCondition implements Serializable {
             text = text.substring(1).trim();
         }
 
-        String[] digits = StringTools.split(text);
+        String[] digits = StringTools.split(text, '|');
         List<String> names = new ArrayList<>();
         for (String digit : digits) {
             names.add(digit.trim());

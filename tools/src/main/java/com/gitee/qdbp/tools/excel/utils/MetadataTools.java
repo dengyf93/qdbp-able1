@@ -441,7 +441,7 @@ public class MetadataTools {
             return null;
         }
         List<FieldInfo> columns = new ArrayList<>();
-        String[] array = StringTools.split(text);
+        String[] array = StringTools.split(text, '|');
         for (int i = 0; i < array.length; i++) {
             String item = array[i];
             if (VerifyTools.isBlank(item)) {

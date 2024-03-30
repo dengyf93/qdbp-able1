@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.utils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -475,7 +476,7 @@ public class StringTools {
     }
 
     /**
-     * 拆分字符串, 以竖杠|为分隔符<br>
+     * 拆分字符串, 以逗号,或竖杠|为分隔符<br>
      * 每一个子字符串都已经trim()过了<br>
      * "aa|bb|cc" --&gt; [aa, bb, cc]<br>
      * "aa|bb||cc" --&gt; [aa, bb, , cc]
@@ -484,7 +485,7 @@ public class StringTools {
      * @return 拆分后的字符串数组
      */
     public static String[] split(String string) {
-        return split(string, true, '|');
+        return split(string, true, ',', '|');
     }
 
     /**
@@ -567,7 +568,28 @@ public class StringTools {
     }
 
     /**
-     * 拆分字符串, 以竖杠|为分隔符<br>
+     * 将字符串数组中的每一项继续拆分字符串数组, 以逗号,或竖杠|为分隔符
+     *
+     * @param strings 原字符串数组
+     * @return 拆分后的字符串数组
+     */
+    public static List<String> splits(Collection<?> strings) {
+        if (strings == null) {
+            return null;
+        }
+        List<String> result = new ArrayList<>();
+        for (Object item : strings) {
+            if (item instanceof String) {
+                result.addAll(splits((String) item));
+            } else {
+                result.add(item.toString());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 拆分字符串, 以逗号,或竖杠|为分隔符<br>
      * 每一个子字符串都已经trim()过了<br>
      * "aa|bb|cc" --&gt; [aa, bb, cc]<br>
      * "aa|bb||cc" --&gt; [aa, bb, , cc]
@@ -576,7 +598,7 @@ public class StringTools {
      * @return 拆分后的字符串数组
      */
     public static List<String> splits(String string) {
-        return splits(string, true, '|');
+        return splits(string, true, ',', '|');
     }
 
     /**

@@ -44,7 +44,7 @@ public class MapRule implements CellRule, Serializable {
     public MapRule(Map<String, Object> rule) {
         for (Entry<String, Object> entry : rule.entrySet()) {
             if (VerifyTools.isNoneBlank(entry.getKey(), entry.getValue())) {
-                addRule(entry.getKey(), StringTools.split(entry.getValue().toString()));
+                addRule(entry.getKey(), StringTools.split(entry.getValue().toString(), '|'));
             }
         }
     }

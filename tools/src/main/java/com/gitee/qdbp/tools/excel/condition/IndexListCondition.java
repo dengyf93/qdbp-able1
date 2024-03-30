@@ -93,7 +93,7 @@ public class IndexListCondition implements Serializable {
             exclude = true;
             text = text.substring(1).trim();
         }
-        String[] digits = StringTools.split(text);
+        String[] digits = StringTools.split(text, '|');
         List<Integer> indexes = new ArrayList<>();
         for (String digit : digits) {
             if (StringTools.isDigit(digit)) {
