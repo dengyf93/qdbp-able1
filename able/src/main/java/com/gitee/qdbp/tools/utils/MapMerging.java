@@ -16,11 +16,10 @@ import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
 import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
 
 /**
- * Map合并工具类<br>
- * 有很多方法是5.2.16从ConvertTools中独立出来的
+ * Map合并工具类
  *
  * @author zhaohuihua
- * @version 20240310
+ * @version 20240316
  * @since 5.6.20240316
  */
 class MapMerging {
@@ -35,12 +34,12 @@ class MapMerging {
         return result;
     }
 
-    /** 合并两个List **/
+    /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     public static List<?> merging(Collection<?> a, Collection<?> b) {
         return merging(a, b, null);
     }
 
-    /** 合并两个List **/
+    /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     public static List<?> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new ArrayList<>();
@@ -70,16 +69,14 @@ class MapMerging {
     }
 
     private static Map<String, Object> doMergeMaps(String parentPath, Map<String, Object> a, Map<String, Object> b) {
-        Map<String, Object> result = new LinkedHashMap<>();
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
-            return result;
+            return deepCopyObject(b);
         } else if (VerifyTools.isBlank(a)) {
-            result.putAll(deepCopyObject(b));
-            return result;
+            return deepCopyObject(b);
         } else if (VerifyTools.isBlank(b)) {
-            result.putAll(deepCopyObject(a));
-            return result;
+            return deepCopyObject(a);
         } else {
+            Map<String, Object> result = new LinkedHashMap<>();
             String mapPath = StringTools.concat('.', parentPath, "mapKey");
             List<?> keys = doMergeCollections(mapPath, null, a.keySet(), b.keySet());
             for (Object item : keys) {
@@ -93,8 +90,8 @@ class MapMerging {
                     result.put(key, deepCopyObject(a.get(key)));
                 }
             }
+            return result;
         }
-        return result;
     }
 
     private static Object doMergeValue(String field, Object a, Object b) {
