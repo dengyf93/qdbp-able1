@@ -82,7 +82,7 @@ public class CompareTools {
     private static MapFieldComparator<String, Object> newMapFieldComparator(Ordering ordering, boolean nullsLow) {
         String orderBy = ordering.getOrderBy();
         boolean ascending = !OrderType.DESC.equals(ordering.getOrderType());
-        return new MapFieldComparator<>(orderBy, nullsLow, ascending);
+        return new MapFieldComparator<>(orderBy, ascending, nullsLow);
     }
 
     /** 链式比较多个字段 **/
