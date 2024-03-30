@@ -307,7 +307,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
         }
 
         protected StringMatcher doParseExcludeMatcher(String exclude) {
-            return WrapStringMatcher.parseMatcher(exclude, "regexp");
+            return StringMatcherParsers.base().parseMatcher(exclude, "regexp");
         }
 
         protected void doHandleExcludeMatcher(RegexpStringExtractor extractor) {

@@ -372,7 +372,7 @@ public class RegexpGroupExtractor extends ExtraData implements GroupExtractor {
         }
 
         protected StringMatcher doParseExcludeMatcher(String exclude) {
-            return WrapStringMatcher.parseMatcher(exclude, "regexp");
+            return StringMatcherParsers.base().parseMatcher(exclude, "regexp");
         }
     }
 }

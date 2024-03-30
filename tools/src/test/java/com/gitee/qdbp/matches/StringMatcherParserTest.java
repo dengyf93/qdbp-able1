@@ -2,7 +2,7 @@ package com.gitee.qdbp.matches;
 
 import org.testng.annotations.Test;
 import com.gitee.qdbp.able.matches.StringMatcher;
-import com.gitee.qdbp.able.matches.WrapStringMatcher;
+import com.gitee.qdbp.able.matches.StringMatcherParsers;
 
 /**
  * StringMatcherParserTest
@@ -19,7 +19,7 @@ public class StringMatcherParserTest {
                 "上海清算所(网站)?.{0,5}中国货币网(向.{0,10})?披露\n" +
                 "上海清算所(网站)?(向.{0,5})?披露\n" +
                 "中国货币网(向.{0,10})?披露";
-        StringMatcher matcher = WrapStringMatcher.parseMatchers(rules, StringMatcher.LogicType.OR, "regexp");
+        StringMatcher matcher = StringMatcherParsers.base().parseOrMatchers(rules, "regexp");
         System.out.println(matcher.toString());
     }
 }

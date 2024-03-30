@@ -15,7 +15,7 @@ import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.matches.StringMatcher;
-import com.gitee.qdbp.able.matches.WrapStringMatcher;
+import com.gitee.qdbp.able.matches.StringMatcherParsers;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.files.PathTools;
 
@@ -223,7 +223,7 @@ public class NetworkTools {
             return null;
         }
         List<String> ignoreRules = StringTools.splits(configValue, ',');
-        return WrapStringMatcher.parseMatchers(ignoreRules, StringMatcher.LogicType.OR, "contains");
+        return StringMatcherParsers.simple().parseOrMatchers(ignoreRules, "contains");
     }
 
     private static int findReachableWaitMillis(Map<String, Object> yaml) {

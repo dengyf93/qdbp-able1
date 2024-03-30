@@ -111,7 +111,7 @@ public class WrapFileMatcher implements FileMatcher {
         if (this.matchers == null) {
             this.matchers = new ArrayList<>();
         }
-        if (patterns != null && patterns.length > 0) {
+        if (patterns != null) {
             for (String pattern : patterns) {
                 this.matchers.add(parseMatcher(pattern, true));
             }
@@ -149,7 +149,7 @@ public class WrapFileMatcher implements FileMatcher {
      * 
      * @param pattern 匹配规则
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String)
      */
     public static FileMatcher parseMatcher(String pattern) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -168,7 +168,7 @@ public class WrapFileMatcher implements FileMatcher {
      * @param pattern 匹配规则
      * @param strict 是否使用严格格式
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String)
      */
     public static FileMatcher parseMatcher(String pattern, boolean strict) {
         VerifyTools.requireNotBlank(pattern, "pattern");
@@ -189,8 +189,8 @@ public class WrapFileMatcher implements FileMatcher {
      * @param defaultTarget 默认匹配目标
      * @param defaultMode 默认匹配方式
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatcher(String, String)
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String, String)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
      */
     public static FileMatcher parseMatcher(String pattern, String defaultTarget, String defaultMode) {
@@ -214,7 +214,7 @@ public class WrapFileMatcher implements FileMatcher {
             target = "path".equals(defaultTarget) ? Target.FilePath : Target.FileName;
         }
 
-        StringMatcher stringMatcher = WrapStringMatcher.parseMatcher(pattern, defaultMode);
+        StringMatcher stringMatcher = StringMatcherParsers.base().parseMatcher(pattern, defaultMode);
         return new BaseFileMatcher(stringMatcher, target);
     }
 
@@ -224,8 +224,8 @@ public class WrapFileMatcher implements FileMatcher {
      * @param rules 匹配规则列表
      * @param logicType 多个匹配规则使用and还是or关联
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatchers(String, LogicType)
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(String, LogicType)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
      */
     public static FileMatcher parseMatchers(String rules, LogicType logicType) {
@@ -241,8 +241,8 @@ public class WrapFileMatcher implements FileMatcher {
      * @param defaultMode 默认匹配方式
      * @param chars 分隔符
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatchers(String, LogicType, String, char...)
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(String, LogicType, String, char...)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
      */
     public static FileMatcher parseMatchers(String rules, LogicType logicType, String defaultTarget,
@@ -262,8 +262,8 @@ public class WrapFileMatcher implements FileMatcher {
      * @param defaultTarget 默认匹配目标
      * @param defaultMode 默认匹配方式
      * @return FileMatcher
-     * @see WrapStringMatcher.Parsers#parseMatchers(List, LogicType, String)
-     * @see WrapStringMatcher.Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(List, LogicType, String)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.4.10
      */
     public static FileMatcher parseMatchers(List<String> rules, LogicType logicType, String defaultTarget,

@@ -2,12 +2,7 @@ package com.gitee.qdbp.able.matches;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import com.gitee.qdbp.tools.parse.StringAccess;
-import com.gitee.qdbp.tools.utils.RuleTools;
-import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -107,7 +102,7 @@ public class WrapStringMatcher implements StringMatcher {
     private void addMatchers(String... rules) {
         if (rules != null) {
             for (String rule : rules) {
-                this.matchers.add(parseMatcher(rule, true));
+                this.matchers.add(StringMatcherParsers.base().parseMatcher(rule, true));
             }
         }
     }
@@ -136,18 +131,20 @@ public class WrapStringMatcher implements StringMatcher {
         this.logicType = logicType;
     }
 
-    private static final Parsers MATCHER_PARSER = new Parsers();
+    private static final StringMatcherParsers BASE_PARSER = new StringMatcherParsers(true, false);
+    private static final StringMatcherParsers SIMPLE_PARSER = new StringMatcherParsers.SimpleParsers(true, false);
 
     /**
      * 解析StringMatcher规则
      *
      * @param rule 匹配规则
      * @return StringMatcher
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String)
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatcher(String rule) {
-        VerifyTools.requireNotBlank(rule, "rule");
-        return parseMatcher(rule, "equals");
+        return BASE_PARSER.parseMatcher(rule, "equals");
     }
 
     /**
@@ -156,12 +153,14 @@ public class WrapStringMatcher implements StringMatcher {
      * @param rule 匹配规则
      * @param strict 是否使用严格格式
      * @return StringMatcher
-     * @see Parsers#parseMatcher(String, boolean)
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String, boolean)
+     * @see StringMatcherParsers#parseMatcher(String)
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatcher(String rule, boolean strict) {
         VerifyTools.requireNotBlank(rule, "rule");
-        return MATCHER_PARSER.parseMatcher(rule, strict);
+        return BASE_PARSER.parseMatcher(rule, strict);
     }
 
     /**
@@ -170,13 +169,15 @@ public class WrapStringMatcher implements StringMatcher {
      * @param rule 匹配规则
      * @param defaultMode 默认匹配方式
      * @return StringMatcher
-     * @see Parsers#parseMatcher(String, String)
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatcher(String, String)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatcher(String rule, String defaultMode) {
         VerifyTools.requireNotBlank(rule, "rule");
-        return MATCHER_PARSER.parseMatcher(rule, defaultMode);
+        return BASE_PARSER.parseMatcher(rule, defaultMode);
     }
 
     /**
@@ -185,13 +186,16 @@ public class WrapStringMatcher implements StringMatcher {
      * @param rules 匹配规则列表
      * @param logicType 多个匹配规则使用and还是or关联
      * @return StringMatcher
-     * @see Parsers#parseMatchers(String, LogicType)
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(String, LogicType)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatchers(String rules, LogicType logicType) {
         VerifyTools.requireNotBlank(rules, "rules");
-        return MATCHER_PARSER.parseMatchers(rules, logicType);
+        // 兼容以前的逻辑, SIMPLE以逗号或换行符分隔
+        return SIMPLE_PARSER.parseMatchers(rules, logicType);
     }
 
     /**
@@ -201,12 +205,14 @@ public class WrapStringMatcher implements StringMatcher {
      * @param defaultMode 默认匹配方式
      * @param chars 分隔符
      * @return StringMatcher
-     * @see Parsers#parseMatchers(String, LogicType, String, char...)
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(String, LogicType, String, char...)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.2.0
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatchers(String rules, LogicType logicType, String defaultMode, char... chars) {
-        return MATCHER_PARSER.parseMatchers(rules, logicType, defaultMode, chars);
+        return BASE_PARSER.parseMatchers(rules, logicType, defaultMode, chars);
     }
 
     /**
@@ -215,13 +221,15 @@ public class WrapStringMatcher implements StringMatcher {
      * @param rules 匹配规则列表
      * @param defaultMode 默认匹配方式
      * @return StringMatcher
-     * @see Parsers#parseMatchers(List, LogicType, String)
-     * @see Parsers#parseMatcher(String)
+     * @see StringMatcherParsers#parseMatchers(List, LogicType, String)
+     * @see StringMatcherParsers#parseMatcher(String)
      * @since 5.4.10
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
+    @Deprecated
     public static StringMatcher parseMatchers(List<String> rules, StringMatcher.LogicType logicType,
             String defaultMode) {
-        return MATCHER_PARSER.parseMatchers(rules, logicType, defaultMode);
+        return BASE_PARSER.parseMatchers(rules, logicType, defaultMode);
     }
 
     /**
@@ -229,161 +237,17 @@ public class WrapStringMatcher implements StringMatcher {
      *
      * @author zhaohuihua
      * @version 20220206
+     * @deprecated 改为 {@linkplain StringMatcherParsers}
      */
-    public static class Parsers {
-
-        /** 按匹配模式解析的规则解析处理类 **/
-        private final Map<String, List<ParserByMode>> modeParsers = new HashMap<>();
-        /** 基础的规则解析处理类 **/
-        private final List<ParserByBase> baseParsers = new ArrayList<>();
+    @Deprecated
+    public static class Parsers extends StringMatcherParsers {
 
         public Parsers() {
-            this(true);
+            super(true, false);
         }
 
         public Parsers(boolean addDefaultParsers) {
-            if (addDefaultParsers) {
-                addParser(new SimpleParser());
-            }
-        }
-
-        /** 增加规则解析处理类 **/
-        public void addParser(ParserByBase parser) {
-            this.baseParsers.add(parser);
-            if (parser instanceof RecursiveParser) {
-                ((RecursiveParser) parser).parsers = this;
-            }
-        }
-
-        /** 增加规则解析处理类 **/
-        public void addParser(ParserByMode parser) {
-            String[] supports = parser.supportModes();
-            if (supports == null || supports.length == 0) {
-                return;
-            }
-            if (parser instanceof RecursiveParser) {
-                ((RecursiveParser) parser).parsers = this;
-            }
-            for (String support : supports) {
-                if (this.modeParsers.containsKey(support)) {
-                    this.modeParsers.get(support).add(parser);
-                } else {
-                    List<ParserByMode> parsers = new ArrayList<>();
-                    parsers.add(parser);
-                    this.modeParsers.put(support, parsers);
-                }
-            }
-        }
-
-        /**
-         * 解析StringMatcher规则<br>
-         * rgp:或regexp:开头的解析为RegexpStringMatcher<br>
-         * ant:开头的解析为AntStringMatcher<br>
-         * eq:或equals:开头的解析为EqualsStringMatcher<br>
-         * ctn:或contains:开头的解析为ContainsStringMatcher<br>
-         * srt:或starts:开头的解析为StartsStringMatcher<br>
-         * end:或ends:开头的解析为EndsStringMatcher<br>
-         * 其余的解析为EqualsStringMatcher<br>
-         *
-         * @param rule 匹配规则
-         * @return StringMatcher
-         */
-        public StringMatcher parseMatcher(String rule) {
-            VerifyTools.requireNotBlank(rule, "rule");
-            return parseMatcher(rule, "equals");
-        }
-
-        /**
-         * 解析StringMatcher规则
-         *
-         * @param rule 匹配规则
-         * @param strict 是否使用严格格式
-         * @return StringMatcher
-         * @see #parseMatcher(String)
-         */
-        public StringMatcher parseMatcher(String rule, boolean strict) {
-            VerifyTools.requireNotBlank(rule, "rule");
-            return parseMatcher(rule, strict ? "equals" : "contains");
-        }
-
-        /**
-         * 解析StringMatcher规则
-         *
-         * @param rule 匹配规则
-         * @param defaultMode 默认匹配方式
-         * @return StringMatcher
-         * @see #parseMatcher(String)
-         */
-        public StringMatcher parseMatcher(String rule, String defaultMode) {
-            VerifyTools.requireNotBlank(rule, "rule");
-            return parseMatcherWithExcludeParser(rule, defaultMode, null);
-        }
-
-        protected StringMatcher parseMatcherWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
-            StringMatcher matcher = doParseMatcherWithExcludeParser(rule, defaultMode, excludeParser);
-            return matcher != null ? matcher : new FixedStringMatcher(false);
-        }
-
-        private StringMatcher doParseMatcherWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
-            // 先遍历判断解析器是否支持
-            for (ParserByBase parser : this.baseParsers) {
-                if (parser != null && parser != excludeParser && parser.supports(rule)) {
-                    return parser.parse(rule, defaultMode);
-                }
-            }
-
-            // 再按mode遍历解析器
-            RuleInfo ruleInfo = parseRuleInfo(rule, defaultMode);
-            String realRule = ruleInfo.rule;
-            String realMode = ruleInfo.mode;
-            Matches matchType = ruleInfo.matchType;
-            if (realMode != null && modeParsers.containsKey(realMode)) {
-                List<ParserByMode> parsers = modeParsers.get(realMode);
-                // 从后往前匹配, 同一类型下, 后加入的优先级最高
-                for (int i = parsers.size() - 1; i >= 0; i--) {
-                    ParserByMode parser = parsers.get(i);
-                    if (parser != null && parser != excludeParser) {
-                        StringMatcher matcher = parser.parse(realRule, realMode, defaultMode, matchType);
-                        if (matcher != null) {
-                            return matcher;
-                        }
-                    }
-                }
-            }
-
-            // 未找到解析器, 按EqualsStringMatcher处理
-            return new EqualsStringMatcher(rule);
-        }
-
-        private RuleInfo parseRuleInfo(String rule, String defaultMode) {
-            StringMatcher.Matches matchType = StringMatcher.Matches.Positive;
-            StringAccess sa = new StringAccess(rule);
-            String realMode = sa.skipWhitespace().readAscii();
-            if (realMode == null) {
-                return new RuleInfo(rule, defaultMode, matchType);
-            }
-            sa.skipWhitespace();
-            if (!sa.isReadable()) {
-                // 只有一个单词就到结尾了
-                if (modeParsers.containsKey(realMode)) {
-                    // 按无参数规则解析
-                    return new RuleInfo(null, realMode, matchType);
-                } else {
-                    // realMode作为参数解析
-                    return new RuleInfo(rule, defaultMode, matchType);
-                }
-            }
-            char next = sa.readChar();
-            if (next == '!') {
-                matchType = StringMatcher.Matches.Negative;
-                next = sa.skipWhitespace().readChar();
-            }
-            if (next != ':') {
-                return new RuleInfo(rule, defaultMode, matchType);
-            }
-            sa.skipWhitespace();
-            String realRule = sa.readToEnd();
-            return new RuleInfo(realRule, realMode, matchType);
+            super(addDefaultParsers, false);
         }
 
         /**
@@ -394,60 +258,13 @@ public class WrapStringMatcher implements StringMatcher {
          * @return StringMatcher
          * @see #parseMatcher(String)
          */
-        public StringMatcher parseMatchers(String rules, StringMatcher.LogicType logicType) {
+        public StringMatcher parseMatchers(String rules, LogicType logicType) {
             VerifyTools.requireNotBlank(rules, "rules");
             return parseMatchers(rules, logicType, "equals", ',', '\n');
         }
-
-        /**
-         * 解析StringMatcher规则列表<br>
-         * 如: parseMatchers(rule, Logic.OR, "ant", '\n'); // 默认以ant规则匹配
-         *
-         * @param rules 匹配规则列表
-         * @param defaultMode 默认匹配方式
-         * @param chars 分隔符
-         * @return StringMatcher
-         * @see #parseMatcher(String)
-         */
-        public StringMatcher parseMatchers(String rules, StringMatcher.LogicType logicType, String defaultMode,
-                char... chars) {
-            VerifyTools.requireNotBlank(rules, "rules");
-            if (chars == null || chars.length == 0) {
-                chars = new char[] {'\n'};
-            }
-            List<String> list = StringTools.splits(rules, chars);
-            return parseMatchers(list, logicType, defaultMode);
-        }
-
-        /**
-         * 解析StringMatcher规则列表<br>
-         * 如: parseMatchers(rule, Logic.OR, "ant", '\n'); // 默认以ant规则匹配
-         *
-         * @param rules 匹配规则列表
-         * @param defaultMode 默认匹配方式
-         * @return StringMatcher
-         * @see #parseMatcher(String)
-         */
-        public StringMatcher parseMatchers(List<String> rules, StringMatcher.LogicType logicType,
-                String defaultMode) {
-            List<StringMatcher> matchers = new ArrayList<>();
-            List<String> cleared = RuleTools.clearCommentLines(rules);
-            for (String rule : cleared) {
-                StringMatcher matcher = parseMatcher(rule, defaultMode);
-                if (matcher != null) {
-                    matchers.add(matcher);
-                }
-            }
-            if (matchers.size() == 0) {
-                return null;
-            } else if (matchers.size() == 1) {
-                return matchers.get(0);
-            } else {
-                return new WrapStringMatcher(logicType, matchers);
-            }
-        }
     }
 
+    /** 固定返回成功或失败的匹配器 **/
     public static class FixedStringMatcher implements StringMatcher {
 
         private final boolean result;
@@ -467,80 +284,14 @@ public class WrapStringMatcher implements StringMatcher {
         }
     }
 
-    public static abstract class RecursiveParser implements Parser {
-        private Parsers parsers;
-
-        public StringMatcher recursiveParse(String rule, String defaultMode) {
-            return parsers.parseMatcherWithExcludeParser(rule, defaultMode, this);
-        }
-
-        public List<StringMatcher> recursiveParse(List<String> rules, String defaultMode) {
-            List<StringMatcher> matchers = new ArrayList<>();
-            for (String item : rules) {
-                StringMatcher matcher = recursiveParse(item, defaultMode);
-                if (matcher != null) {
-                    matchers.add(matcher);
-                }
-            }
-            return matchers;
-        }
-    }
-
     /**
-     * 字符串匹配规则基础解析器
+     * StringMatcher规则解析类
      *
      * @author zhaohuihua
-     * @version 20220120
+     * @version 20220206
+     * @deprecated 改为 {@linkplain StringMatcherParsers.RecursiveParser}
      */
-    private static class SimpleParser implements ParserByMode {
-
-        @Override
-        public String[] supportModes() {
-            List<String> types = new ArrayList<>();
-            types.add("regexp");
-            types.add("ant");
-            types.add("equals");
-            types.add("contains");
-            types.add("starts");
-            types.add("ends");
-
-            types.add("rgp");
-            types.add("eq");
-            types.add("ctn");
-            types.add("srt");
-            types.add("end");
-            return types.toArray(new String[] {});
-        }
-
-        @Override
-        public StringMatcher parse(String rule, String mode, String defaultMode, Matches matchType) {
-            if ("ant".equals(mode)) {
-                return new AntStringMatcher(rule, true, matchType);
-            } else if ("rgp".equals(mode) || "regexp".equals(mode)) {
-                return new RegexpStringMatcher(rule, matchType);
-            } else if ("eq".equals(mode) || "equals".equals(mode)) {
-                return new EqualsStringMatcher(rule, matchType);
-            } else if ("ctn".equals(mode) || "contains".equals(mode)) {
-                return new ContainsStringMatcher(rule, matchType);
-            } else if ("srt".equals(mode) || "starts".equals(mode)) {
-                return new StartsStringMatcher(rule, matchType);
-            } else if ("end".equals(mode) || "ends".equals(mode)) {
-                return new EndsStringMatcher(rule, matchType);
-            } else {
-                return null;
-            }
-        }
-    }
-
-    private static class RuleInfo {
-        private final String rule;
-        private final String mode;
-        private final Matches matchType;
-
-        public RuleInfo(String rule, String mode, Matches matchType) {
-            this.rule = rule;
-            this.mode = mode;
-            this.matchType = matchType;
-        }
+    @Deprecated
+    public static abstract class RecursiveParser extends StringMatcherParsers.RecursiveParser {
     }
 }
