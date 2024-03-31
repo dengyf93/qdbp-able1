@@ -1330,7 +1330,7 @@ public class StringTools {
      * @return 删除后的字符串
      */
     public static String removeSubStrings(String string, String... sub) {
-        if (string == null || sub == null || sub.length == 0) {
+        if (string == null || sub == null) {
             return string;
         }
         for (String s : sub) {
@@ -1890,7 +1890,7 @@ public class StringTools {
 
     /** 判断字符串是否存在数组中 **/
     public static boolean isExists(boolean ignoreCase, String string, String... strings) {
-        if (strings == null || strings.length == 0) {
+        if (strings == null) {
             return false;
         }
         for (String i : strings) {
@@ -2082,7 +2082,7 @@ public class StringTools {
         }
 
         String ahide = "****";
-        String uhide = "\u3007"; // 〇
+        String uhide = "〇"; // \\u3007
 
         Matcher phone = PHONE.matcher(string);
         if (phone.matches()) {
