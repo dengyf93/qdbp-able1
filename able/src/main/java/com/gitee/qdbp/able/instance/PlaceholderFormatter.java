@@ -41,7 +41,8 @@ public class PlaceholderFormatter {
 
     /** 构造函数 **/
     public PlaceholderFormatter() {
-        this(new ArrayList<>());
+        // 兼容jdk7
+        this(new ArrayList<Replacer>());
     }
 
     /** 构造函数 **/
@@ -69,7 +70,10 @@ public class PlaceholderFormatter {
 
     /** 格式化字符串 **/
     public String format(String string, Map<String, Object> data) {
-        Map<String, Object> realData = data != null ? data : new HashMap<>();
+        Map<String, Object> realData = data;
+        if (data == null) {
+            realData = new HashMap<>();
+        }
         Map<String, Object> context = new HashMap<>();
         context.put("now", new Date());
 
