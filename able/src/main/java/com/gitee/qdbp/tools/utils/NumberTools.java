@@ -15,11 +15,11 @@ import com.gitee.qdbp.able.matches.StringReplacer;
 
 /**
  * 数字转换工具<br>
- * 有很多方法是5.6.20240316从ConvertTools中独立出来的
+ * 有很多方法是5.7.240330从ConvertTools中独立出来的
  *
  * @author zhaohuihua
  * @version 20240316
- * @since 5.6.20240316
+ * @since 5.7.240330
  */
 public class NumberTools {
 

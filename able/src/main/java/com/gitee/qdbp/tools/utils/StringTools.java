@@ -1963,7 +1963,7 @@ public class StringTools {
      * @param prefixes 前缀
      * @return 是否
      * @see #startsWord(String, String...)
-     * @since 5.6.20240316
+     * @since 5.7.240330
      */
     public static boolean startsWith(String text, String... prefixes) {
         return doCheckStartsWith(text, false, prefixes);
@@ -1981,7 +1981,7 @@ public class StringTools {
      * @param words 单词
      * @return 是否
      * @see #startsWith(String, String...)
-     * @since 5.6.20240316
+     * @since 5.7.240330
      */
     public static boolean startsWord(String text, String... words) {
         return doCheckStartsWith(text, true, words);
@@ -2022,7 +2022,7 @@ public class StringTools {
      * @param suffixes 前缀
      * @return 是否
      * @see #endsWord(String, String...) 
-     * @since 5.6.20240316
+     * @since 5.7.240330
      */
     public static boolean endsWith(String text, String... suffixes) {
         return doCheckEndsWith(text, false, suffixes);
@@ -2042,7 +2042,7 @@ public class StringTools {
      * @param words 单词
      * @return 是否
      * @see #endsWith(String, String...)
-     * @since 5.6.20240316
+     * @since 5.7.240330
      */
     public static boolean endsWord(String text, String... words) {
         return doCheckEndsWith(text, true, words);
