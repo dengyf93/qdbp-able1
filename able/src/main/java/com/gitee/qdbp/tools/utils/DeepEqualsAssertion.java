@@ -21,14 +21,9 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 class DeepEqualsAssertion {
 
-    private enum Exit {
-        YES, NO
-    }
+    private enum Exit {YES, NO}
 
-    private static class NotExist {
-
-        public static final NotExist instance = new NotExist();
-    }
+    private enum Exist {NOT}
 
     private final List<String> errors = new ArrayList<>();
 
@@ -38,7 +33,7 @@ class DeepEqualsAssertion {
 
     // TODO 优化ToString, 判断list/map/超长字符串等
     private String objectToString(Object object) {
-        if (object instanceof NotExist) {
+        if (object == Exist.NOT) {
             return "#NotExist#";
         }
         return object.toString() + "(" + object.getClass().getSimpleName() + ")";
@@ -59,12 +54,10 @@ class DeepEqualsAssertion {
     }
 
     /** 容器类Size是否一致 **/
-    private Exit assertSizeEquals(int actual, int expected, String owner) {
-        if (actual == expected) {
-            return Exit.NO;
+    private void assertSizeEquals(int actual, int expected, String owner) {
+        if (actual != expected) {
+            errors.add(owner + " size, expected = " + expected + ", actual = " + actual);
         }
-        errors.add(owner + " size, expected = " + expected + ", actual = " + actual);
-        return Exit.NO; // 不退出, 继续比较内容
     }
 
     /** 异常是否一致 **/
@@ -94,15 +87,15 @@ class DeepEqualsAssertion {
             return Exit.YES;
         }
         if (actual != null && expected != null) {
-            if (actual instanceof NotExist && expected instanceof NotExist) {
+            if (actual == Exist.NOT && expected == Exist.NOT) {
                 return Exit.YES;
             }
-            if (!(actual instanceof NotExist) && !(expected instanceof NotExist)) {
+            if (actual != Exist.NOT && expected != Exist.NOT) {
                 return Exit.NO;
             }
             String aString = objectToString(actual);
             String eString = objectToString(expected);
-            if (expected instanceof NotExist) {
+            if (expected == Exist.NOT) {
                 errors.add(owner + ", expected = " + eString + ", but actual is " + aString);
             } else {
                 errors.add(owner + ", actual = " + aString + ", but expected is " + eString);
@@ -246,9 +239,7 @@ class DeepEqualsAssertion {
             return;
         }
         // 检查Size是否一致
-        if (assertSizeEquals(actual.size(), expected.size(), owner) == Exit.YES) {
-            return;
-        }
+        assertSizeEquals(actual.size(), expected.size(), owner);
         int size = Math.max(actual.size(), expected.size());
         for (int i = 0; i < size; i++) {
             Object aItem = getListItem(actual, i);
@@ -263,9 +254,7 @@ class DeepEqualsAssertion {
             return;
         }
         // 检查Size是否一致
-        if (assertSizeEquals(actual.size(), expected.size(), owner) == Exit.YES) {
-            return;
-        }
+        assertSizeEquals(actual.size(), expected.size(), owner);
 
         Set<Object> keys = new LinkedHashSet<>();
         keys.addAll(actual.keySet());
@@ -325,7 +314,7 @@ class DeepEqualsAssertion {
         if (index < list.size()) {
             return list.get(index);
         } else {
-            return NotExist.instance;
+            return Exist.NOT;
         }
     }
 
@@ -333,7 +322,7 @@ class DeepEqualsAssertion {
         if (map.containsKey(key)) {
             return map.get(key);
         } else {
-            return NotExist.instance;
+            return Exist.NOT;
         }
     }
 
