@@ -611,10 +611,15 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param end 结束时间
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(Date, Date)
+     * @see DateTools#toDurationSecondString(Date, Date)
+     * @see DateTools#toDurationMillisString(Date, Date)
+     * @see DateTools#toDurationChineseString(Date, Date)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(Date begin, Date end) {
-        return NumberTools.toDuration(begin, end);
+        String string = DateTools.toDurationSecondString(begin, end);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -628,10 +633,16 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(Date, Date, boolean)
+     * @see DateTools#toDurationSecondString(Date, Date)
+     * @see DateTools#toDurationMillisString(Date, Date)
+     * @see DateTools#toDurationChineseString(Date, Date)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(Date begin, Date end, boolean useMillisecond) {
-        return NumberTools.toDuration(begin, end, useMillisecond);
+        long millis = end.getTime() - begin.getTime();
+        String string = DateTools.toDurationLogString(millis, useMillisecond);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -644,10 +655,15 @@ public class ConvertTools {
      *
      * @param begin 开始时间
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(Date)
+     * @see DateTools#toDurationSecondString(Date)
+     * @see DateTools#toDurationMillisString(Date)
+     * @see DateTools#toDurationChineseString(Date)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(Date begin) {
-        return NumberTools.toDuration(begin);
+        String string = DateTools.toDurationSecondString(begin);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -661,10 +677,16 @@ public class ConvertTools {
      * @param begin 开始时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(Date, boolean)
+     * @see DateTools#toDurationSecondString(Date)
+     * @see DateTools#toDurationMillisString(Date)
+     * @see DateTools#toDurationChineseString(Date)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(Date begin, boolean useMillisecond) {
-        return NumberTools.toDuration(begin, useMillisecond);
+        long millis = System.currentTimeMillis() - begin.getTime();
+        String string = DateTools.toDurationLogString(millis, useMillisecond);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -677,10 +699,15 @@ public class ConvertTools {
      *
      * @param time 持续时间
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(long)
+     * @see DateTools#toDurationSecondString(long)
+     * @see DateTools#toDurationMillisString(long)
+     * @see DateTools#toDurationChineseString(long)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(long time) {
-        return NumberTools.toDuration(time);
+        String string = DateTools.toDurationSecondString(time);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -694,10 +721,15 @@ public class ConvertTools {
      * @param time 持续时间
      * @param useMillisecond 是否需要显示毫秒数
      * @return 持续时间字符串
-     * @see NumberTools#toDuration(long, boolean)
+     * @see DateTools#toDurationSecondString(long)
+     * @see DateTools#toDurationMillisString(long)
+     * @see DateTools#toDurationChineseString(long)
+     * @deprecated
      */
+    @Deprecated
     public static String toDuration(long time, boolean useMillisecond) {
-        return NumberTools.toDuration(time, useMillisecond);
+        String string = DateTools.toDurationLogString(time, useMillisecond);
+        return StringTools.replace(string, "DAY ", "天");
     }
 
     /**
@@ -1285,6 +1317,7 @@ public class ConvertTools {
      * @return 复制后的对象
      * @throws IllegalArgumentException 如果value既不是原生对象也不是容器对象, 又没有实现Copyable接口, 将会抛出异常
      * @param <T> 对象类型
+     * @see #tryCopyObject(Object)
      */
     public static <T> T deepCopyObject(T value) {
         T result = doDeepCopyObject(value);
@@ -1293,6 +1326,8 @@ public class ConvertTools {
                 return result;
             } else {
                 // 如果不是原生对象又没有实现Copyable接口, 就抛出异常
+                // 因为调这个方法是期望复制一个对象, 但是无法复制, 就应该抛出异常
+                // 如果不希望抛出异常, 可使用tryCopyObject(Object)方法
                 throw new IllegalArgumentException("Cannot copy object that do not implement the 'Copyable' interface");
             }
         }

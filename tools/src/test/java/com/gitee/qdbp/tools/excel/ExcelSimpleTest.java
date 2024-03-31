@@ -7,7 +7,7 @@ import java.util.List;
 import com.gitee.qdbp.tools.excel.model.FailedInfo;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
 import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 
 public class ExcelSimpleTest {
@@ -52,6 +52,6 @@ public class ExcelSimpleTest {
         Date start = new Date();
         exporter.export(employees, templatePath, new File(targetExcel));
 
-        System.out.println("export successful, " + ConvertTools.toDuration(start));
+        System.out.println("export successful, " + DateTools.toDurationMillisString(start));
     }
 }

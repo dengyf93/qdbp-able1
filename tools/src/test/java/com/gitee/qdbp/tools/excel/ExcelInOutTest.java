@@ -15,7 +15,6 @@ import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.tools.excel.model.RowInfo;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
 import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.PropertyTools;
@@ -124,7 +123,7 @@ public class ExcelInOutTest {
                 e.printStackTrace();
             }
 
-            System.out.println(index + "\t" + this.getName() + " done --> " + ConvertTools.toDuration(start, true));
+            System.out.println(index + "\t" + this.getName() + " done --> " + DateTools.toDurationMillisString(start));
         }
     }
 }

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -780,6 +781,180 @@ public class DateTools {
     }
 
     /**
+     * 转换为持续时间中文描述字符串<br>
+     * 8000=8秒<br>
+     * 488000=8分8秒<br>
+     * 11288000=3小时8分8秒<br>
+     * 97688000=1天3小时8分8秒<br>
+     * 31536000000=365天<br>
+     *
+     * @param begin 开始时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationChineseString(Date begin, Date end) {
+        return toDurationChineseString(end.getTime() - begin.getTime());
+    }
+
+    /**
+     * 转换为持续时间中文描述字符串<br>
+     * 8000=8秒<br>
+     * 488000=8分8秒<br>
+     * 11288000=3小时8分8秒<br>
+     * 97688000=1天3小时8分8秒<br>
+     * 31536000000=365天<br>
+     *
+     * @param begin 开始时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationChineseString(Date begin) {
+        return toDurationChineseString(System.currentTimeMillis() - begin.getTime());
+    }
+
+    /**
+     * 转换为持续时间中文描述字符串<br>
+     * 8000=8秒<br>
+     * 488000=8分8秒<br>
+     * 11288000=3小时8分8秒<br>
+     * 97688000=1天3小时8分8秒<br>
+     * 31536000000=365天<br>
+     *
+     * @param millis 持续时间毫秒数
+     * @return 持续时间字符串
+     */
+    public static String toDurationChineseString(long millis) {
+        if (millis == 0) {
+            return "0";
+        }
+        String string = doToDurationChineseString(Math.abs(millis));
+        if (string.endsWith("分")) {
+            // 以分结尾的特殊处理, [1小时20分]的表述有点奇怪, 改为[1小时20分钟]
+            string += "钟";
+        }
+        if (millis < 0) {
+            string = "负" + string;
+        }
+        return string;
+    }
+
+    private static String doToDurationChineseString(long millis) {
+        if (millis <= 0) {
+            return "";
+        } else if (millis < RATE_SECOND) {
+            return millis + "毫秒";
+        } else if (millis < RATE_MINUTE) {
+            return (millis / RATE_SECOND) + "秒" + doToDurationChineseString(millis % RATE_SECOND);
+        } else if (millis < RATE_HOUR) {
+            return (millis / RATE_MINUTE) + "分" + doToDurationChineseString(millis % RATE_MINUTE);
+        } else if (millis < RATE_DAY) {
+            return (millis / RATE_HOUR) + "小时" + doToDurationChineseString(millis % RATE_HOUR);
+        } else {
+            return (millis / RATE_DAY) + "天" + doToDurationChineseString(millis % RATE_DAY);
+        }
+    }
+
+    /**
+     * 转换为持续时间字符串(秒级)<br>
+     * 8000=00:00:08<br>
+     * 488000=00:08:08<br>
+     * 11288000=03:08:08<br>
+     * 97688000=1DAY 03:08:08<br>
+     * 31536000000=365DAY 00:00:00<br>
+     *
+     * @param begin 开始时间
+     * @param end 结束时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationSecondString(Date begin, Date end) {
+        return toDurationLogString(end.getTime() - begin.getTime(), false);
+    }
+
+    /**
+     * 转换为持续时间字符串(秒级)<br>
+     * 8000=00:00:08<br>
+     * 488000=00:08:08<br>
+     * 11288000=03:08:08<br>
+     * 97688000=1DAY 03:08:08<br>
+     * 31536000000=365DAY 00:00:00<br>
+     *
+     * @param begin 开始时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationSecondString(Date begin) {
+        return toDurationLogString(System.currentTimeMillis() - begin.getTime(), false);
+    }
+
+    /**
+     * 转换为持续时间字符串(秒级)<br>
+     * 8000=00:00:08<br>
+     * 488000=00:08:08<br>
+     * 11288000=03:08:08<br>
+     * 97688000=1DAY 03:08:08<br>
+     * 31536000000=365DAY 00:00:00<br>
+     *
+     * @param millis 持续时间毫秒数
+     * @return 持续时间字符串
+     */
+    public static String toDurationSecondString(long millis) {
+        return toDurationLogString(millis, false);
+    }
+
+    /**
+     * 转换为持续时间字符串(毫秒级)<br>
+     * 8000=00:00:08.000<br>
+     * 488000=00:08:08.000<br>
+     * 11288000=03:08:08.000<br>
+     * 97688000=1DAY 03:08:08.000<br>
+     * 31536000000=365DAY 00:00:00.000<br>
+     *
+     * @param begin 开始时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationMillisString(Date begin, Date end) {
+        return toDurationLogString(end.getTime() - begin.getTime(), true);
+    }
+
+    /**
+     * 转换为持续时间字符串(毫秒级)<br>
+     * 8000=00:00:08.000<br>
+     * 488000=00:08:08.000<br>
+     * 11288000=03:08:08.000<br>
+     * 97688000=1DAY 03:08:08.000<br>
+     * 31536000000=365DAY 00:00:00.000<br>
+     *
+     * @param begin 开始时间
+     * @return 持续时间字符串
+     */
+    public static String toDurationMillisString(Date begin) {
+        return toDurationLogString(System.currentTimeMillis() - begin.getTime(), true);
+    }
+
+    /**
+     * 转换为持续时间字符串(毫秒级)<br>
+     * 8000=00:00:08.000<br>
+     * 488000=00:08:08.000<br>
+     * 11288000=03:08:08.000<br>
+     * 97688000=1DAY 03:08:08.000<br>
+     * 31536000000=365DAY 00:00:00.000<br>
+     *
+     * @param millis 持续时间毫秒数
+     * @return 持续时间字符串
+     */
+    public static String toDurationMillisString(long millis) {
+        return toDurationLogString(millis, true);
+    }
+
+    protected static String toDurationLogString(long millis, boolean useMillisecond) {
+        String pattern = useMillisecond ? "HH:mm:ss.SSS" : "HH:mm:ss";
+        SimpleDateFormat fmt = new SimpleDateFormat(pattern, Locale.US);
+        fmt.setTimeZone(TimeZone.getTimeZone("GMT+0"));
+        String string = fmt.format(new Date(millis));
+        if (millis >= RATE_DAY) {
+            string = (millis / RATE_DAY) + "DAY " + string;
+        }
+        return string;
+    }
+
+    /**
      * 转换为第1时间<br>
      * Calendar.YEAR=当年第1时间, Calendar.MONTH=当月第1时间, Calendar.DAY_OF_MONTH=当日第1时间, ...<br>
      * 如 toFirstTime(2016-08-08 20:30:40.500, Calendar.YEAR) --- 2016-01-01 00:00:00.000<br>
@@ -1072,13 +1247,13 @@ public class DateTools {
         return calendar.getTime();
     }
 
-     /** 日期设置月份 **/
-     public static Date setMonth(Date date, Month month) {
-         Calendar calendar = Calendar.getInstance();
-         calendar.setTime(date);
-         calendar.set(Calendar.MONTH, month.ordinal());
-         return calendar.getTime();
-     }
+    /** 日期设置月份 **/
+    public static Date setMonth(Date date, Month month) {
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        calendar.set(Calendar.MONTH, month.ordinal());
+        return calendar.getTime();
+    }
 
     /** 日期设置日 **/
     public static Date setDay(Date date, int day) {
