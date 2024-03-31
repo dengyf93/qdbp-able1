@@ -1,0 +1,48 @@
+object1:
+  userInfo:
+    userName: 张三
+    teamMembers: '100002'
+    teamMembersAsText: 李四
+    address:
+      - id: 10888888
+        city: 合肥
+        telPhone: 0551-888888
+        details: 黄山路888号
+      - id: 10666666
+        city: 南京
+        telPhone: 021-666666
+        details: 江宁大道600号
+
+object2:
+  userInfo:
+    userName: 张三丰
+    teamMembers: '100002,100003'
+    teamMembersAsText: 李四,王五
+    address:
+      - id: 10666666
+        city: 南京
+        telPhone: 021-666666
+        details: 江宁大道666号
+      - id: 10555555
+        city: 长沙
+        telPhone: 0731-555555
+        details: 芙蓉大道555号
+
+merged:
+  userInfo:
+    userName: 张三丰
+    teamMembers: '100002,100003'
+    teamMembersAsText: 李四,王五
+    address:
+      - id: 10888888
+        city: 合肥
+        telPhone: 0551-888888
+        details: 黄山路888号
+      - id: 10666666
+        city: 南京
+        telPhone: 021-666666
+        details: 江宁大道666号
+      - id: 10555555
+        city: 长沙
+        telPhone: 0731-555555
+        details: 芙蓉大道555号
