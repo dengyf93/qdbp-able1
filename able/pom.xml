@@ -9,7 +9,7 @@
 	</parent>
 
 	<artifactId>qdbp-able</artifactId>
-	<version>5.6.231202</version>
+	<version>5.7.240330</version>
 	<packaging>jar</packaging>
 	<name>${project.artifactId}</name>
 	<url>https://gitee.com/qdbp/qdbp-able/</url>
