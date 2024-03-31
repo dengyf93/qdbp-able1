@@ -51,7 +51,7 @@ class MapMerging {
         List<?> results;
         if (VerifyTools.isBlank(a)) {
             results = new ArrayList<>(options.resolveNewValue(null, b));
-        } else if (b != null && b.isEmpty() && options.getMode() == MergeMode.OVERRIDE) {
+        } else if (b != null && b.isEmpty() && options.getListMergeMode() == MergeMode.OVERRIDE) {
             // 覆盖模式下b是空数组应返回b
             results = new ArrayList<>(options.resolveNewValue(null, b));
         } else if (VerifyTools.isBlank(b)) {
@@ -133,9 +133,9 @@ class MapMerging {
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
         MergeOptions options = defaults.findMergeOptions(a, b, false);
-        MergeMode mergeMode = options.getMode();
+        MergeMode mergeMode = options.getListMergeMode();
         if (mergeMode == MergeMode.OVERRIDE) {
-            return doSortCollections(b, options.getOrderBy());
+            return doSortCollections(b, options.getListOrderBy());
         }
         List<?> result;
         if (mergeMode == MergeMode.APPEND) {
@@ -146,7 +146,7 @@ class MapMerging {
             result = doMergeListForAuto(field, a, b, options);
         }
         // 排序
-        return doSortCollections(result, options.getOrderBy());
+        return doSortCollections(result, options.getListOrderBy());
     }
 
     private static List<?> doSortCollections(List<?> collection, Orderings orderBy) {
@@ -274,8 +274,8 @@ class MapMerging {
 
         List<Map<String, Object>> maps = MapTools.toJsonMaps(objects);
         MergeOptions options = defaults.findMergeOptions(maps, true);
-        if (options != null && options.getOrderBy() != null) {
-            CompareTools.sort(maps, options.getOrderBy(), true);
+        if (options != null && options.getListOrderBy() != null) {
+            CompareTools.sort(maps, options.getListOrderBy(), true);
         }
         for (Map<String, Object> map : maps) {
             if (map != null) {

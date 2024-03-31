@@ -145,12 +145,17 @@ public class MapTools {
         return MapMerging.merging(a, b);
     }
 
-    /** 合并两个List **/
+    /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
+    public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
+        return MapMerging.merging(a, b);
+    }
+
+    /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     public static List<?> merging(Collection<?> a, Collection<?> b) {
         return MapMerging.merging(a, b, null);
     }
 
-    /** 合并两个List **/
+    /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     public static List<?> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
         return MapMerging.merging(a, b, options);
     }
@@ -1212,11 +1217,11 @@ public class MapTools {
      */
     public static class MergeOptions {
         /** 列表的合并方式, 支持auto/append/prepend/override **/
-        private MergeMode mode;
-        /** 对象唯一性识别字段列表 **/
-        private List<String> keys;
-        /** 排序方式 **/
-        private Orderings orderBy;
+        private MergeMode listMergeMode;
+        /** 列表中对象的唯一性识别字段列表 **/
+        private List<String> listItemKeys;
+        /** 列表中对象的排序方式 **/
+        private Orderings listOrderBy;
         /** 选项字段名 (可为空, 如果为空则不允许从数据中获取选项) **/
         private String optionField = MERGE_OPTION_FIELD;
         /** 强制覆盖为空值的特殊值 (可为空) **/
@@ -1229,9 +1234,9 @@ public class MapTools {
         /** 构造函数 **/
         public MergeOptions(MergeOptions parent) {
             if (parent != null) {
-                this.mode = parent.mode;
-                this.keys = parent.keys;
-                this.orderBy = parent.orderBy;
+                this.listMergeMode = parent.listMergeMode;
+                this.listItemKeys = parent.listItemKeys;
+                this.listOrderBy = parent.listOrderBy;
                 this.optionField = parent.optionField;
                 this.forceNullValues = parent.forceNullValues;
             }
@@ -1242,64 +1247,64 @@ public class MapTools {
             return object instanceof Map && ((Map<?, ?>) object).containsKey(optionField);
         }
 
-        /** 获取合并方式 **/
-        public MergeMode getMode() {
-            return mode;
+        /** 获取列表的合并方式 **/
+        public MergeMode getListMergeMode() {
+            return listMergeMode;
         }
 
-        /** 设置合并方式 **/
-        public MergeOptions setMode(MergeMode mode) {
-            this.mode = mode;
+        /** 设置列表的合并方式 **/
+        public MergeOptions setListMergeMode(MergeMode listMergeMode) {
+            this.listMergeMode = listMergeMode;
             return this;
         }
 
-        /** 设置合并方式 **/
-        public MergeOptions setMode(String mode) {
-            this.mode = MergeMode.of(mode);
+        /** 设置列表的合并方式 **/
+        public MergeOptions setListMode(String mode) {
+            this.listMergeMode = MergeMode.of(mode);
             return this;
         }
 
-        /** 获取对象唯一性识别字段列表 **/
-        public List<String> getKeys() {
-            return keys;
+        /** 获取列表中对象的唯一性识别字段列表 **/
+        public List<String> getListItemKeys() {
+            return listItemKeys;
         }
 
-        /** 设置对象唯一性识别字段列表 **/
-        public MergeOptions setKeys(List<String> keys) {
-            if (VerifyTools.isNoneBlank(keys) && VerifyTools.isAnyBlank(keys.toArray())) {
+        /** 设置列表中对象的唯一性识别字段列表 **/
+        public MergeOptions setListItemKeys(List<String> listItemKeys) {
+            if (VerifyTools.isNoneBlank(listItemKeys) && VerifyTools.isAnyBlank(listItemKeys.toArray())) {
                 throw new FormFieldException("keys", ResultCode.PARAMETER_IS_REQUIRED)
                         .setDetails("keys item must not be null.");
             }
-            this.keys = keys;
+            this.listItemKeys = listItemKeys;
             return this;
         }
 
-        /** 增加对象唯一性识别字段列表 **/
-        public MergeOptions addKeys(String... keys) {
+        /** 增加列表中对象的唯一性识别字段列表 **/
+        public MergeOptions addListItemKeys(String... keys) {
             if (VerifyTools.isBlank(keys)) {
                 return this;
             }
-            if (this.keys == null) {
-                this.keys = new ArrayList<>();
+            if (this.listItemKeys == null) {
+                this.listItemKeys = new ArrayList<>();
             }
-            this.keys.addAll(Arrays.asList(keys));
+            this.listItemKeys.addAll(Arrays.asList(keys));
             return this;
         }
 
-        /** 获取排序方式 **/
-        public Orderings getOrderBy() {
-            return orderBy;
+        /** 获取列表中对象的排序方式 **/
+        public Orderings getListOrderBy() {
+            return listOrderBy;
         }
 
-        /** 设置排序方式 **/
-        public MergeOptions setOrderBy(Orderings orderBy) {
-            this.orderBy = orderBy;
+        /** 设置列表中对象的排序方式 **/
+        public MergeOptions setListOrderBy(Orderings listOrderBy) {
+            this.listOrderBy = listOrderBy;
             return this;
         }
 
-        /** 设置排序方式 **/
+        /** 设置列表中对象的排序方式 **/
         public MergeOptions setOrderBy(String orderBy) {
-            this.orderBy = Orderings.of(orderBy);
+            this.listOrderBy = Orderings.of(orderBy);
             return this;
         }
 
@@ -1358,9 +1363,9 @@ public class MapTools {
         public MergeOptions create(String string) {
             MergeMode mode = MergeMode.of(string);
             if (mode != null) {
-                return new MergeOptions(this).setMode(mode);
+                return new MergeOptions(this).setListMergeMode(mode);
             } else {
-                return new MergeOptions(this).setKeys(StringTools.splits(string, '+'));
+                return new MergeOptions(this).setListItemKeys(StringTools.splits(string, '+'));
             }
         }
 
@@ -1368,10 +1373,10 @@ public class MapTools {
         public MergeOptions create(Map<String, Object> map) {
             MergeOptions result = new MergeOptions(this);
             if (MapTools.containsKey(map, "mode")) {
-                result.setMode(MapTools.getString(map, "mode"));
+                result.setListMode(MapTools.getString(map, "mode"));
             }
             if (MapTools.containsKey(map, "keys||key")) {
-                result.setKeys(StringTools.splits(MapTools.getString(map, "keys||key"), '+'));
+                result.setListItemKeys(StringTools.splits(MapTools.getString(map, "keys||key"), '+'));
             }
             if (MapTools.containsKey(map, "orderBy")) {
                 result.setOrderBy(MapTools.getString(map, "orderBy"));
@@ -1394,7 +1399,7 @@ public class MapTools {
          * @return 返回所在位置, 从0开始, 未找到返回-1
          */
         public int findInList(Object object, List<?> list) {
-            return MapTools.findInList(object, list, this.keys);
+            return MapTools.findInList(object, list, this.listItemKeys);
         }
 
 
