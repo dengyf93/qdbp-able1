@@ -46,3 +46,34 @@ merged:
         city: 长沙
         telPhone: 0731-555555
         details: 芙蓉大道555号
+
+diff:
+  userInfo:
+    userName:
+      oldValue: 张三
+      newValue: 张三丰
+    teamMembers:
+      oldValue: '100002'
+      newValue: 100002,100003
+    teamMembersAsText:
+      oldValue: 李四
+      newValue: 李四,王五
+    address:
+      - oldValue:
+          id: 10888888
+          city: 合肥
+          telPhone: 0551-888888
+          details: 黄山路888号
+        newValue: null
+      - id: null
+        city: null
+        telPhone: null
+        details:
+          oldValue: 江宁大道600号
+          newValue: 江宁大道666号
+      - oldValue: null
+        newValue:
+          id: 10555555
+          city: 长沙
+          telPhone: 0731-555555
+          details: 芙蓉大道555号

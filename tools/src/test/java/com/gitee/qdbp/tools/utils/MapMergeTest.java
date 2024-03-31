@@ -92,15 +92,15 @@ public class MapMergeTest {
         Map<String, Object> object1 = MapTools.getSubMap(map, "object1");
         Map<String, Object> object2 = MapTools.getSubMap(map, "object2");
 
-        Map<String, Object> expected = MapTools.getSubMap(map, "merged");
+        Map<String, Object> expected = MapTools.getSubMap(map, "diff");
 
         MergeOptions options = new DiffOptions().addListItemKeys("id");
         Map<String, Object> object3 = MapTools.merging(object1, object2, options);
 
-        JsonFeature.Serialization feature = JsonFeature.serialization().setPrettyFormat(true);
-        System.out.println(JsonTools.toJsonString(object3, feature));
+        System.out.println("=========== DIFF =============");
+        System.out.println(YamlTools.toYamlString(object3));
 
-        // AssertTools.assertDeepEquals(object3, expected);
+        AssertTools.assertDeepEquals(object3, expected);
     }
 
     private static class DiffOptions extends MergeOptions {
