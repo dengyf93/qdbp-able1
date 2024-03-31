@@ -19,8 +19,11 @@ public class IndentTools {
     private static final char[] SPACE_INDENT_CHARS = new char[] { ' ', ' ', ' ', ' ' };
     private static final char[] COMPACT_INDENT_CHARS = new char[] { ' ', ' ' };
 
+    /** 以TAB缩进的实例 **/
     public static final Operator tabs = new Operator(TAB_INDENT_CHARS);
+    /** 以4个空格缩进的实例 **/
     public static final Operator space = new Operator(SPACE_INDENT_CHARS);
+    /** 以2个空格缩进的实例 (TODO tabAll/indentAll等方法还有问题) **/
     public static final Operator compact = new Operator(COMPACT_INDENT_CHARS);
 
     /**
