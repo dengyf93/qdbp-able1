@@ -325,6 +325,25 @@ public class MapTools {
      * @param map Map对象
      */
     public static void clearBlankValue(Map<?, ?> map) {
+        doClearBlankValue(map, false);
+    }
+
+    /**
+     * 清除Map中的null值
+     *
+     * @param map Map对象
+     */
+    public static void clearNullValue(Map<?, ?> map) {
+        doClearBlankValue(map, true);
+    }
+
+    /**
+     * 清除Map中的空值
+     *
+     * @param map Map对象
+     * @param onlyNullValue 是否只清除null值
+     */
+    private static void doClearBlankValue(Map<?, ?> map, boolean onlyNullValue) {
         if (map == null) {
             return;
         }
@@ -332,15 +351,15 @@ public class MapTools {
         while (iterator.hasNext()) {
             Map.Entry<?, ?> entry = iterator.next();
             Object value = entry.getValue();
-            if (VerifyTools.isBlank(value)) {
+            if (onlyNullValue ? value == null : VerifyTools.isBlank(value)) {
                 iterator.remove();
             } else if (value instanceof Map) {
-                clearBlankValue((Map<?, ?>) value);
+                clearNullValue((Map<?, ?>) value);
             } else if (value instanceof Collection) {
                 Collection<?> collection = (Collection<?>) value;
                 for (Object item : collection) {
                     if (item instanceof Map) {
-                        clearBlankValue((Map<?, ?>) item);
+                        clearNullValue((Map<?, ?>) item);
                     }
                 }
             }
