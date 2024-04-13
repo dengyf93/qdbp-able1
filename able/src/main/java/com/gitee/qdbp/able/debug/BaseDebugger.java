@@ -1,7 +1,5 @@
 package com.gitee.qdbp.able.debug;
 
-import java.math.BigDecimal;
-import java.text.DecimalFormat;
 import java.util.Date;
 import java.util.List;
 import com.gitee.qdbp.able.matches.StringMatcher;
@@ -52,8 +50,6 @@ public abstract class BaseDebugger implements Debugger {
         log(formatted.getMessage());
     }
 
-    private static final String DECIMAL_FORMAT = "#.##################";
-
     protected void makeMessage(StringBuffer buffer, String format, Object... args) {
         makeMessage(buffer, new Date(), format, args);
     }
@@ -68,16 +64,7 @@ public abstract class BaseDebugger implements Debugger {
             String fmt = StringTools.replace(format, "{}", "%s");
             Object[] params = new Object[args.length];
             for (int i = 0; i < args.length; i++) {
-                Object item = args[i];
-                if (item instanceof Date) {
-                    params[i] = DateTools.toAutoString((Date) item);
-                } else if (item instanceof Double) {
-                    params[i] = new DecimalFormat(DECIMAL_FORMAT).format(item);
-                } else if (item instanceof Number) {
-                    params[i] = NumberTools.toPlainString((Number) item);
-                } else {
-                    params[i] = item;
-                }
+                params[i] = convertArgument(args[i]);
             }
             buffer.append(String.format(fmt, params));
             // 如果参数比占位符多, 且最后一个参数是异常类, 则输出异常堆栈
@@ -89,6 +76,17 @@ public abstract class BaseDebugger implements Debugger {
                     buffer.append('\n').append(ConvertTools.joinToString(errors, '\n'));
                 }
             }
+        }
+    }
+
+    /** 转换参数值 **/
+    protected Object convertArgument(Object item) {
+        if (item instanceof Date) {
+            return DateTools.toAutoString((Date) item);
+        } else if (item instanceof Number) {
+            return NumberTools.toPlainString((Number) item);
+        } else {
+            return item;
         }
     }
 }
