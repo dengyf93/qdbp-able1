@@ -202,17 +202,26 @@ public class VerifyTools {
      * @see ConvertTools#parseList(Object)
      */
     public static boolean isCollection(Object object) {
-        if (object == null) {
-            return false;
-        } else if (object.getClass().isArray()) {
+        return object != null && isCollection(object.getClass());
+    }
+
+    /**
+     * 判断是不是集合对象, 能转换为list就是集合对象
+     *
+     * @param clazz 目标类
+     * @return 是否集合对象
+     * @see ConvertTools#parseList(Object)
+     */
+    public static boolean isCollection(Class<?> clazz) {
+        if (clazz.isArray()) {
             return true;
-        } else if (object instanceof Collection) {
+        } else if (Collection.class.isAssignableFrom(clazz)) {
             return true;
-        } else if (object instanceof Iterator) {
+        } else if (Iterator.class.isAssignableFrom(clazz)) {
             return true;
-        } else if (object instanceof Iterable) {
+        } else if (Iterable.class.isAssignableFrom(clazz)) {
             return true;
-        } else if (object instanceof Enumeration) {
+        } else if (Enumeration.class.isAssignableFrom(clazz)) {
             return true;
         } else {
             return false;
@@ -226,12 +235,20 @@ public class VerifyTools {
      * @return 是否普通对象
      */
     public static boolean isPlainObject(Object object) {
-        if (object == null) {
-            return false;
-        } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
+        return object != null && isPlainObject(object.getClass());
+    }
+
+    /**
+     * 判断是不是普通对象, 能转换为map就是普通对象, 不能是原始类型也不能是列表
+     *
+     * @param clazz 目标类型
+     * @return 是否普通对象
+     */
+    public static boolean isPlainObject(Class<?> clazz) {
+        if (ReflectTools.isPrimitive(clazz, false)) {
             return false;
         } else {
-            return !isCollection(object);
+            return !isCollection(clazz);
         }
     }
 
