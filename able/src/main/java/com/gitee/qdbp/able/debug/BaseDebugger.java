@@ -74,7 +74,7 @@ public abstract class BaseDebugger implements Debugger {
                 } else if (item instanceof Double) {
                     params[i] = new DecimalFormat(DECIMAL_FORMAT).format(item);
                 } else if (item instanceof Number) {
-                    params[i] = NumberTools.toPlainString((BigDecimal) item);
+                    params[i] = NumberTools.toPlainString((Number) item);
                 } else {
                     params[i] = item;
                 }
