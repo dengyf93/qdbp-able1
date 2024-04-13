@@ -257,7 +257,7 @@ public class RuleTools {
         List<StringWithAttrs> results = new ArrayList<>();
         for (int i = 0, z = rules.size(); i < z; i++) {
             String string = rules.get(i);
-            String trimmed = string.trim();
+            String trimmed = StringTools.trimRight(string.trim(), '=', ':', ' ');
             if (trimmed.length() == 0) {
                 continue;
             }

@@ -47,6 +47,14 @@ public class StringWithAttrs implements Serializable {
     }
 
     /** 属性列表 **/
+    public KeyStrings getAttrs(boolean force) {
+        if (force && this.attrs == null) {
+            this.attrs = new KeyStrings();
+        }
+        return this.attrs;
+    }
+
+    /** 属性列表 **/
     public void setAttrs(KeyStrings attrs) {
         this.attrs = attrs;
     }
