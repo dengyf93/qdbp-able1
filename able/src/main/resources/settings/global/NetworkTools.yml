@@ -2,12 +2,16 @@ network-tools:
   # 是否缓存IP地址
   cacheEnabled: true
   # 忽略的网卡名
-  ignoreNames: virtual,veth,virbr,docker
+  ignoreNames: virtual&&!vpn,veth,virbr,docker
   # 可达检测的等待时长(毫秒), 0表示不检测
   reachableWaitMillis: 0
   # -Dhost.ip=192.168.8.88
   hostIpKey: host.ip
   # -Dnetwork.ignore=virtual,veth,virbr,docker
-  ignoreKey: network.ignore
+  # -Dspring.cloud.inetutils.ignored-interfaces=virtual,veth,virbr,docker
+  ignoreKey: network.ignore,spring.cloud.inetutils.ignored-interfaces
   # -Dnetwork.reachable=50
   reachableWaitKey: network.reachable
+  # -Dhost.preferred=192.168
+  # -Dspring.cloud.inetutils.preferred-networks=192.168
+  hostPreferredKey: host.preferred,spring.cloud.inetutils.preferred-networks
