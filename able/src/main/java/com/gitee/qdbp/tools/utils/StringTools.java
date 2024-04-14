@@ -1456,6 +1456,160 @@ public class StringTools {
     }
 
     /**
+     * 获取前缀(遇到第一个指定字符为止)<br>
+     * getPrefixAtFirst("userName$Equals", '$') = "userName"<br>
+     * getSuffixAtFirst("userName$Equals", '$') = "Equals"<br>
+     * getPrefixAtFirst("user$Name$Equals", '$') = "user"<br>
+     * getSuffixAtFirst("user$Name$Equals", '$') = "Name$Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符
+     * @return 前缀, 如果没有指定字符就返回源字符串
+     */
+    public static String getPrefixAtFirst(String string, char c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.indexOf(c);
+        return index < 0 ? string : string.substring(0, index);
+    }
+
+    /**
+     * 获取前缀(遇到最后一个指定字符为止)<br>
+     * getPrefixAtLast("userName$Equals", '$') = "userName"<br>
+     * getSuffixAtLast("userName$Equals", '$') = "Equals"<br>
+     * getPrefixAtLast("user$Name$Equals", '$') = "user$Name"<br>
+     * getSuffixAtLast("user$Name$Equals", '$') = "Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符
+     * @return 前缀, 如果没有指定字符就返回源字符串
+     */
+    public static String getPrefixAtLast(String string, char c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.lastIndexOf(c);
+        return index < 0 ? string : string.substring(0, index);
+    }
+
+
+    /**
+     * 获取前缀(从第一个指定字符开始)<br>
+     * getPrefixAtFirst("userName$Equals", '$') = "userName"<br>
+     * getSuffixAtFirst("userName$Equals", '$') = "Equals"<br>
+     * getPrefixAtFirst("user$Name$Equals", '$') = "user"<br>
+     * getSuffixAtFirst("user$Name$Equals", '$') = "Name$Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符
+     * @return 后缀, 如果没有指定字符就返回null
+     */
+    public static String getSuffixAtFirst(String string, char c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.indexOf(c);
+        return index < 0 ? null : string.substring(index + 1);
+    }
+
+    /**
+     * 获取后缀(从最后一个指定字符开始)<br>
+     * getPrefixAtLast("userName$Equals", '$') = "userName"<br>
+     * getSuffixAtLast("userName$Equals", '$') = "Equals"<br>
+     * getPrefixAtLast("user$Name$Equals", '$') = "user$Name"<br>
+     * getSuffixAtLast("user$Name$Equals", '$') = "Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符
+     * @return 后缀, 如果没有指定字符就返回null
+     */
+    public static String getSuffixAtLast(String string, char c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.lastIndexOf(c);
+        return index < 0 ? null : string.substring(index + 1);
+    }
+
+    /**
+     * 获取前缀(遇到第一个指定字符串为止)<br>
+     * getPrefixAtFirst("userName$$Equals", "$$") = "userName"<br>
+     * getSuffixAtFirst("userName$$Equals", "$$") = "Equals"<br>
+     * getPrefixAtFirst("user$$Name$$Equals", "$$") = "user"<br>
+     * getSuffixAtFirst("user$$Name$$Equals", "$$") = "Name$$Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符串
+     * @return 前缀, 如果没有指定字符就返回源字符串
+     */
+    public static String getPrefixAtFirst(String string, String c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.indexOf(c);
+        return index < 0 ? string : string.substring(0, index);
+    }
+
+    /**
+     * 获取前缀(遇到最后一个指定字符串为止)<br>
+     * getPrefixAtLast("userName$$Equals", "$$") = "userName"<br>
+     * getSuffixAtLast("userName$$Equals", "$$") = "Equals"<br>
+     * getPrefixAtLast("user$$Name$$Equals", "$$") = "user$$Name"<br>
+     * getSuffixAtLast("user$$Name$$Equals", "$$") = "Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符串
+     * @return 前缀, 如果没有指定字符就返回源字符串
+     */
+    public static String getPrefixAtLast(String string, String c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.lastIndexOf(c);
+        return index < 0 ? string : string.substring(0, index);
+    }
+
+
+    /**
+     * 获取前缀(从第一个指定字符串开始)<br>
+     * getPrefixAtFirst("userName$Equals", "$$") = "userName"<br>
+     * getSuffixAtFirst("userName$Equals", "$$") = "Equals"<br>
+     * getPrefixAtFirst("user$Name$Equals", "$$") = "user"<br>
+     * getSuffixAtFirst("user$Name$Equals", "$$") = "Name$Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符串
+     * @return 后缀, 如果没有指定字符就返回null
+     */
+    public static String getSuffixAtFirst(String string, String c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.indexOf(c);
+        return index < 0 ? null : string.substring(index + c.length());
+    }
+
+    /**
+     * 获取后缀(从最后一个指定字符串开始)<br>
+     * getPrefixAtLast("userName$Equals", "$$") = "userName"<br>
+     * getSuffixAtLast("userName$Equals", "$$") = "Equals"<br>
+     * getPrefixAtLast("user$Name$Equals", "$$") = "user$Name"<br>
+     * getSuffixAtLast("user$Name$Equals", "$$") = "Equals"<br>
+     *
+     * @param string 源字符串
+     * @param c 指定字符串
+     * @return 后缀, 如果没有指定字符就返回null
+     */
+    public static String getSuffixAtLast(String string, String c) {
+        if (string == null) {
+            return null;
+        }
+        int index = string.lastIndexOf(c);
+        return index < 0 ? null : string.substring(index + c.length());
+    }
+
+    /**
      * 替换相同长度的前缀
      *
      * @param string 源字符串

@@ -175,6 +175,40 @@ public class StringToolsTest {
         Assert.assertFalse(StringTools.isNumber("9999,.9"));
         Assert.assertFalse(StringTools.isNumber("9,.9999"));
     }
+    
+    public void testPrefixSuffix() {
+        Assert.assertEquals(StringTools.getPrefixAtFirst("userName", '$'), "userName");
+        Assert.assertNull(StringTools.getSuffixAtFirst("userName", '$'));
+
+        Assert.assertEquals(StringTools.getPrefixAtFirst("userName$Equals", '$'), "userName");
+        Assert.assertEquals(StringTools.getSuffixAtFirst("userName$Equals", '$'), "Equals");
+        Assert.assertEquals(StringTools.getPrefixAtFirst("user$Name$Equals", '$'), "user");
+        Assert.assertEquals(StringTools.getSuffixAtFirst("user$Name$Equals", '$'), "Name$Equals");
+
+        Assert.assertEquals(StringTools.getPrefixAtLast("userName", '$'), "userName");
+        Assert.assertNull(StringTools.getSuffixAtLast("userName", '$'));
+        
+        Assert.assertEquals(StringTools.getPrefixAtLast("userName$Equals", '$'), "userName");
+        Assert.assertEquals(StringTools.getSuffixAtLast("userName$Equals", '$'), "Equals");
+        Assert.assertEquals(StringTools.getPrefixAtLast("user$Name$Equals", '$'), "user$Name");
+        Assert.assertEquals(StringTools.getSuffixAtLast("user$Name$Equals", '$'), "Equals");
+
+        Assert.assertEquals(StringTools.getPrefixAtFirst("userName", "$$"), "userName");
+        Assert.assertNull(StringTools.getSuffixAtFirst("userName", "$$"));
+
+        Assert.assertEquals(StringTools.getPrefixAtFirst("userName$$Equals", "$$"), "userName");
+        Assert.assertEquals(StringTools.getSuffixAtFirst("userName$$Equals", "$$"), "Equals");
+        Assert.assertEquals(StringTools.getPrefixAtFirst("user$$Name$$Equals", "$$"), "user");
+        Assert.assertEquals(StringTools.getSuffixAtFirst("user$$Name$$Equals", "$$"), "Name$$Equals");
+
+        Assert.assertEquals(StringTools.getPrefixAtLast("userName", "$$"), "userName");
+        Assert.assertNull(StringTools.getSuffixAtLast("userName", "$$"));
+
+        Assert.assertEquals(StringTools.getPrefixAtLast("userName$$Equals", "$$"), "userName");
+        Assert.assertEquals(StringTools.getSuffixAtLast("userName$$Equals", "$$"), "Equals");
+        Assert.assertEquals(StringTools.getPrefixAtLast("user$$Name$$Equals", "$$"), "user$$Name");
+        Assert.assertEquals(StringTools.getSuffixAtLast("user$$Name$$Equals", "$$"), "Equals");
+    }
 
     public void testSplit() {
         {
