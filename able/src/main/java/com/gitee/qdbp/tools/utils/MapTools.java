@@ -1311,8 +1311,19 @@ public class MapTools {
         }
 
         /** 设置列表中对象的唯一性识别字段列表 **/
+        public MergeOptions setListItemKeys(String... listItemKeys) {
+            if (listItemKeys == null) {
+                this.listItemKeys = null;
+            } else {
+                List<String> list = ConvertTools.toList(listItemKeys);
+                this.setListItemKeys(list);
+            }
+            return this;
+        }
+
+        /** 设置列表中对象的唯一性识别字段列表 **/
         public MergeOptions setListItemKeys(List<String> listItemKeys) {
-            if (VerifyTools.isNoneBlank(listItemKeys) && VerifyTools.isAnyBlank(listItemKeys.toArray())) {
+            if (VerifyTools.isNotBlank(listItemKeys) && VerifyTools.isAnyBlank(listItemKeys.toArray())) {
                 throw new FormFieldException("keys", ResultCode.PARAMETER_IS_REQUIRED)
                         .setDetails("keys item must not be null.");
             }

@@ -5,6 +5,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.matches.EndsStringMatcher;
 import com.gitee.qdbp.json.JsonFeature;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
@@ -75,7 +76,7 @@ public class MapMergeTest {
 
         Map<String, Object> expected = MapTools.getSubMap(map, "merged");
 
-        MergeOptions options = new MergeOptions().addListItemKeys("id");
+        MergeOptions options = new MyOptions().addListItemKeys("id");
         Map<String, Object> object3 = MapTools.merging(object1, object2, options);
 
         JsonFeature.Serialization feature = JsonFeature.serialization().setPrettyFormat(true);
@@ -103,7 +104,24 @@ public class MapMergeTest {
         AssertTools.assertDeepEquals(object3, expected);
     }
 
+    private static class MyOptions extends MergeOptions {
+
+        @Override
+        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
+            MergeOptions options = super.doFindMergeOptions(fieldPath, a, b, clear);
+            if (StringTools.endsWord(fieldPath, "AsJson")) {
+                return options.copy().setListItemKeys("code");
+            } else {
+                return options;
+            }
+        }
+    }
+
     private static class DiffOptions extends MergeOptions {
+
+        public DiffOptions() {
+            this.setIgnoreFieldMatcher(new EndsStringMatcher("AsJson"));
+        }
 
         /** 决定新的字段值 (提供外部介入途径) **/
         @Override

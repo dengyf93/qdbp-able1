@@ -231,6 +231,7 @@
 					<include>**/*.xml</include>
 					<include>**/*.properties</include>
 					<include>**/*.json</include>
+					<include>**/*.yml</include>
 					<include>**/*.txt</include>
 					<include>**/*.lex</include>
 					<include>**/*.ftl</include>
