@@ -1465,6 +1465,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符
      * @return 前缀, 如果没有指定字符就返回源字符串
+     * @since 5.7.240414
      */
     public static String getPrefixAtFirst(String string, char c) {
         if (string == null) {
@@ -1484,6 +1485,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符
      * @return 前缀, 如果没有指定字符就返回源字符串
+     * @since 5.7.240414
      */
     public static String getPrefixAtLast(String string, char c) {
         if (string == null) {
@@ -1504,6 +1506,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符
      * @return 后缀, 如果没有指定字符就返回null
+     * @since 5.7.240414
      */
     public static String getSuffixAtFirst(String string, char c) {
         if (string == null) {
@@ -1523,6 +1526,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符
      * @return 后缀, 如果没有指定字符就返回null
+     * @since 5.7.240414
      */
     public static String getSuffixAtLast(String string, char c) {
         if (string == null) {
@@ -1542,6 +1546,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符串
      * @return 前缀, 如果没有指定字符就返回源字符串
+     * @since 5.7.240414
      */
     public static String getPrefixAtFirst(String string, String c) {
         if (string == null) {
@@ -1561,6 +1566,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符串
      * @return 前缀, 如果没有指定字符就返回源字符串
+     * @since 5.7.240414
      */
     public static String getPrefixAtLast(String string, String c) {
         if (string == null) {
@@ -1581,6 +1587,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符串
      * @return 后缀, 如果没有指定字符就返回null
+     * @since 5.7.240414
      */
     public static String getSuffixAtFirst(String string, String c) {
         if (string == null) {
@@ -1600,6 +1607,7 @@ public class StringTools {
      * @param string 源字符串
      * @param c 指定字符串
      * @return 后缀, 如果没有指定字符就返回null
+     * @since 5.7.240414
      */
     public static String getSuffixAtLast(String string, String c) {
         if (string == null) {
