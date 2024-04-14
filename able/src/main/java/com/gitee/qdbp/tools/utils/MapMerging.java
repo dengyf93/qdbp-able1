@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
+import com.gitee.qdbp.able.matches.StringMatcher;
 import com.gitee.qdbp.tools.compare.CompareTools;
 import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
 import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
@@ -125,8 +126,12 @@ class MapMerging {
             Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
         Map<String, Object> result = new LinkedHashMap<>();
         Collection<String> keys = doMergeNotNullKeys(a.keySet(), b.keySet());
+        StringMatcher ignore = options.getIgnoreFieldMatcher();
         for (String key : keys) {
             String fieldPath = StringTools.concat('.', parentPath, key);
+            if (ignore != null && ignore.matches(fieldPath)) {
+                continue;
+            }
             if (a.containsKey(key) && b.containsKey(key)) {
                 result.put(key, doMergeValue(fieldPath, a.get(key), b.get(key), options));
             } else if (!a.containsKey(key)) {
@@ -145,7 +150,7 @@ class MapMerging {
         List<?> b = new ArrayList<>(ConvertTools.tryCopyObject(bc));
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        MergeOptions options = defaults.findMergeOptions(a, b, false);
+        MergeOptions options = defaults.findMergeOptions(field, a, b);
         MergeMode mergeMode = options.getListMergeMode();
         if (mergeMode == MergeMode.OVERRIDE) {
             return doSortCollections(b, options.getListOrderBy());
@@ -349,7 +354,7 @@ class MapMerging {
         }
 
         List<Map<String, Object>> maps = MapTools.toJsonMaps(objects);
-        MergeOptions options = defaults.findMergeOptions(maps, true);
+        MergeOptions options = defaults.clearMergeOptions(null, maps);
         if (options != null && options.getListOrderBy() != null) {
             CompareTools.sort(maps, options.getListOrderBy(), true);
         }

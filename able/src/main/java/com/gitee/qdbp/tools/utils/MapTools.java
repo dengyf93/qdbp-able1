@@ -19,6 +19,7 @@ import com.gitee.qdbp.able.exception.FormFieldException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
+import com.gitee.qdbp.able.matches.StringMatcher;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.able.model.entry.ListEachEntry;
@@ -1247,6 +1248,8 @@ public class MapTools {
         private String optionField;
         /** 强制覆盖为空值的特殊值 (可为空) **/
         private List<String> forceNullValues;
+        /** 忽略字段匹配规则 **/
+        private StringMatcher ignoreFieldMatcher;
 
         /**
          * 生成用于配置项合并的实例<br>
@@ -1277,6 +1280,7 @@ public class MapTools {
             target.listOrderBy = this.listOrderBy;
             target.optionField = this.optionField;
             target.forceNullValues = ConvertTools.deepCopyObject(this.forceNullValues);
+            target.ignoreFieldMatcher = this.ignoreFieldMatcher;
         }
 
         /** 判断是不是合并选项 **/
@@ -1396,6 +1400,16 @@ public class MapTools {
             return forceNullValues != null && value != null && forceNullValues.contains(value.toString());
         }
 
+        /** 获取忽略字段匹配规则 **/
+        public StringMatcher getIgnoreFieldMatcher() {
+            return ignoreFieldMatcher;
+        }
+
+        /** 设置忽略字段匹配规则 **/
+        public void setIgnoreFieldMatcher(StringMatcher ignoreFieldMatcher) {
+            this.ignoreFieldMatcher = ignoreFieldMatcher;
+        }
+
         /** 根据字符串转换为合并选项对象 **/
         public MergeOptions create(String string) {
             MergeMode mode = MergeMode.of(string);
@@ -1445,7 +1459,7 @@ public class MapTools {
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
         @SuppressWarnings("unchecked")
         public void insertMergeOptions(List<?> list, MergeMode mode, String key, String orderBy) {
-            if (findMergeOptions(list, false) != null) {
+            if (findMergeOptions(null, list) != null) {
                 // 已存在, 不添加
                 return;
             }
@@ -1465,13 +1479,23 @@ public class MapTools {
         }
 
         /** 从数组中查找合并选项 **/
-        public MergeOptions findMergeOptions(List<?> a, List<?> b, boolean clear) {
+        public MergeOptions findMergeOptions(String fieldPath, List<?> a, List<?> b) {
+            return doFindMergeOptions(fieldPath, a, b, false);
+        }
+
+        /** 从数组中清除合并选项 **/
+        public MergeOptions clearMergeOptions(String fieldPath, List<?> a, List<?> b) {
+            return doFindMergeOptions(fieldPath, a, b, true);
+        }
+
+        /** 从数组中查找合并选项 **/
+        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
             if (VerifyTools.isBlank(optionField)) {
                 return this;
             }
-            MergeOptions options = findMergeOptions(b, clear);
+            MergeOptions options = doFindMergeOptions(fieldPath, b, clear);
             if (options == null) {
-                options = findMergeOptions(a, clear);
+                options = doFindMergeOptions(fieldPath, a, clear);
             }
             return options != null ? options : this;
         }
@@ -1479,7 +1503,18 @@ public class MapTools {
         /** 从map中查找合并选项 **/
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        public MergeOptions findMergeOptions(List<?> list, boolean clear) {
+        public MergeOptions findMergeOptions(String fieldPath, List<?> list) {
+            return doFindMergeOptions(fieldPath, list, false);
+        }
+
+        /** 从map中清除合并选项 **/
+        // 合并方式, mode支持auto/append/prepend/override
+        // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
+        public MergeOptions clearMergeOptions(String fieldPath, List<?> list) {
+            return doFindMergeOptions(fieldPath, list, true);
+        }
+
+        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> list, boolean clear) {
             if (VerifyTools.isBlank(list) || VerifyTools.isBlank(optionField)) {
                 return null;
             }
