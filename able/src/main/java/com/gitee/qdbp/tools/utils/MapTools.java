@@ -171,6 +171,7 @@ public class MapTools {
      * @return 字段值集合
      * @param <T> 原记录类型
      * @param <R> 字段值类型
+     * @since 5.7.240422
      */
     public static <T, R> List<R> findFieldValues(Collection<T> records, BaseFunction<? super T, R> getter) {
         Set<R> fieldValues = new LinkedHashSet<>();
