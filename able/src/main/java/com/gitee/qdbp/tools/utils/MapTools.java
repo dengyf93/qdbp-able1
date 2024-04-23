@@ -165,6 +165,25 @@ public class MapTools {
     }
 
     /**
+     * 收集字段值
+     * @param records 原记录
+     * @param getter Get方法
+     * @return 字段值集合
+     * @param <T> 原记录类型
+     * @param <R> 字段值类型
+     */
+    public static <T, R> List<R> findFieldValues(Collection<T> records, BaseFunction<? super T, R> getter) {
+        Set<R> fieldValues = new LinkedHashSet<>();
+        for (T record : records) {
+            R fieldValue = getter.apply(record);
+            if (VerifyTools.isNoneBlank(fieldValue)) {
+                fieldValues.add(fieldValue);
+            }
+        }
+        return new ArrayList<>(fieldValues);
+    }
+
+    /**
      * 将Map转换为JsonMap (key转换为String)<br>
      * 如果map本就是以String为Key, 则返回原对象
      *
