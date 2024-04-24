@@ -705,6 +705,27 @@ public abstract class PathTools {
     }
 
     /**
+     * 读取文本资源文件内容
+     *
+     * @param resourceLocation 资源位置
+     * @param classes 备选查找位置
+     * @return 文本文件内容
+     * @throws ResourceNotFoundException 资源不存在
+     * @throws ServiceException 文件读取错误
+     * @see #findResource(String, Class[])
+     * @see FileTools#bytesToString(byte[], Charset)
+     * @since 5.7.240424
+     */
+    public static String readTextResourceContent(String resourceLocation, Class<?>... classes) {
+        try {
+            URL url = findResource(resourceLocation, classes);
+            return downloadString(url);
+        } catch (IOException e) {
+            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(resourceLocation);
+        }
+    }
+
+    /**
      * 计算path相对于url的路径, 返回绝对路径<br>
      * 如: resolve("http://xxx.com/a-module/page.html", "../b-module/index.html")<br>
      * 返回: http://xxx.com/b-module/index.html
