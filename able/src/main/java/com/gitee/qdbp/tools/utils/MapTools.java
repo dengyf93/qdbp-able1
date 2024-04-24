@@ -185,6 +185,73 @@ public class MapTools {
     }
 
     /**
+     * 批量删除KEY
+     *
+     * @param map Map对象
+     * @param keys 待删除的KEY
+     * @return 删除的数量
+     * @since 5.7.240424
+     */
+    public static List<String> removeKeys(Map<String, ?> map, String... keys) {
+        List<String> removed = new ArrayList<>();
+        if (map == null || keys == null) {
+            return removed;
+        }
+        for (String key : keys) {
+            if (map.containsKey(key)) {
+                map.remove(key);
+                removed.add(key);
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * 批量删除KEY
+     *
+     * @param map Map对象
+     * @param keys 待删除的KEY
+     * @return 删除的数量
+     * @since 5.7.240424
+     */
+    public static <K, SK extends K> List<K> removeKeys(Map<K, ?> map, Collection<SK> keys) {
+        List<K> removed = new ArrayList<>();
+        if (map == null || keys == null) {
+            return removed;
+        }
+        for (K key : keys) {
+            if (map.containsKey(key)) {
+                map.remove(key);
+                removed.add(key);
+            }
+        }
+        return removed;
+    }
+
+    /**
+     * 根据条件删除KEY
+     *
+     * @param map Map对象
+     * @param function 条件函数
+     * @return 删除的数量
+     * @since 5.7.240424
+     */
+    public static <K> List<K> removeKeyIf(Map<K, ?> map, BaseFunction<K, Boolean> function) {
+        List<K> removed = new ArrayList<>();
+        if (map == null) {
+            return removed;
+        }
+        List<K> keys = new ArrayList<>(map.keySet());
+        for (K key : keys) {
+            if (function.apply(key)) {
+                map.remove(key);
+                removed.add(key);
+            }
+        }
+        return removed;
+    }
+
+    /**
      * 将Map转换为JsonMap (key转换为String)<br>
      * 如果map本就是以String为Key, 则返回原对象
      *
