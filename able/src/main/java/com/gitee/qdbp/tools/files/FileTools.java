@@ -49,7 +49,7 @@ public abstract class FileTools {
 
     /**
      * 读取文件的文本内容
-     * 
+     *
      * @param file 待读取的文件
      * @return 文本内容
      */
@@ -59,7 +59,7 @@ public abstract class FileTools {
 
     /**
      * 读取文件的文本内容
-     * 
+     *
      * @param file 待读取的文件
      * @return 文本内容
      */
@@ -79,7 +79,7 @@ public abstract class FileTools {
 
     /**
      * 读取文件的文本内容
-     * 
+     *
      * @param file 待读取的文件
      * @param maxSize 允许读取的最大字节数, 0表示无限制
      * @return 文本内容
@@ -206,7 +206,7 @@ public abstract class FileTools {
 
     /**
      * 从输入流复制到输出流
-     * 
+     *
      * @param input 输入流
      * @param output 输出流
      * @return 复制的字节数
@@ -225,7 +225,7 @@ public abstract class FileTools {
 
     /**
      * 从输入流复制到输出流
-     * 
+     *
      * @param input 输入流
      * @param output 输出流
      * @param maxSize 允许的最大字节数, 0表示无限制
@@ -463,7 +463,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件的文件夹不存在则创建
-     * 
+     *
      * @param file 文件路径, 如果是文件夹应以/或\结尾; 否则判定为文件, 将只创建上级目录
      */
     public static void mkdirsIfNotExists(String file) {
@@ -473,7 +473,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件的文件夹不存在则创建
-     * 
+     *
      * @param path 文件路径
      * @param toParent 是判断file自身还是判断file的父级文件夹
      */
@@ -483,7 +483,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件的文件夹不存在则创建
-     * 
+     *
      * @param file 必须是文件, 不能是文件夹
      */
     public static void mkdirsIfNotExists(File file) {
@@ -492,7 +492,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件夹不存在则创建
-     * 
+     *
      * @param path 文件路径
      * @param toParent 是判断file自身还是判断file的父级文件夹
      */
@@ -502,7 +502,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件夹不存在则创建
-     * 
+     *
      * @param path 文件路径
      */
     private static void mkdirsIfNotExists(Path path) {
@@ -511,7 +511,7 @@ public abstract class FileTools {
 
     /**
      * 如果文件夹不存在则创建
-     * 
+     *
      * @param path 文件路径
      * @param toParent 是判断file自身还是判断file的父级文件夹
      */
@@ -532,7 +532,7 @@ public abstract class FileTools {
      * CountLogWatcher counter = ExceptionLogger.newCountWatcher();<br>
      * FileTools.copy(source, destination, counter);<br>
      * boolean success = counter.getFailedTimes() == 0;<br>
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @return 是否全部成功
@@ -553,7 +553,7 @@ public abstract class FileTools {
      * CountLogWatcher counter = ExceptionLogger.newCountWatcher();<br>
      * FileTools.move(source, destination, counter);<br>
      * boolean success = counter.getFailedTimes() == 0;<br>
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @return 是否全部成功
@@ -567,7 +567,7 @@ public abstract class FileTools {
     /**
      * 移动文件或递归移动文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
@@ -579,7 +579,7 @@ public abstract class FileTools {
     /**
      * 移动文件或递归移动文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
@@ -591,7 +591,7 @@ public abstract class FileTools {
     /**
      * 移动文件或递归移动文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
@@ -659,11 +659,12 @@ public abstract class FileTools {
      * 
      * @param source 源文件
      * @param destination 目标文件
+     * @param options 复制选项, 如: {@linkplain StandardCopyOption#REPLACE_EXISTING}
      * @return 是否全部成功
      */
-    public static boolean copy(String source, String destination) {
+    public static boolean copy(String source, String destination, CopyOption... options) {
         CountWatcher counter = new CountWatcher();
-        copy(Paths.get(source), Paths.get(destination), counter);
+        copy(Paths.get(source), Paths.get(destination), counter, options);
         return counter.getFailedTimes() == 0;
     }
 
@@ -677,51 +678,56 @@ public abstract class FileTools {
      * CountLogWatcher counter = ExceptionLogger.newCountWatcher();<br>
      * FileTools.copy(source, destination, counter);<br>
      * boolean success = counter.getFailedTimes() == 0;<br>
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
+     * @param options 复制选项, 如: {@linkplain StandardCopyOption#REPLACE_EXISTING}
      * @return 是否全部成功
      */
-    public static boolean copy(File source, File destination) {
+    public static boolean copy(File source, File destination, CopyOption... options) {
         CountWatcher counter = new CountWatcher();
-        copy(source.toPath(), destination.toPath(), counter);
+        copy(source.toPath(), destination.toPath(), counter, options);
         return counter.getFailedTimes() == 0;
     }
 
     /**
      * 复制文件或递归复制文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
+     * @param options 复制选项, 如: {@linkplain StandardCopyOption#REPLACE_EXISTING}
      */
-    public static void copy(String source, String destination, ExceptionWatcher exceptionWatcher) {
-        copy(Paths.get(source), Paths.get(destination), exceptionWatcher);
+    public static void copy(String source, String destination, ExceptionWatcher exceptionWatcher,
+            CopyOption... options) {
+        copy(Paths.get(source), Paths.get(destination), exceptionWatcher, options);
     }
 
     /**
      * 复制文件或递归复制文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
      */
-    public static void copy(File source, File destination, ExceptionWatcher exceptionWatcher) {
-        copy(source.toPath(), destination.toPath(), exceptionWatcher);
+    public static void copy(File source, File destination, ExceptionWatcher exceptionWatcher, CopyOption... options) {
+        copy(source.toPath(), destination.toPath(), exceptionWatcher, options);
     }
 
     /**
      * 复制文件或递归复制文件夹<br>
      * 源文件不存在时, 不会抛异常, 直接返回成功
-     * 
+     *
      * @param source 源文件
      * @param destination 目标文件
      * @param exceptionWatcher 异常处理类
+     * @param options 复制选项, 如: {@linkplain StandardCopyOption#REPLACE_EXISTING}
      * @return 是否全部成功(捕获到未处理的异常就返回失败)
      */
-    private static boolean copy(Path source, Path destination, ExceptionWatcher exceptionWatcher) {
+    private static boolean copy(Path source, Path destination, ExceptionWatcher exceptionWatcher,
+            CopyOption... options) {
         // normalize()清除路径中的.和..
         Path spath = source.normalize();
         Path dpath = destination.normalize();
@@ -740,7 +746,7 @@ public abstract class FileTools {
 
         if (Files.isDirectory(spath)) { // 复制文件夹
             try {
-                Files.walkFileTree(spath, new CopyFileVisitor(spath, dpath, exceptionWatcher));
+                Files.walkFileTree(spath, new CopyFileVisitor(spath, dpath, exceptionWatcher, options));
                 return true;
             } catch (IOException e) {
                 String msg = String.format("Caught exception on copy directory: [%s] --> [%s]. %s", spath, dpath, e);
@@ -748,7 +754,7 @@ public abstract class FileTools {
             }
         } else { // 复制文件
             try {
-                Files.copy(spath, dpath);
+                Files.copy(spath, dpath, options);
                 return true;
             } catch (IOException e) {
                 String msg = String.format("Caught exception on copy file: [%s] --> [%s]. %s", spath, dpath, e);
@@ -767,7 +773,7 @@ public abstract class FileTools {
      * CountLogWatcher counter = ExceptionLogger.newCountWatcher();<br>
      * FileTools.delete(source, counter);<br>
      * boolean success = counter.getFailedTimes() == 0;<br>
-     * 
+     *
      * @param source 待删除的文件
      * @return 是否全部成功
      */
@@ -787,7 +793,7 @@ public abstract class FileTools {
      * CountLogWatcher counter = ExceptionLogger.newCountWatcher();<br>
      * FileTools.delete(source, counter);<br>
      * boolean success = counter.getFailedTimes() == 0;<br>
-     * 
+     *
      * @param source 待删除的文件
      * @return 是否全部成功
      */
@@ -800,7 +806,7 @@ public abstract class FileTools {
     /**
      * 删除文件或递归删除文件夹<br>
      * 源文件不存在时, 直接返回成功
-     * 
+     *
      * @param source 待删除的文件
      * @param exceptionWatcher 异常处理类
      */
@@ -811,7 +817,7 @@ public abstract class FileTools {
     /**
      * 删除文件或递归删除文件夹<br>
      * 源文件不存在时, 直接返回成功
-     * 
+     *
      * @param source 待删除的文件
      * @param exceptionWatcher 异常处理类
      */
@@ -822,7 +828,7 @@ public abstract class FileTools {
     /**
      * 删除文件或递归删除文件夹<br>
      * 源文件不存在时, 直接返回成功
-     * 
+     *
      * @param source 待删除的文件
      * @param exceptionWatcher 异常处理类
      * @return 是否全部成功(捕获到未处理的异常就返回失败)
@@ -946,10 +952,14 @@ public abstract class FileTools {
         private final Path source;
         private final Path destination;
 
-        public CopyFileVisitor(Path source, Path destination, ExceptionWatcher exceptionWatcher) {
+        private final CopyOption[] options;
+
+        public CopyFileVisitor(Path source, Path destination, ExceptionWatcher exceptionWatcher,
+                CopyOption... options) {
             super(exceptionWatcher);
             this.source = source;
             this.destination = destination;
+            this.options = options;
         }
 
         protected boolean onVisitFile(Path file) {
@@ -957,7 +967,7 @@ public abstract class FileTools {
             Path absolute = destination.resolve(relative);
             try {
                 mkdirsIfNotExists(absolute);
-                Files.copy(file, absolute);
+                Files.copy(file, absolute, options);
                 return true;
             } catch (IOException e) {
                 String msg = String.format("Caught exception on copy file: [%s] --> [%s]. %s", file, absolute, e);
@@ -1104,7 +1114,7 @@ public abstract class FileTools {
 
     /**
      * 判断文件的编码格式
-     * 
+     *
      * @param file 指定文件
      * @return 编码格式
      * @since 2010-10-05
@@ -1122,7 +1132,7 @@ public abstract class FileTools {
      * 判断InputStream的编码格式<br>
      * 来源: http://www.chsi.com.cn/xy/com/200902/20090218/17570775.html<br>
      * BOM参考: http://www.unicode.org/faq/utf_bom.html#bom4
-     * 
+     *
      * @param input 输入流
      * @return 编码格式
      * @since 2010-10-05
