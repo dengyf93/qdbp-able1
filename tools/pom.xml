@@ -10,7 +10,7 @@
 
 	<artifactId>qdbp-tools</artifactId>
 	<packaging>jar</packaging>
-	<version>5.7.240422</version>
+	<version>5.7.240424</version>
 	<url>https://gitee.com/qdbp/qdbp-able/</url>
 	<description>qdbp tools library</description>
 
