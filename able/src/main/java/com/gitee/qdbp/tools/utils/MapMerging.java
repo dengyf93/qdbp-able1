@@ -355,7 +355,10 @@ class MapMerging {
 
         List<Map<String, Object>> maps = MapTools.toJsonMaps(objects);
         MergeOptions options = defaults.clearMergeOptions(null, maps);
-        if (options != null && options.getListOrderBy() != null) {
+        if (options == null) {
+            options = defaults;
+        }
+        if (options.getListOrderBy() != null) {
             CompareTools.sort(maps, options.getListOrderBy(), true);
         }
         for (Map<String, Object> map : maps) {

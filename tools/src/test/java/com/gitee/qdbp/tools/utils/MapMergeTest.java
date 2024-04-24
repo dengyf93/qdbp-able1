@@ -106,11 +106,15 @@ public class MapMergeTest {
 
     private static class MyOptions extends MergeOptions {
 
+        public MyOptions() {
+            this.setOptionFieldDefaults().setForceNullDefaults();
+        }
+
         @Override
         protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
             MergeOptions options = super.doFindMergeOptions(fieldPath, a, b, clear);
-            if (StringTools.endsWord(fieldPath, "AsJson")) {
-                return options.copy().setListItemKeys("code");
+            if (options == null && StringTools.endsWord(fieldPath, "AsJson")) {
+                return this.copy().setListItemKeys("code");
             } else {
                 return options;
             }

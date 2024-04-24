@@ -1490,7 +1490,7 @@ public class MapTools {
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
         @SuppressWarnings("unchecked")
         public void insertMergeOptions(List<?> list, MergeMode mode, String key, String orderBy) {
-            if (findMergeOptions(null, list) != null) {
+            if (doFindMergeOptions(null, list, false) != null) {
                 // 已存在, 不添加
                 return;
             }
@@ -1509,36 +1509,33 @@ public class MapTools {
             ((List<Object>) list).add(0, options);
         }
 
-        /** 从数组中查找合并选项 **/
+        /** 从数组中查找合并选项 (如果找不到就返回this) **/
         public MergeOptions findMergeOptions(String fieldPath, List<?> a, List<?> b) {
-            return doFindMergeOptions(fieldPath, a, b, false);
+            MergeOptions options = doFindMergeOptions(fieldPath, a, b, false);
+            return options != null ? options : this;
         }
 
-        /** 从数组中清除合并选项 **/
-        public MergeOptions clearMergeOptions(String fieldPath, List<?> a, List<?> b) {
-            return doFindMergeOptions(fieldPath, a, b, true);
-        }
-
-        /** 从数组中查找合并选项 **/
+        /** 从数组中查找合并选项 (如果找不到就返回null; 子类可改写以实现根据fieldPath返回不同的对象) **/
         protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
             if (VerifyTools.isBlank(optionField)) {
-                return this;
+                return null;
             }
             MergeOptions options = doFindMergeOptions(fieldPath, b, clear);
             if (options == null) {
                 options = doFindMergeOptions(fieldPath, a, clear);
             }
-            return options != null ? options : this;
+            return options;
         }
 
-        /** 从map中查找合并选项 **/
+        /** 从map中查找合并选项 (如果找不到就返回this) **/
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
         public MergeOptions findMergeOptions(String fieldPath, List<?> list) {
-            return doFindMergeOptions(fieldPath, list, false);
+            MergeOptions options = doFindMergeOptions(fieldPath, list, false);
+            return options != null ? options : this;
         }
 
-        /** 从map中清除合并选项 **/
+        /** 从map中清除合并选项 (如果找不到就返回null) **/
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
         public MergeOptions clearMergeOptions(String fieldPath, List<?> list) {
