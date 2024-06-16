@@ -165,4 +165,26 @@ public class NamingTools {
 
         return new StringBuilder(len).append(Character.toTitleCase(firstChar)).append(str.substring(1)).toString();
     }
+
+    /**
+     * Decapitalize the first letter of the given string if it is a letter.
+     * If the first character is not a letter or the string is empty or null,
+     * it returns the string unchanged.
+     *
+     * @param str the string to decapitalize
+     * @return the decapitalized string
+     */
+    public static String decapitalize(final String str) {
+        int len;
+        if (str == null || (len = str.length()) == 0) {
+            return str;
+        }
+
+        char firstChar = str.charAt(0);
+        if (!Character.isUpperCase(firstChar)) {
+            return str;
+        }
+
+        return new StringBuilder(len).append(Character.toLowerCase(firstChar)).append(str.substring(1)).toString();
+    }
 }
