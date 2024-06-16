@@ -6,6 +6,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -1075,7 +1077,7 @@ public abstract class ReflectTools {
     public static String getMethodLogSignature(Method method) {
         Class<?> clazz = method.getDeclaringClass();
         String methodName = method.getName();
-        Class<?>[] parameterTypes = method.getParameterTypes();
+        Type[] parameterTypes = method.getGenericParameterTypes();
         return getMethodLogSignature(clazz, methodName, parameterTypes);
     }
 
@@ -1087,7 +1089,7 @@ public abstract class ReflectTools {
      * @param types 方法参数
      * @return 方法签名描述
      */
-    public static String getMethodLogSignature(Class<?> clazz, String methodName, Class<?>... types) {
+    public static String getMethodLogSignature(Class<?> clazz, String methodName, Type... types) {
         VerifyTools.requireNonNull(clazz, "clazz");
         VerifyTools.requireNotBlank(methodName, "methodName");
 
@@ -1105,13 +1107,42 @@ public abstract class ReflectTools {
             if (i > 0) {
                 buffer.append(',');
             }
-            if (types[i] == null) {
-                buffer.append("null");
-            } else {
-                buffer.append(types[i].getSimpleName());
-            }
+            buffer.append(getTypeSimpleName(types[i]));
         }
         buffer.append(')');
+        return buffer.toString();
+    }
+
+    /** 获取Type的简称 **/
+    private static String getTypeSimpleName(Type type) {
+        StringBuilder buffer = new StringBuilder();
+        if (type == null) {
+            buffer.append("null");
+        } else if (type instanceof Class) {
+            buffer.append(((Class<?>)type).getSimpleName());
+        } else if (type instanceof ParameterizedType) {
+            buffer.append(getTypeSimpleName((ParameterizedType) type));
+        } else {
+            buffer.append(type.getTypeName());
+        }
+        return buffer.toString();
+    }
+
+    /** 获取ParameterizedType的简称 **/
+    private static String getTypeSimpleName(ParameterizedType type) {
+        StringBuilder buffer = new StringBuilder();
+        buffer.append(getTypeSimpleName(type.getRawType()));
+        Type[] arguments = type.getActualTypeArguments();
+        if (arguments != null && arguments.length > 0) {
+            buffer.append("<");
+            for (int i = 0; i < arguments.length; i++) {
+                if (i > 0) {
+                    buffer.append(',');
+                }
+                buffer.append(getTypeSimpleName(arguments[i]));
+            }
+            buffer.append(">");
+        }
         return buffer.toString();
     }
 

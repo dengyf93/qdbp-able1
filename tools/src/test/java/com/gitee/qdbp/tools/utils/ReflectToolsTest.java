@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -937,4 +938,15 @@ public class ReflectToolsTest {
         }
     }
 
+    public static Map<String, Object> testMethod(Map<String, Object> map, List<String> list) {
+        return null;
+    }
+
+    @Test
+    public void testMethodLogSignature() {
+        Method method = ReflectTools.findMethod(ReflectToolsTest.class, "testMethod", Map.class, List.class);
+        String signature = ReflectTools.getMethodLogSignature(method);
+        System.out.println(signature);
+        Assert.assertEquals(signature, "ReflectToolsTest.testMethod(Map<String,Object>,List<String>)");
+    }
 }
