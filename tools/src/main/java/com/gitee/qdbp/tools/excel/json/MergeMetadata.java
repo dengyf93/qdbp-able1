@@ -39,19 +39,29 @@ public class MergeMetadata extends XMetadata {
     }
 
     /**
-     * 将当前对象转换为子类对象
+     * 将当前对象字段复制给目标对象
      *
-     * @param clazz 目标类型
-     * @return 目标对象
+     * @param instance 目标对象
      */
-    public <T extends XMetadata> T to(Class<T> clazz) {
-        T instance = super.to(clazz);
-
+    public void copyTo(XMetadata instance) {
+        super.copyTo(instance);
         if (instance instanceof MergeMetadata) {
             MergeMetadata real = (MergeMetadata) instance;
             real.setFileName(this.getFileName()); // Excel文件路径
             real.setIdField(this.getIdField()); // ID字段名
         }
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public MergeMetadata copy() {
+        MergeMetadata instance = new MergeMetadata();
+        this.copyTo(instance);
         return instance;
     }
+
 }

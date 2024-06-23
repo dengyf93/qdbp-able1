@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.tools.utils.ClassTools;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
@@ -13,7 +15,7 @@ import com.gitee.qdbp.tools.utils.ConvertTools;
  * @author zhaohuihua
  * @version 181105
  */
-public class CopyConcat implements Serializable {
+public class CopyConcat implements Copyable, Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -64,6 +66,41 @@ public class CopyConcat implements Serializable {
             this.sourceFields = new ArrayList<>();
         }
         this.sourceFields.addAll(Arrays.asList(sourceFields));
+    }
+
+    /**
+     * 将当前对象字段复制给目标对象
+     *
+     * @param instance 目标对象
+     */
+    public void copyTo(CopyConcat instance) {
+        instance.setSeparator(this.getSeparator()); // 分隔符
+        instance.setTargetField(this.getTargetField()); // 目标字段
+        instance.setSourceFields(ConvertTools.tryCopyObject(this.getSourceFields())); // 源字段
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public CopyConcat copy() {
+        CopyConcat instance = new CopyConcat();
+        this.copyTo(instance);
+        return instance;
+    }
+
+    /**
+     * 将当前对象转换为子类对象
+     *
+     * @param clazz 目标类型
+     * @return 目标对象
+     */
+    public <T extends CopyConcat> T to(Class<T> clazz) {
+        T instance = ClassTools.newInstance(clazz);
+        this.copyTo(instance);
+        return instance;
     }
 
     public String toString() {

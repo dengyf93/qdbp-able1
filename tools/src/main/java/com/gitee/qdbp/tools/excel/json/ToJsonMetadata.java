@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.tools.excel.XMetadata;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
  * 数据转换参数
@@ -76,4 +77,31 @@ public class ToJsonMetadata extends XMetadata {
         Collections.addAll(this.mergers, mergers);
     }
 
+    /**
+     * 将当前对象字段复制给目标对象
+     *
+     * @param instance 目标对象
+     */
+    public void copyTo(XMetadata instance) {
+        super.copyTo(instance);
+        if (instance instanceof ToJsonMetadata) {
+            ToJsonMetadata real = (ToJsonMetadata) instance;
+            real.setFileName(this.getFileName()); // Excel文件路径
+            real.setSelfName(this.getSelfName()); // 自身名称
+            real.setIdField(this.getIdField()); // ID字段名
+            real.setMergers(ConvertTools.tryCopyObject(this.getMergers())); // 合并参数
+        }
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public ToJsonMetadata copy() {
+        ToJsonMetadata instance = new ToJsonMetadata();
+        this.copyTo(instance);
+        return instance;
+    }
 }

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import org.apache.poi.ss.usermodel.Row;
+import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.tools.excel.condition.IndexListCondition;
 import com.gitee.qdbp.tools.excel.condition.IndexRangeCondition;
 import com.gitee.qdbp.tools.excel.condition.MatchesRowCondition;
@@ -16,7 +17,9 @@ import com.gitee.qdbp.tools.excel.model.CopyConcat;
 import com.gitee.qdbp.tools.excel.model.FieldInfo;
 import com.gitee.qdbp.tools.excel.rule.CellRule;
 import com.gitee.qdbp.tools.excel.utils.MetadataTools;
+import com.gitee.qdbp.tools.utils.ClassTools;
 import com.gitee.qdbp.tools.utils.Config;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -26,7 +29,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 160302
  */
-public class XMetadata implements Serializable {
+public class XMetadata implements Copyable, Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -46,6 +49,8 @@ public class XMetadata implements Serializable {
     // skip.row.when.3 = 2:总计, 10:元
     // 第1列为空, 或第2列包含小计且第10列包含元, 或第2列包含总计且第10列包含元
     private List<MatchesRowCondition> skipRowWhen;
+    /** 是否自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen; 跳过了几行, fieldRows/headerRows/footerRows中的数字就会加几) **/
+    private boolean autoSkipTopRows;
     /** 表头所在的行号 **/
     private IndexRangeCondition headerRows;
     /** 页脚所在的行号 **/
@@ -54,6 +59,8 @@ public class XMetadata implements Serializable {
     private String sheetNameFillTo;
     /** 行序号填充至哪个字段 **/
     private String rowIndexFillTo;
+    /** 是否校验必填项 **/
+    private boolean validRequired;
     /** Sheet序号配置, 默认读取第1个Sheet **/
     private IndexListCondition sheetIndexs = new IndexListCondition(0);
     /** Sheet名称配置, 默认全部匹配 **/
@@ -80,11 +87,13 @@ public class XMetadata implements Serializable {
         this.setFieldRows(metadata.getFieldRows()); // 字段名所在的行
         this.setRules(metadata.getRules()); // 字段与转换规则的映射表
         this.setSkipRows(metadata.getSkipRows()); // 跳过几行
+        this.setAutoSkipTopRows(metadata.isAutoSkipTopRows()); // 是否自动跳过顶部的描述行
         this.setSkipRowWhen(metadata.getSkipRowWhen()); // 包含指定关键字时跳过此行
         this.setHeaderRows(metadata.getHeaderRows()); // 表头所在的行号
         this.setFooterRows(metadata.getFooterRows()); // 页脚所在的行号
         this.setSheetNameFillTo(metadata.getSheetNameFillTo()); // Sheet名称填充至哪个字段
         this.setRowIndexFillTo(metadata.getRowIndexFillTo()); // 行序号填充至哪个字段
+        this.setValidRequired(metadata.isValidRequired()); // 是否校验必填项
         this.setSheetIndexs(metadata.getSheetIndexs()); // Sheet序号配置
         this.setSheetNames(metadata.getSheetNames()); // Sheet名称配置
     }
@@ -246,6 +255,26 @@ public class XMetadata implements Serializable {
         this.rowIndexFillTo = rowIndexFillTo;
     }
 
+    /** 是否校验必填项 **/
+    public boolean isValidRequired() {
+        return validRequired;
+    }
+
+    /** 是否校验必填项 **/
+    public void setValidRequired(boolean validRequired) {
+        this.validRequired = validRequired;
+    }
+
+    /** 是否自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen; 跳过了几行, fieldRows/headerRows/footerRows中的数字就会加几) **/
+    public boolean isAutoSkipTopRows() {
+        return autoSkipTopRows;
+    }
+
+    /** 是否自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen; 跳过了几行, fieldRows/headerRows/footerRows中的数字就会加几) **/
+    public void setAutoSkipTopRows(boolean autoSkipTopRows) {
+        this.autoSkipTopRows = autoSkipTopRows;
+    }
+
     /** 字段与转换规则的映射表 **/
     public Map<String, List<CellRule>> getRules() {
         return rules;
@@ -300,31 +329,48 @@ public class XMetadata implements Serializable {
     }
 
     /**
+     * 将当前对象字段复制给目标对象
+     *
+     * @param instance 目标对象
+     */
+    public void copyTo(XMetadata instance) {
+        instance.setFieldInfos(ConvertTools.tryCopyObject(this.getFieldInfos())); // 字段信息列表
+        instance.setFieldRows(ConvertTools.tryCopyObject(this.getFieldRows())); // 字段名所在的行
+        instance.setRules(ConvertTools.tryCopyObject(this.getRules())); // 字段与转换规则的映射表
+        instance.setSkipRows(ConvertTools.tryCopyObject(this.getSkipRows())); // 跳过几行
+        instance.setAutoSkipTopRows(ConvertTools.tryCopyObject(this.isAutoSkipTopRows())); // 是否自动跳过顶部的描述行
+        instance.setSkipRowWhen(ConvertTools.tryCopyObject(this.getSkipRowWhen())); // 包含指定关键字时跳过此行
+        instance.setHeaderRows(ConvertTools.tryCopyObject(this.getHeaderRows())); // 表头所在的行号
+        instance.setFooterRows(ConvertTools.tryCopyObject(this.getFooterRows())); // 页脚所在的行号
+        instance.setSheetNameFillTo(ConvertTools.tryCopyObject(this.getSheetNameFillTo())); // Sheet名称填充至哪个字段
+        instance.setRowIndexFillTo(ConvertTools.tryCopyObject(this.getRowIndexFillTo())); // 行序号填充至哪个字段
+        instance.setSheetIndexs(ConvertTools.tryCopyObject(this.getSheetIndexs())); // Sheet序号配置
+        instance.setValidRequired(ConvertTools.tryCopyObject(this.isValidRequired())); // 是否校验必填项
+        instance.setSheetNames(ConvertTools.tryCopyObject(this.getSheetNames())); // Sheet名称配置
+        instance.setCopyConcatFields(ConvertTools.tryCopyObject(this.getCopyConcatFields())); // 字段复制合并参数
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public XMetadata copy() {
+        XMetadata instance = new XMetadata();
+        this.copyTo(instance);
+        return instance;
+    }
+
+    /**
      * 将当前对象转换为子类对象
      *
      * @param clazz 目标类型
      * @return 目标对象
      */
     public <T extends XMetadata> T to(Class<T> clazz) {
-        T instance;
-        try {
-            instance = clazz.newInstance();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Failed to create " + clazz.getSimpleName() + " instance.", e);
-        }
-
-        instance.setFieldInfos(this.getFieldInfos()); // 字段信息列表
-        instance.setFieldRows(this.getFieldRows()); // 字段名所在的行
-        instance.setRules(this.getRules()); // 字段与转换规则的映射表
-        instance.setSkipRows(this.getSkipRows()); // 跳过几行
-        instance.setSkipRowWhen(this.getSkipRowWhen()); // 包含指定关键字时跳过此行
-        instance.setHeaderRows(this.getHeaderRows()); // 表头所在的行号
-        instance.setFooterRows(this.getFooterRows()); // 页脚所在的行号
-        instance.setSheetNameFillTo(this.getSheetNameFillTo()); // Sheet名称填充至哪个字段
-        instance.setRowIndexFillTo(this.getRowIndexFillTo()); // 行序号填充至哪个字段
-        instance.setSheetIndexs(this.getSheetIndexs()); // Sheet序号配置
-        instance.setSheetNames(this.getSheetNames()); // Sheet名称配置
-        instance.setCopyConcatFields(this.getCopyConcatFields()); // 字段复制合并参数 
+        T instance = ClassTools.newInstance(clazz);
+        this.copyTo(instance);
         return instance;
     }
 

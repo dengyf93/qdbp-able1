@@ -73,8 +73,8 @@ public class ExcelInOutTest {
             String m = String.format("%s\tfinished: succ=%s, fail=%s", index, succ, fail);
             System.out.println(m + JsonTools.newlineLogs(callback));
             employees = callback.employees;
-            if (succ != 8 || fail != 2) {
-                throw new Exception("不符合预期结果: index=" + index + ", succ!=8, fail!=2");
+            if (succ != 8 || fail != 3) {
+                throw new Exception("不符合预期结果: index=" + index + ", succ!=8, fail!=3");
             }
         }
 

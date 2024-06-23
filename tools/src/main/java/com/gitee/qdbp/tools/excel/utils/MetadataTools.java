@@ -16,12 +16,14 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.matches.ExpectNullStringMatcher;
+import com.gitee.qdbp.able.matches.StringMatcher;
+import com.gitee.qdbp.able.matches.StringMatcherParsers;
 import com.gitee.qdbp.tools.excel.ImportCallback;
 import com.gitee.qdbp.tools.excel.XExcelParser;
 import com.gitee.qdbp.tools.excel.XMetadata;
+import com.gitee.qdbp.tools.excel.condition.CellValueCondition;
 import com.gitee.qdbp.tools.excel.condition.CellValueCondition.Item;
-import com.gitee.qdbp.tools.excel.condition.CellValueContainsTextCondition;
-import com.gitee.qdbp.tools.excel.condition.CellValueEqualsTextCondition;
 import com.gitee.qdbp.tools.excel.condition.IndexListCondition;
 import com.gitee.qdbp.tools.excel.condition.IndexRangeCondition;
 import com.gitee.qdbp.tools.excel.condition.MatchesRowCondition;
@@ -85,7 +87,12 @@ public class MetadataTools {
      * footer.rows = 7-9
      * ## 包含指定关键字时跳过此行
      * ## A列为空, 或B列包含小计且H列包含元, 或B列包含总计且H列包含元
-     * # skip.row.when.contains = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * # skip.row.whenContains = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * # skip.row.whenEquals = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     *
+     * ## 是否自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen)
+     * ## 跳过了几行, fieldRows/headerRows/footerRows中的数字就会加几
+     * skip.row.autoTopRows = false
      *
      * ## 加载哪些Sheet, sheet.index/sheet.name必填其一
      * ## 配置规则: * 表示全部
@@ -98,9 +105,12 @@ public class MetadataTools {
      * ## 配置规则: !说明|描述 表示排除
      * sheet.name = !说明
      * ## 页签名称填充至哪个字段
-     * sheet.name.fill.to = dept
+     * sheet.name.fillTo = dept
      * ## 行序号填充至哪个字段
-     * row.index.fill.to = index
+     * row.index.fillTo = index
+     *
+     * ## 是否校验必填项
+     * valid.required = true
      *
      * ## 字段转换规则(支持多个转换规则)
      * rules.rate = { clear:"[^\\.\\d]" }, { number:"int" }, { ignoreIllegalValue:true }, { rate:100 }
@@ -127,7 +137,7 @@ public class MetadataTools {
         } else {
             String sFieldRows = PropertyTools.getString(properties, "field.rows", false);
             if (VerifyTools.isNotBlank(sFieldRows)) {
-                fieldRows = new IndexRangeCondition(sFieldRows, 1); // 配置项从1开始, 程序从0开始
+                fieldRows = parseIndexRange(sFieldRows);
             } else {
                 throw new IllegalStateException("excel setting columns or columnRows is required.");
             }
@@ -137,7 +147,7 @@ public class MetadataTools {
         IndexRangeCondition headerRows = null;
         String sHeaderRows = PropertyTools.getStringUseDefKeys(properties, "header.rows", "header.row"); // 兼容旧版本
         if (VerifyTools.isNotBlank(sHeaderRows)) {
-            headerRows = new IndexRangeCondition(sHeaderRows, 1); // 配置项从1开始, 程序从0开始
+            headerRows = parseIndexRange(sHeaderRows);
         }
         // 解析skipRows
         Integer skipRows = PropertyTools.getInteger(properties, "skip.rows", false);
@@ -180,29 +190,22 @@ public class MetadataTools {
             }
         }
 
+        // 是否自动跳过顶部的描述行
+        boolean skipTopRows = PropertyTools.getBooleanUseDefValue(properties, "skip.row.autoTopRows", false);
+
         // 解析跳过行规则
         // ## 包含指定关键字时跳过此行
         // ## A列为空, 或B列包含小计且H列包含元, 或B列包含总计且H列包含元
         // # skip.row.when.contains = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
         List<MatchesRowCondition> skipRowWhen = new ArrayList<>();
-        String sSkipRowWhenContains = PropertyTools.getString(properties, "skip.row.when.contains", false);
+        String sSkipRowWhenContains = PropertyTools.getStringUseDefKeys(properties, "skip.row.whenContains", "skip.row.when.contains");
         if (VerifyTools.isNotBlank(sSkipRowWhenContains)) {
-            List<List<Item>> conditions = parseCellValueCondition(sSkipRowWhenContains);
-            if (VerifyTools.isNotBlank(conditions)) {
-                for (List<Item> items : conditions) {
-                    skipRowWhen.add(new CellValueContainsTextCondition(items));
-                }
-            }
+            skipRowWhen.addAll(parseCellValueCondition(sSkipRowWhenContains, "contains"));
         }
         // # skip.row.when.equals = { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
-        String sSkipRowWhenEquals = PropertyTools.getString(properties, "skip.row.when.equals", false);
+        String sSkipRowWhenEquals = PropertyTools.getStringUseDefKeys(properties, "skip.row.whenEquals", "skip.row.when.equals");
         if (VerifyTools.isNotBlank(sSkipRowWhenEquals)) {
-            List<List<Item>> conditions = parseCellValueCondition(sSkipRowWhenEquals);
-            if (VerifyTools.isNotBlank(conditions)) {
-                for (List<Item> items : conditions) {
-                    skipRowWhen.add(new CellValueEqualsTextCondition(items));
-                }
-            }
+            skipRowWhen.addAll(parseCellValueCondition(sSkipRowWhenContains, "equals"));
         }
 
         // 解析转换规则
@@ -251,9 +254,11 @@ public class MetadataTools {
         }
 
         // Sheet名称填充至哪个字段
-        String sheetNameFillTo = PropertyTools.getString(properties, "sheet.name.fill.to", false);
+        String sheetNameFillTo = PropertyTools.getStringUseDefKeys(properties, "sheet.name.fillTo", "sheet.name.fill.to");
         // 行序号填充至哪个字段
-        String rowIndexFillTo = PropertyTools.getString(properties, "row.index.fill.to", false);
+        String rowIndexFillTo = PropertyTools.getStringUseDefKeys(properties, "row.index.fillTo", "row.index.fill.to");
+        // 是否校验必填项
+        boolean validRequired = PropertyTools.getBooleanUseDefValue(properties, "valid.required", true);
 
         // 解析字段复制合并参数
         String sCopyConcat = PropertyTools.getString(properties, "copy.concat", false);
@@ -263,12 +268,14 @@ public class MetadataTools {
         metadata.setFieldInfos(fieldNames); // 字段信息列表
         metadata.setFieldRows(fieldRows); // 字段名所在的行
         metadata.setSkipRows(skipRows == null ? 0 : skipRows); // 跳过几行
+        metadata.setAutoSkipTopRows(skipTopRows); // 是否自动跳过顶部的描述行
         metadata.setHeaderRows(headerRows); // 表头所在的行号
         metadata.setFooterRows(footerRows); // 页脚所在的行号
         metadata.setSheetNameFillTo(sheetNameFillTo); // Sheet名称填充至哪个字段
         metadata.setRowIndexFillTo(rowIndexFillTo); // 行序号填充至哪个字段
         metadata.setSheetIndexs(sheetIndexs); // Sheet序号配置
         metadata.setSheetNames(sheetNames); // Sheet名称配置
+        metadata.setValidRequired(validRequired);
         if (!skipRowWhen.isEmpty()) {
             metadata.setSkipRowWhen(skipRowWhen); // 跳过行规则
         }
@@ -329,29 +336,82 @@ public class MetadataTools {
     }
 
     /**
+     * 解析单元格值的判断条件 (默认使用相等模式)
+     *
+     * @param jsonString JSON字符串: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * @return 条件对象
+     */
+    public static List<MatchesRowCondition> parseCellEqualsCondition(String jsonString) {
+        return parseCellValueCondition(jsonString, "equals");
+    }
+
+    /**
+     * 解析单元格值的判断条件 (默认使用包含模式)
+     *
+     * @param jsonString JSON字符串: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * @return 条件对象
+     */
+    public static List<MatchesRowCondition> parseCellContainsCondition(String jsonString) {
+        return parseCellValueCondition(jsonString, "contains");
+    }
+
+    /**
+     * 解析单元格值的判断条件 (默认使用相等模式)
+     *
+     * @param maps JSON对象: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * @return 条件对象
+     */
+    public static List<MatchesRowCondition> parseCellEqualsCondition(List<Map<String, Object>> maps) {
+        return parseCellValueCondition(maps, "equals");
+    }
+
+    /**
+     * 解析单元格值的判断条件 (默认使用包含模式)
+     *
+     * @param maps JSON对象: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * @return 条件对象
+     */
+    public static List<MatchesRowCondition> parseCellContainsCondition(List<Map<String, Object>> maps) {
+        return parseCellValueCondition(maps, "contains");
+    }
+
+    /**
      * 解析单元格值的判断条件
      *
      * @param jsonString JSON字符串: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
      * @return 条件对象
      */
-    public static List<List<Item>> parseCellValueCondition(String jsonString) {
+    public static List<MatchesRowCondition> parseCellValueCondition(String jsonString, String defaultMode) {
         if (VerifyTools.isBlank(jsonString)) {
-            return null;
+            return new ArrayList<>();
         }
         if (!jsonString.startsWith("[")) {
             jsonString = "[" + jsonString + "]";
         }
         // 转换为JSON数组
-        List<Map<String, Object>> array;
+        List<Map<String, Object>> maps;
         try {
-            array = JsonTools.parseAsMaps(jsonString);
+            maps = JsonTools.parseAsMaps(jsonString);
         } catch (Exception e) {
             log.warn("ContainsTextConditionError, json array string format error: " + jsonString, e);
-            return null;
+            return new ArrayList<>();
+        }
+        return parseCellValueCondition(maps, defaultMode);
+    }
+
+    /**
+     * 解析单元格值的判断条件
+     *
+     * @param maps JSON对象: { A:"NULL" }, { B:"小计", H:"元" }, { B:"总计", H:"元" }
+     * @return 条件对象
+     */
+    public static List<MatchesRowCondition> parseCellValueCondition(List<Map<String, Object>> maps, String defaultMode) {
+        List<MatchesRowCondition> conditions = new ArrayList<>();
+        if (VerifyTools.isBlank(maps)) {
+            return conditions;
         }
         // 逐一解析
-        List<List<Item>> conditions = new ArrayList<>();
-        for (Map<String, Object> json : array) {
+        for (Map<String, Object> json : maps) {
             if (json.isEmpty()) {
                 continue;
             }
@@ -367,10 +427,16 @@ public class MetadataTools {
                 }
                 Object value = json.get(key);
                 String text = value == null ? null : value.toString();
-                items.add(new Item(index, text));
+                StringMatcher matcher;
+                if (VerifyTools.isBlank(text) || "NULL".equalsIgnoreCase(text)) {
+                    matcher = ExpectNullStringMatcher.INSTANCE;
+                } else {
+                    matcher = StringMatcherParsers.base().parseOrMatchers(text, defaultMode);
+                }
+                items.add(new Item(index - 1, matcher));
             }
             if (!items.isEmpty()) {
-                conditions.add(items);
+                conditions.add(new CellValueCondition(items));
             }
         }
 
@@ -616,6 +682,17 @@ public class MetadataTools {
         instance.setFieldInfos(parseFieldInfoByText(columnFields));
         instance.setSheetNames(new NameListCondition(sheetName));
         return instance;
+    }
+
+    /**
+     * 解析序号范围
+     *
+     * @param text 序号文本, 如: 1|2|5-8|12
+     * @return 序号范围对象
+     */
+    public static IndexRangeCondition parseIndexRange(String text) {
+        // 配置项从1开始, 程序从0开始
+        return new IndexRangeCondition(text, 1);
     }
 
     private static class CellRuleCallback extends ImportCallback {

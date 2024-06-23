@@ -255,8 +255,8 @@ public class ExcelToJson {
     static {
         SERIALIZE_CONFIG.put(FieldInfo.class, ToStringSerializer.instance);
         SERIALIZE_CONFIG.put(CellValueCondition.class, ToStringSerializer.instance);
-        SERIALIZE_CONFIG.put(CellValueContainsTextCondition.class, ToStringSerializer.instance);
-        SERIALIZE_CONFIG.put(CellValueEqualsTextCondition.class, ToStringSerializer.instance);
+        //SERIALIZE_CONFIG.put(CellValueContainsTextCondition.class, ToStringSerializer.instance);
+        //SERIALIZE_CONFIG.put(CellValueEqualsTextCondition.class, ToStringSerializer.instance);
         SERIALIZE_CONFIG.put(IndexListCondition.class, ToStringSerializer.instance);
         SERIALIZE_CONFIG.put(IndexRangeCondition.class, ToStringSerializer.instance);
         SERIALIZE_CONFIG.put(NameListCondition.class, ToStringSerializer.instance);

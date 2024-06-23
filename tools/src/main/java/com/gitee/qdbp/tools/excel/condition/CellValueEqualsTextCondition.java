@@ -8,7 +8,9 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  *
  * @author zhaohuihua
  * @version 181104
+ * @deprecated 改为 {@linkplain CellValueCondition}
  */
+@Deprecated
 public class CellValueEqualsTextCondition extends CellValueCondition {
 
     public CellValueEqualsTextCondition() {
@@ -20,15 +22,6 @@ public class CellValueEqualsTextCondition extends CellValueCondition {
 
     public CellValueEqualsTextCondition(List<Item> items) {
         super(items);
-    }
-
-    protected boolean isMatches(Object value, String text) {
-        String string = value == null ? null : value.toString();
-        if (VerifyTools.isBlank(string)) {
-            return VerifyTools.isBlank(text) || text.equals("NULL");
-        } else {
-            return string.equals(text);
-        }
     }
 
 }

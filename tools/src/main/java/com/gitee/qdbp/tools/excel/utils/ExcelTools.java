@@ -7,9 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.poi.ss.formula.constant.ErrorConstant;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.CellValue;
 import org.apache.poi.ss.usermodel.Comment;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Font;
@@ -50,6 +52,22 @@ public abstract class ExcelTools {
         // sheet.getPhysicalNumberOfRows()这个方法有坑
         // 之前填好30行数据, 之后又从别的表格复制了5行插入在最前面, 总行数应该是35才对, 但这个方法返回的依然是30
         return Math.max(sheet.getLastRowNum(), sheet.getPhysicalNumberOfRows());
+    }
+
+    /** 判断是不是空行 **/
+    public static boolean isEmptyRow(Row row) {
+        int total = getTotalColumnsOfRow(row);
+        for (int i = 0; i < total; i++) {
+            Cell cell = row.getCell(i);
+            if (cell == null || cell.getCellTypeEnum() == CellType.BLANK) {
+                continue;
+            }
+            Object cellValue = ExcelTools.getCellValue(cell);
+            if (VerifyTools.isNotBlank(cellValue)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 获取Row的总列数 **/
@@ -364,6 +382,61 @@ public abstract class ExcelTools {
     }
 
     /**
+     * 判断单元格是不是日期格式<br>
+     * DateUtil.isCellDateFormatted并不准确, 例如《员工信息导入.1.xlsx》中的生日值2000年5月, 此方法返回的是false
+     *
+     * @param cell 单元格
+     * @return 日期格式
+     */
+    public static boolean isCellDateFormatted(Cell cell) {
+        if (cell == null) {
+            return false;
+        }
+        switch (cell.getCellStyle().getDataFormat()) {
+            // 来自BuiltinFormats
+            case 0xE: // m/d/yy
+            case 0xF: // d-mmm-yy
+            case 0x10: // d-mmm
+                // case 0x11: // mmm-yy
+            case 0x12: // h:mm AM/PM
+            case 0x13: // h:mm:ss AM/PM
+                // case 0x14: // h:mm
+                // case 0x15: // h:mm:ss
+                // case 0x16: // m/d/yy h:mm
+            case 0x2D: // mm:ss
+            case 0x2E: // [h]:mm:ss
+            case 0x2F: // mm:ss.0
+            case 58: // yyyy-MM-dd
+            case 57: // yyyy年m月
+            case 17: // yyyy-MM
+            case 20: // HH:mm
+            case 21: // HH:mm:ss
+            case 22: // yyyy-MM-dd HH:mm:ss
+            case 32: // h时mm分
+                return true;
+            default:
+                return DateUtil.isCellDateFormatted(cell);
+        }
+    }
+
+    /**
+     * 数据值转换<br>
+     * cell.getNumericCellValue()取到的都是double型<br>
+     * 比如id=10001, 就会变成10001.0<br>
+     * 那么, 如果数字没有小数部分, 就统一转换为long型
+     *
+     * @param number 数字
+     * @return 如果数字没有小数部分, 就统一转换为long型
+     */
+    private static Number convertNumberValue(double number) {
+        if (number % 1 == 0) {
+            return (long) number;
+        } else {
+            return number;
+        }
+    }
+
+    /**
      * 获取单元格的值
      * 
      * @param cell 单元格
@@ -391,34 +464,46 @@ public abstract class ExcelTools {
         case BOOLEAN:
             object = cell.getBooleanCellValue();
             break;
-        case NUMERIC:
-            switch (cell.getCellStyle().getDataFormat()) {
-            case 58: // yyyy-MM-dd
-            case 57: // yyyy年m月
-            case 17: // yyyy-MM
-            case 20: // HH:mm
-            case 21: // HH:mm:ss
-            case 22: // yyyy-MM-dd HH:mm:ss
-            case 32: // h时mm分
+        case NUMERIC: {
+            if (isCellDateFormatted(cell)) { // 日期时间
                 object = cell.getDateCellValue();
-                break;
-            default:
-                if (DateUtil.isCellDateFormatted(cell)) { // 日期时间
-                    object = cell.getDateCellValue();
-                } else { // 数字
-                    // cell.getNumericCellValue()取到的都是double型
-                    // 比如id=10001, 就会变成10001.0
-                    // 那么, 如果数字没有小数部分, 就统一转换为long型
-                    double number = cell.getNumericCellValue();
-                    if (number % 1 == 0) {
-                        object = (long) number;
-                    } else {
-                        object = number;
-                    }
-                }
-                break;
+            } else { // 数字
+                // 如果数字没有小数部分, 就统一转换为long型
+                object = convertNumberValue(cell.getNumericCellValue());
             }
             break;
+        }
+        case ERROR: {
+            short errorCode = cell.getErrorCellValue();
+            object = ErrorConstant.valueOf(errorCode).getText();
+        }
+        case FORMULA: {
+            Workbook workbook = cell.getSheet().getWorkbook();
+            CellValue cellValue = workbook.getCreationHelper().createFormulaEvaluator().evaluate(cell);
+            // 检查结果的类型
+            switch (cellValue.getCellTypeEnum()) {
+                case STRING:
+                    object = cellValue.getStringValue();
+                    break;
+                case BOOLEAN:
+                    object = cellValue.getBooleanValue();
+                    break;
+                case NUMERIC:
+                    if (isCellDateFormatted(cell)) { // 日期时间
+                        object = cell.getDateCellValue();
+                    } else { // 数字
+                        // 如果数字没有小数部分, 就统一转换为long型
+                        object = convertNumberValue(cell.getNumericCellValue());
+                    }
+                    break;
+                case ERROR:
+                    short errorCode = cell.getErrorCellValue();
+                    object = ErrorConstant.valueOf(errorCode).getText();
+                default:
+                    break;
+            }
+            break;
+        }
         default:
             break;
         }
@@ -490,25 +575,12 @@ public abstract class ExcelTools {
             cell.setCellValue(JsonTools.convert(value, Boolean.class));
             break;
         case NUMERIC:
-            switch (cell.getCellStyle().getDataFormat()) {
-            case 58: // yyyy-MM-dd
-            case 57: // yyyy年m月
-            case 17: // yyyy-MM
-            case 20: // HH:mm
-            case 21: // HH:mm:ss
-            case 22: // yyyy-MM-dd HH:mm:ss
-            case 32: // h时mm分
-                cell.setCellValue(JsonTools.convert(value, Date.class));
-                break;
-            default:
-                if (DateUtil.isCellDateFormatted(cell)) { // 日期时间
+                if (isCellDateFormatted(cell)) { // 日期时间
                     cell.setCellValue(JsonTools.convert(value, Date.class));
                 } else { // 数字
                     cell.setCellValue(JsonTools.convert(value, Double.class));
                 }
                 break;
-            }
-            break;
         default: // STRING and other
             cell.setCellValue(value.toString());
             break;

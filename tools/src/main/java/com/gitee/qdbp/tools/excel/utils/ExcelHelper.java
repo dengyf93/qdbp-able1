@@ -39,6 +39,12 @@ public class ExcelHelper {
 
     public static void parse(Sheet sheet, XMetadata metadata, SheetParseCallback cb) {
 
+        // 是否自动跳过顶部的描述行
+        // 跳过规则为空行和skipRowWhen
+        if (metadata.isAutoSkipTopRows()) {
+            metadata = doAutoSkipTopRows(sheet, metadata);
+        }
+
         String sheetName = sheet.getSheetName();
         List<FieldInfo> fieldInfos = metadata.getFieldInfos();
         if (fieldInfos == null && metadata.getFieldRows() != null) {
@@ -54,7 +60,7 @@ public class ExcelHelper {
         int skipRows = metadata.getSkipRows();
         int totalSize = ExcelTools.getTotalRowsOfSheet(sheet);
         for (int i = skipRows; i <= totalSize; i++) {
-            if (metadata.isHeaderRow(i)) {
+            if (metadata.isHeaderRow(i) || metadata.isFieldRow(i)) {
                 // 是表头则跳过
                 // 导入时每个excel的页脚位置有可能不一样, 所以导入不能指定页脚行, 只能设置skip.row.when
                 continue;
@@ -83,16 +89,16 @@ public class ExcelHelper {
         }
     }
 
-    // 1.先读取整行数据, 2.将数据值填入cellInfo.value, 3.调用规则将值转换后填入data
+    /** 1.先读取整行数据, 2.将数据值填入cellInfo.value, 3.调用规则将值转换后填入data **/
     private static void parse(String sheetName, Row row, int rowIndex, List<ColumnInfo> columnInfos, XMetadata metadata,
             SheetParseCallback cb) throws ServiceException {
         // 读取Excel整行数据
         Map<String, Object> map = new HashMap<>();
-        int size = Math.min(columnInfos.size(), ExcelTools.getTotalColumnsOfRow(row));
+        int size = Math.max(columnInfos.size(), ExcelTools.getTotalColumnsOfRow(row));
         for (int i = 0; i < size; i++) {
-            FieldInfo fieldInfo = columnInfos.get(i);
-            if (fieldInfo == null || fieldInfo.getColumn() == null) {
-                continue;
+            FieldInfo fieldInfo = i < columnInfos.size() ? columnInfos.get(i) : null;
+            if (fieldInfo == null) {
+                fieldInfo = new FieldInfo(i + 1, ExcelTools.columnIndexToName(i + 1), false);
             }
             Cell cell = row.getCell(i);
 
@@ -153,7 +159,7 @@ public class ExcelHelper {
             }
             { // 检查必填字段
                 Object value = info.getValue();
-                if (info.isRequired() && VerifyTools.isBlank(value)) {
+                if (metadata.isValidRequired() && info.isRequired() && VerifyTools.isBlank(value)) {
                     String title = info.getTitle();
                     StringBuilder text = new StringBuilder();
                     if (info.getColumn() != null) {
@@ -176,6 +182,44 @@ public class ExcelHelper {
         rowInfo.setCells(cellInfos);
         rowInfo.setMetadata(metadata);
         cb.callback(data, rowInfo);
+    }
+
+    /** 自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen) **/
+    private static XMetadata doAutoSkipTopRows(Sheet sheet, XMetadata metadata) {
+        int skipRows = metadata.getSkipRows();
+        int totalSize = ExcelTools.getTotalRowsOfSheet(sheet);
+        // 跳过最前面几行
+        int skipped = 0;
+        for (int i = skipRows; i <= totalSize; i++) {
+            Row row = sheet.getRow(i);
+            if (row == null || ExcelTools.isEmptyRow(row)) {
+                skipped++;
+                continue;
+            }
+            if (metadata.isSkipRow(row)) {
+                skipped++;
+                log.trace("Sheet[{}], skip row, row={}", sheet.getSheetName(), i + 1);
+                continue;
+            }
+            break;
+        }
+        if (skipped <= 0) {
+            return metadata;
+        }
+        // 跳过了几行, fieldRows/headerRows/footerRows中的数字就要加几
+        // skipped是基于sheet的, 而不是全局的, 因此需要复制副本
+        XMetadata newer = metadata.copy();
+        newer.setSkipRows(skipRows + skipped);
+        if (newer.getFieldRows() != null) {
+            newer.getFieldRows().increment(skipped);
+        }
+        if (newer.getHeaderRows() != null) {
+            newer.getHeaderRows().increment(skipped);
+        }
+        if (newer.getFooterRows() != null) {
+            newer.getFooterRows().increment(skipped);
+        }
+        return newer;
     }
 
     private static boolean isIgnoreSheetName(String string) {

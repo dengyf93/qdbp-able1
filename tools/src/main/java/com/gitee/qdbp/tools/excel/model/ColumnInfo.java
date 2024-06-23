@@ -49,22 +49,32 @@ public class ColumnInfo extends FieldInfo {
     }
 
     /**
-     * 将当前对象转换为子类对象
+     * 将当前对象字段复制给目标对象
      *
-     * @param clazz 目标类型
-     * @return 目标对象
+     * @param instance 目标对象
      */
-    public <T extends FieldInfo> T to(Class<T> clazz) {
-        T instance = super.to(clazz);
-
+    public void copyTo(FieldInfo instance) {
+        super.copyTo(instance);
         if (instance instanceof ColumnInfo) {
             ColumnInfo real = (ColumnInfo) instance;
             real.setTitle(this.getTitle()); // 标题文本
             real.setRules(this.getRules()); // 转换规则
         }
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public ColumnInfo copy() {
+        ColumnInfo instance = new ColumnInfo();
+        this.copyTo(instance);
         return instance;
     }
 
+    @Override
     public String toString() {
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(this.getTitle())) {

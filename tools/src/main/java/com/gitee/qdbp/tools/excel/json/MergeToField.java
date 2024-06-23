@@ -10,4 +10,27 @@ public class MergeToField extends MergeMetadata {
 
     /** serialVersionUID **/
     private static final long serialVersionUID = 1L;
+
+//    /**
+//     * 将当前对象字段复制给目标对象
+//     *
+//     * @param instance 目标对象
+//     */
+//    public void copyTo(XMetadata instance) {
+//        super.copyTo(instance);
+//        if (instance instanceof MergeToField) {
+//        }
+//    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public MergeToField copy() {
+        MergeToField instance = new MergeToField();
+        this.copyTo(instance);
+        return instance;
+    }
 }

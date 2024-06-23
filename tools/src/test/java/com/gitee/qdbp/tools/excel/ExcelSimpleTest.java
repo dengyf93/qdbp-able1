@@ -25,8 +25,8 @@ public class ExcelSimpleTest {
         int fail = result.getFailed().size();
         int succ = result.getTotal() - fail;
         System.out.printf("finished: succ=%s, fail=%s%n", succ, fail);
-        if (succ != 8 || fail != 2) {
-            throw new Exception("不符合预期结果: succ!=8, fail!=2");
+        if (succ != 8 || fail != 3) {
+            throw new Exception("不符合预期结果: succ!=8, fail!=3");
         }
         System.out.println("---------------");
         System.out.println("fail: " + fail);

@@ -27,18 +27,27 @@ public class MergeToList extends MergeMetadata {
     }
 
     /**
-     * 将当前对象转换为子类对象
+     * 将当前对象字段复制给目标对象
      *
-     * @param clazz 目标类型
-     * @return 目标对象
+     * @param instance 目标对象
      */
-    public <T extends XMetadata> T to(Class<T> clazz) {
-        T instance = super.to(clazz);
-
-        if (instance instanceof MergeToJson) {
-            MergeToJson real = (MergeToJson) instance;
-            real.setSelfName(this.getSelfName()); // 自身名称
+    public void copyTo(XMetadata instance) {
+        super.copyTo(instance);
+        if (instance instanceof MergeToList) {
+            MergeToList real = (MergeToList) instance;
+            real.setSelfName(this.getSelfName());
         }
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public MergeToList copy() {
+        MergeToList instance = new MergeToList();
+        this.copyTo(instance);
         return instance;
     }
 

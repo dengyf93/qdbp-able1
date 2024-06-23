@@ -2,7 +2,10 @@ package com.gitee.qdbp.tools.excel.model;
 
 import java.io.Serializable;
 import java.util.List;
+import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.tools.excel.XMetadata;
+import com.gitee.qdbp.tools.utils.ClassTools;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
  * 行信息
@@ -10,7 +13,7 @@ import com.gitee.qdbp.tools.excel.XMetadata;
  * @author zhaohuihua
  * @version 160302
  */
-public class RowInfo implements Serializable {
+public class RowInfo implements Copyable, Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -62,4 +65,38 @@ public class RowInfo implements Serializable {
         this.metadata = metadata;
     }
 
+    /**
+     * 将当前对象字段复制给目标对象
+     *
+     * @param instance 目标对象
+     */
+    public void copyTo(RowInfo instance) {
+
+        instance.setCells(ConvertTools.tryCopyObject(this.getCells())); // 所有单元格信息
+        instance.setMetadata(ConvertTools.tryCopyObject(this.getMetadata())); // 配置元数据
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public RowInfo copy() {
+        RowInfo instance = new RowInfo(sheetName, row);
+        this.copyTo(instance);
+        return instance;
+    }
+
+    /**
+     * 将当前对象转换为子类对象
+     *
+     * @param clazz 目标类型
+     * @return 目标对象
+     */
+    public <T extends RowInfo> T to(Class<T> clazz) {
+        T instance = ClassTools.newInstance(clazz);
+        this.copyTo(instance);
+        return instance;
+    }
 }

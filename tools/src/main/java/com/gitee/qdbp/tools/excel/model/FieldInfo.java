@@ -1,6 +1,8 @@
 package com.gitee.qdbp.tools.excel.model;
 
 import java.io.Serializable;
+import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.tools.utils.ClassTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -9,7 +11,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 160302
  */
-public class FieldInfo implements Serializable {
+public class FieldInfo implements Copyable, Serializable {
 
     /** 版本序列号 **/
     private static final long serialVersionUID = 1L;
@@ -63,22 +65,37 @@ public class FieldInfo implements Serializable {
     }
 
     /**
+     * 将当前对象字段复制给目标对象
+     *
+     * @param instance 目标对象
+     */
+    public void copyTo(FieldInfo instance) {
+        instance.setField(this.getField()); // 字段名
+        instance.setColumn(this.getColumn()); // 列序号
+        instance.setRequired(this.isRequired()); // 是否必填
+    }
+
+    /**
+     * 将当前对象字段复制为新对象
+     *
+     * @return 新对象
+     */
+    @Override
+    public FieldInfo copy() {
+        FieldInfo instance = new FieldInfo();
+        this.copyTo(instance);
+        return instance;
+    }
+
+    /**
      * 将当前对象转换为子类对象
      *
      * @param clazz 目标类型
      * @return 目标对象
      */
     public <T extends FieldInfo> T to(Class<T> clazz) {
-        T instance;
-        try {
-            instance = clazz.newInstance();
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Failed to create " + clazz.getSimpleName() + " instance.", e);
-        }
-
-        instance.setField(this.getField()); // 字段名
-        instance.setColumn(this.getColumn()); // 列序号
-        instance.setRequired(this.isRequired()); // 是否必填
+        T instance = ClassTools.newInstance(clazz);
+        this.copyTo(instance);
         return instance;
     }
 
@@ -101,5 +118,4 @@ public class FieldInfo implements Serializable {
             return buffer.toString();
         }
     }
-
 }

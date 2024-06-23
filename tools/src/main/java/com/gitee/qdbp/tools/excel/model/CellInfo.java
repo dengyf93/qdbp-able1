@@ -74,15 +74,9 @@ public class CellInfo extends ColumnInfo {
         this.metadata = metadata;
     }
 
-    /**
-     * 将当前对象转换为子类对象
-     *
-     * @param clazz 目标类型
-     * @return 目标对象
-     */
-    public <T extends FieldInfo> T to(Class<T> clazz) {
-        T instance = super.to(clazz);
-
+    @Override
+    public void copyTo(FieldInfo instance) {
+        super.copyTo(instance);
         if (instance instanceof CellInfo) {
             CellInfo real = (CellInfo) instance;
             real.setRow(this.getRow()); // 行列号
@@ -90,9 +84,16 @@ public class CellInfo extends ColumnInfo {
             real.setMetadata(this.getMetadata()); // 配置元数据
             real.setCells(this.getCells()); // 所有单元格信息
         }
+    }
+
+    @Override
+    public CellInfo copy() {
+        CellInfo instance = new CellInfo();
+        this.copyTo(instance);
         return instance;
     }
 
+    @Override
     public String toString() {
         StringBuilder buffer = new StringBuilder();
         if (VerifyTools.isNotBlank(this.getTitle())) {
