@@ -24,6 +24,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * Excel配置数据<br>
+ * 支持poi.3.15,3.16,3.17, 也支持4.x.x (4.0.0除外,取公式会报错)<br>
  * 有哪些配置项详见{@link MetadataTools#parseProperties(Properties)}<br>
  *
  * @author zhaohuihua
