@@ -514,6 +514,114 @@ public abstract class ExcelTools {
     }
 
     /**
+     * 查找单元格的值 (如果当前单元格在合并区域中, 取合并区域中起始单元格的值)<br>
+     * 如下合并区域, B1/A2/B2都返回A1的值<br>
+     * <table width=80>
+     *     <tr><td>A1</td><td>B1</td></tr>
+     *     <tr><td>A2</td><td>B2</td></tr>
+     * </table>
+     *
+     * @param row 行对象
+     * @param columnIndex 列号
+     * @return 单元格的值
+     */
+    public static Object findCellValue(Row row, int columnIndex) {
+        return findCellValue(row, columnIndex, false, false);
+    }
+
+    /**
+     * 查找单元格的值 (如果当前列是被合并的列, 则取合并区域同一行中第1列的值)<br>
+     * 如下合并区域, B1能返回A1的值, A2和B2都返回null<br>
+     * <table width=80>
+     *     <tr><td>A1</td><td>B1</td></tr>
+     *     <tr><td>A2</td><td>B2</td></tr>
+     * </table>
+     *
+     * @param row 行对象
+     * @param columnIndex 列号
+     * @return 单元格的值
+     */
+    public static Object findCellValueOnSameRow(Row row, int columnIndex) {
+        return findCellValue(row, columnIndex, true, false);
+    }
+
+    /**
+     * 查找单元格的值 (如果当前列是被合并的列, 则取合并区域同一行中第1列的值)<br>
+     * 如下合并区域, A2能返回A1的值, B1和B2都返回null<br>
+     * <table width=80>
+     *     <tr><td>A1</td><td>B1</td></tr>
+     *     <tr><td>A2</td><td>B2</td></tr>
+     * </table>
+     *
+     * @param row 行对象
+     * @param columnIndex 列号
+     * @return 单元格的值
+     */
+    public static Object findCellValueOnSameColumn(Row row, int columnIndex) {
+        return findCellValue(row, columnIndex, false, true);
+    }
+
+    /**
+     * 查找单元格的值 (如果当前单元格在合并区域中, 取合并区域中起始单元格的值)
+     *
+     * @param row 行对象
+     * @param columnIndex 列号
+     * @param rowFixed 行固定, 只返回同一行的值 (如果合并区域的起始单元格不在目标行则返回null)
+     * @param columnFixed 列固定, 只返回同一行的值 (如果合并区域的起始单元格不在目标列则返回null)
+     * @return 单元格的值
+     */
+    private static Object findCellValue(Row row, int columnIndex, boolean rowFixed, boolean columnFixed) {
+        int rowIndex = row.getRowNum();
+        Cell startCell = findMergedRegionStartCell(row.getSheet(), rowIndex, columnIndex);
+        if (startCell == null) {
+            return null;
+        }
+        // 如果合并起始单元格不在本行, 说明存在跨行合并, 返回null
+        if (rowFixed && startCell.getRowIndex() != rowIndex) {
+            return null;
+        }
+        // 如果合并起始单元格不在本列, 说明存在跨列合并, 返回null
+        if (columnFixed && startCell.getColumnIndex() != columnIndex) {
+            return null;
+        }
+        // 返回起始单元格的值
+        return getCellValue(startCell);
+    }
+
+    /**
+     * 根据给定的行列索引在合并单元格中找到合并区域的起始单元格
+     *
+     * @param sheet 工作表对象
+     * @param rowIndex 行索引 (从0开始)
+     * @param columnIndex 列索引 (从0开始)
+     * @return 合并区域的起始单元格, 如果不在合并区域中则返回原始单元格
+     */
+    public static Cell findMergedRegionStartCell(Sheet sheet, int rowIndex, int columnIndex) {
+        int numberOfMergedRegions = sheet.getNumMergedRegions();
+
+        // 遍历所有合并区域
+        for (int i = 0; i < numberOfMergedRegions; i++) {
+            CellRangeAddress mergedRegion = sheet.getMergedRegion(i);
+
+            // 检查给定的行列是否在当前合并区域中
+            int firstRow = mergedRegion.getFirstRow();
+            int lastRow = mergedRegion.getLastRow();
+            int firstColumn = mergedRegion.getFirstColumn();
+            int lastColumn = mergedRegion.getLastColumn();
+            if (rowIndex >= firstRow && rowIndex <= lastRow
+                    && columnIndex >= firstColumn && columnIndex <= lastColumn) {
+                // 如果在合并区域内, 返回合并区域的起始单元格
+                Row row = sheet.getRow(firstRow);
+                return row == null ? null : row.getCell(firstColumn);
+            }
+        }
+
+        // 如果不在合并区域中则返回原始单元格
+        Row row = sheet.getRow(rowIndex);
+        return row == null ? null : row.getCell(columnIndex);
+    }
+
+    /**
      * 设置单元格的值, 如果格式转换失败将不会设置单元格
      * 
      * @param cell 单元格

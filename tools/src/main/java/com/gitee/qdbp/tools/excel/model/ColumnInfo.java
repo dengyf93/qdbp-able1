@@ -23,6 +23,14 @@ public class ColumnInfo extends FieldInfo {
     public ColumnInfo() {
     }
 
+    /**
+     * 构造函数
+     *
+     * @param column 列序号, 从1开始
+     * @param field 字段名
+     * @param title 表头
+     * @param required 是否必填
+     */
     public ColumnInfo(Integer column, String field, String title, boolean required) {
         super(column, field, required);
         this.title = title;

@@ -40,6 +40,8 @@ public class XMetadata implements Copyable, Serializable {
     private List<FieldInfo> fieldInfos;
     /** 字段名所在的行 **/
     private IndexRangeCondition fieldRows;
+    /** 多个字段的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    private String fieldSeparator;
     /** 字段与转换规则的映射表(配置规则) **/
     private Map<String, List<CellRule>> rules;
     /** 跳过几行 **/
@@ -54,6 +56,8 @@ public class XMetadata implements Copyable, Serializable {
     private boolean autoSkipTopRows;
     /** 表头所在的行号 **/
     private IndexRangeCondition headerRows;
+    /** 多个表头的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    private String headerSeparator;
     /** 页脚所在的行号 **/
     private IndexRangeCondition footerRows;
     /** Sheet名称填充至哪个字段 **/
@@ -196,6 +200,16 @@ public class XMetadata implements Copyable, Serializable {
         this.fieldRows = fieldRows;
     }
 
+    /** 多个字段的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    public String getFieldSeparator() {
+        return fieldSeparator;
+    }
+
+    /** 多个字段的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    public void setFieldSeparator(String fieldSeparator) {
+        this.fieldSeparator = fieldSeparator;
+    }
+
     /** 表头所在的行号 **/
     public IndexRangeCondition getHeaderRows() {
         return headerRows;
@@ -209,6 +223,16 @@ public class XMetadata implements Copyable, Serializable {
     /** 页脚所在的行号 **/
     public IndexRangeCondition getFooterRows() {
         return footerRows;
+    }
+
+    /** 多个表头的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    public String getHeaderSeparator() {
+        return headerSeparator;
+    }
+
+    /** 多个表头的分隔符或拼接方式: OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符 **/
+    public void setHeaderSeparator(String headerSeparator) {
+        this.headerSeparator = headerSeparator;
     }
 
     /** 页脚所在的行号 **/
@@ -337,11 +361,13 @@ public class XMetadata implements Copyable, Serializable {
     public void copyTo(XMetadata instance) {
         instance.setFieldInfos(ConvertTools.tryCopyObject(this.getFieldInfos())); // 字段信息列表
         instance.setFieldRows(ConvertTools.tryCopyObject(this.getFieldRows())); // 字段名所在的行
+        instance.setFieldSeparator(ConvertTools.tryCopyObject(this.getFieldSeparator())); // 多个字段的分隔符或拼接方式
         instance.setRules(ConvertTools.tryCopyObject(this.getRules())); // 字段与转换规则的映射表
         instance.setSkipRows(ConvertTools.tryCopyObject(this.getSkipRows())); // 跳过几行
         instance.setAutoSkipTopRows(ConvertTools.tryCopyObject(this.isAutoSkipTopRows())); // 是否自动跳过顶部的描述行
         instance.setSkipRowWhen(ConvertTools.tryCopyObject(this.getSkipRowWhen())); // 包含指定关键字时跳过此行
         instance.setHeaderRows(ConvertTools.tryCopyObject(this.getHeaderRows())); // 表头所在的行号
+        instance.setHeaderSeparator(ConvertTools.tryCopyObject(this.getHeaderSeparator())); // 多个表头的分隔符或拼接方式
         instance.setFooterRows(ConvertTools.tryCopyObject(this.getFooterRows())); // 页脚所在的行号
         instance.setSheetNameFillTo(ConvertTools.tryCopyObject(this.getSheetNameFillTo())); // Sheet名称填充至哪个字段
         instance.setRowIndexFillTo(ConvertTools.tryCopyObject(this.getRowIndexFillTo())); // 行序号填充至哪个字段

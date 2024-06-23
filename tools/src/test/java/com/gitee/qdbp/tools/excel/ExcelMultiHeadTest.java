@@ -12,6 +12,12 @@ import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 
+/**
+ * 多级表头测试
+ *
+ * @author zhaohuihua
+ * @version 20240623
+ */
 public class ExcelMultiHeadTest {
 
     public static void main(String[] args) throws Exception {
@@ -21,6 +27,7 @@ public class ExcelMultiHeadTest {
         XMetadata metadata = new XMetadata();
         metadata.setSheetNames(new NameListCondition("!说明"));
         metadata.setFieldRows(MetadataTools.parseIndexRange("1-3"));
+        metadata.setFieldSeparator("/");
         metadata.setValidRequired(false);
         metadata.setAutoSkipTopRows(true);
         metadata.setSkipRowWhen(MetadataTools.parseCellEqualsCondition("{A:'注意：前面加*的为必填项'}"));

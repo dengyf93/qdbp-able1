@@ -48,14 +48,16 @@ public class ExcelHelper {
         String sheetName = sheet.getSheetName();
         List<FieldInfo> fieldInfos = metadata.getFieldInfos();
         if (fieldInfos == null && metadata.getFieldRows() != null) {
-            fieldInfos = MetadataTools.parseFieldInfoByRows(sheet, metadata.getFieldRows());
+            fieldInfos = MetadataTools.parseFieldInfoByRows(
+                    sheet, metadata.getFieldRows(), metadata.getFieldSeparator());
             if (fieldInfos.isEmpty()) {
                 log.warn("Sheet[{}], Field list is empty, fieldRows={}", sheetName, metadata.getFieldRows());
             }
         }
 
         // 读取标题信息, 生成列数据
-        List<ColumnInfo> columnInfos = MetadataTools.parseHeaders(sheet, metadata.getHeaderRows(), fieldInfos);
+        List<ColumnInfo> columnInfos = MetadataTools.parseHeaders(
+                sheet, metadata.getHeaderRows(), metadata.getHeaderSeparator(), fieldInfos);
 
         int skipRows = metadata.getSkipRows();
         int totalSize = ExcelTools.getTotalRowsOfSheet(sheet);
@@ -95,12 +97,12 @@ public class ExcelHelper {
         // 读取Excel整行数据
         Map<String, Object> map = new HashMap<>();
         int size = Math.max(columnInfos.size(), ExcelTools.getTotalColumnsOfRow(row));
-        for (int i = 0; i < size; i++) {
-            FieldInfo fieldInfo = i < columnInfos.size() ? columnInfos.get(i) : null;
+        for (int ci = 0; ci < size; ci++) {
+            FieldInfo fieldInfo = ci < columnInfos.size() ? columnInfos.get(ci) : null;
             if (fieldInfo == null) {
-                fieldInfo = new FieldInfo(i + 1, ExcelTools.columnIndexToName(i + 1), false);
+                fieldInfo = createHeadlessColumnInfo(columnInfos, ci);
             }
-            Cell cell = row.getCell(i);
+            Cell cell = row.getCell(ci);
 
             Object value = cb.getCellValue(cell, fieldInfo);
 
@@ -184,6 +186,22 @@ public class ExcelHelper {
         cb.callback(data, rowInfo);
     }
 
+    /** 创建无标题的列对象 **/
+    private static ColumnInfo createHeadlessColumnInfo(List<ColumnInfo> columnInfos, int ci) {
+        int columnIndex = ci + 1;
+        String columnName = ExcelTools.columnIndexToName(columnIndex);
+        ColumnInfo columnInfo = new ColumnInfo(columnIndex, columnName, null, false);
+        if (ci < columnInfos.size()) {
+            columnInfos.set(ci, columnInfo);
+        } else {
+            for (int cj = columnInfos.size(); cj < ci; cj++) {
+                columnInfos.add(null);
+            }
+            columnInfos.add(columnInfo);
+        }
+        return columnInfo;
+    }
+
     /** 自动跳过顶部的描述行 (跳过规则为空行和skipRowWhen) **/
     private static XMetadata doAutoSkipTopRows(Sheet sheet, XMetadata metadata) {
         int skipRows = metadata.getSkipRows();
@@ -237,14 +255,16 @@ public class ExcelHelper {
         String sheetName = sheet.getSheetName();
         List<FieldInfo> fieldInfos = metadata.getFieldInfos();
         if (fieldInfos == null && metadata.getFieldRows() != null) {
-            fieldInfos = MetadataTools.parseFieldInfoByRows(sheet, metadata.getFieldRows());
+            fieldInfos = MetadataTools.parseFieldInfoByRows(
+                    sheet, metadata.getFieldRows(), metadata.getFieldSeparator());
             if (fieldInfos.isEmpty()) {
                 log.warn("Sheet[{}], Field list is empty, fieldRows={}", sheetName, metadata.getFieldRows());
             }
         }
 
         // 读取标题信息, 生成单元格数据
-        List<ColumnInfo> columnInfos = MetadataTools.parseHeaders(sheet, metadata.getHeaderRows(), fieldInfos);
+        List<ColumnInfo> columnInfos = MetadataTools.parseHeaders(
+                sheet, metadata.getHeaderRows(), metadata.getHeaderSeparator(), fieldInfos);
 
         int begin = metadata.getSkipRows();
         // 从第一行复制样式

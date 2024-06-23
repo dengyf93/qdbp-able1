@@ -28,6 +28,13 @@ public class FieldInfo implements Copyable, Serializable {
     protected FieldInfo() {
     }
 
+    /**
+     * 构造函数
+     *
+     * @param column 列序号, 从1开始
+     * @param field 字段名
+     * @param required 是否必填
+     */
     public FieldInfo(Integer column, String field, boolean required) {
         this.column = column;
         this.field = field;

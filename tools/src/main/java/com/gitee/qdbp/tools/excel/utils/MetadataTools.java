@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -76,11 +75,17 @@ public class MetadataTools {
      * # field.names = *id|*name|positive|height||birthday|gender|subsidy
      * ## 字段行
      * field.rows = 5
+     * ## 多个字段的分隔符或拼接方式
+     * ## OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符
+     * field.separator =
      *
      * ## 跳过的行数(不配置时默认取字段行或标题行的下一行)
      * # skip.rows = 2
      * ## 标题行号,从1开始
      * header.rows = 2-4
+     * ## 多个标题的分隔符或拼接方式
+     * ## OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符
+     * header.separator =
      * ## 页脚行号,从1开始,只对导出生效
      * ## 导入时每个excel的页脚位置有可能不一样, 所以导入不能指定页脚行, 只能在导入之前把页脚删掉
      * ## 如果页脚有公式, 那么数据行必须至少2行, 公式的范围必须包含这两行数据, 如SUM($E$5:E6), 而不能是SUM($E$5:E5), 否则公式不会计算
@@ -190,9 +195,6 @@ public class MetadataTools {
             }
         }
 
-        // 是否自动跳过顶部的描述行
-        boolean skipTopRows = PropertyTools.getBooleanUseDefValue(properties, "skip.row.autoTopRows", false);
-
         // 解析跳过行规则
         // ## 包含指定关键字时跳过此行
         // ## A列为空, 或B列包含小计且H列包含元, 或B列包含总计且H列包含元
@@ -260,6 +262,14 @@ public class MetadataTools {
         // 是否校验必填项
         boolean validRequired = PropertyTools.getBooleanUseDefValue(properties, "valid.required", true);
 
+        // 是否自动跳过顶部的描述行
+        boolean skipTopRows = PropertyTools.getBooleanUseDefValue(properties, "skip.row.autoTopRows", false);
+
+        // 多个字段的分隔符或拼接方式
+        String fieldSeparator = PropertyTools.getString(properties, "field.separator", false);
+        // 多个表头的分隔符或拼接方式
+        String headerSeparator = PropertyTools.getString(properties, "header.separator", false);
+
         // 解析字段复制合并参数
         String sCopyConcat = PropertyTools.getString(properties, "copy.concat", false);
         List<CopyConcat> copyConcatFields = sCopyConcat == null ? null : parseCopyConcatFields(sCopyConcat);
@@ -267,9 +277,11 @@ public class MetadataTools {
         XMetadata metadata = new XMetadata();
         metadata.setFieldInfos(fieldNames); // 字段信息列表
         metadata.setFieldRows(fieldRows); // 字段名所在的行
+        metadata.setFieldSeparator(fieldSeparator); // 多个字段的分隔符或拼接方式
         metadata.setSkipRows(skipRows == null ? 0 : skipRows); // 跳过几行
         metadata.setAutoSkipTopRows(skipTopRows); // 是否自动跳过顶部的描述行
         metadata.setHeaderRows(headerRows); // 表头所在的行号
+        metadata.setHeaderSeparator(headerSeparator); // 多个表头的分隔符或拼接方式
         metadata.setFooterRows(footerRows); // 页脚所在的行号
         metadata.setSheetNameFillTo(sheetNameFillTo); // Sheet名称填充至哪个字段
         metadata.setRowIndexFillTo(rowIndexFillTo); // 行序号填充至哪个字段
@@ -527,14 +539,33 @@ public class MetadataTools {
      * @param sheet Sheet
      * @param fieldRows 字段数据所在的行
      * @return 字段配置对象
+     * @deprecated {@linkplain #parseFieldInfoByRows(Sheet, IndexRangeCondition, String)}
      */
+    @Deprecated
     public static List<FieldInfo> parseFieldInfoByRows(Sheet sheet, IndexRangeCondition fieldRows) {
+        return parseFieldInfoByRows(sheet, fieldRows, null);
+    }
+
+    /**
+     * 解析字段列表配置<br>
+     * 星号开头或(*)结尾的字段为必填字段: [*name] or [name(*)]
+     *
+     * @param sheet Sheet
+     * @param fieldRows 字段数据所在的行
+     * @param fieldSeparator 多个字段的分隔符或拼接方式:<br>
+     *        OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符
+     * @return 字段配置对象
+     */
+    public static List<FieldInfo> parseFieldInfoByRows(Sheet sheet, IndexRangeCondition fieldRows,
+            String fieldSeparator) {
         if (sheet == null || fieldRows == null) {
             return new ArrayList<>();
         }
 
-        // 如果有多行表头, 后一行覆盖前一行
-        Map<Integer, FieldInfo> map = new HashMap<>();
+        // 表头映射
+        Map<Integer, List<String>> fieldMaps = new HashMap<>();
+        // 必填映射
+        Map<Integer, ?> requiredMaps = new HashMap<>();
         int maxColumnIndex = 0;
         for (int r = fieldRows.getMin(); r <= fieldRows.getMax(); r++) {
             Row row = sheet.getRow(r);
@@ -543,32 +574,45 @@ public class MetadataTools {
             }
             int size = ExcelTools.getTotalColumnsOfRow(row);
             for (int i = 0; i < size; i++) {
-                Cell cell = row.getCell(i);
                 if (maxColumnIndex < i) {
                     maxColumnIndex = i;
                 }
-                if (cell == null) {
-                    continue;
-                }
-                Object value = ExcelTools.getCellValue(cell);
+                Object value = ExcelTools.findCellValueOnSameRow(row, i);
                 String string = value == null ? null : value.toString();
                 if (VerifyTools.isBlank(string)) {
                     continue;
                 }
-                Required required = Required.of(string);
-                map.put(i, new FieldInfo(i + 1, required.getName(), required.isRequired()));
+                Required result = Required.of(string);
+                // 记录必填
+                if (result.isRequired()) {
+                    requiredMaps.put(i, null);
+                }
+                // 记录表头
+                if (VerifyTools.isNoneBlank(result.getName())) {
+                    if (fieldMaps.containsKey(i)) {
+                        fieldMaps.get(i).add(result.getName());
+                    } else {
+                        List<String> names = ConvertTools.toList(result.getName());
+                        fieldMaps.put(i, names);
+                    }
+                }
             }
         }
-        boolean isEmpty = true;
         List<FieldInfo> fieldInfos = new ArrayList<>();
         for (int i = 0; i <= maxColumnIndex; i++) {
-            FieldInfo fieldInfo = map.get(i);
-            fieldInfos.add(fieldInfo);
-            if (fieldInfo != null) {
-                isEmpty = false;
+            int columnIndex = i + 1;
+            boolean required = requiredMaps.containsKey(i);
+            String fieldName;
+            if (fieldMaps.containsKey(i)) {
+                fieldName = concatStrings(fieldMaps.get(i), fieldSeparator);
+            } else {
+                fieldName = ExcelTools.columnIndexToName(columnIndex);
             }
+
+            FieldInfo fieldInfo = new FieldInfo(columnIndex, fieldName, required);
+            fieldInfos.add(fieldInfo);
         }
-        return isEmpty ? new ArrayList<FieldInfo>() : fieldInfos;
+        return fieldInfos;
     }
 
     /**
@@ -579,8 +623,26 @@ public class MetadataTools {
      * @param headerRows 表头数据所在的行
      * @param fieldInfos 字段数据
      * @return 表头数据
+     * @deprecated {@linkplain #parseHeaders(Sheet, IndexRangeCondition, String, List)}
      */
+    @Deprecated
     public static List<ColumnInfo> parseHeaders(Sheet sheet, IndexRangeCondition headerRows,
+            List<FieldInfo> fieldInfos) {
+        return parseHeaders(sheet, headerRows, null, fieldInfos);
+    }
+
+    /**
+     * 解析表头数据<br>
+     * 星号开头或(*)结尾的字段为必填字段: [* 姓名] or [姓名 (*)]
+     *
+     * @param sheet Sheet
+     * @param headerRows 表头数据所在的行
+     * @param headerSeparator 多个表头的分隔符或拼接方式:<br>
+     *        OVERRIDE表示覆盖(不拼接,后出现覆盖先出现);NULL表示无分隔符拼接;\n表示换行符拼接;其他就是分隔符
+     * @param fieldInfos 字段数据
+     * @return 表头数据
+     */
+    public static List<ColumnInfo> parseHeaders(Sheet sheet, IndexRangeCondition headerRows, String headerSeparator,
             List<FieldInfo> fieldInfos) {
         // 生成单元格信息
         List<ColumnInfo> columns = new ArrayList<>();
@@ -592,17 +654,18 @@ public class MetadataTools {
             if (fieldInfo == null) {
                 columns.add(null);
             } else {
-                ColumnInfo columnInfo = parseHeader(sheet, fieldInfo, headerRows);
+                ColumnInfo columnInfo = parseHeader(sheet, headerRows, headerSeparator, fieldInfo);
                 columns.add(columnInfo);
             }
         }
         return columns;
     }
 
-    private static ColumnInfo parseHeader(Sheet sheet, FieldInfo fieldInfo, IndexRangeCondition headerRows) {
+    private static ColumnInfo parseHeader(Sheet sheet, IndexRangeCondition headerRows, String headerSeparator,
+            FieldInfo fieldInfo) {
         int column = fieldInfo.getColumn();
         String fieldName = fieldInfo.getField();
-        String fieldHead = ExcelTools.columnIndexToName(column);
+        List<String> headerNames = new ArrayList<>();
         boolean required = fieldInfo.isRequired();
         if (headerRows != null) {
             // 如果有多行表头, 后一行覆盖前一行
@@ -611,21 +674,39 @@ public class MetadataTools {
                 if (header == null) {
                     continue;
                 }
-                Cell cell = header.getCell(column - 1);
-                if (cell == null) {
-                    continue;
-                }
-                Object value = ExcelTools.getCellValue(cell);
+                Object value = ExcelTools.findCellValueOnSameRow(header, column - 1);
                 String string = value == null ? null : value.toString();
                 if (VerifyTools.isBlank(string)) {
                     continue;
                 }
                 Required result = Required.of(string);
-                fieldHead = result.getName();
-                required = fieldInfo.isRequired() || result.isRequired();
+                required = required || result.isRequired();
+                if (VerifyTools.isNoneBlank(result.getName())) {
+                    headerNames.add(result.getName());
+                }
             }
         }
-        return new ColumnInfo(column, fieldName, fieldHead, required);
+        String headerName = concatStrings(headerNames, headerSeparator);
+        if (headerName == null) {
+            headerName = ExcelTools.columnIndexToName(column);
+        }
+        return new ColumnInfo(column, fieldName, headerName, required);
+    }
+
+    /** 拼接字符串数组 **/
+    private static String concatStrings(List<String> strings, String separator) {
+        if (VerifyTools.isBlank(strings)) {
+            return null;
+        }
+        if (VerifyTools.isBlank(separator) || "OVERRIDE".equalsIgnoreCase(separator)) {
+            return strings.get(strings.size() - 1);
+        } else if ("NULL".equalsIgnoreCase(separator)) {
+            return ConvertTools.joinToString(strings, "");
+        } else if ("\\n".equals(separator)) {
+            return ConvertTools.joinToString(strings, '\n');
+        } else {
+            return ConvertTools.joinToString(strings, separator);
+        }
     }
 
     /**
