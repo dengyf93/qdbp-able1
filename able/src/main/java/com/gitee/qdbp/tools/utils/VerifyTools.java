@@ -90,7 +90,7 @@ public class VerifyTools {
      * @param string 目标对象
      * @return true or false
      */
-    public static boolean isBlank(String string) {
+    public static boolean isBlank(CharSequence string) {
         return string == null || string.length() == 0;
     }
 
@@ -100,8 +100,48 @@ public class VerifyTools {
      * @param string 目标对象
      * @return true or false
      */
-    public static boolean isNotBlank(String string) {
+    public static boolean isNotBlank(CharSequence string) {
         return string != null && string.length() > 0;
+    }
+
+    /**
+     * 判断集合是否为空
+     *
+     * @param list 目标对象
+     * @return true or false
+     */
+    public static boolean isBlank(Collection<?> list) {
+        return list == null || list.isEmpty();
+    }
+
+    /**
+     * 判断集合是否为非空
+     *
+     * @param list 目标对象
+     * @return true or false
+     */
+    public static boolean isNotBlank(Collection<?> list) {
+        return list != null && !list.isEmpty();
+    }
+
+    /**
+     * 判断Map是否为空
+     *
+     * @param map 目标对象
+     * @return true or false
+     */
+    public static boolean isBlank(Map<?, ?> map) {
+        return map == null || map.isEmpty();
+    }
+
+    /**
+     * 判断Map是否为非空
+     *
+     * @param map 目标对象
+     * @return true or false
+     */
+    public static boolean isNotBlank(Map<?, ?> map) {
+        return map != null && !map.isEmpty();
     }
 
     /**
