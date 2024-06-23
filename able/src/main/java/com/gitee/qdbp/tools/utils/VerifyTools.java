@@ -90,7 +90,7 @@ public class VerifyTools {
      * @param string 目标对象
      * @return true or false
      */
-    public static boolean isBlank(CharSequence string) {
+    public static boolean isBlank(String string) {
         return string == null || string.length() == 0;
     }
 
@@ -100,7 +100,7 @@ public class VerifyTools {
      * @param string 目标对象
      * @return true or false
      */
-    public static boolean isNotBlank(CharSequence string) {
+    public static boolean isNotBlank(String string) {
         return string != null && string.length() > 0;
     }
 
