@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResultCode;
 
 
 /**
@@ -314,4 +316,19 @@ public abstract class ClassTools {
 		return result;
 	}
 
+    /**
+     * 使用默认构造函数创建新实例
+     *
+     * @param clazz 类名
+     * @param <T> 目标类型
+     * @return 新实例
+     */
+    public static <T> T newInstance(Class<T> clazz) {
+        try {
+            return clazz.newInstance();
+        } catch (Exception e) {
+            throw new ServiceException(ResultCode.SERVER_INNER_ERROR, e)
+                    .setDetails("Failed to create instance: " +  clazz.getSimpleName());
+        }
+    }
 }
