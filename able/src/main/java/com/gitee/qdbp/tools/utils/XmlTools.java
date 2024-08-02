@@ -70,9 +70,9 @@ public class XmlTools {
     // { parent: { array: [ {aa:1},{aa:2} ] } } 提升为 { parent: { aa:[1,2] } }
     @SuppressWarnings("unchecked")
     private static void upgradeArraySameNodes(Map<String, Object> map, XmlToJsonOptions o) {
-        for (Map.Entry<String, Object> entry : map.entrySet()) {
-            String nodeName = entry.getKey();
-            Object nodeValue = entry.getValue();
+        List<String> nodeNames = new ArrayList<>(map.keySet());
+        for (String nodeName : nodeNames) {
+            Object nodeValue = map.get(nodeName);
             if (nodeValue instanceof Map) {
                 upgradeArraySameNodes((Map<String, Object>) nodeValue, o);
             } else if (nodeValue instanceof List) {
