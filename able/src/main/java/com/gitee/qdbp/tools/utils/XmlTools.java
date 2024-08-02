@@ -6,9 +6,8 @@ import java.io.InputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -83,7 +82,7 @@ public class XmlTools {
                     // 遇到数组节点
                     // 统计是否都是同名节点
                     boolean isSameNodes = true;
-                    Set<Object> childNames = new HashSet<>();
+                    Set<Object> childNames = new LinkedHashSet<>();
                     List<Object> childValues = new ArrayList<>();
                     for (Object item : list) {
                         if (item instanceof Map) {
@@ -253,7 +252,7 @@ public class XmlTools {
                             }
                         }
                         Object nodeValue = doReadElement((Element) node, options);
-                        Map<String, Object> map = new HashMap<>();
+                        Map<String, Object> map = new LinkedHashMap<>();
                         map.put(resolveMapKey(node.getNodeName(), options), nodeValue);
                         list.add(map);
                     }
