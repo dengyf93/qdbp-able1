@@ -1224,10 +1224,10 @@ public class DateTools {
     }
 
     /** 日期加几毫秒(负数为减) **/
-    public static Date addMillisecond(Date date, int millisecond) {
+    public static Date addMillisecond(Date date, long millisecond) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
-        calendar.add(Calendar.MILLISECOND, millisecond);
+        calendar.add(Calendar.MILLISECOND, (int) millisecond);
         return calendar.getTime();
     }
 

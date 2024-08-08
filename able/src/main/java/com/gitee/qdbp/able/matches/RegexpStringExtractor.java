@@ -170,7 +170,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
      * @see Parsers#parseExtractor(String, Map)
      * @return RegexpGroupExtractor对象
      */
-    public RegexpStringExtractor parseExtractor(String rule) {
+    public static RegexpStringExtractor parseExtractor(String rule) {
         return PARSER.parseExtractor(rule, null);
     }
 
@@ -182,7 +182,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
      * @see Parsers#parseExtractor(String, Map)
      * @return RegexpGroupExtractor对象
      */
-    public RegexpStringExtractor parseExtractor(String rule, Map<String, Object> extras) {
+    public static RegexpStringExtractor parseExtractor(String rule, Map<String, Object> extras) {
         return PARSER.parseExtractor(rule, extras);
     }
 
@@ -212,8 +212,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
             sa.skipWhitespace();
             String group = sa.readInBracket('[', ']');
             if (!sa.isLastReadSuccess()) {
-                String msg = "Group format error, The correct format is [1] regexp, --> " + rule;
-                throw new ServiceException(ResultCode.PARAMETER_FORMAT_ERROR).setDetails(msg);
+                group = "1";
             }
             group = group.trim();
             if (group.length() == 0) {
@@ -224,7 +223,7 @@ public class RegexpStringExtractor extends ExtraData implements StringExtractor 
             String namedGroup = null;
             if (StringTools.isDigit(group)) {
                 digitGroup = Integer.parseInt(group);
-            } else if (group.indexOf('$') < 0 && StringTools.isWordString(group)) {
+            } else if (StringTools.isWordString(group, '_')) {
                 namedGroup = group;
             } else {
                 String msg = "Group must be digit or word characters: " + group + " --> " + rule;

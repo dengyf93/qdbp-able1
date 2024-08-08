@@ -381,6 +381,9 @@ public class VerifyTools {
 
     // 以{开头, 以}结尾, 且中间有冒号
     private static boolean checkJsonObjectString(String string) {
+        if (string == null) {
+            return false;
+        }
         boolean passed = checkStringFeature(string, '{', '}');
         if (!passed) {
             return false;
