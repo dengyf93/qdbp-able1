@@ -1,0 +1,58 @@
+testcase:
+  - xml: <node>111</node>
+    defaults: { node: '111' }
+  - xml: <node />
+    defaults: { node: null }
+  - xml: <node></node>
+    defaults: { node: null }
+  - xml: <node><x>111</x><y>222</y></node>
+    defaults: { node: { x: '111', y: '222' } }
+  - xml: <node x='111' y='222'>333</node>
+    defaults: { node: { x: '111', y: '222', text: '333' } }
+    recommend:
+    conservative: { node: { $attrs: { x: '111', y: '222' }, $text: '333' } }
+  - xml: <node x='111' y='222'> 333 <aa>444</aa> </node>
+    defaults: { node: { x: '111', y: '222', text: '333', aa: '444' } }
+    recommend:
+    conservative: { node: { $attrs: { x: '111', y: '222' }, $text: '333', aa: '444' } }
+  - xml: <parent> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </parent>
+    defaults: { parent: { aa: [ '1', '2' ], bb: '3', aa$2: '4', bb$2: '5', aa$3: '6' } }
+  - xml: <parent> 111 <aa>2</aa> 333 <bb>4</bb> 555 <bb>6</bb> <bb>7</bb> </parent>
+    defaults: { parent: { text: '111', aa: '2', text$2: '333', bb: '4', text$3: '555', bb$2: [ '6', '7' ] } }
+    recommend:
+    conservative: { parent: { $text: '111', aa: '2', $text$2: '333', bb: '4', $text$3: '555', bb$2: [ '6', '7' ] } }
+  - xml: <parent> <array> <aa>1</aa> </array> </parent>
+    defaults: { parent: { aa: [ '1' ] } }
+  - xml: <parent> <array> <aa>1</aa> <aa>2</aa> </array> </parent>
+    defaults: { parent: { aa: [ '1', '2' ] } }
+  - xml: <soap:parent> <array> <soap:aa>1</soap:aa> <soap:aa>2</soap:aa> </array> </soap:parent>
+    defaults: { 'soap:parent': { 'soap:aa': [ '1', '2' ] } }
+    recommend: { parent: { aa: [ '1', '2' ] } }
+    conservative: { 'soap:parent': { 'soap:aa': [ '1', '2' ] } }
+  - xml: <parent> <array> <aa>1</aa> <bb>2</bb> 333 </array> </parent>
+    defaults: { parent: { array: { aa: '1', bb: '2', text: '333' } } }
+    recommend:
+    conservative: { parent: { array: { aa: '1', bb: '2', $text: '333' } } }
+  - xml: <parent> <array> 111 222 </array> </parent>
+    defaults: { parent: { array: '111 222' } }
+  - xml: <parent> <array> <aa><array><a1>11</a1><a1>12</a1></array></aa> <aa>2</aa> </array> </parent>
+    defaults: { parent: { aa: [ { a1: [ '11', '12' ] }, '2' ] } }
+  - xml: |
+      <parent>
+        <array> <aa><array><a1>11</a1><a1>12</a1></array></aa> <aa>2</aa> </array>
+        <array> <bb><array><b1>11</b1><b1>12</b1></array></bb> <bb>2</bb> </array>
+      </parent>
+    defaults: { parent: { aa: [ { a1: [ '11', '12' ] }, '2' ], bb: [ { b1: [ '11', '12' ] }, '2' ] } }
+  - xml: |
+      <parent>
+        <array> 
+          <user><name>zhh</name><array><city>Nanjing</city><city>Hefei</city></array></user>
+          <user>2</user>
+        </array>
+      </parent>
+    defaults: { parent: { user: [ { name: 'zhh', city: [ 'Nanjing', 'Hefei' ] }, '2' ] } }
+  - xml: <parent> <array> <aa>1</aa><aa>2</aa> <bb>3</bb> <aa>4</aa> <bb>5</bb> <aa>6</aa> </array> </parent>
+    defaults: { parent: { array: { aa: [ '1', '2' ], bb: '3', aa$2: '4', bb$2: '5', aa$3: '6' } } }
+  - xml: <parent> <aa> a <![CDATA[ < ]]> b </aa> <bb> 2 <!-- 2 --> 2</bb> </parent>
+    defaults: { parent: { aa: 'a  <  b', bb: '2  2' } }
+
