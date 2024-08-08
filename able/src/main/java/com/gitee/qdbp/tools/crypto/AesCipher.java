@@ -181,6 +181,11 @@ public class AesCipher {
             super(options);
         }
 
+        /** 使用16个0作为初始向量 **/
+        public CbcCipher zeroInitVector() {
+            return new CbcCipher(o, new byte[16]);
+        }
+
         /** 生成随机初始向量 **/
         public CbcCipher generateInitVector() {
             byte[] initVector = generateCbcInitVector();

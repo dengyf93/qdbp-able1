@@ -12,6 +12,8 @@ public class TextCodec implements ByteCodec {
 
     /** UTF-8实例 **/
     public static final TextCodec UTF8 = new TextCodec("UTF-8");
+    /** ISO-8859-1实例 **/
+    public static final TextCodec ISO_8859_1 = new TextCodec("ISO-8859-1");
     /** 编码格式 **/
     private final Charset charset;
 
