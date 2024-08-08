@@ -9,7 +9,9 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
 import java.io.UnsupportedEncodingException;
+import java.io.Writer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.CopyOption;
@@ -67,13 +69,7 @@ public abstract class FileTools {
         if (!file.exists()) {
             throw new FileNotFoundException(file.getAbsolutePath());
         }
-        byte[] bytes;
-        try (FileInputStream fis = new FileInputStream(file);
-                ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            copy(fis, bos);
-            bytes = bos.toByteArray();
-        }
-
+        byte[] bytes = readByteContent(file);
         return bytesToString(bytes, CHARSET);
     }
 
@@ -85,11 +81,22 @@ public abstract class FileTools {
      * @return 文本内容
      */
     public static String readTextContent(File file, long maxSize) throws IOException {
+        return readTextContent(file, null, maxSize);
+    }
+
+    /**
+     * 读取文件的文本内容
+     *
+     * @param file 待读取的文件
+     * @param maxSize 允许读取的最大字节数, 0表示无限制
+     * @return 文本内容
+     */
+    public static String readTextContent(File file, Charset charset, long maxSize) throws IOException {
         if (!file.exists()) {
             throw new FileNotFoundException(file.getAbsolutePath());
         }
         try (FileInputStream fis = new FileInputStream(file)) {
-            return readTextContent(fis, maxSize);
+            return readTextContent(fis, charset, maxSize);
         }
     }
 
@@ -100,7 +107,23 @@ public abstract class FileTools {
      * @return 文本内容
      */
     public static String readTextContent(InputStream input) throws IOException {
-        return readTextContent(input, 0);
+        return readTextContent(input, null);
+    }
+
+    /**
+     * 读取文件的文本内容
+     *
+     * @param input 待读取的文件流
+     * @param charset 字符集, 如果为空则根据文件内容自动识别
+     * @return 文本内容
+     */
+    public static String readTextContent(InputStream input, Charset charset) throws IOException {
+        byte[] bytes = readByteContent(input);
+        if (charset == null) {
+            return bytesToString(bytes, CHARSET);
+        } else {
+            return new String(bytes, charset);
+        }
     }
 
     /**
@@ -111,13 +134,24 @@ public abstract class FileTools {
      * @return 文本内容
      */
     public static String readTextContent(InputStream input, long maxSize) throws IOException {
-        byte[] bytes;
-        try (ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            copy(input, bos, maxSize);
-            bytes = bos.toByteArray();
-        }
+        return readTextContent(input, null, maxSize);
+    }
 
-        return bytesToString(bytes, CHARSET);
+    /**
+     * 读取文件的文本内容
+     *
+     * @param input 待读取的文件流
+     * @param charset 字符集, 如果为空则根据文件内容自动识别
+     * @param maxSize 允许读取的最大字节数, 0表示无限制
+     * @return 文本内容
+     */
+    public static String readTextContent(InputStream input, Charset charset, long maxSize) throws IOException {
+        byte[] bytes = readByteContent(input, maxSize);
+        if (charset == null) {
+            return bytesToString(bytes, CHARSET);
+        } else {
+            return new String(bytes, charset);
+        }
     }
 
     /**
@@ -237,6 +271,33 @@ public abstract class FileTools {
             throws FileOversizeException, IOException {
         int length;
         byte[] buffer = new byte[BUFFER_SIZE];
+        long total = 0;
+        while ((length = input.read(buffer, 0, buffer.length)) > 0) {
+            if (maxSize > 0 && total + length > maxSize) {
+                String max = ConvertTools.toByteString(maxSize);
+                String msg = "File exceeds maximum permitted size of [" + max + "]";
+                throw new FileOversizeException(msg);
+            }
+            output.write(buffer, 0, length);
+            total += length;
+        }
+        return total;
+    }
+
+    /**
+     * 从输入流复制到输出流
+     *
+     * @param input 输入流
+     * @param output 输出流
+     * @param maxSize 允许的最大字节数, 0表示无限制
+     * @return 复制的字节数
+     * @throws FileOversizeException 超出了大小限制
+     * @throws IOException IO异常
+     */
+    public static long copy(Reader input, Writer output, long maxSize)
+            throws FileOversizeException, IOException {
+        int length;
+        char[] buffer = new char[BUFFER_SIZE];
         long total = 0;
         while ((length = input.read(buffer, 0, buffer.length)) > 0) {
             if (maxSize > 0 && total + length > maxSize) {
