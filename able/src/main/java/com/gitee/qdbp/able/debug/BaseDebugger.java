@@ -61,20 +61,30 @@ public abstract class BaseDebugger implements Debugger {
         if (args == null || args.length == 0) {
             buffer.append(format);
         } else {
+            // 解决参数个数少于占位符时报错MissingFormatArgumentException的问题
+            int count = StringTools.countSubstring(format, "{}");
+            // 如果参数比占位符多, 且最后一个参数是异常类, 则输出异常堆栈
+            Object last = args[args.length - 1];
+            boolean traces = false;
+            if (last instanceof Throwable) {
+                if (count < args.length) {
+                    traces = true;
+                }
+            }
             String fmt = StringTools.replace(format, "{}", "%s");
-            Object[] params = new Object[args.length];
-            for (int i = 0; i < args.length; i++) {
-                params[i] = convertArgument(args[i]);
+            Object[] params = new Object[count];
+            for (int i = 0; i < count; i++) {
+                if (i < args.length) {
+                    params[i] = convertArgument(args[i]);
+                } else {
+                    params[i] = "{}";
+                }
             }
             buffer.append(String.format(fmt, params));
             // 如果参数比占位符多, 且最后一个参数是异常类, 则输出异常堆栈
-            Object last = args[args.length - 1];
-            if (last instanceof Throwable) {
-                int placeholders = StringTools.countSubstring(fmt, "%s");
-                if (placeholders < args.length) {
-                    List<String> errors = ThrowableToStrings.convert((Throwable) last, errorMatcher);
-                    buffer.append('\n').append(ConvertTools.joinToString(errors, '\n'));
-                }
+            if (traces) {
+                List<String> errors = ThrowableToStrings.convert((Throwable) last, errorMatcher);
+                buffer.append('\n').append(ConvertTools.joinToString(errors, '\n'));
             }
         }
     }
