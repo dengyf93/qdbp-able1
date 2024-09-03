@@ -439,17 +439,18 @@ public class MapTools {
         while (iterator.hasNext()) {
             Map.Entry<?, ?> entry = iterator.next();
             Object value = entry.getValue();
-            if (onlyNullValue ? value == null : VerifyTools.isBlank(value)) {
-                iterator.remove();
-            } else if (value instanceof Map) {
-                clearNullValue((Map<?, ?>) value);
+            if (value instanceof Map) {
+                doClearBlankValue((Map<?, ?>) value, onlyNullValue);
             } else if (value instanceof Collection) {
                 Collection<?> collection = (Collection<?>) value;
                 for (Object item : collection) {
                     if (item instanceof Map) {
-                        clearNullValue((Map<?, ?>) item);
+                        doClearBlankValue((Map<?, ?>) item, onlyNullValue);
                     }
                 }
+            }
+            if (onlyNullValue ? value == null : VerifyTools.isBlank(value)) {
+                iterator.remove();
             }
         }
     }
