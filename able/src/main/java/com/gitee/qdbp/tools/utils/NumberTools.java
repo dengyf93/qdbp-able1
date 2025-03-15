@@ -598,10 +598,10 @@ public class NumberTools {
         if (formatInfo.getRate() != null) {
             target = target.divide(toBigDecimal(formatInfo.getRate()), 18, RoundingMode.HALF_UP);
         }
+        target = clearTrailingZeros(target);
         if (formatInfo.getScale() != null) {
             target = target.setScale(formatInfo.getScale(), RoundingMode.HALF_UP);
         }
-        target = clearTrailingZeros(target);
 
         StringBuilder buffer = new StringBuilder(target.toString());
         if (VerifyTools.isNotBlank(formatInfo.getPrefix())) {
