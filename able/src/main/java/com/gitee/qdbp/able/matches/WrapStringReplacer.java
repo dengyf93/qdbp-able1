@@ -107,6 +107,8 @@ public class WrapStringReplacer implements StringReplacer {
         String target = StringTools.trimLeft(rule.substring(index + delimiter.length()));
         if ("{null}".equals(target)) {
             target = "";
+        } else if ("{space}".equals(target)) {
+            target = " ";
         }
         return new KeyString(source, target);
     }
