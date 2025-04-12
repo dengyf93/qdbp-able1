@@ -630,9 +630,9 @@ public class NumberTools {
         if (string == null || string.length() == 0) {
             return null;
         }
-        // 清除千分位和空格
-        string = StringTools.removeChars(string, ',', ' ');
         if (formatInfo == null) {
+            // 清除千分位和空格
+            string = StringTools.removeChars(string, ',', ' ');
             return toNumber(string);
         }
         // 清除前缀后缀
@@ -642,6 +642,8 @@ public class NumberTools {
         if (formatInfo.getSuffix() != null) {
             string = StringTools.removeSuffix(string, formatInfo.getSuffix());
         }
+        // 清除千分位和空格 (需要先清除前缀后缀再清除千分位和空格, 因为前缀后缀中可能有这些字符)
+        string = StringTools.removeChars(string, ',', ' ');
         // 转换为数字
         BigDecimal target = clearTrailingZeros(new BigDecimal(string));
         // 校验最小最大值
