@@ -124,7 +124,7 @@ public class XmlTools {
             // <array /> --> { array: null }
             // 这是一种错误格式, 不能作为数组使用, 因为没有下级KEY
             // 数组的正确格式是 <array> <item></item> <item></item> </array>
-            return new KeyValue<>(key, null);
+            return new KeyValue<>(key, attrs);
         }
         if (attrs.isEmpty() && items.size() == 1 && items.get(0).nodeType == Node.TEXT_NODE) {
             // <array>111</array> -->  { array: "111" }
@@ -137,7 +137,16 @@ public class XmlTools {
         if (attrs.isEmpty() && options.isArrayNodeName(key)) {
             return doConvertToList(key, items);
         } else {
-            return doConvertToMap(key, items, attrs);
+            KeyValue<?> data = doConvertToMap(key, items, attrs);
+            FieldUseAttrValueMatcher fam = options.getFieldUseAttrName();
+            if (fam != null && VerifyTools.isNotBlank(key) && !attrs.isEmpty()) {
+                String attrValue = fam.resolveAttrValue(key, attrs);
+                if (VerifyTools.isNotBlank(attrValue)) {
+                    String newKey = resolveMapKey(attrValue, options);
+                    data.setKey(newKey);
+                }
+            }
+            return data;
         }
     }
 
@@ -457,6 +466,9 @@ public class XmlTools {
         private boolean useAttrContainer = false;
         /** 是否文本trim方法 **/
         private boolean useTextTrim = true;
+        /** 使用节点的属性值作为字段名 **/
+        // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+        private FieldUseAttrValueMatcher fieldUseAttrName;
         /** 属性容器名称 **/
         private String attrContainerName = ATTR_NAME;
         /** 文本内容的字段名称 **/
@@ -499,8 +511,37 @@ public class XmlTools {
         }
 
         /** 是否文本trim方法 **/
-        public void setUseTextTrim(boolean useTextTrim) {
+        public XmlToJsonOptions setUseTextTrim(boolean useTextTrim) {
             this.useTextTrim = useTextTrim;
+            return this;
+        }
+
+        /** 使用节点的属性值作为字段名 **/
+        // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+        public FieldUseAttrValueMatcher getFieldUseAttrName() {
+            return fieldUseAttrName;
+        }
+
+        /** 使用节点的属性值作为字段名 **/
+        // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+        public XmlToJsonOptions setFieldUseAttrValue(FieldUseAttrValueMatcher fieldUseAttrName) {
+            this.fieldUseAttrName = fieldUseAttrName;
+            return this;
+        }
+
+        /** 使用节点的属性值作为字段名 **/
+        // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+        public XmlToJsonOptions setFieldUseAttrValue(List<String> nodeNames, String attrName) {
+            this.fieldUseAttrName = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
+            return this;
+        }
+
+        /** 使用节点的属性值作为字段名 **/
+        // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+        public XmlToJsonOptions setFieldUseAttrValue(String nodeName, String attrName) {
+            List<String> nodeNames = ConvertTools.toList(nodeName);
+            this.fieldUseAttrName = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
+            return this;
         }
 
         /** 属性容器名称 **/
@@ -615,6 +656,41 @@ public class XmlTools {
 
         public void appendString(String string) {
             this.object = this.object + string;
+        }
+    }
+
+    /** 使用节点的属性值作为字段名 **/
+    // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
+    public interface FieldUseAttrValueMatcher {
+
+        /** 获取作为字段名的属性值 **/
+        String resolveAttrValue(String nodeName, Map<String, Object> attrs);
+    }
+
+    /** FieldUseAttrNameMatcher的简单实现类 **/
+    private static class SimpleFieldUseAttrValueMatcher implements FieldUseAttrValueMatcher {
+
+        /** 应用于哪些节点上 **/
+        private final List<String> nodeNames;
+
+        /** 使用哪个属性名作为字段名 **/
+        private final String attrName;
+
+        /** 构造函数 **/
+        public SimpleFieldUseAttrValueMatcher(List<String> nodeNames, String attrName) {
+            this.nodeNames = nodeNames;
+            this.attrName = attrName;
+        }
+
+        @Override
+        public String resolveAttrValue(String nodeName, Map<String, Object> attrs) {
+            if (VerifyTools.isBlank(nodeNames) || !nodeNames.contains(nodeName)) {
+                return null;
+            }
+            if (VerifyTools.isBlank(attrName) || !attrs.containsKey(attrName)) {
+                return null;
+            }
+            return MapTools.getString(attrs, attrName);
         }
     }
 }

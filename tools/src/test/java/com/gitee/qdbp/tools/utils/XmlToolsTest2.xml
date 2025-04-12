@@ -1,0 +1,15 @@
+<root>
+    <data name="SYS_HEAD">
+        <struct>
+            <data name="MODULE_ID">
+                <field length="2" scale="0" type="string">RB</field>
+            </data>
+            <data name="TRAN_TIMESTAMP">
+                <field length="9" scale="0" type="string">093205490</field>
+            </data>
+            <data name="TRAN_CODE">
+                <field length="8" scale="0" type="string" />
+            </data>
+        </struct>
+    </data>
+</root>

@@ -1,0 +1,35 @@
+{
+    "root": {
+        "sysHead": {
+            "name": "SYS_HEAD",
+            "struct": {
+                "moduleId": {
+                    "name": "MODULE_ID",
+                    "field": {
+                        "length": "2",
+                        "scale": "0",
+                        "type": "string",
+                        "text": "RB"
+                    }
+                },
+                "tranTimestamp": {
+                    "name": "TRAN_TIMESTAMP",
+                    "field": {
+                        "length": "9",
+                        "scale": "0",
+                        "type": "string",
+                        "text": "093205490"
+                    }
+                },
+                "tranCode": {
+                    "name": "TRAN_CODE",
+                    "field": {
+                        "length": "8",
+                        "scale": "0",
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -44,19 +44,19 @@ public class XmlToolsTest {
             Map<String, Object> defaultsActual = XmlTools.xmlToJson(xml, defaultsOptions);
             System.out.println("Expected -> " + JsonTools.toJsonString(defaultsExpected, feature));
             System.out.println("Actual   -> " + JsonTools.toJsonString(defaultsActual, feature));
-            AssertTools.assertDeepEquals(defaultsExpected, defaultsActual);
+            AssertTools.assertDeepEquals(defaultsActual, defaultsExpected);
             System.out.println("-- recommend ------------------------------");
             Map<String, Object> recommendExpected = MapTools.getSubMap(testcase, "recommend||defaults");
             Map<String, Object> recommendActual = XmlTools.xmlToJson(xml, recommendOptions);
             System.out.println("Expected -> " + JsonTools.toJsonString(recommendExpected, feature));
             System.out.println("Actual   -> " + JsonTools.toJsonString(recommendActual, feature));
-            AssertTools.assertDeepEquals(recommendExpected, recommendActual);
+            AssertTools.assertDeepEquals(recommendActual, recommendExpected);
             System.out.println("-- conservative ------------------------------");
             Map<String, Object> conservativeExpected = MapTools.getSubMap(testcase, "conservative||defaults");
             Map<String, Object> conservativeActual = XmlTools.xmlToJson(xml, conservativeOptions);
             System.out.println("Expected -> " + JsonTools.toJsonString(conservativeExpected, feature));
             System.out.println("Actual   -> " + JsonTools.toJsonString(conservativeActual, feature));
-            AssertTools.assertDeepEquals(conservativeExpected, conservativeActual);
+            AssertTools.assertDeepEquals(conservativeActual, conservativeExpected);
             System.out.println("=========================================");
         }
     }
