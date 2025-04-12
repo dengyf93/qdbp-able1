@@ -43,7 +43,7 @@ public class HuaRongDao {
             }
         }
 
-        State initialState = new State(initialBoard, x, y, new ArrayList<>());
+        State initialState = new State(initialBoard, x, y, new ArrayList<String>());
         queue.add(initialState);
         visited.add(Arrays.deepToString(initialBoard));
 

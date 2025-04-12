@@ -138,7 +138,7 @@ public class XmlTools {
             return doConvertToList(key, items);
         } else {
             KeyValue<?> data = doConvertToMap(key, items, attrs);
-            FieldUseAttrValueMatcher fam = options.getFieldUseAttrName();
+            FieldUseAttrValueMatcher fam = options.getFieldUseAttrValue();
             if (fam != null && VerifyTools.isNotBlank(key) && !attrs.isEmpty()) {
                 String attrValue = fam.resolveAttrValue(key, attrs);
                 if (VerifyTools.isNotBlank(attrValue)) {
@@ -468,7 +468,7 @@ public class XmlTools {
         private boolean useTextTrim = true;
         /** 使用节点的属性值作为字段名 **/
         // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
-        private FieldUseAttrValueMatcher fieldUseAttrName;
+        private FieldUseAttrValueMatcher fieldUseAttrValue;
         /** 属性容器名称 **/
         private String attrContainerName = ATTR_NAME;
         /** 文本内容的字段名称 **/
@@ -518,21 +518,21 @@ public class XmlTools {
 
         /** 使用节点的属性值作为字段名 **/
         // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
-        public FieldUseAttrValueMatcher getFieldUseAttrName() {
-            return fieldUseAttrName;
+        public FieldUseAttrValueMatcher getFieldUseAttrValue() {
+            return fieldUseAttrValue;
         }
 
         /** 使用节点的属性值作为字段名 **/
         // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
-        public XmlToJsonOptions setFieldUseAttrValue(FieldUseAttrValueMatcher fieldUseAttrName) {
-            this.fieldUseAttrName = fieldUseAttrName;
+        public XmlToJsonOptions setFieldUseAttrValue(FieldUseAttrValueMatcher fieldUseAttrValue) {
+            this.fieldUseAttrValue = fieldUseAttrValue;
             return this;
         }
 
         /** 使用节点的属性值作为字段名 **/
         // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
         public XmlToJsonOptions setFieldUseAttrValue(List<String> nodeNames, String attrName) {
-            this.fieldUseAttrName = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
+            this.fieldUseAttrValue = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
             return this;
         }
 
@@ -540,7 +540,7 @@ public class XmlTools {
         // <data name="TRAN_CODE">A001</data> --> { tranCode: "A001" }
         public XmlToJsonOptions setFieldUseAttrValue(String nodeName, String attrName) {
             List<String> nodeNames = ConvertTools.toList(nodeName);
-            this.fieldUseAttrName = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
+            this.fieldUseAttrValue = new SimpleFieldUseAttrValueMatcher(nodeNames, attrName);
             return this;
         }
 
