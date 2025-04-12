@@ -200,7 +200,7 @@
 					</suiteXmlFiles>
 					<properties>
 						<property>
-							<name>usedefaultlisteners</name>
+							<name>useDefaultListeners</name>
 							<value>false</value>
 						</property>
 						<property>
