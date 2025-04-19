@@ -79,10 +79,11 @@ class MapMerging {
     }
 
     private static Object doMergeValue(String field, Object a, Object b, MergeOptions options) {
-        if (VerifyTools.isBlank(a)) {
-            return options.resolveNewValue(field, b);
-        } else if (options.isForceNullValue(b)) {
+        if (options.isForceNullValue(b)) {
+            // 如果强制覆盖为空值则设置为null, 此场景优先级最高
             return options.resolveNewValue(field, a, null);
+        } else if (VerifyTools.isBlank(a)) {
+            return options.resolveNewValue(field, b);
         } else if (VerifyTools.isBlank(b)) {
             return options.resolveOldValue(field, a);
         }
