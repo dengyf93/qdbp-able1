@@ -71,6 +71,33 @@ public abstract class HexTools {
     }
 
     /**
+     * byte数组转换为日志字符串, 并限制最大长度<br>
+     * byte[(byte)0x4, (byte)0x5, (byte)0x6, (byte)0x7, (byte)0x8, (byte)0x9, (byte)0xF] --&gt; "04 05 06 ..... 0F"
+     *
+     * @param bytes byte数组
+     * @return 日志字符串
+     */
+    public static String toLogString(byte[] bytes, int limit) {
+        if (bytes.length <= limit || limit <= 0) {
+            return toString(bytes, true);
+        }
+        String flag = " .. .. ";
+        if (limit < 20) {
+            byte[] copy = new byte[limit];
+            System.arraycopy(bytes, 0, copy, 0, limit);
+            return toString(copy, true) + flag;
+        }
+        int sLength = (limit - 2) / 4;
+        int pLength = limit - 2 - sLength;
+        int end = bytes.length - sLength;
+        byte[] pCopy = new byte[pLength];
+        byte[] sCopy = new byte[sLength];
+        System.arraycopy(bytes, 0, pCopy, 0, pLength);
+        System.arraycopy(bytes, end, sCopy, 0, sLength);
+        return toString(pCopy, true) + flag + toString(sCopy, true);
+    }
+
+    /**
      * byte数字转换为日志字符串<br>
      * toLogString(byte) = toLogString(byte[]) = toByteString(byte)<br>
      *
