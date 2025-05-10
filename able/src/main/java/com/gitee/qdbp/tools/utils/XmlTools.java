@@ -124,7 +124,12 @@ public class XmlTools {
             // <array /> --> { array: null }
             // 这是一种错误格式, 不能作为数组使用, 因为没有下级KEY
             // 数组的正确格式是 <array> <item></item> <item></item> </array>
-            return new KeyValue<>(key, attrs);
+            if (attrs.isEmpty()) {
+                // <node /> 既没有属性也没有子元素, 返回null
+                return new KeyValue<>(key, null);
+            } else {
+                return new KeyValue<>(key, attrs);
+            }
         }
         if (attrs.isEmpty() && items.size() == 1 && items.get(0).nodeType == Node.TEXT_NODE) {
             // <array>111</array> -->  { array: "111" }
