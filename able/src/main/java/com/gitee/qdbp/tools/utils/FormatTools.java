@@ -5,6 +5,10 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.io.Writer;
+import java.text.DecimalFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
+import java.util.Date;
 import com.gitee.qdbp.json.JsonFeature;
 import com.gitee.qdbp.json.JsonFeature.Serialization;
 
@@ -19,6 +23,40 @@ public class FormatTools {
 
     /** 静态工具类私有构造方法 **/
     private FormatTools() {
+    }
+
+    /**
+     * 格式化日期或数字, 如果不是日期也不是数字则返回null
+     *
+     * @param object 目标对象
+     * @param pattern 格式
+     * @return 转换后的字符或null
+     */
+    public static String formatValue(Object object, String pattern) {
+        if (object instanceof Date) {
+            // Date日期格式转换
+            Date date = (Date) object;
+            return DateTools.format(date, pattern);
+        } else if (object instanceof TemporalAccessor) {
+            // Jdk8日期格式转换
+            TemporalAccessor date = (TemporalAccessor) object;
+            return DateTimeFormatter.ofPattern(pattern).format(date);
+        } else if (object instanceof Number) {
+            return new DecimalFormat(pattern).format(object);
+        } else if (object instanceof String) {
+            String string = (String) object;
+            if (StringTools.isNumber(string)) {
+                Number number = NumberTools.toNumber(string);
+                return new DecimalFormat(pattern).format(number);
+            }
+            try {
+                Date date = DateTools.parse(string);
+                return DateTools.format(date, pattern);
+            } catch (Exception ignore){
+                // ignore 解析失败不处理
+            }
+        }
+        return null;
     }
 
     /**

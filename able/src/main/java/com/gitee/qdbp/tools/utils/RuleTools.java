@@ -3,11 +3,16 @@ package com.gitee.qdbp.tools.utils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.KeyStrings;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.parse.StringAccess;
+import com.gitee.qdbp.tools.parse.StringParser;
 
 /**
  * 规则配置解析工具类
@@ -332,5 +337,127 @@ public class RuleTools {
             }
         }
         return count;
+    }
+
+    /**
+     * 清除字段表达式的左右符号<br>
+     * 表达式只有是字段名才符合要求, 如:<br>
+     * ${../phoneNumber} 或 {{../phoneNumber}} 或 {../phoneNumber}<br>
+     * { fieldName:'phoneNumber' } 这种json格式不符合要求, 会返回null<br>
+     *
+     * @param field 字段名
+     * @return 如果是表达式, 返回解析后的表达式; 如果不是表达式, 返回null
+     */
+    public static String unwrapFieldExpression(String field) {
+        String fieldKey = null;
+        if (field.startsWith("${") && field.endsWith("}")) {
+            fieldKey = StringTools.removeLeftRight(field, 2, 1).trim();
+        } else if (field.startsWith("{{") && field.endsWith("}}")) {
+            fieldKey = StringTools.removeLeftRight(field, 2, 2).trim();
+        } else if (field.startsWith("{") && field.endsWith("}")) {
+            fieldKey = StringTools.removeLeftRight(field, 1, 1).trim();
+        }
+        if (VerifyTools.isBlank(fieldKey)) {
+            return null;
+        }
+        if (StringTools.isWordString(fieldKey, '$', '_', '.', '/', ':')) {
+            return fieldKey;
+        }
+        return null;
+    }
+
+    /**
+     * 替换相对路径 (替换../和./等特殊路径)<br>
+     * basePath=a1.b1.c1, fieldPath=../b2, return=a1.b2
+     *
+     * @param basePath 基准路径
+     * @param fieldPath 相对路径
+     * @return 替换后的路径
+     */
+    public static String resolveRelativePath(String basePath, String fieldPath) {
+        // 只需要按点拆分, 数组[]作为一个整体
+        String[] fieldPaths = StringTools.split(basePath, '.');
+        // 替换../
+        for (int i = 5; i > 0; i--) {
+            String path = concatRelativePath(i);
+            String field = concatFieldPath(fieldPaths, fieldPaths.length - i);
+            fieldPath = StringTools.replace(fieldPath, path, field);
+        }
+        // 替换./
+        fieldPath = StringTools.replace(fieldPath, "./", concatFieldPath(fieldPaths, fieldPaths.length));
+        return fieldPath;
+    }
+
+    private static String concatRelativePath(int size) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < size; i++) {
+            sb.append("../");
+        }
+        return sb.toString();
+    }
+
+    private static String concatFieldPath(String[] fieldPaths, int max) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < max - 1 && i < fieldPaths.length; i++) {
+            sb.append(fieldPaths[i]).append('.');
+        }
+        return sb.toString();
+    }
+
+    /** 解析类似JSON的字符串 **/
+    // rule = { 1:男,2:女,else:未知 }
+    // rule = { 1:男;2:女;else:未知 }
+    // rule = { 01,02,03,04,05,06:上半年; 07,08,09,10,11,12:下半年 }
+    // rule = { '01,02,03,04,05,06':上半年, '07,08,09,10,11,12':下半年 }
+    // rule = { 'null':'${xxxField}', 'else':'${yyyField}' }
+    public static Map<String, Object> parseJsonLikeness(String configKey, String ruleString) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        if (ruleString == null || ruleString.isEmpty()) {
+            return result;
+        }
+        ruleString = ruleString.trim();
+        StringAccess sa = new StringAccess(ruleString);
+        sa.skipWhitespace();
+        if (!sa.isReadable()) {
+            return result;
+        }
+        if (sa.peekChar() == '{' && sa.charAt(-1) == '}') {
+            sa.skipChar().skipWhitespace();
+            sa.endIndex(-1); // 截断至最后一个字符
+        }
+        while (sa.isReadable()) {
+            // 读取冒号前面的单词
+            String prefix = sa.readUniterm(':');
+            if (!sa.isLastReadSuccess()) {
+                String msg = "rule string format error," +
+                        "expected ':' but not found: configKey={}, parameter={}, index={}";
+                // 解析失败(期望冒号而未找到)
+                throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR)
+                        .setDetails(msg, configKey, ruleString, sa.readerIndex());
+            }
+            // 跳过冒号
+            sa.skipChar();
+            // 读取冒号后面的单词
+            String suffix = sa.readUniterm(',', ';');
+
+            String keys = StringParser.unwrapQuotationMark(prefix.trim());
+            String value = suffix == null ? null : StringParser.unwrapQuotationMark(suffix.trim());
+            for (String key : StringTools.splits(keys)) {
+                result.put(key, ConvertTools.tryParsePrimitiveValue(key, value));
+            }
+            if (sa.isReadable()) {
+                // 跳过逗号或分号
+                sa.skipChar().skipWhitespace();
+            }
+        }
+        sa.skipWhitespace();
+        if (sa.isReadable()) {
+            // 解析失败(末尾存在多余字符)
+            String msg = "rule string format error, " +
+                    "redundant characters at the end: configKey={}, parameter={}, index={}";
+            throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR)
+                    .setDetails(msg, configKey, ruleString, sa.readerIndex());
+        }
+        return result;
     }
 }

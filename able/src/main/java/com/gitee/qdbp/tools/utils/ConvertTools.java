@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.able.function.BaseFunction;
 import com.gitee.qdbp.tools.beans.MapPlus;
 
 /**
@@ -374,7 +375,75 @@ public class ConvertTools {
      * @return 字符串
      */
     public static String toString(Object object) {
-        return object == null ? null : String.valueOf(object);
+        return object == null ? null : toString(object, null, false);
+    }
+
+    /**
+     * 字段值转换为字符串
+     *
+     * @param object 对象
+     * @param endJson 如果是复杂对象, 是否转换为json
+     * @return 转换结果
+     */
+    public static String toString(Object object, boolean endJson) {
+        return object == null ? null : toString(object, null, endJson);
+    }
+
+    /**
+     * 字段值转换为字符串
+     *
+     * @param object 对象
+     * @param nullValue 对象为空时的默认值
+     * @param endJson 如果是复杂对象, 是否转换为json
+     * @return 转换结果
+     */
+    public static String toString(Object object, String nullValue, boolean endJson) {
+        BaseFunction<Object, String> ended = endJson ? ToJsonString.INSTANCE : ToSimpleString.INSTANCE;
+        return object == null ? null : toString(object, nullValue, ended);
+    }
+
+    /**
+     * 字段值转换为字符串
+     *
+     * @param object 对象
+     * @param nullValue 对象为空时的默认值
+     * @param ended 复杂对象的转换函数
+     * @return 转换结果
+     */
+    public static String toString(Object object, String nullValue, BaseFunction<Object, String> ended) {
+        if (object == null) {
+            return nullValue;
+        } else if (object instanceof String) {
+            return (String) object;
+        } else if (object instanceof Date) {
+            return DateTools.toNormativeString((Date) object);
+        } else if (object instanceof Number) {
+            return NumberTools.toPlainString(new BigDecimal(object.toString()));
+        } else if (ReflectTools.isPrimitive(object.getClass(), false)) {
+            return object.toString();
+        } else {
+            return ended.apply(object);
+        }
+    }
+
+    private static class ToSimpleString implements BaseFunction<Object, String> {
+
+        private static final ToSimpleString INSTANCE = new ToSimpleString();
+
+        @Override
+        public String apply(Object object) {
+            return object == null ? null : object.toString();
+        }
+    }
+
+    private static class ToJsonString implements BaseFunction<Object, String> {
+
+        private static final ToJsonString INSTANCE = new ToJsonString();
+
+        @Override
+        public String apply(Object object) {
+            return object == null ? null : JsonTools.toJsonString(object);
+        }
     }
 
     /**

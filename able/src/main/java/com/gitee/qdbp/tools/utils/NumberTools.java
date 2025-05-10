@@ -4,10 +4,13 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.matches.RegexpStringReplacer;
 import com.gitee.qdbp.able.matches.StringReplacer;
+import com.gitee.qdbp.tools.parse.StringAccess;
 
 /**
  * 数字转换工具<br>
@@ -847,6 +850,50 @@ public class NumberTools {
         /** 是否格式化为万分位记数 (每4位加空格) **/
         public void setTenThousands(Boolean tenThousands) {
             this.tenThousands = tenThousands;
+        }
+
+        /** 根据字符串解析格式信息 **/
+        // rate:10000,scale:2,suffix:万元
+        public static FormatInfo valueOf(String string) {
+            if (VerifyTools.isJsonObjectString(string)) {
+                Map<String, Object> map = JsonTools.parseAsMap(string);
+                return valueOf(map);
+            } else {
+                // rate:10000,scale:2,suffix:万元
+                StringAccess sa = new StringAccess(string);
+                List<String> parts = sa.readUniterms(',');
+                if (!sa.isLastReadSuccess()) {
+                    throw new IllegalArgumentException("convert rule format error: " + string);
+                }
+                return valueOf(parts);
+            }
+        }
+
+        public static FormatInfo valueOf(List<String> parts) {
+            Map<String, Object> map = new HashMap<>();
+            for (String part : parts) {
+                StringAccess sa = new StringAccess(part);
+                List<String> words = sa.readUniterms(':');
+                if (!sa.isLastReadSuccess() || words.size() != 2) {
+                    throw new IllegalArgumentException("convert rule format error: " + part);
+                }
+                map.put(words.get(0), words.get(1));
+            }
+            return valueOf(map);
+        }
+
+        public static FormatInfo valueOf(Map<String, Object> map) {
+            FormatInfo result = new FormatInfo();
+            result.setRate(MapTools.getValue(map, "rate", Number.class));
+            result.setScale(MapTools.getValue(map, "scale||decimal", Integer.class));
+            result.setRounding(MapTools.getValue(map, "rounding", Boolean.class));
+            result.setPrefix(MapTools.getValue(map, "prefix", String.class));
+            result.setSuffix(MapTools.getValue(map, "suffix", String.class));
+            result.setMinValue(MapTools.getValue(map, "minValue", Number.class));
+            result.setMaxValue(MapTools.getValue(map, "maxValue", Number.class));
+            result.setThousands(MapTools.getValue(map, "thousands", Boolean.class));
+            result.setTenThousands(MapTools.getValue(map, "tenThousands", Boolean.class));
+            return result;
         }
     }
 }
