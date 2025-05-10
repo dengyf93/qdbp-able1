@@ -1,0 +1,25 @@
+{
+  resultCode: "000000",
+  body: {
+    username: "A001",
+    realname: "张三",
+    phone: "13013001300",
+    addressList: [
+      {
+        cityNo: "0551",
+        cityName: "HeFei",
+        addressDetails: "蜀山区黄山路999号",
+        state: 1,
+        remark: "公司总部"
+      },
+      {
+        cityNo: "027",
+        cityName: "NanJin",
+        addressDetails: "江宁区天鹅路888号",
+        state: 2,
+        cashBalance: 885000.00,
+        remark: "南京分公司"
+      }
+    ]
+  }
+}

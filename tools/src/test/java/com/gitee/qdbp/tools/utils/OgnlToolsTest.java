@@ -30,7 +30,7 @@ public class OgnlToolsTest {
 
         String result1 = JsonTools.toLogString(map);
         System.out.println(result1);
-        Map<String, Object> actual1 = JsonTools.beanToMap(map);
+        Map<String, Object> actual1 = JsonTools.beanToMap(map, true, true);
         Map<String, Object> expected1 = JsonTools.parseAsMap("{userBean:{address:{id:\"A0001\",name:\"Home\"}}}");
         AssertTools.assertDeepEquals(actual1, expected1);
         OgnlTools.setValue(map, "userBean.address.details", "Beijing China");

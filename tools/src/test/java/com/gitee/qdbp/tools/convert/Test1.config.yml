@@ -1,0 +1,19 @@
+entityMaps:
+  userCode: ${username}
+  realName: ${realname}
+  phoneNumber: ${phone}
+  # 以$开头的字段名, 先从dataField对象取值, 再从response对象取值
+  # 其中$.context属性有: dataType/dataId/tradeCode/settings/entities/headers/params
+  resultCode1: $.resultCode
+  resultCode2: ${resultCode} # 直接取值也能取到
+  # 数组实体映射
+  addresses:
+    # this表示当前addresses的取值字段
+    this: ${addressList}
+    cityCode: ${cityNo}
+    telphone: ${../phone}
+    details: ${addressDetails}
+    dataState: "${state} -> @map( 1:E, 2:R, 3:T, else:E )"
+    cashBalance: ${cashBalance} -> @nvl(0) -> @number(rate:10000,decimal:2,suffix:万元)
+    # 要不要填充其他字段(默认为false)
+    else: true
