@@ -325,7 +325,7 @@ public abstract class PathTools {
         }
 
         URL root = getClassPathUrl();
-        locations.add(toUriPath(resolve(root, temp)));
+        locations.add(toUriPath(concatUrlPath(root, temp)));
         for (Class<?> clazz : VerifyTools.nvl(classes, new Class<?>[0])) {
             // URL url = clazz.getResource(temp); // jar包不在classpath下时会获取失败
             String classResourcePath = getClassResourceRealPath(clazz, temp);
@@ -539,7 +539,7 @@ public abstract class PathTools {
                 if (entryPath.startsWith(rootEntryPath)) {
                     String relativePath = entryPath.substring(rootEntryPath.length());
                     if (matcher.matches(new File(relativePath))) {
-                        result.add(resolve(rootFolder, relativePath));
+                        result.add(concatUrlPath(rootFolder, relativePath));
                     }
                 }
             }
@@ -663,7 +663,7 @@ public abstract class PathTools {
             try {
                 // 这种写法不兼容jar:协议
                 // url.toURI().resolve(new URI(resourceLocation)).toURL();
-                newurl = resolveRelativePath(url, resourceLocation);
+                newurl = resolveRelativePath(url, null, resourceLocation);
             } catch (MalformedURLException e) {
                 String desc = "Resource location [" + resourceLocation + "] relative to [" + url + "]";
                 throw new ResourceNotFoundException(desc + " is not a well-formed path");
@@ -689,14 +689,14 @@ public abstract class PathTools {
         }
     }
 
-    private static URL resolveRelativePath(URL url, String path) throws MalformedURLException, URISyntaxException {
+    private static URL resolveRelativePath(URL url, Boolean isFolder, String path) throws MalformedURLException, URISyntaxException {
         if (isAbsolutePath(path)) {
             throw new IllegalArgumentException("Path [" + path + "] must be relative path");
         }
 
         String folder = url.toURI().toString();
         String newpath;
-        if (folder.endsWith("/") || folder.endsWith("\\")) {
+        if (folder.endsWith("/") || folder.endsWith("\\") || Boolean.TRUE.equals(isFolder)) {
             newpath = concat(true, folder, path);
         } else {
             newpath = concat(true, folder, "..", path);
@@ -737,7 +737,27 @@ public abstract class PathTools {
     public static URL resolve(URL url, String path) {
         String desc = "Path [" + path + "] relative to [" + url + "]";
         try {
-            return resolveRelativePath(url, path);
+            return resolveRelativePath(url, null, path);
+        } catch (MalformedURLException e) {
+            throw new IllegalArgumentException(desc + " is not a well-formed path");
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException(desc + " is not a well-formed path");
+        }
+    }
+
+    /**
+     * 在url的后面追加path, 返回绝对路径<br>
+     * 如: concatUrlPath("http://xxx.com/a-module", "../b-module/index.html")<br>
+     * 返回: http://xxx.com/b-module/index.html
+     *
+     * @param url 基准URL路径
+     * @param path 相对路径
+     * @return 绝对路径
+     */
+    private static URL concatUrlPath(URL url, String path) {
+        String desc = "Path [" + path + "] relative to [" + url + "]";
+        try {
+            return resolveRelativePath(url, true, path);
         } catch (MalformedURLException e) {
             throw new IllegalArgumentException(desc + " is not a well-formed path");
         } catch (URISyntaxException e) {
@@ -1005,7 +1025,7 @@ public abstract class PathTools {
                 throw new IllegalArgumentException(root + " is not a well-formed jar path");
             }
 
-            URL newroot = resolve(classpath, path.substring(index + 2));
+            URL newroot = concatUrlPath(classpath, path.substring(index + 2));
             URL output = resolve(newroot, outputFolder);
             return toUriPath(output);
         } else {
@@ -1016,7 +1036,7 @@ public abstract class PathTools {
                     path = path.substring(1);
                 }
 
-                URL newroot = resolve(classpath, path);
+                URL newroot = concatUrlPath(classpath, path);
                 URL output = resolve(newroot, outputFolder);
                 return toUriPath(output);
             } catch (URISyntaxException e) {
