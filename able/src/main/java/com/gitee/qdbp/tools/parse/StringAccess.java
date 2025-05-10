@@ -15,7 +15,8 @@ import java.util.List;
 public class StringAccess {
 
     private int index;
-    private final int length;
+    private int endIndex;
+    private int length;
     private final String string;
     /** 是否支持多行模式 **/
     private boolean multiline;
@@ -42,8 +43,9 @@ public class StringAccess {
      */
     public StringAccess(String string, int index, boolean multiline) {
         this.string = string;
-        this.length = string.length();
         this.index = index;
+        this.endIndex = string.length();
+        this.length = string.length();
         this.multiline = multiline;
         this.lastReadSuccess = true;
     }
@@ -60,11 +62,11 @@ public class StringAccess {
     }
 
     public boolean isReadable() {
-        return index < length;
+        return index < endIndex;
     }
 
     public boolean isReadable(int size) {
-        return index + size < length;
+        return index + size < endIndex;
     }
 
     /**
@@ -95,15 +97,41 @@ public class StringAccess {
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
      */
     public StringAccess readerIndex(int index) {
-        if (index < 0 || index > length) {
-            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
+        if (index < 0 || index > endIndex) {
+            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + endIndex + ")");
         }
         this.index = index;
         return this;
     }
 
+    /**
+     * 设置结束位置
+     *
+     * @param offset 如果大于0就是设置绝对位置; 如果小于0, 就是设置相对位置; 如果等于0就是还原至末尾
+     * @return 当前对象
+     */
+    public StringAccess endIndex(int offset) {
+        int target;
+        if (offset > 0) {
+            target = offset;
+        } else if (offset < 0) {
+            target = length + offset;
+        } else {
+            target = length;
+        }
+        if (target == endIndex) {
+            return this;
+        }
+        if (index >= target || target > length) {
+            String msg = "Index[" + target + "] out of bounds (" + (index + 1) + ", " + length + ")";
+            throw new IndexOutOfBoundsException(msg);
+        }
+        this.endIndex = target;
+        return this;
+    }
+
     public char readChar() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return 0;
         } else {
@@ -113,12 +141,32 @@ public class StringAccess {
     }
 
     public char peekChar() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return 0;
         } else {
             this.lastReadSuccess = true;
             return string.charAt(index);
+        }
+    }
+
+    /**
+     * 查看指定位置的字符
+     *
+     * @param index 如果大于等于0就是从头计算位置; 如果小于0, 就是从末尾计算位置
+     * @return 字符
+     */
+    public char charAt(int index) {
+        if (index > 0) {
+            if (index >= length) {
+                throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
+            }
+            return string.charAt(index);
+        } else {
+            if (length + index < 0) {
+                throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (-1, -" + length + ")");
+            }
+            return string.charAt(length + index);
         }
     }
 
@@ -141,7 +189,7 @@ public class StringAccess {
      * @return 返回对象自身用于链式操作
      */
     public StringAccess skipChars(int size) {
-        this.index = Math.min(index + size, length);
+        this.index = Math.min(index + size, endIndex);
         this.lastReadSuccess = true;
         return this;
     }
@@ -154,10 +202,10 @@ public class StringAccess {
      * @return 字符串
      */
     public String readChars(int size) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
-        } else if (index + size > length) {
+        } else if (index + size > endIndex) {
             this.lastReadSuccess = false;
             return null;
         } else {
@@ -177,10 +225,10 @@ public class StringAccess {
      * @return 字符串
      */
     public String peekChars(int size) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
-        } else if (index + size > length) {
+        } else if (index + size > endIndex) {
             this.lastReadSuccess = false;
             return null;
         } else {
@@ -198,12 +246,12 @@ public class StringAccess {
      * @return 字符串
      */
     public String readChars(char... chars) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         int originalIndex = this.index;
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (!isInChars(c, chars)) {
                 break;
@@ -240,7 +288,7 @@ public class StringAccess {
 
     /** 读取空白字符 (空格/TAB/换行) **/
     public String readWhitespace() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         } else {
@@ -252,7 +300,7 @@ public class StringAccess {
 
     /** 读取空格和TAB字符 **/
     public String readSpaceChars() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         } else {
@@ -263,7 +311,7 @@ public class StringAccess {
     }
 
     protected StringAccess doSkipWhitespace(boolean multiline) {
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (multiline) {
                 if (c != ' ' && c != '\t' && c != '\r' && c != '\n') {
@@ -294,14 +342,14 @@ public class StringAccess {
 
     /** 读取数字, acceptSigns=是否允许正负号 **/
     public String readNumber(boolean acceptSigns) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         // 记录原始位置
         int originIndex = index;
         // 遍历获取结束位置
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (acceptSigns && (c == '+' || c == '-')) {
                 continue;
@@ -320,14 +368,14 @@ public class StringAccess {
 
     /** 读取数字 (不允许正负号和小数点) **/
     public String readDigit() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         // 记录原始位置
         int originIndex = index;
         // 遍历获取结束位置
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (c < '0' || c > '9') {
                 break;
@@ -341,14 +389,14 @@ public class StringAccess {
 
     /** 读取Ascii字符 **/
     public String readAscii() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         // 记录原始位置
         int originIndex = index;
         // 遍历获取结束位置
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
                 continue;
@@ -364,14 +412,14 @@ public class StringAccess {
 
     /** 读取单词 (数字字母下划线美元符) **/
     public String readWord() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         // 记录原始位置
         int originIndex = index;
         // 遍历获取结束位置
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_' || c == '$') {
                 continue;
@@ -394,13 +442,13 @@ public class StringAccess {
      * @return 子字符串
      */
     public String readUntil(char... chars) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         int newIndex = index;
         boolean found = false;
-        while (newIndex < length) {
+        while (newIndex < endIndex) {
             char c = string.charAt(newIndex);
             if (isInChars(c, chars)) {
                 found = true;
@@ -433,13 +481,13 @@ public class StringAccess {
      * @return 子字符串
      */
     public String readUntil(String... strings) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         int newIndex = index;
         boolean found = false;
-        while (newIndex < length) {
+        while (newIndex < endIndex) {
             if (isStartsWith(string, index, strings)) {
                 found = true;
                 break;
@@ -471,7 +519,7 @@ public class StringAccess {
      * @return 子字符串
      */
     public String readToLineEnd() {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
@@ -515,7 +563,7 @@ public class StringAccess {
     /** 从当前位置读取到最后 (如果当前位置已在最后将返回null) **/
     public String readToEnd() {
         String substring = doPeekToEnd(this.index);
-        this.index = this.length;
+        this.index = this.endIndex;
         return substring;
     }
 
@@ -526,14 +574,14 @@ public class StringAccess {
 
     /** 查看从指定位置到最后的字符串 (如果指定位置已在最后将返回null) **/
     public String peekToEnd(int index) {
-        if (index < 0 || index > length) {
-            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + length + ")");
+        if (index < 0 || index > endIndex) {
+            throw new IndexOutOfBoundsException("Index[" + index + "] out of bounds (0, " + endIndex + ")");
         }
         return doPeekToEnd(index);
     }
 
     private String doPeekToEnd(int index) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         } else {
@@ -566,11 +614,11 @@ public class StringAccess {
      * @throws IndexOutOfBoundsException 位置超出源字符串范围
      */
     public String peekSubstring(int startIndex, int endIndex) {
-        if (startIndex < 0 || startIndex > length) {
-            throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + length + ")");
+        if (startIndex < 0 || startIndex > this.endIndex) {
+            throw new IndexOutOfBoundsException("StartIndex[" + startIndex + "] out of bounds (0, " + this.endIndex + ")");
         }
-        if (endIndex < 0 || endIndex > length) {
-            throw new IndexOutOfBoundsException("EndIndex[" + endIndex + "] out of bounds (0, " + length + ")");
+        if (endIndex < 0 || endIndex > this.endIndex) {
+            throw new IndexOutOfBoundsException("EndIndex[" + endIndex + "] out of bounds (0, " + this.endIndex + ")");
         }
         this.lastReadSuccess = true;
         if (startIndex <= endIndex) {
@@ -591,7 +639,7 @@ public class StringAccess {
      * @return 括号中的内容
      */
     public String readInBracket(char leftBracket, char rightBracket) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
@@ -633,7 +681,7 @@ public class StringAccess {
      * @return 单项内容
      */
     public String readUniterm(char... stopChars) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
@@ -641,7 +689,7 @@ public class StringAccess {
         // 记录原始位置 (读取失败时用于还原位置)
         int originIndex = index;
         // 遍历获取结束位置
-        for (; index < length; index++) {
+        for (; index < endIndex; index++) {
             char c = string.charAt(index);
             if (!collector.parse(c)) {
                 break;
@@ -676,14 +724,14 @@ public class StringAccess {
      * @return 多个单项内容列表
      */
     public List<String> readUniterms(char... separators) {
-        if (index >= length) {
+        if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         }
         // 记录原始位置 (读取失败时用于还原位置)
         int originIndex = index;
         this.doSkipWhitespace(multiline);
-        if (index >= length || !multiline && isNewlineChar(peekChar())) {
+        if (index >= endIndex || !multiline && isNewlineChar(peekChar())) {
             // 跳过空白以后, 下一字符已经是文尾或行尾了
             this.lastReadSuccess = true;
             this.index = originIndex;
@@ -694,7 +742,7 @@ public class StringAccess {
         // 遍历获取结束位置
         List<String> uiterms = new ArrayList<>();
         UnitermCollector collector = new UnitermCollector(multiline, separators);
-        while (index < length) {
+        while (index < endIndex) {
             char c = string.charAt(index);
             if (collector.parse(c)) {
                 index++;
@@ -706,14 +754,14 @@ public class StringAccess {
                     uiterms.add(collector.getContent().trim());
                     collector.clear();
                     this.doSkipWhitespace(multiline); // 跳过空白(停止符就是空白的情况)
-                    if (index >= length || isNewlineChar(peekChar())) {
+                    if (index >= endIndex || isNewlineChar(peekChar())) {
                         break; // 跳过空白就已经结束或单行模式停留在换行符位置
                     }
                     if (collector.isStopChar(peekChar())) {
                         this.skipChar(); // 跳过分隔符 (非空白停止符)
                     }
                     this.doSkipWhitespace(multiline); // 再跳过空白
-                    if (index >= length || isNewlineChar(peekChar())) {
+                    if (index >= endIndex || isNewlineChar(peekChar())) {
                         // 最后一个字符是分隔符, 如: 1,2,3,
                         uiterms.add("");
                         break; // 跳过分隔符就已经结束或单行模式停留在换行符位置
@@ -725,14 +773,14 @@ public class StringAccess {
                 }
             }
         }
-        if (index >= length && collector.isCompleted() && !collector.isEmpty()) {
+        if (index >= endIndex && collector.isCompleted() && !collector.isEmpty()) {
             // 走到最后一个字符的正常结束
             uiterms.add(collector.getContent().trim());
         }
         // 调这个方法应该是期望到行尾或文尾, 都是单项内容
         // 如果读取到部分内容但未到结尾就遇到失败了, 则判定为整体失败, 返回null
         this.lastReadSuccess = collector.isCompleted() && index > startIndex
-                && (index >= length || !multiline && isNewlineChar(peekChar()));
+                && (index >= endIndex || !multiline && isNewlineChar(peekChar()));
         if (this.lastReadSuccess) {
             return uiterms;
         } else {
