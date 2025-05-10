@@ -1,0 +1,41 @@
+package com.gitee.qdbp.tools.convert;
+
+import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
+import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
+import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
+import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
+
+/**
+ * 字段值比例转换
+ *
+ * @author zhaohuihua
+ * @version 20250510
+ */
+public class FieldResolverForRate implements FieldResolver {
+
+    /** 默认实例 **/
+    public static final FieldResolverForRate defaults = new FieldResolverForRate();
+
+    /**
+     * 字段值比例转换
+     *
+     * @param fieldValue 字段值
+     * @param rule 转换规则
+     * @param context 上下文对象
+     * @return 解析后的字段值
+     */
+    // @rate(10000)
+    public Object resolveFieldValue(Object fieldValue, FieldRule rule, FieldContext context) {
+        if (VerifyTools.isBlank(rule.getParams())) {
+            return fieldValue;
+        }
+        if (!StringTools.isNumber(rule.getParams().get(0))) {
+            return fieldValue;
+        }
+
+        // 转换为乘法规则
+        FieldRule multiply = rule.mockAs("multiply", rule.getParams());
+        return FieldResolverForMath.defaults.resolveFieldValue(fieldValue, multiply, context);
+    }
+}

@@ -26,6 +26,9 @@ import com.gitee.qdbp.able.model.entry.ListEachEntry;
 import com.gitee.qdbp.able.model.entry.MapEachEntry;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.tools.convert.MapBuilder;
+import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
+import com.gitee.qdbp.tools.convert.MapBuilder.BuildRegistry;
 
 /**
  * Map工具类<br>
@@ -165,6 +168,69 @@ public class MapTools {
     }
 
     /**
+     * Map构建参数注册中心<br>
+     * 配置自定义字段取值规则:<br>
+     * MapTools.buildRegistry().addFieldResolver("date", FieldResolverForDate.defaults);<br>
+     * MapTools.buildRegistry().addFieldResolver("render", FieldResolverForRender.defaults);<br>
+     *
+     * @return 默认注册中心
+     */
+    public static BuildRegistry buildRegistry() {
+        return BuildRegistry.defaults;
+    }
+
+    /**
+     * 根据模板构建Map
+     *
+     * @param source 源数据
+     * @param template Map模板
+     * @return 构建完成的新Map
+     */
+    public static Map<String, Object> building(Map<String, Object> source, Map<String, Object> template) {
+        return MapBuilder.defaults.building(source, null, template, BuildOptions.MODE_A);
+    }
+
+    /**
+     * 根据模板构建Map
+     *
+     * @param source 源数据
+     * @param dataField 数据字段, 如果不为空, 将会从source中取该字段对应的值作为源数据
+     * @param template Map模板
+     * @return 构建完成的新Map
+     */
+    public static Map<String, Object> building(Map<String, Object> source, String dataField,
+            Map<String, Object> template) {
+        return MapBuilder.defaults.building(source, dataField, template, BuildOptions.MODE_A);
+    }
+
+    /**
+     * 根据模板构建Map
+     *
+     * @param source 源数据
+     * @param template Map模板
+     * @param options 取值选项
+     * @return 构建完成的新Map
+     */
+    public static Map<String, Object> building(Map<String, Object> source, Map<String, Object> template,
+            BuildOptions options) {
+        return MapBuilder.defaults.building(source, null, template, options);
+    }
+
+    /**
+     * 根据模板构建Map
+     *
+     * @param source 源数据
+     * @param dataField 数据字段, 如果不为空, 将会从source中取该字段对应的值作为源数据
+     * @param template Map模板
+     * @param options 取值选项
+     * @return 构建完成的新Map
+     */
+    public static Map<String, Object> building(Map<String, Object> source, String dataField,
+            Map<String, Object> template, BuildOptions options) {
+        return MapBuilder.defaults.building(source, dataField, template, options);
+    }
+
+    /**
      * 收集字段值
      * @param records 原记录
      * @param getter Get方法
@@ -182,6 +248,61 @@ public class MapTools {
             }
         }
         return new ArrayList<>(fieldValues);
+    }
+
+    /**
+     * 获取Map值
+     *
+     * @param map Map对象
+     * @param fieldName 字段名
+     * @param useElse 未找到字段值时, 是否尝试使用else作为字段名
+     * @return 字段值
+     */
+    public static Object resolveFieldValue(Map<String, Object> map, String fieldName, boolean useElse) {
+        if (fieldName == null) {
+            Object value = null;
+            if (map.containsKey("null")) {
+                value = map.get("null");
+            } else if (map.containsKey("NULL")) {
+                value = map.get("NULL");
+            } else if (map.containsKey("else")) {
+                value = map.get("else");
+            } else if (map.containsKey("ELSE")) {
+                value = map.get("ELSE");
+            }
+            return value;
+        } else if (fieldName.lastIndexOf(',') <= 0) {
+            Object value = MapTools.getValue(map, fieldName);
+            if (value == null && useElse) {
+                if (map.containsKey("else")) {
+                    value = map.get("else");
+                } else if (map.containsKey("ELSE")) {
+                    value = map.get("ELSE");
+                }
+            }
+            return value;
+        } else { // 字段值有逗号
+            List<String> sourceValues = StringTools.splits(fieldName, ',');
+            List<String> targetValues = new ArrayList<>();
+            for (String source : sourceValues) {
+                Object target = MapTools.getValue(map, source);
+                if (target == null && useElse) {
+                    if (map.containsKey("else")) {
+                        target = map.get("else");
+                    } else if (map.containsKey("ELSE")) {
+                        target = map.get("ELSE");
+                    }
+                }
+                if (target != null) {
+                    targetValues.add(target.toString());
+                }
+            }
+            if (targetValues.isEmpty()) {
+                return null;
+            } else {
+                return ConvertTools.joinToString(targetValues, ", ");
+            }
+        }
     }
 
     /**
@@ -525,7 +646,7 @@ public class MapTools {
     }
 
     private static List<String> splitParams(String string) {
-        if (string == null || string.length() == 0) {
+        if (string == null || string.isEmpty()) {
             return new ArrayList<>();
         }
         List<String> list = new ArrayList<>();
@@ -611,7 +732,7 @@ public class MapTools {
         for (Map.Entry<String, String[]> entry : params.entrySet()) {
             String key = entry.getKey();
             String[] values = entry.getValue();
-            if (key == null || key.length() == 0 || values == null || values.length == 0) {
+            if (key == null || key.isEmpty() || values == null || values.length == 0) {
                 continue;
             }
             if (values.length == 1) {
@@ -1128,7 +1249,7 @@ public class MapTools {
 
     private static boolean doEachMap(String parentPath, Map<String, Object> map, EachInterceptor interceptor) {
         for (Map.Entry<String, Object> item : map.entrySet()) {
-            if (item.getKey() == null || item.getKey().trim().length() == 0) {
+            if (item.getKey() == null || item.getKey().trim().isEmpty()) {
                 continue;
             }
             String fieldName = item.getKey();
