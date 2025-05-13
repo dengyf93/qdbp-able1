@@ -131,6 +131,10 @@ public class MapMergeTest {
         @Override
         public <T> Object resolveNewValue(String fieldPath, T older, T newer) {
             System.out.println("NewValue: " + fieldPath);
+            String fieldName = StringTools.removePrefixAt(fieldPath, '.');
+            if ("id".equals(fieldName)) {
+                return newer != null ? newer : older;
+            }
             if (VerifyTools.equals(older, newer)) {
                 return null;
             } else {
