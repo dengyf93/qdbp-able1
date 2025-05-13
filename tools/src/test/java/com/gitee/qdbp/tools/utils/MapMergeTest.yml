@@ -6,14 +6,26 @@ object1:
     teamMembersAsJson:
     - { code: '100002', text: '李四' }
     address:
-    - id: 10888888
-      city: 合肥
-      telPhone: 0551-888888
-      details: 黄山路888号
+    - id: 10111111
+      city: 苏州
+      telPhone: 0512-111111
+      details: 人民大道100号
+      remark: 这是苏州
     - id: 10666666
       city: 南京
       telPhone: 021-666666
       details: 江宁大道600号
+      remark: 这是南京
+    - id: 10888888
+      city: 合肥
+      telPhone: 0551-888888
+      details: 黄山大道800号
+      remark: 这是合肥
+    - id: 10999999
+      city: 深圳
+      telPhone: 0755-999999
+      details: 深南大道900号
+      remark: 这是深圳
 
 object2:
   userInfo:
@@ -24,6 +36,18 @@ object2:
       - { code: '100002', text: '李四', desc: '测试' }
       - { code: '100003', text: '王五' }
     address:
+    - id: 10999999
+      city: 深圳
+      telPhone: 0755-999999
+      details: 深南大道999号
+    - id: 10222222
+      city: 杭州
+      telPhone: 0571-222222
+      details: 庆春大道222号
+    - id: 10888888
+      city: 合肥
+      telPhone: 0551-888888
+      details: 黄山大道888号
     - id: 10666666
       city: 南京
       telPhone: 021-666666
@@ -42,14 +66,29 @@ merged:
     - { code: '100002', text: '李四', desc: '测试' }
     - { code: '100003', text: '王五' }
     address:
+    - id: 10111111
+      city: 苏州
+      telPhone: 0512-111111
+      details: 人民大道100号
+      remark: 这是苏州
+    - id: 10999999
+      city: 深圳
+      telPhone: 0755-999999
+      details: 深南大道999号
+    - id: 10222222
+      city: 杭州
+      telPhone: 0571-222222
+      details: 庆春大道222号
     - id: 10888888
       city: 合肥
       telPhone: 0551-888888
       details: 黄山路888号
+      remark: 这是合肥
     - id: 10666666
       city: 南京
       telPhone: 021-666666
       details: 江宁大道666号
+      remark: 这是南京
     - id: 10555555
       city: 长沙
       telPhone: 0731-555555
@@ -68,17 +107,45 @@ diff:
       newValue: 李四,王五
     address:
     - oldValue:
-        id: 10888888
-        city: 合肥
-        telPhone: 0551-888888
-        details: 黄山路888号
+        id: 10111111
+        city: 苏州
+        telPhone: 0512-111111
+        details: 人民大道100号
+        remark: 这是苏州
       newValue: null
-    - id: null
+    - id: 10999999
+      city: null
+      telPhone: null
+      details:
+        oldValue: 深南大道900号
+        newValue: 深南大道999号
+      remark:
+        oldValue: 这是深圳
+        newValue: null
+    - oldValue: null
+      newValue:
+        id: 10222222
+        city: 杭州
+        telPhone: 0571-222222
+        details: 庆春大道222号
+    - id: 10888888
+      city: null
+      telPhone: null
+      details:
+        oldValue: 黄山大道800号
+        newValue: 黄山大道888号
+      remark:
+        oldValue: 这是合肥
+        newValue: null
+    - id: 10666666
       city: null
       telPhone: null
       details:
         oldValue: 江宁大道600号
         newValue: 江宁大道666号
+      remark:
+        oldValue: 这是南京
+        newValue: null
     - oldValue: null
       newValue:
         id: 10555555

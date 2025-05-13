@@ -205,17 +205,32 @@ class MapMerging {
             if (options.isMergeOptions(aItem)) {
                 continue;
             }
+            // 查找a在b中的序号
             int bIndex = options.findInList(aItem, b);
             if (bIndex < 0) {
+                // a在b中不存在
                 String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
                 result.add(options.resolveOldValue(fieldKey, aItem));
-            } else {
-                for (; bi <= bIndex; bi++) {
-                    Object bItem = b.get(bi);
-                    if (!options.isMergeOptions(bItem)) {
-                        String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
-                        result.add(doMergeValue(fieldKey, aItem, bItem, options));
-                    }
+                continue;
+            }
+            // a在b中存在
+            // 逐一将b中在匹配序号之前的项加入结果集
+            for (; bi <= bIndex; bi++) {
+                Object bItem = b.get(bi);
+                if (options.isMergeOptions(bItem)) {
+                    continue;
+                }
+                String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+                if (bi == bIndex) {
+                    result.add(doMergeValue(fieldKey, aItem, bItem, options));
+                    continue;
+                }
+                // 查找b在a中的序号
+                int aIndex = options.findInList(bItem, a);
+                if (aIndex < 0) {
+                    result.add(options.resolveNewValue(fieldKey, bItem));
+                } else {
+                    result.add(doMergeValue(fieldKey, a.get(aIndex), bItem, options));
                 }
             }
         }
