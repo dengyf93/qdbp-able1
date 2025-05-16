@@ -22,25 +22,55 @@ import com.gitee.qdbp.tools.utils.YamlTools;
 public class MapBuildTest {
 
     @Test
-    public void testMapBuild() throws IOException {
-        Map<String, Object> config = readFileContent("Test1.config.yml");
-        Map<String, Object> source = readFileContent("Test1.source.json");
-        Map<String, Object> target = readFileContent("Test1.target.json");
+    public void testData1MapBuild() throws IOException {
+        Map<String, Object> config = readFileContent("MapBuildTest1.config.yml", "entityMaps");
+        System.out.println("config: " + JsonTools.toLogString(config));
+        Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
+        System.out.println("source: " + JsonTools.toLogString(source));
+        Map<String, Object> target = readFileContent("MapBuildTest1.target.json", null);
+        System.out.println("target: " + JsonTools.toLogString(target));
 
-        Map<String, Object> template = MapTools.getSubMap(config, "entityMaps");
-        Map<String, Object> result = MapTools.building(source, "body", template);
-        System.out.println(JsonTools.toJsonString(result));
+        Map<String, Object> result = MapTools.building(source, "body", config);
+        System.out.println("result: " + JsonTools.toLogString(result));
 
         AssertTools.assertDeepEquals(result, target);
     }
 
-    private static Map<String, Object> readFileContent(String filePath) throws IOException {
+    @Test
+    public void testData2ByModeA() throws IOException {
+        Map<String, Object> config = readFileContent("MapBuildTest2.A.config.yml", "entityMaps");
+        System.out.println("config: " + JsonTools.toLogString(config));
+        Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
+        System.out.println("source: " + JsonTools.toLogString(source));
+        Map<String, Object> target = readFileContent("MapBuildTest1.target.json", null);
+        System.out.println("target: " + JsonTools.toLogString(target));
+        Map<String, Object> result = MapTools.building(source, "body", config);
+        System.out.println("result: " + JsonTools.toLogString(result));
+        AssertTools.assertDeepEquals(result, target);
+    }
+
+    @Test
+    public void testData2ByModeB() throws IOException {
+        Map<String, Object> config = readFileContent("MapBuildTest2.B.config.yml", "entityMaps");
+        System.out.println("config: " + JsonTools.toLogString(config));
+        Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
+        System.out.println("source: " + JsonTools.toLogString(source));
+        Map<String, Object> target = readFileContent("MapBuildTest1.target.json", null);
+        System.out.println("target: " + JsonTools.toLogString(target));
+        Map<String, Object> result = MapTools.building(source, "body", config);
+        System.out.println("result: " + JsonTools.toLogString(result));
+        AssertTools.assertDeepEquals(result, target);
+    }
+
+    private static Map<String, Object> readFileContent(String filePath, String rootKey) throws IOException {
         URL url = PathTools.findClassResource(MapBuildTest.class, filePath);
         String string = PathTools.downloadString(url);
+        Map<String,Object> maps;
         if (VerifyTools.isJsonObjectString(string)) {
-            return JsonTools.parseAsMap(string);
+            maps = JsonTools.parseAsMap(string);
         } else {
-            return YamlTools.parseAsMap(string);
+            maps = YamlTools.parseAsMap(string);
         }
+        return rootKey == null ? maps : MapTools.getSubMap(maps, rootKey);
     }
 }
