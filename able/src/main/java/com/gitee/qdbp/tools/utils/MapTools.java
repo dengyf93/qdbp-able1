@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -1177,9 +1178,9 @@ public class MapTools {
     public static List<Map<String, Object>> sortTreeNodes(List<Map<String, Object>> list, String codeField,
             String parentField) {
         // key=codeValue
-        Map<Object, Map<String, Object>> idMaps = new HashMap<>();
+        Map<Object, Map<String, Object>> idMaps = new IdentityHashMap<>();
         // key=codeValue, value=children
-        Map<Object, List<Map<String, Object>>> childMaps = new HashMap<>();
+        Map<Object, List<Map<String, Object>>> childMaps = new IdentityHashMap<>();
         for (Map<String, Object> item : list) {
             Object codeValue = item.get(codeField);
             Object parentValue = item.get(parentField);
@@ -1202,7 +1203,7 @@ public class MapTools {
                 temp.add(item);
             }
         }
-        Map<Object, ?> codeValues = new HashMap<>();
+        Map<Object, ?> codeValues = new IdentityHashMap<>();
         List<Map<String, Object>> sorted = new ArrayList<>();
         // 逐层向下查找子节点
         while (!temp.isEmpty()) {
