@@ -33,6 +33,17 @@ public class FormatTools {
      * @return 转换后的字符或null
      */
     public static String formatValue(Object object, String pattern) {
+        // pattern=yyyy年MM月dd日
+        // pattern=#,###.00
+        // 如果object是纯数字, 且pattern中既没有#也没有0, 就按时间戳处理
+        if (object instanceof Long || object instanceof String && StringTools.isDigit((String) object)) {
+            if (!pattern.contains("#") && !pattern.contains("0")) {
+                long number = ConvertTools.toLong(object.toString());
+                Date date = new Date(number);
+                return DateTools.format(date, pattern);
+            }
+        }
+
         if (object instanceof Date) {
             // Date日期格式转换
             Date date = (Date) object;
@@ -48,12 +59,13 @@ public class FormatTools {
             if (StringTools.isNumber(string)) {
                 Number number = NumberTools.toNumber(string);
                 return new DecimalFormat(pattern).format(number);
-            }
-            try {
-                Date date = DateTools.parse(string);
-                return DateTools.format(date, pattern);
-            } catch (Exception ignore){
-                // ignore 解析失败不处理
+            } else if (DateTools.isLikeDateFormat(string)) {
+                try {
+                    Date date = DateTools.parse(string);
+                    return DateTools.format(date, pattern);
+                } catch (Exception ignore) {
+                    // ignore 解析失败不处理
+                }
             }
         }
         return null;
