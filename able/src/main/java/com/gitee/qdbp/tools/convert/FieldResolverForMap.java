@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResult;
@@ -45,7 +46,7 @@ public class FieldResolverForMap implements FieldResolver {
             // 如果目标值是字符串, 走一次取值逻辑
             // @map( { 'null':'${xxxField}', 'else':'${yyyField}' } )
             String configField = context.field().getConfigField();
-            FieldResult result = context.parseFieldValue(configField, (String) mappedValue);
+            FieldResult result = context.parseFieldValue(configField, (String) mappedValue, BuildOptions.MODE_A);
             mappedValue = result.getFieldValue();
         }
         return mappedValue;

@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.convert;
 
 import java.util.Map;
+import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
@@ -66,7 +67,7 @@ public class FieldResolverForPend implements FieldResolver {
         if (json.containsKey("field")) {
             String configField = context.field().getConfigField();
             String paramField = MapTools.getString(json, "field");
-            MapBuilder.FieldResult item = context.parseFieldValue(configField, paramField, MapBuilder.BuildOptions.MODE_B);
+            MapBuilder.FieldResult item = context.parseFieldValue(configField, paramField, BuildOptions.MODE_B);
             if (VerifyTools.isNotBlank(item.getFieldValue())) {
                 return item.getFieldValue();
             }

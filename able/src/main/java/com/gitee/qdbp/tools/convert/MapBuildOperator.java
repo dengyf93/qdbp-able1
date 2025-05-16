@@ -1,7 +1,6 @@
 package com.gitee.qdbp.tools.convert;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +27,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * Map构建操作类
+ * Map构建操作类 (负责单一字段的取值和转换)
  *
  * @author zhaohuihua
  * @version 20240909
@@ -45,16 +44,13 @@ class MapBuildOperator {
     protected final Map<String, Object> current;
 
     /** 实体映射选项 **/
-    protected final BuildOptions options;
+    protected BuildOptions options;
 
     /** Map构建参数注册中心 **/
     protected final BuildRegistry registry;
 
     /** 中间变量 **/
     protected final MapPlus variables;
-
-    /** FieldOptions缓存 **/
-    protected final Map<Map<String, Object>, BuildOptions> mapOptionCache;
 
     /**
      * 构造函数
@@ -69,7 +65,6 @@ class MapBuildOperator {
         this.options = options != null ? options : new MapBuildOptions();
         this.registry = registry != null ? registry : BuildRegistry.defaults;
         this.variables = new MapPlus();
-        this.mapOptionCache = new IdentityHashMap<>();
     }
 
     /**
@@ -88,7 +83,6 @@ class MapBuildOperator {
         this.options = options;
         this.registry = parent.registry;
         this.variables = parent.variables;
-        this.mapOptionCache = parent.mapOptionCache;
     }
 
     /**
@@ -114,6 +108,24 @@ class MapBuildOperator {
         return new MapBuildOperator(this, parentPath, current, options);
     }
 
+    /** 从模板中查找实际所用的options, 如果存在则覆盖默认的options (应在new/next之后立即调用) **/
+    public void resolveBuildOptions(Map<String, Object> template) {
+        BuildOptions options = doFindBuildOptions(template, this.options);
+        if (options != null) {
+            this.options = options;
+        }
+    }
+
+    /** 获取实际使用的options对象 (不会返回null) **/
+    public BuildOptions realBuildOptions() {
+        return VerifyTools.nvl(this.options, BuildOptions.MODE_A);
+    }
+
+    /** 获取实际使用的options对象 (不会返回null) **/
+    public BuildOptions realBuildOptions(BuildOptions options) {
+        return VerifyTools.nvl(options, this.options, BuildOptions.MODE_A);
+    }
+
     /**
      * 解析字段值
      *
@@ -126,10 +138,11 @@ class MapBuildOperator {
         // cashBalance: ${cashBalance} -> @nvl(0) -> @rate(10000) -> @append(万元)
         FieldInfo fieldInfo = parseFieldInfo(configField, configValue);
 
+        BuildOptions resolved = realBuildOptions(options);
+        BuildOptions realOptions = VerifyTools.nvl(options, this.options);
         // 使用模式C时, 如果不存在targetField, targetField将作为返回值, 这与@nvl冲突, 因此只要有@nvl转换规则, 就强制使用模式B
-        BuildOptions realOptions = options;
-        if (resolveFieldMode(options) == FieldMode.C && fieldInfo.containsType("nvl")) {
-            realOptions = VerifyTools.nvl(options, this.options).copy().setMode(FieldMode.B);
+        if (resolved.getMode() == FieldMode.C && fieldInfo.containsType("nvl")) {
+            realOptions = resolved.copy().setMode(FieldMode.B);
         }
         ParseFieldResult fieldItem = findFieldValue(configField, fieldInfo.getTargetField(), realOptions);
         if (VerifyTools.isNotBlank(fieldInfo.getConverters())) {
@@ -180,7 +193,7 @@ class MapBuildOperator {
                 return doGetFieldValue(configField, expression, null);
             }
         }
-        FieldMode mode = resolveFieldMode(options);
+        FieldMode mode = realBuildOptions(options).getMode();
         if (mode == FieldMode.A) {
             // 模式A: xxxField就是字符串, ${xxxField}才作为变量名取值
             return new ParseFieldResult(configField, null, null, targetField);
@@ -191,17 +204,6 @@ class MapBuildOperator {
             // 模式C: xxxField先判断是否存在, 如果存在就根据变量名取值, 如果不存在作为字符串返回
             return doGetFieldValue(configField, targetField, targetField);
         }
-    }
-
-    /**
-     * 获取实体转换模式
-     *
-     * @param options 指定转换选项, 如果为空, 就取this.options的值
-     * @return 实体转换模式
-     */
-    private FieldMode resolveFieldMode(BuildOptions options) {
-        FieldMode mode = options != null ? options.getMode() : this.options.getMode();
-        return mode != null ? mode : FieldMode.A;
     }
 
     /**
@@ -327,19 +329,8 @@ class MapBuildOperator {
         return fieldValue;
     }
 
-    /** 解析实体映射选项并缓存, 如果不存在则返回默认值 **/
-    public BuildOptions parseBuildOptions(Map<String, Object> template) {
-        if (mapOptionCache.containsKey(template)) {
-            return mapOptionCache.get(template);
-        } else {
-            BuildOptions options = doFindBuildOptions(template);
-            mapOptionCache.put(template, options);
-            return options;
-        }
-    }
-
-    /** 从模板中查找构建选项, 如果不存在则返回defaults **/
-    protected BuildOptions doFindBuildOptions(Map<String, Object> template) {
+    /** 从模板中查找构建选项, 如果不存在则返回null **/
+    protected BuildOptions doFindBuildOptions(Map<String, Object> template, BuildOptions defaults) {
         Object value = template.get(MapBuilder.OPTION_FIELD);
         Map<String, Object> newer = null;
         if (value instanceof String) {
@@ -349,9 +340,10 @@ class MapBuildOperator {
             newer = MapTools.toJsonMap((Map<?, ?>) value);
         }
         if (newer == null) {
-            return options;
+            return null;
+        } else {
+            return (defaults != null ? defaults : BuildOptions.MODE_A).copy(newer);
         }
-        return (options != null ? options : BuildOptions.MODE_A).copy(newer);
     }
 
     /** 字段基本信息 **/

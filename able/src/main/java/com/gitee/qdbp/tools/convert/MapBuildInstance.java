@@ -16,7 +16,7 @@ import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
- * Map解析工具类
+ * Map构建工具实例 (负责结构迭代下潜推进, 调用MapBuildOperator完成取值和转换)
  *
  * @author zhaohuihua
  * @version 20220912
@@ -50,6 +50,7 @@ class MapBuildInstance implements MapBuilder {
             root.put("$", source);
         }
         MapBuildOperator context = new MapBuildOperator(root, options, registry);
+        context.resolveBuildOptions(template);
         // 判断有没有this字段
         String thisFieldName = getUnwrapFieldExpression(template, THIS_FIELD, null);
         if (VerifyTools.isBlank(thisFieldName)) {
@@ -81,6 +82,7 @@ class MapBuildInstance implements MapBuilder {
             Map<String, Object> template) {
         Map<String, Object> current = objectToMap(item.getFieldValue());
         MapBuildOperator nextContext = context.next(item.getTargetField(), current);
+        nextContext.resolveBuildOptions(template);
         return doBuildMapByTemplate(nextContext, template);
     }
 
@@ -95,6 +97,7 @@ class MapBuildInstance implements MapBuilder {
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
                 MapBuildOperator nextContext = context.next(fieldPath, childSource);
+                nextContext.resolveBuildOptions(template);
                 result.add(doBuildMapByTemplate(nextContext, template));
             } else {
                 result.add(null);
@@ -103,7 +106,7 @@ class MapBuildInstance implements MapBuilder {
         return result;
     }
 
-    /** 将字段值转换为Object数组 **/
+    /** 将字段值[item.getFieldValue()]转换为Object数组 **/
     private static List<Object> doBuildItemValueToObjects(MapBuildOperator context, FieldResult item,
             Map<String, Object> template) {
         List<?> list = ConvertTools.parseList(item.getFieldValue());
@@ -114,6 +117,7 @@ class MapBuildInstance implements MapBuilder {
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
                 MapBuildOperator nextContext = context.next(fieldPath, childSource);
+                nextContext.resolveBuildOptions(template);
                 result.add(doBuildMapByTemplate(nextContext, template));
             } else {
                 result.add(object);
@@ -127,7 +131,7 @@ class MapBuildInstance implements MapBuilder {
         if (VerifyTools.isBlank(template)) {
             return context.current;
         }
-        BuildOptions options = context.parseBuildOptions(template);
+        BuildOptions options = context.realBuildOptions();
         Map<String, Object> result = new LinkedHashMap<>();
         // 记录哪些字段已消耗, fillElse时跳过这些字段
         Map<String, ?> consumed = new HashMap<>();
@@ -143,7 +147,7 @@ class MapBuildInstance implements MapBuilder {
             if (entry.getValue() instanceof String) {
                 // 解析普通字段
                 String configValue = (String) entry.getValue();
-                FieldResult item = context.parseFieldValue(configField, configValue, options);
+                FieldResult item = context.parseFieldValue(configField, configValue, null);
                 result.put(configField, item.getFieldValue());
                 consumed.put(item.getConsumedName(), null);
             } else if (entry.getValue() instanceof Map) {
@@ -158,9 +162,12 @@ class MapBuildInstance implements MapBuilder {
                 BuildOptions modeB = options.copy().setMode(FieldMode.B);
                 if (VerifyTools.isNotBlank(thisFieldName)) {
                     field = context.parseFieldValue(THIS_FIELD, thisFieldName, modeB);
+                    // 如果根据configField未找到值, 就应该返回null
+                    // 如果想要取不到值就置空, 即使结构字段与取值字段一致也要配置this
                 } else {
                     field = context.parseFieldValue(configField, configField, modeB);
                     // 如果根据configField未找到值, 则置为空map, 以便将模板中的字段往空map中赋值
+                    // 因为这个节点可能只是结构而不是取值
                     if (field.getFieldValue() == null) {
                         field.setFieldValue(new LinkedHashMap<>());
                     }
@@ -210,16 +217,18 @@ class MapBuildInstance implements MapBuilder {
             options.put(THIS_FIELD, template.remove(THIS_FIELD));
         }
         { // 解析output选项
-            String flag = "->";
-            String value = MapTools.getString(template, OUTPUT_FIELD);
-            if (value != null && value.startsWith(flag)) {
-                template.remove(OUTPUT_FIELD);
-                options.put(OUTPUT_FIELD, StringTools.removePrefix(value, flag).trim());
+            String flag = "$" + OUTPUT_FIELD + "$";
+            String key = template.containsKey(flag) ? flag : ORDER_BY_FIELD;
+            String prefix = "->";
+            String value = MapTools.getString(template, key);
+            if (value != null && value.startsWith(prefix)) {
+                template.remove(key);
+                options.put(OUTPUT_FIELD, StringTools.removePrefix(value, prefix).trim());
             }
         }
         { // 解析orderBy选项
             String flag = "$" + ORDER_BY_FIELD + "$";
-            String key = template.containsKey(flag) ? "flag" : ORDER_BY_FIELD;
+            String key = template.containsKey(flag) ? flag : ORDER_BY_FIELD;
             String value = MapTools.getString(template, key);
             if (value != null) {
                 template.remove(key);
