@@ -23,7 +23,7 @@ class FieldRuleParser implements MapBuilder.FieldRuleParser {
      * @param configField 配置字段, 模板中冒号左侧的字段名, 用于出错时描述来源
      * @param configValue 配置内容, 模板中冒号右侧的查找目标及转换规则配置<br>
      * 如: ${cashBalance} 或 $.cashBalance 或 ${../cashBalance}<br>
-     * 或: ${cashBalance} -> @nvl(0) -> @rate(10000) -> @append(万元)<br>
+     * 或: ${cashBalance} -> @nvl(0) -> @divide(10000,2) -> @append(万元)<br>
      * 或: ${cashBalance} -> @append({ separator:' ', field:'termUnit -> @dict(TERM_UNIT)' })<br>
      * @return 字段对象
      */

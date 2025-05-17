@@ -66,7 +66,7 @@ public interface MapBuilder {
     }
 
     /** 字段信息 **/
-    // cashBalance: cashBalance    -> @nvl(0) -> @rate(10000)
+    // cashBalance: cashBalance    -> @nvl(0) -> @divide(10000,2) -> @append(万元)
     interface FieldInfo extends FieldPair {
         /** 转换规则 **/
         List<FieldRule> getConverters();
@@ -86,7 +86,7 @@ public interface MapBuilder {
          * @param configField 配置字段, 模板中冒号左侧的字段名, 用于出错时描述来源
          * @param configValue 配置内容, 模板中冒号右侧的查找目标及转换规则配置<br>
          * 如: ${cashBalance} 或 $.cashBalance 或 ${../cashBalance}<br>
-         * 或: ${cashBalance} -> @nvl(0) -> @rate(10000) -> @append(万元)<br>
+         * 或: ${cashBalance} -> @nvl(0) -> @divide(10000,2) -> @append(万元)<br>
          * 或: ${cashBalance} -> @append({ separator:' ', field:'termUnit -> @dict(TERM_UNIT)' })<br>
          * @return 字段对象
          */
@@ -181,7 +181,7 @@ public interface MapBuilder {
          * 解析字段值
          *
          * @param configField 配置字段, 模板冒号左侧的字段名, 用于出错时描述来源
-         * @param configValue 配置内容, 如 ${cashBalance} -> @nvl(0) -> @rate(10000) -> @append(万元)
+         * @param configValue 配置内容, 如 ${cashBalance} -> @nvl(0) -> @divide(10000,2) -> @append(万元)
          * @return 字段值
          */
         FieldResult parseFieldValue(String configField, String configValue);
@@ -190,7 +190,7 @@ public interface MapBuilder {
          * 解析字段值
          *
          * @param configField 配置字段, 模板冒号左侧的字段名, 用于出错时描述来源
-         * @param configValue 配置内容, 如 ${cashBalance} -> @nvl(0) -> @rate(10000) -> @append(万元)
+         * @param configValue 配置内容, 如 ${cashBalance} -> @nvl(0) -> @divide(10000,2) -> @append(万元)
          * @param options 实体映射选项 (可为空)
          * @return 字段值
          */
