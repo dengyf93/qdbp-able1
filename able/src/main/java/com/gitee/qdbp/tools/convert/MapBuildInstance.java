@@ -156,7 +156,7 @@ class MapBuildInstance implements MapBuilder {
                 // 复制模板 (doResolveTemplateOptions方法会修改模板内容,移除options的部分)
                 childTemplate = ConvertTools.deepCopyObject(childTemplate);
                 Map<String, Object> childOptions = doResolveTemplateOptions(childTemplate);
-                String thisFieldName = getUnwrapFieldExpression(childOptions, THIS_FIELD, configField);
+                String thisFieldName = getUnwrapFieldExpression(childOptions, THIS_FIELD, null);
 
                 FieldResult field;
                 BuildOptions modeB = options.copy().setMode(FieldMode.B);
