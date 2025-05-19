@@ -3,10 +3,14 @@ package com.gitee.qdbp.tools.convert;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import org.testng.Assert;
 import org.testng.annotations.Test;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.AssertTools;
+import com.gitee.qdbp.tools.utils.DateTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -20,6 +24,23 @@ import com.gitee.qdbp.tools.utils.YamlTools;
  */
 @Test
 public class MapBuildTest {
+
+    @Test
+    public void testSimple() {
+        Date now = new Date();
+        Map<String, Object> source = new LinkedHashMap<>();
+        source.put("currTime", now);
+        Map<String, Object> config = new LinkedHashMap<>();
+        config.put("entityMaps", MapTools.create("platDate", "${../currTime} -> @format(yyyy-MM-dd)"));
+        config.put("userVars", MapTools.create("timestamp", "${../currTime} -> @format(yyyyMMddHHmmssSSS)"));
+        Map<String, Object> target = MapTools.building(source, config);
+        System.out.println("config: " + JsonTools.toLogString(config));
+        System.out.println("source: " + JsonTools.toLogString(source));
+        System.out.println("target: " + JsonTools.toLogString(target));
+
+        Assert.assertEquals(MapTools.getString(target, "entityMaps.platDate"), DateTools.toDateString(now));
+        Assert.assertEquals(MapTools.getString(target, "userVars.timestamp"), DateTools.toNormativeString(now, true));
+    }
 
     @Test
     public void testData1MapBuild() throws IOException {
