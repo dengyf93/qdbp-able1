@@ -49,8 +49,8 @@ class MapBuildInstance implements MapBuilder {
         if (!root.containsKey("$")) {
             root.put("$", source);
         }
-        MapBuildOperator context = new MapBuildOperator(root, options, registry);
-        context.resolveBuildOptions(template);
+        options = registry.getBuildOptionFinder().findBuildOptions(template, options);
+        MapBuildOperator context = new MapBuildOperator(root, registry, options);
         // 判断有没有this字段
         String thisFieldName = getUnwrapFieldExpression(template, THIS_FIELD, null);
         if (VerifyTools.isBlank(thisFieldName)) {
@@ -78,17 +78,18 @@ class MapBuildInstance implements MapBuilder {
     }
 
     /** 将字段值转换为Map对象 **/
-    private static Map<String, Object> doBuildItemValueToMap(MapBuildOperator context, FieldResult item,
+    private static Map<String, Object> doBuildItemValueToMap(MapBuildOperator operator, FieldResult item,
             Map<String, Object> template) {
         Map<String, Object> current = objectToMap(item.getFieldValue());
-        MapBuildOperator nextContext = context.next(item.getTargetField(), current);
-        nextContext.resolveBuildOptions(template);
-        return doBuildMapByTemplate(nextContext, template);
+        BuildOptions options = operator.findBuildOptions(template);
+        MapBuildOperator next = operator.next(item.getTargetField(), current, options);
+        return doBuildMapByTemplate(next, template);
     }
 
     /** 将字段值转换为Map数组 **/
-    private static List<Map<String, Object>> doBuildItemValueToMaps(MapBuildOperator context, FieldResult item,
+    private static List<Map<String, Object>> doBuildItemValueToMaps(MapBuildOperator operator, FieldResult item,
             Map<String, Object> template) {
+        BuildOptions options = operator.findBuildOptions(template);
         List<?> list = ConvertTools.parseList(item.getFieldValue());
         List<Map<String, Object>> result = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
@@ -96,9 +97,8 @@ class MapBuildInstance implements MapBuilder {
             String fieldPath = item.getTargetField() + "[" + i + "]";
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
-                MapBuildOperator nextContext = context.next(fieldPath, childSource);
-                nextContext.resolveBuildOptions(template);
-                result.add(doBuildMapByTemplate(nextContext, template));
+                MapBuildOperator next = operator.next(fieldPath, childSource, options);
+                result.add(doBuildMapByTemplate(next, template));
             } else {
                 result.add(null);
             }
@@ -107,8 +107,9 @@ class MapBuildInstance implements MapBuilder {
     }
 
     /** 将字段值[item.getFieldValue()]转换为Object数组 **/
-    private static List<Object> doBuildItemValueToObjects(MapBuildOperator context, FieldResult item,
+    private static List<Object> doBuildItemValueToObjects(MapBuildOperator operator, FieldResult item,
             Map<String, Object> template) {
+        BuildOptions options = operator.findBuildOptions(template);
         List<?> list = ConvertTools.parseList(item.getFieldValue());
         List<Object> result = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
@@ -116,8 +117,7 @@ class MapBuildInstance implements MapBuilder {
             String fieldPath = item.getTargetField() + "[" + i + "]";
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
-                MapBuildOperator nextContext = context.next(fieldPath, childSource);
-                nextContext.resolveBuildOptions(template);
+                MapBuildOperator nextContext = operator.next(fieldPath, childSource, options);
                 result.add(doBuildMapByTemplate(nextContext, template));
             } else {
                 result.add(object);

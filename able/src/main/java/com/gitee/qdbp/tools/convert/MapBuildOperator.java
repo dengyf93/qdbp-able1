@@ -1,7 +1,6 @@
 package com.gitee.qdbp.tools.convert;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -44,7 +43,7 @@ class MapBuildOperator {
     protected final Map<String, Object> current;
 
     /** 实体映射选项 **/
-    protected BuildOptions options;
+    protected final BuildOptions options;
 
     /** Map构建参数注册中心 **/
     protected final BuildRegistry registry;
@@ -56,13 +55,14 @@ class MapBuildOperator {
      * 构造函数
      *
      * @param root 根节点数据
+     * @param registry 构建参数注册中心
      * @param options 实体映射选项
      */
-    public MapBuildOperator(Map<String, Object> root, BuildOptions options, BuildRegistry registry) {
+    public MapBuildOperator(Map<String, Object> root, BuildRegistry registry, BuildOptions options) {
         this.parentPath = null;
         this.root = root;
         this.current = root;
-        this.options = options != null ? options : new MapBuildOptions();
+        this.options = options;
         this.registry = registry != null ? registry : BuildRegistry.defaults;
         this.variables = new MapPlus();
     }
@@ -108,12 +108,9 @@ class MapBuildOperator {
         return new MapBuildOperator(this, parentPath, current, options);
     }
 
-    /** 从模板中查找实际所用的options, 如果存在则覆盖默认的options (应在new/next之后立即调用) **/
-    public void resolveBuildOptions(Map<String, Object> template) {
-        BuildOptions options = doFindBuildOptions(template, this.options);
-        if (options != null) {
-            this.options = options;
-        }
+    /** 从模板中查找options **/
+    public BuildOptions findBuildOptions(Map<String, Object> template) {
+        return registry.getBuildOptionFinder().findBuildOptions(template, options);
     }
 
     /** 获取实际使用的options对象 (不会返回null) **/
@@ -327,23 +324,6 @@ class MapBuildOperator {
             }
         }
         return fieldValue;
-    }
-
-    /** 从模板中查找构建选项, 如果不存在则返回null **/
-    protected BuildOptions doFindBuildOptions(Map<String, Object> template, BuildOptions defaults) {
-        Object value = template.get(MapBuilder.OPTION_FIELD);
-        Map<String, Object> newer = null;
-        if (value instanceof String) {
-            newer = new LinkedHashMap<>();
-            newer.put("mode", value);
-        } else if (value instanceof Map) {
-            newer = MapTools.toJsonMap((Map<?, ?>) value);
-        }
-        if (newer == null) {
-            return null;
-        } else {
-            return (defaults != null ? defaults : BuildOptions.MODE_A).copy(newer);
-        }
     }
 
     /** 字段基本信息 **/

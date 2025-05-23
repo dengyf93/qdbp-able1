@@ -188,7 +188,7 @@ public class MapTools {
      * @return 构建完成的新Map
      */
     public static Map<String, Object> building(Map<String, Object> source, Map<String, Object> template) {
-        return MapBuilder.defaults.building(source, null, template, BuildOptions.MODE_A);
+        return MapBuilder.defaults.building(source, null, template, null);
     }
 
     /**
@@ -201,7 +201,7 @@ public class MapTools {
      */
     public static Map<String, Object> building(Map<String, Object> source, String dataField,
             Map<String, Object> template) {
-        return MapBuilder.defaults.building(source, dataField, template, BuildOptions.MODE_A);
+        return MapBuilder.defaults.building(source, dataField, template, null);
     }
 
     /**

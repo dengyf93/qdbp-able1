@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.convert;
 
 import java.io.Serializable;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.ModifyStatus;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
@@ -106,4 +107,35 @@ class MapBuildOptions implements BuildOptions, Serializable {
     public static MapBuildOptions unmodifiableOf(FieldMode mode) {
         return new MapBuildOptions().setMode(mode).lockToUnmodifiable();
     }
+
+    /**
+     * 构建选项解析类
+     *
+     * @author zhaohuihua
+     * @version 20250523
+     */
+    public static class Finder implements BuildOptions.Finder {
+
+        /** 默认实例 **/
+        public static final Finder defaults = new Finder();
+
+        /** 从模板中查找构建选项, 如果不存在则返回defaults **/
+        @Override
+        public BuildOptions findBuildOptions(Map<String, Object> template, BuildOptions defaults) {
+            Object value = template.get(MapBuilder.OPTION_FIELD);
+            Map<String, Object> newer = null;
+            if (value instanceof String) {
+                newer = new LinkedHashMap<>();
+                newer.put("mode", value);
+            } else if (value instanceof Map) {
+                newer = MapTools.toJsonMap((Map<?, ?>) value);
+            }
+            if (newer == null) {
+                return defaults;
+            } else {
+                return (defaults != null ? defaults : BuildOptions.MODE_A).copy(newer);
+            }
+        }
+    }
+
 }

@@ -2,8 +2,11 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildRegistry;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
+import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleParser;
 
 /**
@@ -17,11 +20,25 @@ class MapBuildRegistry implements BuildRegistry {
     /** 字段信息解析类 **/
     private FieldRuleParser fieldRuleParser;
 
+    /** 构建选项解析类 **/
+    private BuildOptions.Finder buildOptionFinder;
+
     /** 转换规则处理类实例容器 **/
     private final Map<String, FieldResolver> fieldResolverInstances = new LinkedHashMap<>();
 
     public MapBuildRegistry() {
         FieldResolverUtils.register(this);
+    }
+
+    /** 设置构建选项的解析类 **/
+    public void setBuildOptionFinder(BuildOptions.Finder buildOptionFinder) {
+        this.buildOptionFinder = buildOptionFinder;
+    }
+
+    /** 获取构建选项的解析类 **/
+    @Override
+    public BuildOptions.Finder getBuildOptionFinder() {
+        return buildOptionFinder != null ? buildOptionFinder : MapBuildOptions.Finder.defaults;
     }
 
     /** 获取字段信息解析类 **/
@@ -46,6 +63,11 @@ class MapBuildRegistry implements BuildRegistry {
     /** 查找转换规则处理类 **/
     @Override
     public FieldResolver findFieldRuleResolver(String ruleType) {
-        return fieldResolverInstances.get(ruleType);
+        FieldResolver resolver = fieldResolverInstances.get(ruleType);
+        if (resolver == null) {
+            throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR)
+                    .setDetails("FieldResolver not found by ruleType={}", ruleType);
+        }
+        return resolver;
     }
 }

@@ -132,6 +132,9 @@ public interface MapBuilder {
         /** 获取字段信息解析类 **/
         FieldRuleParser getFieldRuleParser();
 
+        /** 获取构建选项解析类 **/
+        BuildOptions.Finder getBuildOptionFinder();
+
         /** 设置字段信息解析类 **/
         void setFieldRuleParser(FieldRuleParser fieldParser);
     }
@@ -163,6 +166,13 @@ public interface MapBuilder {
 
         /** 复制对象, 并从map获取选项 **/
         BuildOptions copy(Map<String, Object> map);
+
+        /** 构建选项解析类 **/
+        interface Finder {
+
+            /** 从模板中查找构造选项 **/
+            BuildOptions findBuildOptions(Map<String, Object> template, BuildOptions defaults);
+        }
     }
 
     /** 字段解析上下文 **/
