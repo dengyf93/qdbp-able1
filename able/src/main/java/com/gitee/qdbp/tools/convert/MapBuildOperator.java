@@ -1,12 +1,20 @@
 package com.gitee.qdbp.tools.convert;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import com.gitee.qdbp.able.matches.StringReplacer;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.tools.beans.MapPlus;
+import com.gitee.qdbp.tools.convert.MapBuilder.BatchItem;
+import com.gitee.qdbp.tools.convert.MapBuilder.DelayResolver;
+import com.gitee.qdbp.tools.convert.MapBuilder.BatchResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildRegistry;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
@@ -51,6 +59,9 @@ class MapBuildOperator {
     /** 中间变量 **/
     protected final MapPlus variables;
 
+    /** 批量查询的容器 **/
+    protected final BatchContainer batchContainer;
+
     /**
      * 构造函数
      *
@@ -65,6 +76,7 @@ class MapBuildOperator {
         this.options = options;
         this.registry = registry != null ? registry : BuildRegistry.defaults;
         this.variables = new MapPlus();
+        this.batchContainer = new BatchContainer();
     }
 
     /**
@@ -83,6 +95,7 @@ class MapBuildOperator {
         this.options = options;
         this.registry = parent.registry;
         this.variables = parent.variables;
+        this.batchContainer = parent.batchContainer;
     }
 
     /**
@@ -315,12 +328,30 @@ class MapBuildOperator {
      * @return 转换后的字段值
      */
     protected Object convertFieldValue(FieldInfo field, Object fieldValue) {
-        for (FieldRule rule : field.getConverters()) {
+        List<FieldRule> converters = field.getConverters();
+        for (int i = 0, z = converters.size(); i < z; i++) {
+            FieldRule rule = converters.get(i);
             String type = rule.getRuleType();
             FieldResolver resolver = registry.findFieldRuleResolver(type);
             FieldContext context = new SimpleFieldContext(new FieldBase(field));
-            if (resolver != null) {
-                fieldValue = resolver.resolveFieldValue(fieldValue, rule, context);
+            if (resolver == null) {
+                continue;
+            }
+            fieldValue = resolver.resolveFieldValue(fieldValue, rule, context);
+            if (fieldValue instanceof BatchItem && resolver instanceof BatchResolver) {
+                BatchItem batchItem = (BatchItem) fieldValue;
+                if (VerifyTools.isBlank(batchItem.getFieldValue())) {
+                    fieldValue = null;
+                    continue;
+                } else {
+                    BatchResolver batchResolver = (BatchResolver) resolver;
+                    // 后续的转换规则都需要等批量接口查询之后再执行
+                    List<FieldRule> batchAfters = i < z - 1 ? converters.subList(i + 1, z) : null;
+                    DelayItem delayItem = new DelayItem(context, batchAfters);
+                    batchContainer.add(batchResolver, batchItem, delayItem);
+                    fieldValue = delayItem;
+                    break;
+                }
             }
         }
         return fieldValue;
@@ -466,6 +497,105 @@ class MapBuildOperator {
 
         public void setFieldValue(Object fieldValue) {
             this.fieldValue = fieldValue;
+        }
+    }
+
+    protected static class DelayItem implements DelayResolver {
+        protected final FieldContext context;
+        protected final List<FieldRule> converters;
+        protected Object fieldValue;
+
+        public DelayItem(FieldContext context, List<FieldRule> converters) {
+            this.context = context;
+            this.converters = converters;
+        }
+
+        public void setFieldValue(Object fieldValue) {
+            this.fieldValue = fieldValue;
+        }
+
+        public Object getFieldValue() {
+            return this.fieldValue;
+        }
+
+        @Override
+        public Object resolveFieldValue() {
+            if (VerifyTools.isBlank(converters)) {
+                return this.fieldValue;
+            }
+            Object fieldValue = this.fieldValue;
+            for (FieldRule rule : converters) {
+                String type = rule.getRuleType();
+                FieldResolver resolver = context.findFieldRuleResolver(type);
+                if (resolver == null) {
+                    continue;
+                }
+                if (resolver instanceof BatchResolver) {
+                    // 不支持多级BatchResolver, 直接跳过
+                    continue;
+                }
+                fieldValue = resolver.resolveFieldValue(fieldValue, rule, context);
+            }
+            return fieldValue;
+        }
+    }
+
+    /** 批量取值容器 **/
+    protected static class BatchContainer {
+        /** { BatchResolver: { groupKey: [fieldValue] } } **/
+        private final Map<BatchResolver, Map<String, Set<Serializable>>> groups = new IdentityHashMap<>();
+        /** { groupKey: { fieldValue: [LaterItem] } } **/
+        private final Map<String, Map<Serializable, List<DelayItem>>> delayItems = new LinkedHashMap<>();
+
+        /** 增加待批量操作的字段项 **/
+        public void add(BatchResolver batchResolver, BatchItem batchItem, DelayItem delayItem) {
+            String groupKey = batchItem.getGroupKey();
+            Serializable sourceValue = batchItem.getFieldValue();
+
+            { // 处理groups映射 (jdk7不支持computeIfAbsent)
+                if (!groups.containsKey(batchResolver)) {
+                    groups.put(batchResolver, new LinkedHashMap<>());
+                }
+                Map<String, Set<Serializable>> maps = groups.get(batchResolver);
+                if (!maps.containsKey(groupKey)) {
+                    maps.put(groupKey, new LinkedHashSet<>());
+                }
+                maps.get(groupKey).add(sourceValue);
+            }
+            { // 处理laterItems映射 (jdk7不支持computeIfAbsent)
+                if (!delayItems.containsKey(groupKey)) {
+                    delayItems.put(groupKey, new IdentityHashMap<>());
+                }
+                Map<Serializable, List<DelayItem>> maps = delayItems.get(groupKey);
+                if (!maps.containsKey(groupKey)) {
+                    maps.put(groupKey, new ArrayList<>());
+                }
+                maps.get(groupKey).add(delayItem);
+            }
+        }
+
+        /** 批量查询字段值 **/
+        public void resolveFieldValues() {
+            for (Map.Entry<BatchResolver, Map<String, Set<Serializable>>> entry : this.groups.entrySet()) {
+                BatchResolver resolver = entry.getKey();
+                Map<String, Set<Serializable>> groups = entry.getValue();
+                for (Map.Entry<String, Set<Serializable>> group : groups.entrySet()) {
+                    String groupKey = group.getKey();
+                    Set<Serializable> sourceValues = group.getValue();
+                    Map<? extends Serializable, ?> targetValues = resolver.resolveFieldValues(sourceValues);
+                    Map<Serializable, List<DelayItem>> laterMaps = this.delayItems.get(groupKey);
+                    for (Map.Entry<Serializable, List<DelayItem>>  laterEntry : laterMaps.entrySet()) {
+                        Serializable sourceValue = laterEntry.getKey();
+                        Object targetValue = targetValues.get(sourceValue);
+                        if (targetValue == null) {
+                            continue;
+                        }
+                        for (DelayItem laterItem : laterEntry.getValue()) {
+                            laterItem.setFieldValue(targetValue);
+                        }
+                    }
+                }
+            }
         }
     }
 }

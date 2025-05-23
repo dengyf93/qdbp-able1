@@ -1,5 +1,7 @@
 package com.gitee.qdbp.tools.convert;
 
+import java.io.Serializable;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.Copyable;
@@ -215,5 +217,31 @@ public interface MapBuilder {
 
         /** 计算字段值 **/
         Object resolveFieldValue(Object value, FieldRule rule, FieldContext context);
+    }
+
+    /** 批量查询项: 字段取值中间结果, 等待汇总后批量查询 **/
+    interface BatchItem {
+        /** 获取分组KEY (同一规则下相同的分组KEY将会汇总到一起批量查询; 如果分组为空, 则同一规则下视为同一组) **/
+        String getGroupKey();
+
+        /** 获取字段值 **/
+        Serializable getFieldValue();
+    }
+
+    /** 字段批量取值接口 **/
+    interface BatchResolver extends FieldResolver {
+
+        /** 计算字段值 **/
+        BatchItem resolveFieldValue(Object value, FieldRule rule, FieldContext context);
+
+        /** 批量取值 **/
+        Map<? extends Serializable, ?> resolveFieldValues(Collection<? extends Serializable> values);
+    }
+
+    /** 延后取值对象 **/
+    interface DelayResolver {
+
+        /** 延后取值 **/
+        Object resolveFieldValue();
     }
 }

@@ -55,7 +55,10 @@ class MapBuildInstance implements MapBuilder {
         String thisFieldName = getUnwrapFieldExpression(template, THIS_FIELD, null);
         if (VerifyTools.isBlank(thisFieldName)) {
             // 没有this字段, 直接处理
-            return doBuildMapByTemplate(context, template);
+            Map<String, Object> result = doBuildMapByTemplate(context, template);
+            // 处理批量查询取值
+            doHandleBatchDelayResolver(result, context);
+            return result;
         }
         // 有this字段, 先取this字段指向的字段值
         FieldResult field = context.findFieldValue(THIS_FIELD, thisFieldName, BuildOptions.MODE_B);
@@ -66,15 +69,35 @@ class MapBuildInstance implements MapBuilder {
         // 处理this字段指向的对象
         if (VerifyTools.isPlainObject(field.getFieldValue())) {
             // this字段指向对象是PlainObject
-            return doBuildItemValueToMap(context, field, template);
+            Map<String, Object> result = doBuildItemValueToMap(context, field, template);
+            // 处理批量查询取值
+            doHandleBatchDelayResolver(result, context);
+            return result;
         } else if (VerifyTools.isCollection(field.getFieldValue())) {
             // this字段指向对象是Collection
             List<Map<String, Object>> maps = doBuildItemValueToMaps(context, field, template);
-            return new LinkedListMap(maps);
+            LinkedListMap result = new LinkedListMap(maps);
+            // 处理批量查询取值
+            doHandleBatchDelayResolver(result, context);
+            return result;
         } else {
             // this字段指向对象是primitive对象, 无法转换为Map, 返回null
             return null;
         }
+    }
+
+    /** 处理批量查询取值 **/
+    private void doHandleBatchDelayResolver(Map<String, Object> result, MapBuildOperator context) {
+        // 批量查询
+        context.batchContainer.resolveFieldValues();
+        // 处理批量规则的后续规则
+        MapTools.each(result, entry -> {
+            Object value = entry.getValue();
+            if (value instanceof DelayResolver) {
+                DelayResolver delay = (DelayResolver) value;
+                entry.setValue(delay.resolveFieldValue());
+            }
+        });
     }
 
     /** 将字段值转换为Map对象 **/
