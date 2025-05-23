@@ -112,7 +112,7 @@ class FieldRuleDefaultParser implements FieldRuleParser {
     }
 
     /** 字段信息 **/
-    // cashBalance: cashBalance    -> @nvl(0) -> @rate(10000)
+    // cashBalance: ${cashBalance}    -> @nvl(0) -> @divide(10000,2) -> @append(万元)
     protected static class FieldData implements FieldInfo {
         /** 配置字段 (模板中冒号左侧的字段名) **/
         protected final String configField;
