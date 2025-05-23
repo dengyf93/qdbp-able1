@@ -411,6 +411,11 @@ class MapBuildOperator {
         public FieldResult parseFieldValue(String configField, String configValue, BuildOptions options) {
             return MapBuildOperator.this.parseFieldValue(configField, configValue, options);
         }
+
+        @Override
+        public FieldResolver findFieldRuleResolver(String ruleType) {
+            return registry.findFieldRuleResolver(ruleType);
+        }
     }
 
     /**

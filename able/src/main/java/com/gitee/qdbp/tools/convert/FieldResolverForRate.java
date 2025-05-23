@@ -35,7 +35,9 @@ public class FieldResolverForRate implements FieldResolver {
         }
 
         // 转换为乘法规则
-        FieldRule multiply = rule.mockAs("multiply", rule.getParams());
-        return FieldResolverForMath.defaults.resolveFieldValue(fieldValue, multiply, context);
+        String ruleType = "multiply";
+        FieldRule multiply = rule.mockAs(ruleType, rule.getParams());
+        FieldResolver resolver = context.findFieldRuleResolver(ruleType);
+        return resolver.resolveFieldValue(fieldValue, multiply, context);
     }
 }

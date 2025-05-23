@@ -195,6 +195,9 @@ public interface MapBuilder {
          * @return 字段值
          */
         FieldResult parseFieldValue(String configField, String configValue, BuildOptions options);
+
+        /** 查找转换规则处理类 **/
+        FieldResolver findFieldRuleResolver(String ruleType);
     }
 
     /** 字段取值接口 **/
