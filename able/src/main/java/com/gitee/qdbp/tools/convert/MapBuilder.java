@@ -78,7 +78,7 @@ public interface MapBuilder {
     interface FieldRuleParser {
 
         /** 默认实例 **/
-        FieldRuleParser defaults = new com.gitee.qdbp.tools.convert.FieldRuleParser();
+        FieldRuleParser defaults = new FieldRuleDefaultParser();
 
         /**
          * 解析字段信息

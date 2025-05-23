@@ -6,6 +6,7 @@ import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldInfo;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
+import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleParser;
 import com.gitee.qdbp.tools.parse.StringAccess;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
@@ -15,7 +16,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
-class FieldRuleParser implements MapBuilder.FieldRuleParser {
+class FieldRuleDefaultParser implements FieldRuleParser {
 
     /**
      * 解析字段信息
