@@ -4,6 +4,14 @@ entityMaps:
   userCode: ${username}
   realName: ${realname}
   phoneNumber: ${phone}
+  gender: ${sex} -> @dict(GENDER)
+  dataState: ${dataState} -> @dict(DATA_STATE)
+  createBy: ${createBy}
+  createByAsText: ${createBy} -> @table(SYS_USER,id,realName)
+  updateBy: ${updateBy}
+  updateByAsText: ${updateBy} -> @table(SYS_USER,id,realName)
+  departId: ${departId}
+  departIdAsText: ${departId} -> @table(SYS_DEPART,id,departName) -> @append(' (部门)')
   # 以$开头的字段名, 先从dataField对象取值, 再从response对象取值
   # 其中$.context属性有: dataType/dataId/tradeCode/settings/entities/headers/params
   resultCode1: $.resultCode

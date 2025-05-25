@@ -1,24 +1,29 @@
 {
-  resultCode: "000000",
-  body: {
-    username: "A001",
-    realname: "张三",
-    phone: "13013001300",
-    addressList: [
+  "resultCode": "000000",
+  "body": {
+    "username": "A001",
+    "realname": "张婷婷",
+    "phone": "13013001300",
+    "sex": 2,
+    "dataState": "E",
+    "createBy": "U00003",
+    "updateBy": "U00004",
+    "departId": "D00003",
+    "addressList": [
       {
-        cityNo: "0551",
-        cityName: "HeFei",
-        addressDetails: "蜀山区黄山路999号",
-        state: 1,
-        remark: "公司总部"
+        "cityNo": "0551",
+        "cityName": "HeFei",
+        "addressDetails": "蜀山区黄山路999号",
+        "state": 1,
+        "remark": "公司总部"
       },
       {
-        cityNo: "027",
-        cityName: "NanJin",
-        addressDetails: "江宁区天鹅路888号",
-        state: 2,
-        cashBalance: 885000.00,
-        remark: "南京分公司"
+        "cityNo": "027",
+        "cityName": "NanJin",
+        "addressDetails": "江宁区天鹅路888号",
+        "state": 2,
+        "cashBalance": 885000.00,
+        "remark": "南京分公司"
       }
     ]
   }

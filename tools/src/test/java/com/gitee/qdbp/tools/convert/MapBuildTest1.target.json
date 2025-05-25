@@ -1,27 +1,35 @@
 {
-  userCode: "A001",
-  realName: "张三",
-  phoneNumber: "13013001300",
-  resultCode1: "000000",
-  resultCode2: "000000",
-  addresses: [
+  "userCode": "A001",
+  "realName": "张婷婷",
+  "phoneNumber": "13013001300",
+  "gender": "女",
+  "dataState": "有效",
+  "createBy": "U00003",
+  "createByAsText": "张三",
+  "updateBy": "U00004",
+  "updateByAsText": "李四",
+  "departId": "D00003",
+  "departIdAsText": "市场运营部 (部门)",
+  "resultCode1": "000000",
+  "resultCode2": "000000",
+  "addresses": [
     {
-      cityCode: "0551",
-      telphone: "13013001300",
-      details: "蜀山区黄山路999号",
-      cityName: "HeFei",
-      dataState: "E",
-      cashBalance: "0.00万元",
-      remark: "公司总部"
+      "cityCode": "0551",
+      "telphone": "13013001300",
+      "details": "蜀山区黄山路999号",
+      "cityName": "HeFei",
+      "dataState": "E",
+      "cashBalance": "0.00万元",
+      "remark": "公司总部"
     },
     {
-      cityCode: "027",
-      telphone: "13013001300",
-      details: "江宁区天鹅路888号",
-      cityName: "NanJin",
-      dataState: "R",
-      cashBalance: "88.50万元",
-      remark: "南京分公司"
+      "cityCode": "027",
+      "telphone": "13013001300",
+      "details": "江宁区天鹅路888号",
+      "cityName": "NanJin",
+      "dataState": "R",
+      "cashBalance": "88.50万元",
+      "remark": "南京分公司"
     }
   ]
 }
