@@ -44,8 +44,8 @@ public class MapBuildTest {
 
     @Test
     public void testData1MapBuild() throws IOException {
-        MapTools.buildRegistry().addFieldResolver("dict", FieldResolverForDict.defaults);
-        MapTools.buildRegistry().addFieldResolver("table", FieldResolverForTable.defaults);
+        MapTools.buildRegistry().addFieldResolver(FieldResolverForDict.defaults);
+        MapTools.buildRegistry().addFieldResolver(FieldResolverForTable.defaults);
 
         Map<String, Object> config = readFileContent("MapBuildTest1.config.yml", "entityMaps");
         System.out.println("config: " + JsonTools.toLogString(config));

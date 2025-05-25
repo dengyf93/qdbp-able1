@@ -1,6 +1,7 @@
 package com.gitee.qdbp.tools.convert;
 
 import java.util.ArrayList;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
@@ -16,6 +17,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports("to")
 public class FieldResolverForTo implements FieldResolver {
 
     /** 默认实例 **/

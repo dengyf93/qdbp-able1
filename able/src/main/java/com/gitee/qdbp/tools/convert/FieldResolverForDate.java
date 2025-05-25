@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.Calendar;
 import java.util.Date;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
@@ -15,6 +16,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports("date")
 public class FieldResolverForDate implements FieldResolver {
 
     /** 默认实例 **/

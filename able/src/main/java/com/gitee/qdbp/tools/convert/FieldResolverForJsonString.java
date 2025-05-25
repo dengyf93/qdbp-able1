@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.able.beans.LinkedListMap;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
@@ -16,6 +17,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports({"parseAsMap", "parseAsMaps"})
 public class FieldResolverForJsonString implements FieldResolver {
 
     /** 默认实例 **/

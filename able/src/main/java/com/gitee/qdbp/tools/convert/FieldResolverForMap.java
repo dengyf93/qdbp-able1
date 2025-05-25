@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
@@ -17,6 +18,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports("map")
 public class FieldResolverForMap implements FieldResolver {
 
     /** 默认实例 **/

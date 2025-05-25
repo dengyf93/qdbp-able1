@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.convert;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.able.beans.KeyString;
 
 /**
@@ -11,6 +12,7 @@ import com.gitee.qdbp.able.beans.KeyString;
  * @author zhaohuihua
  * @version 20250525
  */
+@Supports("dict")
 public class FieldResolverForDict extends BaseDictFieldResolver {
 
     public static final FieldResolverForDict defaults = new FieldResolverForDict();

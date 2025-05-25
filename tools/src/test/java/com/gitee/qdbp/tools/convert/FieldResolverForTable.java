@@ -3,6 +3,7 @@ package com.gitee.qdbp.tools.convert;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.QueryKey;
 
 /**
@@ -11,6 +12,7 @@ import com.gitee.qdbp.tools.convert.MapBuilder.QueryKey;
  * @author zhaohuihua
  * @version 20250525
  */
+@Supports("table")
 public class FieldResolverForTable extends BaseTableFieldResolver {
 
     public static final FieldResolverForTable defaults = new FieldResolverForTable();

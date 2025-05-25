@@ -97,6 +97,9 @@ public interface MapBuilder {
     /** Map构建参数注册中心 **/
     interface FieldRuleRegistry {
 
+        /** 增加转换规则处理类 (使用@Supports注解标记ruleType) **/
+        FieldRuleRegistry addFieldResolver(FieldResolver resolver);
+
         /** 增加转换规则处理类 **/
         FieldRuleRegistry addFieldResolver(String ruleType, FieldResolver resolver);
 

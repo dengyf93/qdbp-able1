@@ -1,5 +1,6 @@
 package com.gitee.qdbp.tools.convert;
 
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
@@ -10,6 +11,7 @@ import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports("trim")
 public class FieldResolverForTrim implements FieldResolver {
 
     /** 默认实例 **/

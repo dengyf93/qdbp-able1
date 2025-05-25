@@ -2,6 +2,7 @@ package com.gitee.qdbp.tools.convert;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldContext;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
@@ -15,6 +16,7 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  * @author zhaohuihua
  * @version 20250510
  */
+@Supports({"add", "subtract", "multiply", "divide"})
 public class FieldResolverForMath implements FieldResolver {
 
     /** 默认实例 **/

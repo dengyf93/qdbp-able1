@@ -2,12 +2,15 @@ package com.gitee.qdbp.tools.convert;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildRegistry;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleParser;
+import com.gitee.qdbp.tools.utils.NamingTools;
+import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
  * Map构建参数注册中心
@@ -51,6 +54,28 @@ class MapBuildRegistry implements BuildRegistry {
     @Override
     public void setFieldRuleParser(FieldRuleParser fieldRuleParser) {
         this.fieldRuleParser = fieldRuleParser;
+    }
+
+    @Override
+    public MapBuildRegistry addFieldResolver(FieldResolver resolver) {
+        Class<?> clazz = resolver.getClass();
+        Supports annotation = clazz.getAnnotation(Supports.class);
+        if (annotation != null) {
+            for (String ruleType : annotation.value()) {
+                fieldResolverInstances.put(ruleType, resolver);
+            }
+        } else {
+            String className = clazz.getSimpleName();
+            if (className.startsWith("FieldResolverFor")) {
+                String suffix = StringTools.removePrefix(className, "FieldResolverFor");
+                String ruleType = NamingTools.decapitalize(suffix);
+                fieldResolverInstances.put(ruleType, resolver);
+            } else {
+                throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR)
+                        .setDetails("RuleTypeNotFound for [{}]", className);
+            }
+        }
+        return this;
     }
 
     /** 增加转换规则处理类 **/
