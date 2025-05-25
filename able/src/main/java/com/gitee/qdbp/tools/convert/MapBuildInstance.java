@@ -7,10 +7,12 @@ import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.LinkedListMap;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
+import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.tools.compare.CompareTools;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.MapTools;
+import com.gitee.qdbp.tools.utils.MapTools.EachInterceptor;
 import com.gitee.qdbp.tools.utils.RuleTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -91,11 +93,13 @@ class MapBuildInstance implements MapBuilder {
         // 批量查询
         context.batchContainer.resolveFieldValues();
         // 处理批量规则的后续规则
-        MapTools.each(result, entry -> {
-            Object value = entry.getValue();
-            if (value instanceof DelayResolver) {
-                DelayResolver delay = (DelayResolver) value;
-                entry.setValue(delay.resolveFieldValue());
+        MapTools.each(result, new EachInterceptor() {
+            public void intercept(EachEntry entry) {
+                Object value = entry.getValue();
+                if (value instanceof DelayResolver) {
+                    DelayResolver delay = (DelayResolver) value;
+                    entry.setValue(delay.resolveFieldValue());
+                }
             }
         });
     }

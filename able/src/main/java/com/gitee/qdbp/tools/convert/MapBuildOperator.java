@@ -556,21 +556,25 @@ class MapBuildOperator {
                 if (!groups.containsKey(batchResolver)) {
                     @SuppressWarnings("unchecked")
                     BatchResolver<Object, Object> resolver = (BatchResolver<Object, Object>) batchResolver;
-                    groups.put(resolver, new LinkedHashMap<>());
+                    LinkedHashMap<Object, Set<Object>> temp = new LinkedHashMap<>();
+                    groups.put(resolver, temp);
                 }
                 Map<Object, Set<Object>> maps = groups.get(batchResolver);
                 if (!maps.containsKey(groupKey)) {
-                    maps.put(groupKey, new LinkedHashSet<>());
+                    LinkedHashSet<Object> temp = new LinkedHashSet<>();
+                    maps.put(groupKey, temp);
                 }
                 maps.get(groupKey).add(sourceValue);
             }
             { // 处理laterItems映射 (jdk7不支持computeIfAbsent)
                 if (!delayItems.containsKey(groupKey)) {
-                    delayItems.put(groupKey, new IdentityHashMap<>());
+                    IdentityHashMap<Object, List<DelayItem>> temp = new IdentityHashMap<>();
+                    delayItems.put(groupKey, temp);
                 }
                 Map<Object, List<DelayItem>> maps = delayItems.get(groupKey);
                 if (!maps.containsKey(sourceValue)) {
-                    maps.put(sourceValue, new ArrayList<>());
+                    ArrayList<DelayItem> temp = new ArrayList<>();
+                    maps.put(sourceValue, temp);
                 }
                 maps.get(sourceValue).add(delayItem);
             }

@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.KeyString;
-import com.gitee.qdbp.tools.utils.MapTools;
 
 /**
  * 批量查询字典
@@ -18,9 +17,18 @@ public class FieldResolverForDict extends BaseDictFieldResolver {
 
     @Override
     protected Map<String, Map<String, Object>> queryFieldValue(String key, Collection<KeyString> values) {
+        Map<String, Object> gender = new LinkedHashMap<>();
+        gender.put("1", "男");
+        gender.put("2", "女");
+        gender.put("3", "未知");
+
+        Map<String, Object> dateState = new LinkedHashMap<>();
+        dateState.put("E", "有效");
+        dateState.put("D", "无效");
+
         Map<String, Map<String, Object>> maps = new LinkedHashMap<>();
-        maps.put("GENDER", MapTools.create("1", "男", "2", "女", "3", "未知"));
-        maps.put("DATA_STATE", MapTools.create("E", "有效", "D", "无效"));
+        maps.put("GENDER", gender);
+        maps.put("DATA_STATE", dateState);
         return maps;
     }
 }
