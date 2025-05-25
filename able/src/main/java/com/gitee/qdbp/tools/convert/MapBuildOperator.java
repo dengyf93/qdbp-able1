@@ -1,6 +1,5 @@
 package com.gitee.qdbp.tools.convert;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -25,6 +24,7 @@ import com.gitee.qdbp.tools.convert.MapBuilder.FieldResolver;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldResult;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
 import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleParser;
+import com.gitee.qdbp.tools.convert.MapBuilder.BatchResult;
 import com.gitee.qdbp.tools.parse.StringParser;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.MapTools;
@@ -339,12 +339,12 @@ class MapBuildOperator {
             }
             fieldValue = resolver.resolveFieldValue(fieldValue, rule, context);
             if (fieldValue instanceof BatchItem && resolver instanceof BatchResolver) {
-                BatchItem batchItem = (BatchItem) fieldValue;
+                BatchItem<?,?> batchItem = (BatchItem<?,?>) fieldValue;
                 if (VerifyTools.isBlank(batchItem.getFieldValue())) {
                     fieldValue = null;
                     continue;
                 } else {
-                    BatchResolver batchResolver = (BatchResolver) resolver;
+                    BatchResolver<?, ?> batchResolver = (BatchResolver<?, ?>) resolver;
                     // 后续的转换规则都需要等批量接口查询之后再执行
                     List<FieldRule> batchAfters = i < z - 1 ? converters.subList(i + 1, z) : null;
                     DelayItem delayItem = new DelayItem(context, batchAfters);
@@ -543,20 +543,22 @@ class MapBuildOperator {
     /** 批量取值容器 **/
     protected static class BatchContainer {
         /** { BatchResolver: { groupKey: [fieldValue] } } **/
-        private final Map<BatchResolver, Map<String, Set<Serializable>>> groups = new IdentityHashMap<>();
+        private final Map<BatchResolver<Object, Object>, Map<Object, Set<Object>>> groups = new IdentityHashMap<>();
         /** { groupKey: { fieldValue: [LaterItem] } } **/
-        private final Map<String, Map<Serializable, List<DelayItem>>> delayItems = new LinkedHashMap<>();
+        private final Map<Object, Map<Object, List<DelayItem>>> delayItems = new LinkedHashMap<>();
 
         /** 增加待批量操作的字段项 **/
-        public void add(BatchResolver batchResolver, BatchItem batchItem, DelayItem delayItem) {
-            String groupKey = batchItem.getGroupKey();
-            Serializable sourceValue = batchItem.getFieldValue();
+        public void add(BatchResolver<?, ?> batchResolver, BatchItem<?, ?> batchItem, DelayItem delayItem) {
+            Object groupKey = batchItem.getGroupKey();
+            Object sourceValue = batchItem.getFieldValue();
 
             { // 处理groups映射 (jdk7不支持computeIfAbsent)
                 if (!groups.containsKey(batchResolver)) {
-                    groups.put(batchResolver, new LinkedHashMap<>());
+                    @SuppressWarnings("unchecked")
+                    BatchResolver<Object, Object> resolver = (BatchResolver<Object, Object>) batchResolver;
+                    groups.put(resolver, new LinkedHashMap<>());
                 }
-                Map<String, Set<Serializable>> maps = groups.get(batchResolver);
+                Map<Object, Set<Object>> maps = groups.get(batchResolver);
                 if (!maps.containsKey(groupKey)) {
                     maps.put(groupKey, new LinkedHashSet<>());
                 }
@@ -566,27 +568,27 @@ class MapBuildOperator {
                 if (!delayItems.containsKey(groupKey)) {
                     delayItems.put(groupKey, new IdentityHashMap<>());
                 }
-                Map<Serializable, List<DelayItem>> maps = delayItems.get(groupKey);
-                if (!maps.containsKey(groupKey)) {
-                    maps.put(groupKey, new ArrayList<>());
+                Map<Object, List<DelayItem>> maps = delayItems.get(groupKey);
+                if (!maps.containsKey(sourceValue)) {
+                    maps.put(sourceValue, new ArrayList<>());
                 }
-                maps.get(groupKey).add(delayItem);
+                maps.get(sourceValue).add(delayItem);
             }
         }
 
         /** 批量查询字段值 **/
         public void resolveFieldValues() {
-            for (Map.Entry<BatchResolver, Map<String, Set<Serializable>>> entry : this.groups.entrySet()) {
-                BatchResolver resolver = entry.getKey();
-                Map<String, Set<Serializable>> groups = entry.getValue();
-                for (Map.Entry<String, Set<Serializable>> group : groups.entrySet()) {
-                    String groupKey = group.getKey();
-                    Set<Serializable> sourceValues = group.getValue();
-                    Map<? extends Serializable, ?> targetValues = resolver.resolveFieldValues(sourceValues);
-                    Map<Serializable, List<DelayItem>> laterMaps = this.delayItems.get(groupKey);
-                    for (Map.Entry<Serializable, List<DelayItem>>  laterEntry : laterMaps.entrySet()) {
-                        Serializable sourceValue = laterEntry.getKey();
-                        Object targetValue = targetValues.get(sourceValue);
+            for (Map.Entry<BatchResolver<Object, Object>, Map<Object, Set<Object>>> entry : this.groups.entrySet()) {
+                BatchResolver<Object, Object> resolver = entry.getKey();
+                Map<Object, Set<Object>> groups = entry.getValue();
+                for (Map.Entry<Object, Set<Object>> group : groups.entrySet()) {
+                    Object groupKey = group.getKey();
+                    Set<Object> sourceValues = group.getValue();
+                    BatchResult<Object, Object> result = resolver.resolveFieldValues(groupKey, sourceValues);
+                    Map<Object, List<DelayItem>> laterMaps = this.delayItems.get(groupKey);
+                    for (Map.Entry<Object, List<DelayItem>>  laterEntry : laterMaps.entrySet()) {
+                        Object sourceValue = laterEntry.getKey();
+                        Object targetValue = result.resolveFieldValue(groupKey, sourceValue);
                         if (targetValue == null) {
                             continue;
                         }

@@ -1,6 +1,5 @@
 package com.gitee.qdbp.tools.convert;
 
-import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -219,23 +218,41 @@ public interface MapBuilder {
         Object resolveFieldValue(Object value, FieldRule rule, FieldContext context);
     }
 
+    /** 查询KEY **/
+    interface QueryKey {
+        /** 数据类型 **/
+        String getDataType();
+        /** 编号字段名 **/
+        String getCodeField();
+        /** 文本字段名 **/
+        String getTextField();
+    }
+
     /** 批量查询项: 字段取值中间结果, 等待汇总后批量查询 **/
-    interface BatchItem {
-        /** 获取分组KEY (同一规则下相同的分组KEY将会汇总到一起批量查询; 如果分组为空, 则同一规则下视为同一组) **/
-        String getGroupKey();
+    interface BatchItem<K, V> {
+
+        /** 获取分组KEY (同一规则下相同的分组KEY将会汇总到一起批量查询) **/
+        K getGroupKey();
 
         /** 获取字段值 **/
-        Serializable getFieldValue();
+        V getFieldValue();
     }
 
     /** 字段批量取值接口 **/
-    interface BatchResolver extends FieldResolver {
+    interface BatchResolver<K, V> extends FieldResolver {
 
         /** 计算字段值 **/
-        BatchItem resolveFieldValue(Object value, FieldRule rule, FieldContext context);
+        BatchItem<K, V> resolveFieldValue(Object value, FieldRule rule, FieldContext context);
 
         /** 批量取值 **/
-        Map<? extends Serializable, ?> resolveFieldValues(Collection<? extends Serializable> values);
+        BatchResult<K, V> resolveFieldValues(K key, Collection<V> values);
+    }
+
+    /** 批量取值结果 **/
+    interface BatchResult<K, V> {
+
+        /** 获取最终字段值 **/
+        Object resolveFieldValue(K key, V value);
     }
 
     /** 延后取值对象 **/
