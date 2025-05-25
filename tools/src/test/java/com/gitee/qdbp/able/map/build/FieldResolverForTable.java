@@ -1,10 +1,10 @@
-package com.gitee.qdbp.tools.convert;
+package com.gitee.qdbp.able.map.build;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.annotations.Supports;
-import com.gitee.qdbp.tools.convert.MapBuilder.QueryKey;
+import com.gitee.qdbp.able.map.build.MapBuilder.QueryKey;
 
 /**
  * 批量从数据库查询

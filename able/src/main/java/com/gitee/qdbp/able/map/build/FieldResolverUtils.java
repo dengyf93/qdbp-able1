@@ -1,5 +1,5 @@
-package com.gitee.qdbp.tools.convert;
-import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleRegistry;
+package com.gitee.qdbp.able.map.build;
+import com.gitee.qdbp.able.map.build.MapBuilder.FieldRuleRegistry;
 
 /**
  * 字段转换规则工具类

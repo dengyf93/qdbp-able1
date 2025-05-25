@@ -1,11 +1,11 @@
-package com.gitee.qdbp.tools.convert;
+package com.gitee.qdbp.able.map.build;
 
 import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.ModifyStatus;
-import com.gitee.qdbp.tools.convert.MapBuilder.BuildOptions;
-import com.gitee.qdbp.tools.convert.MapBuilder.FieldMode;
+import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
+import com.gitee.qdbp.able.map.build.MapBuilder.FieldMode;
 import com.gitee.qdbp.tools.utils.MapTools;
 
 

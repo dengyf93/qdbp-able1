@@ -1,12 +1,12 @@
-package com.gitee.qdbp.tools.convert;
+package com.gitee.qdbp.able.map.build;
 
 import java.util.ArrayList;
 import java.util.List;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.tools.convert.MapBuilder.FieldInfo;
-import com.gitee.qdbp.tools.convert.MapBuilder.FieldRule;
-import com.gitee.qdbp.tools.convert.MapBuilder.FieldRuleParser;
+import com.gitee.qdbp.able.map.build.MapBuilder.FieldInfo;
+import com.gitee.qdbp.able.map.build.MapBuilder.FieldRule;
+import com.gitee.qdbp.able.map.build.MapBuilder.FieldRuleParser;
 import com.gitee.qdbp.tools.parse.StringAccess;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
