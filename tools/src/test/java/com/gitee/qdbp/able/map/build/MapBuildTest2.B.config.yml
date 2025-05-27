@@ -1,6 +1,6 @@
 # 实体映射规则
 entityMaps:
-  $building$: { mode: B }
+  $build$: { mode: B }
   userCode: username
   realName: realname
   phoneNumber: phone
