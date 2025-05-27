@@ -99,16 +99,6 @@ class MapBuildOptions implements BuildOptions, Serializable {
     }
 
     /**
-     * 根据字段取值模式返回不可修改的实体映射选项
-     *
-     * @param mode 字段取值模式
-     * @return 实体映射选项
-     */
-    public static MapBuildOptions unmodifiableOf(FieldMode mode) {
-        return new MapBuildOptions().setMode(mode).lockToUnmodifiable();
-    }
-
-    /**
      * 构建选项解析类
      *
      * @author zhaohuihua

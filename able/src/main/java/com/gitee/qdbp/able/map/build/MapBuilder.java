@@ -15,7 +15,7 @@ import com.gitee.qdbp.tools.beans.MapPlus;
 public interface MapBuilder {
 
     /** 选项字段 **/
-    String OPTION_FIELD = "$building$";
+    String OPTION_FIELD = "$build$";
 
     /** 默认实例 **/
     MapBuilder defaults = new MapBuildInstance(BuildRegistry.defaults);
@@ -146,11 +146,11 @@ public interface MapBuilder {
     /** Map构建选项 **/
     interface BuildOptions extends Copyable {
         /** 模式A: xxxField就是字符串, ${xxxField}才作为变量名取值 **/
-        BuildOptions MODE_A = MapBuildOptions.valueOf(FieldMode.A);
+        BuildOptions MODE_A = MapBuildOptions.valueOf(FieldMode.A).lockToUnmodifiable();
         /** 模式B: xxxField作为变量名取值, 如果取不到, 返回null **/
-        BuildOptions MODE_B = MapBuildOptions.valueOf(FieldMode.B);
+        BuildOptions MODE_B = MapBuildOptions.valueOf(FieldMode.B).lockToUnmodifiable();
         /** 模式C: xxxField先判断是否存在, 如果存在就根据变量名取值, 如果不存在作为字符串返回 **/
-        BuildOptions MODE_C = MapBuildOptions.valueOf(FieldMode.C);
+        BuildOptions MODE_C = MapBuildOptions.valueOf(FieldMode.C).lockToUnmodifiable();
 
         /** 获取字段取值模式 **/
         FieldMode getMode();
