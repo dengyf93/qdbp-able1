@@ -31,10 +31,15 @@ class MapMergeUtils implements MergeUtils {
     @Override
     public Map<String, Object> optionsWith(String string) {
         MergeMode mode = MergeMode.of(string);
+        // jdk7不能使用MapTools.create()
         if (mode != null) {
-            return MapTools.create("mode", string);
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("mode", string);
+            return map;
         } else {
-            return MapTools.create("key", string);
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("key", string);
+            return map;
         }
     }
 
