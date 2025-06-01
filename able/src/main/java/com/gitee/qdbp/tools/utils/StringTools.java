@@ -907,6 +907,29 @@ public class StringTools {
         return buffer.toString();
     }
 
+    /**
+     * 连接字段路径
+     *
+     * @param parts 字段名
+     * @return 字段路径
+     */
+    public static String concatFieldPaths(String... parts) {
+        StringBuilder buffer = new StringBuilder();
+        for (String part : parts) {
+            if (part == null || part.isEmpty()) {
+                continue;
+            }
+            if (buffer.length() == 0) {
+                buffer.append(part);
+            } else if (StringTools.startsWithChar(part, '[')) {
+                buffer.append(part);
+            } else {
+                buffer.append('.').append(part);
+            }
+        }
+        return buffer.length() == 0 ? null : buffer.toString();
+    }
+
     /** 是不是以指定字符开头 **/
     public static boolean startsWithChar(CharSequence string, char c) {
         if (string == null || string.length() == 0) {

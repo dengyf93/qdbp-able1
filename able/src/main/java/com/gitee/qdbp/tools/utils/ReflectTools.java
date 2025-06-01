@@ -376,14 +376,14 @@ public abstract class ReflectTools {
                     List<?> values = (List<?>) fieldValue;
                     for (int i = 0; i < values.size(); i++) {
                         String name = "[" + i + "]";
-                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        String path = StringTools.concatFieldPaths(parentPath, realFieldName, name);
                         results.add(new ListEntryItem(values, path, name, i, values.get(i)));
                     }
                 } else if (fieldValue.getClass().isArray()) {
                     Object[] values = (Object[]) fieldValue;
                     for (int i = 0; i < values.length; i++) {
                         String name = "[" + i + "]";
-                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        String path = StringTools.concatFieldPaths(parentPath, realFieldName, name);
                         results.add(new ObjectsEntryItem(values, path, name, i, values[i]));
                     }
                 } else if (fieldValue instanceof Iterable) {
@@ -391,7 +391,7 @@ public abstract class ReflectTools {
                     int i = 0;
                     for (Object item : iterable) {
                         String name = "[" + (i++) + "]";
-                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        String path = StringTools.concatFieldPaths(parentPath, realFieldName, name);
                         results.add(new ReadonlyEntryItem(iterable, path, name, item));
                     }
                 } else if (fieldValue instanceof Iterator) {
@@ -399,7 +399,7 @@ public abstract class ReflectTools {
                     int i = 0;
                     while (iterator.hasNext()) {
                         String name = "[" + (i++) + "]";
-                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        String path = StringTools.concatFieldPaths(parentPath, realFieldName, name);
                         Object next = iterator.next();
                         results.add(new ReadonlyEntryItem(iterator, path, name, next));
                     }
@@ -408,7 +408,7 @@ public abstract class ReflectTools {
                     int i = 0;
                     while (enumeration.hasMoreElements()) {
                         String name = "[" + (i++) + "]";
-                        String path = concatFieldPaths(parentPath, realFieldName, name);
+                        String path = StringTools.concatFieldPaths(parentPath, realFieldName, name);
                         Object next = enumeration.nextElement();
                         results.add(new ReadonlyEntryItem(enumeration, path, name, next));
                     }
@@ -424,7 +424,7 @@ public abstract class ReflectTools {
             String fieldName, Object fieldValue) {
         if (!parentList) {
             // 上级不是list
-            String path = concatFieldPaths(parentPath, fieldName);
+            String path = StringTools.concatFieldPaths(parentPath, fieldName);
             if (parent instanceof Map) {
                 return new MapEntryItem((Map<?, ?>) parent, path, fieldName, fieldValue);
             } else {
@@ -434,7 +434,7 @@ public abstract class ReflectTools {
             // 上级是list, fieldName就应该是序号, 可以解析为数字
             Integer index = ConvertTools.toInteger(fieldName, null);
             String name = "[" + fieldName + "]";
-            String path = concatFieldPaths(parentPath, name);
+            String path = StringTools.concatFieldPaths(parentPath, name);
             if (index != null && parent instanceof List) {
                 return new ListEntryItem((List<?>) parent, path, name, index, fieldValue);
             } else if (index != null && parent.getClass().isArray()) {
@@ -443,23 +443,6 @@ public abstract class ReflectTools {
                 return new ReadonlyEntryItem(parent, path, name, fieldValue);
             }
         }
-    }
-
-    static String concatFieldPaths(String... parts) {
-        StringBuilder buffer = new StringBuilder();
-        for (String part : parts) {
-            if (part == null || part.length() == 0) {
-                continue;
-            }
-            if (buffer.length() == 0) {
-                buffer.append(part);
-            } else if (StringTools.startsWithChar(part, '[')) {
-                buffer.append(part);
-            } else {
-                buffer.append('.').append(part);
-            }
-        }
-        return buffer.length() == 0 ? null : buffer.toString();
     }
 
     /**
@@ -655,7 +638,7 @@ public abstract class ReflectTools {
         }
 
         if (throwOnNotFound) {
-            String fieldPath = concatFieldPaths(clazz.getSimpleName(), fieldName);
+            String fieldPath = StringTools.concatFieldPaths(clazz.getSimpleName(), fieldName);
             throw new IllegalArgumentException(fieldPath + " not found.");
         } else {
             return null;

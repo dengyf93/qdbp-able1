@@ -1290,7 +1290,7 @@ public class MapTools {
     private static boolean doEachList(String parentPath, List<?> list, EachInterceptor interceptor) {
         for (int i = 0; i < list.size(); i++) {
             String childName = "[" + i + "]";
-            String childPath = ReflectTools.concatFieldPaths(parentPath, childName);
+            String childPath = StringTools.concatFieldPaths(parentPath, childName);
             Object childValue = list.get(i);
             ListEachEntry entry = new ListEachEntry(list, childPath, childName, i, childValue);
             // 调用拦截函数
