@@ -24,6 +24,11 @@ public class ListEntryItem extends BaseEntryItem {
     }
 
     @Override
+    public boolean inCollection() {
+        return true;
+    }
+
+    @Override
     public void resetValue(Object value) {
         if (this.list instanceof List) {
             int i = this.index >= 0 ? this.index : this.list.size() + this.index;

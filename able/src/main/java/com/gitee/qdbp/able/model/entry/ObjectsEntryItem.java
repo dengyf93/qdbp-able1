@@ -21,6 +21,11 @@ public class ObjectsEntryItem extends BaseEntryItem {
     }
 
     @Override
+    public boolean inCollection() {
+        return true;
+    }
+
+    @Override
     public void resetValue(Object value) {
         int i = index >= 0 ? index : Array.getLength(object) + index;
         Array.set(object, i, value);

@@ -19,6 +19,11 @@ public class MapEntryItem extends BaseEntryItem {
     }
 
     @Override
+    public boolean inCollection() {
+        return false;
+    }
+
+    @Override
     public void resetValue(Object value) {
         @SuppressWarnings("unchecked")
         Map<Object, Object> map = (Map<Object, Object>) this.map;

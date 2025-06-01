@@ -21,6 +21,11 @@ public class ObjectEntryItem extends BaseEntryItem {
     }
 
     @Override
+    public boolean inCollection() {
+        return false;
+    }
+
+    @Override
     public void resetValue(Object value) {
         if (object != null) {
             ReflectTools.setFieldValue(object, name, value);

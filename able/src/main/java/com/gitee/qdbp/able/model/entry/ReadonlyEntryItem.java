@@ -20,6 +20,11 @@ public class ReadonlyEntryItem extends BaseEntryItem {
     }
 
     @Override
+    public boolean inCollection() {
+        return false;
+    }
+
+    @Override
     public void resetValue(Object value) {
         String className = (object == null ? null : object.getClass().getSimpleName());
         throw new ServiceException(ResultCode.UNSUPPORTED_OPERATION)
