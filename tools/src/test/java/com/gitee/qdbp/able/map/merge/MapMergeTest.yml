@@ -75,6 +75,7 @@ merged:
       city: 深圳
       telPhone: 0755-999999
       details: 深南大道999号
+      remark: 这是深圳
     - id: 10222222
       city: 杭州
       telPhone: 0571-222222
@@ -82,7 +83,7 @@ merged:
     - id: 10888888
       city: 合肥
       telPhone: 0551-888888
-      details: 黄山路888号
+      details: 黄山大道888号
       remark: 这是合肥
     - id: 10666666
       city: 南京

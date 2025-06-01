@@ -1,15 +1,23 @@
-package com.gitee.qdbp.tools.utils;
+package com.gitee.qdbp.able.map.merge;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.map.merge.MapMerger.Customization;
+import com.gitee.qdbp.able.map.merge.MapMerger.MergeMode;
+import com.gitee.qdbp.able.map.merge.MapMerger.MergeOptions;
+import com.gitee.qdbp.able.map.merge.MapMerger.RetrievalStrategy;
 import com.gitee.qdbp.able.matches.EndsStringMatcher;
 import com.gitee.qdbp.json.JsonFeature;
 import com.gitee.qdbp.tools.files.PathTools;
-import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
-import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
+import com.gitee.qdbp.tools.utils.AssertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.MapTools;
+import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
+import com.gitee.qdbp.tools.utils.YamlTools;
 
 @Test
 public class MapMergeTest {
@@ -29,7 +37,7 @@ public class MapMergeTest {
 
     @Test
     public void testAppendMergeSimpleList() {
-        MergeOptions options = new MergeOptions().setListMergeMode(MergeMode.APPEND);
+        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.APPEND);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = q,r,y,u,w,s,x,e,t,d,c
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -43,7 +51,7 @@ public class MapMergeTest {
 
     @Test
     public void testPrependMergeSimpleList() {
-        MergeOptions options = new MergeOptions().setListMergeMode(MergeMode.PREPEND);
+        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.PREPEND);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = w,s,x,e,t,d,c,q,r,y,u
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -57,7 +65,7 @@ public class MapMergeTest {
 
     @Test
     public void testOverrideMergeSimpleList() {
-        MergeOptions options = new MergeOptions().setListMergeMode(MergeMode.OVERRIDE);
+        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.OVERRIDE);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = w,s,x,e,t,d,c
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -76,7 +84,8 @@ public class MapMergeTest {
 
         Map<String, Object> expected = MapTools.getSubMap(map, "merged");
 
-        MergeOptions options = new MyOptions().addListItemKeys("id");
+        MergeOptions options = MergeOptions.configs.copy()
+                .addListItemKeys("id").setCustomization(MyCustomization.defaults).lockToUnmodifiable();
         Map<String, Object> object3 = MapTools.merging(object1, object2, options);
 
         JsonFeature.Serialization feature = JsonFeature.serialization().setPrettyFormat(true);
@@ -95,8 +104,14 @@ public class MapMergeTest {
 
         Map<String, Object> expected = MapTools.getSubMap(map, "diff");
 
-        MergeOptions options = new DiffOptions().addListItemKeys("id");
-        Map<String, Object> object3 = MapTools.merging(object1, object2, options);
+        MapMerger merger = MapTools.merger().copy();
+        merger.registry().setRetrievalStrategy(new DiffStrategy()).lockToUnmodifiable();
+
+        MergeOptions options = MergeOptions.configs.copy()
+                .addListItemKeys("id")
+                .setIgnoreFieldMatcher(new EndsStringMatcher("AsJson"))
+                .lockToUnmodifiable();
+        Map<String, Object> object3 = merger.merging(object1, object2, options);
 
         System.out.println("=========== DIFF =============");
         System.out.println(YamlTools.toYamlString(object3));
@@ -104,27 +119,31 @@ public class MapMergeTest {
         AssertTools.assertDeepEquals(object3, expected);
     }
 
-    private static class MyOptions extends MergeOptions {
 
-        public MyOptions() {
-            this.setOptionFieldDefaults().setForceNullDefaults();
-        }
+    private static class MyCustomization implements Customization {
+
+        public static final MyCustomization defaults = new MyCustomization();
 
         @Override
-        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
-            MergeOptions options = super.doFindMergeOptions(fieldPath, a, b, clear);
-            if (options == null && StringTools.endsWord(fieldPath, "AsJson")) {
-                return this.copy().setListItemKeys("code");
+        public MergeOptions resolve(String fieldPath, MergeOptions defaults) {
+            if (StringTools.endsWord(fieldPath, "AsJson")) {
+                return defaults.copy().setListItemKeys("code");
             } else {
-                return options;
+                return defaults;
             }
         }
     }
 
-    private static class DiffOptions extends MergeOptions {
+    private static class DiffStrategy implements RetrievalStrategy {
 
-        public DiffOptions() {
-            this.setIgnoreFieldMatcher(new EndsStringMatcher("AsJson"));
+        @Override
+        public Object resolveNewValue(String fieldPath, Object newer) {
+            return resolveNewValue(fieldPath, null, newer);
+        }
+
+        @Override
+        public Object resolveOldValue(String fieldPath, Object older) {
+            return resolveOldValue(fieldPath, older, null);
         }
 
         /** 决定新的字段值 (提供外部介入途径) **/
