@@ -12,7 +12,7 @@ import com.gitee.qdbp.able.matches.StringMatcher;
  *
  * @author zhaohuihua
  * @version 20250531
- * @since 5.9.250531
+ * @since 5.10.250601
  */
 public interface MapMerger extends Copyable {
 
