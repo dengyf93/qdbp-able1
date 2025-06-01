@@ -143,7 +143,7 @@ class MapMergeInstance implements MapMerger {
         StringMatcher ignore = options.getIgnoreFieldMatcher();
         RetrievalStrategy strategy = registry().getRetrievalStrategy();
         for (String key : keys) {
-            String fieldPath = StringTools.concat('.', parentPath, key);
+            String fieldPath = StringTools.concatFieldPaths(parentPath, key);
             if (ignore != null && ignore.matches(fieldPath)) {
                 continue;
             }
@@ -230,7 +230,7 @@ class MapMergeInstance implements MapMerger {
             int bIndex = utils.findObjectInList(aItem, b, options.getListItemKeys());
             if (bIndex < 0) {
                 // a在b中不存在
-                String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+                String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
                 result.add(strategy.resolveOldValue(fieldKey, aItem));
                 continue;
             }
@@ -241,7 +241,7 @@ class MapMergeInstance implements MapMerger {
                 if (options.isMergeOptions(bItem)) {
                     continue;
                 }
-                String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+                String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
                 if (bi == bIndex) {
                     result.add(doMergeValue(fieldKey, aItem, bItem, options));
                     continue;
@@ -258,7 +258,7 @@ class MapMergeInstance implements MapMerger {
         for (; bi < b.size(); bi++) {
             Object bItem = b.get(bi);
             if (!options.isMergeOptions(bItem)) {
-                String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+                String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
                 result.add(strategy.resolveNewValue(fieldKey, bItem));
             }
         }
@@ -293,7 +293,7 @@ class MapMergeInstance implements MapMerger {
                 sameObjects.put(bIndex, aItem);
             } else {
                 // 不在b列表中的直接添加到结果集中
-                String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+                String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
                 result.add(strategy.resolveOldValue(fieldKey, aItem));
             }
         }
@@ -303,7 +303,7 @@ class MapMergeInstance implements MapMerger {
             if (options.isMergeOptions(bItem)) {
                 continue;
             }
-            String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+            String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
             if (!sameObjects.containsKey(i)) {
                 result.add(strategy.resolveNewValue(fieldKey, bItem));
             } else {
@@ -338,7 +338,7 @@ class MapMergeInstance implements MapMerger {
             }
             // 从a列表中查找匹配对象
             int aIndex = utils.findObjectInList(bItem, a, options.getListItemKeys());
-            String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+            String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
             if (aIndex < 0) {
                 // 不在a列表中的直接添加到结果集中
                 result.add(strategy.resolveNewValue(fieldKey, bItem));
@@ -359,7 +359,7 @@ class MapMergeInstance implements MapMerger {
             if (options.isMergeOptions(aItem)) {
                 continue;
             }
-            String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
+            String fieldKey = StringTools.concatFieldPaths(field, "[" + result.size() + "]");
             result.add(strategy.resolveOldValue(fieldKey, aItem));
         }
         return result;

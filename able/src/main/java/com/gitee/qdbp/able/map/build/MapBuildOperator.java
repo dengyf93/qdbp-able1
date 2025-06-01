@@ -252,7 +252,7 @@ class MapBuildOperator {
         String consumedName;
         if (targetField.startsWith("../")) {
             // currentPath=a1.b1.c1, targetField=../b2, realPath=a1.b2
-            String currentPath = StringTools.concat('.', parentPath, "current");
+            String currentPath = StringTools.concatFieldPaths(parentPath, "current");
             realPath = RuleTools.resolveRelativePath(currentPath, targetField);
             consumedName = null;
             // 转换后变成绝对路径, 从root取值
@@ -273,7 +273,7 @@ class MapBuildOperator {
             } else {
                 realPath = consumedName = targetField;
             }
-            fieldPath = StringTools.concat('.', parentPath, realPath);
+            fieldPath = StringTools.concatFieldPaths(parentPath, realPath);
         }
         Object fieldValue = defaultValue;
         if (MapTools.containsKey(container, realPath)) {
@@ -284,7 +284,7 @@ class MapBuildOperator {
             if (!currValues.isEmpty()) {
                 fieldValue = currValues;
                 realPath = consumedName = targetField;
-                fieldPath = StringTools.concat('.', parentPath, realPath);
+                fieldPath = StringTools.concatFieldPaths(parentPath, realPath);
             } else {
                 List<Object> rootValues = findDepthArrayValues(root, "$." + targetField);
                 if (!rootValues.isEmpty()) {
