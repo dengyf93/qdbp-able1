@@ -3,7 +3,6 @@ package com.gitee.qdbp.tools.utils;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,22 +13,19 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import com.gitee.qdbp.able.beans.Copyable;
 import com.gitee.qdbp.able.beans.DepthMap;
-import com.gitee.qdbp.able.exception.FormFieldException;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.function.BaseFunction;
-import com.gitee.qdbp.able.jdbc.ordering.Orderings;
-import com.gitee.qdbp.able.matches.StringMatcher;
+import com.gitee.qdbp.able.map.build.MapBuilder;
+import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
+import com.gitee.qdbp.able.map.merge.MapMerger;
+import com.gitee.qdbp.able.map.merge.MapMerger.MergeOptions;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.able.model.entry.ListEachEntry;
 import com.gitee.qdbp.able.model.entry.MapEachEntry;
 import com.gitee.qdbp.able.model.reusable.ExpressionMap;
 import com.gitee.qdbp.able.result.ResultCode;
-import com.gitee.qdbp.able.map.build.MapBuilder;
-import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
-import com.gitee.qdbp.able.map.build.MapBuilder.BuildRegistry;
 
 /**
  * Map工具类<br>
@@ -146,26 +142,37 @@ public class MapTools {
         return result;
     }
 
+    /**
+     * 获取默认的合并实例<br>
+     * MapTools.merger().registry().getMergeUtils(); // 获取默认工具类<br>
+     * MapTools.merger().copy(); // 复制一个新实例<br>
+     *
+     * @return 实例对象
+     */
+    public static MapMerger merger() {
+        return MapMerger.defaults;
+    }
+
     /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
     public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b) {
-        return MapMerging.merging(a, b);
+        return MapMerger.defaults.merging(a, b, null);
     }
 
     /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
     public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
-        return MapMerging.merging(a, b, options);
+        return MapMerger.defaults.merging(a, b, options);
     }
 
     /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     @SuppressWarnings("unchecked")
     public static <T> List<T> merging(Collection<?> a, Collection<?> b) {
-        return (List<T>) MapMerging.merging(a, b);
+        return (List<T>) MapMerger.defaults.merging(a, b, null);
     }
 
     /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
     @SuppressWarnings("unchecked")
     public static <T> List<T> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
-        return (List<T>) MapMerging.merging(a, b, options);
+        return (List<T>) MapMerger.defaults.merging(a, b, options);
     }
 
     /**
@@ -578,10 +585,12 @@ public class MapTools {
     }
 
     /**
-     * 解析类似Json的参数: name:zhh;phone:139xxxx8888
+     * 解析类似Json的参数: name:zhh;phone:139xxxx8888<br>
+     * 复杂的带有特殊字符的参数, 建议使用RuleTools.parseJsonLikeness()<br>
      *
      * @param params 类似Json的参数
      * @return Map
+     * @see RuleTools#parseJsonLikeness(String, String)
      */
     public static Map<String, String> parseJsonLikeParams(String params) {
         List<String> array = StringTools.splits(params, true, true, ';', '\n');
@@ -1408,382 +1417,4 @@ public class MapTools {
         void intercept(EachEntry entry);
     }
 
-    /**
-     * 数组合并方式<br>
-     *
-     * @author zhaohuihua
-     * @version 20240302
-     * @since 5.6.240302
-     */
-    public enum MergeMode {
-        /** 交织合并, a/b数组, 以b为准, a的元素向其中插入; q,w,e,r,t,y,u + w,s,x,e,t,d,c = q,w,s,x,e,r,t,y,u,d,c **/
-        AUTO,
-        /** 向后追加, b追加到a的后面, 相同的元素合并到b在所在的位置; q,w,e,r,t,y,u + w,s,x,e,t,d,c = q,r,y,u,w,s,x,e,t,d,c **/
-        APPEND,
-        /** 向前追加, b追加到a的前面, 相同的元素合并到b在所在的位置; q,w,e,r,t,y,u + w,s,x,e,t,d,c = w,s,x,e,t,d,c,q,r,y,u **/
-        PREPEND,
-        /** 覆盖, a/b数组, 只要存在b就取b数组 **/
-        OVERRIDE;
-
-        /** 根据字符串转换为枚举值 **/
-        public static MergeMode of(String mode) {
-            for (MergeMode item : MergeMode.values()) {
-                if (item.name().equalsIgnoreCase(mode)) {
-                    return item;
-                }
-            }
-            return null;
-        }
-    }
-
-    private static final String MERGE_OPTION_FIELD = "$merge$";
-
-    /**
-     * 数组合并选项<br>
-     * $merge$: { mode:'append', keys:'type+code', orderBy:'sortIndex asc, createTime desc' }<br>
-     *
-     * @author zhaohuihua
-     * @version 20240302
-     * @since 5.6.240302
-     */
-    public static class MergeOptions implements Copyable {
-
-        /** 列表的合并方式, 支持auto/append/prepend/override **/
-        private MergeMode listMergeMode;
-        /** 列表中对象的唯一性识别字段列表 **/
-        private List<String> listItemKeys;
-        /** 列表中对象的排序方式 **/
-        private Orderings listOrderBy;
-        /** 选项字段名 (可为空, 如果为空则不允许从数据中获取选项) **/
-        private String optionField;
-        /** 强制覆盖为空值的特殊值 (可为空) **/
-        private List<String> forceNullValues;
-        /** 忽略字段匹配规则 **/
-        private StringMatcher ignoreFieldMatcher;
-
-        /**
-         * 生成用于配置项合并的实例<br>
-         * optionField="$merge$"<br>
-         * forceNullValues="NULL","null"
-         *
-         * @return 实例
-         */
-        public static MergeOptions newConfigInstance() {
-            return new MergeOptions().setOptionFieldDefaults().setForceNullDefaults();
-        }
-
-        /** 构造函数 **/
-        public MergeOptions() {
-        }
-
-        @Override
-        public MergeOptions copy() {
-            MergeOptions instance = new MergeOptions();
-            this.copyTo(instance);
-            return instance;
-        }
-
-        /** 将当前对象的属性复制给目标对象 **/
-        protected void copyTo(MergeOptions target) {
-            target.listMergeMode = this.listMergeMode;
-            target.listItemKeys = ConvertTools.deepCopyObject(this.listItemKeys);
-            target.listOrderBy = this.listOrderBy;
-            target.optionField = this.optionField;
-            target.forceNullValues = ConvertTools.deepCopyObject(this.forceNullValues);
-            target.ignoreFieldMatcher = this.ignoreFieldMatcher;
-        }
-
-        /** 判断是不是合并选项 **/
-        public boolean isMergeOptions(Object object) {
-            return object instanceof Map && ((Map<?, ?>) object).containsKey(optionField);
-        }
-
-        /** 获取列表的合并方式 **/
-        public MergeMode getListMergeMode() {
-            return listMergeMode;
-        }
-
-        /** 设置列表的合并方式 **/
-        public MergeOptions setListMergeMode(MergeMode listMergeMode) {
-            this.listMergeMode = listMergeMode;
-            return this;
-        }
-
-        /** 设置列表的合并方式 **/
-        public MergeOptions setListMergeMode(String mode) {
-            this.listMergeMode = MergeMode.of(mode);
-            return this;
-        }
-
-        /** 获取列表中对象的唯一性识别字段列表 **/
-        public List<String> getListItemKeys() {
-            return listItemKeys;
-        }
-
-        /** 设置列表中对象的唯一性识别字段列表 **/
-        public MergeOptions setListItemKeys(String... listItemKeys) {
-            if (listItemKeys == null) {
-                this.listItemKeys = null;
-            } else {
-                List<String> list = ConvertTools.toList(listItemKeys);
-                this.setListItemKeys(list);
-            }
-            return this;
-        }
-
-        /** 设置列表中对象的唯一性识别字段列表 **/
-        public MergeOptions setListItemKeys(List<String> listItemKeys) {
-            if (VerifyTools.isNotBlank(listItemKeys) && VerifyTools.isAnyBlank(listItemKeys.toArray())) {
-                throw new FormFieldException("keys", ResultCode.PARAMETER_IS_REQUIRED)
-                        .setDetails("keys item must not be null.");
-            }
-            this.listItemKeys = listItemKeys;
-            return this;
-        }
-
-        /** 增加列表中对象的唯一性识别字段列表 **/
-        public MergeOptions addListItemKeys(String... keys) {
-            if (VerifyTools.isBlank(keys)) {
-                return this;
-            }
-            if (this.listItemKeys == null) {
-                this.listItemKeys = new ArrayList<>();
-            }
-            this.listItemKeys.addAll(Arrays.asList(keys));
-            return this;
-        }
-
-        /** 获取列表中对象的排序方式 **/
-        public Orderings getListOrderBy() {
-            return listOrderBy;
-        }
-
-        /** 设置列表中对象的排序方式 **/
-        public MergeOptions setListOrderBy(Orderings listOrderBy) {
-            this.listOrderBy = listOrderBy;
-            return this;
-        }
-
-        /** 设置列表中对象的排序方式 **/
-        public MergeOptions setOrderBy(String orderBy) {
-            this.listOrderBy = Orderings.of(orderBy);
-            return this;
-        }
-
-        /** 获取选项字段名 **/
-        public String getOptionField() {
-            return optionField;
-        }
-
-        /** 设置选项字段名 **/
-        public MergeOptions setOptionField(String optionField) {
-            this.optionField = optionField;
-            return this;
-        }
-
-        /** 设置默认的选项字段名 **/
-        public MergeOptions setOptionFieldDefaults() {
-            this.optionField = MERGE_OPTION_FIELD;
-            return this;
-        }
-
-        /** 获取强制覆盖为空值的特殊值 **/
-        public List<String> getForceNullValues() {
-            return forceNullValues;
-        }
-
-        /** 设置强制覆盖为空值的特殊值 **/
-        public MergeOptions setForceNullValues(List<String> forceNullValues) {
-            this.forceNullValues = forceNullValues;
-            return this;
-        }
-
-        /** 增加强制覆盖为空值的特殊值 **/
-        public MergeOptions addForceNullValues(String... forceNullValues) {
-            if (VerifyTools.isBlank(forceNullValues)) {
-                return this;
-            }
-            if (this.forceNullValues == null) {
-                this.forceNullValues = new ArrayList<>();
-            }
-            this.forceNullValues.addAll(Arrays.asList(forceNullValues));
-            return this;
-        }
-
-        /** 设置默认的强制覆盖为空值的特殊值 **/
-        public MergeOptions setForceNullDefaults() {
-            this.forceNullValues = new ArrayList<>(Arrays.asList("NULL", "null"));
-            return this;
-        }
-
-        /** 判断是否为强制覆盖为空值的特殊值 **/
-        public boolean isForceNullValue(Object value) {
-            return forceNullValues != null && value != null && forceNullValues.contains(value.toString());
-        }
-
-        /** 获取忽略字段匹配规则 **/
-        public StringMatcher getIgnoreFieldMatcher() {
-            return ignoreFieldMatcher;
-        }
-
-        /** 设置忽略字段匹配规则 **/
-        public void setIgnoreFieldMatcher(StringMatcher ignoreFieldMatcher) {
-            this.ignoreFieldMatcher = ignoreFieldMatcher;
-        }
-
-        /** 根据字符串转换为合并选项对象 **/
-        public MergeOptions create(String string) {
-            MergeMode mode = MergeMode.of(string);
-            if (mode != null) {
-                return this.copy().setListMergeMode(mode);
-            } else {
-                return this.copy().setListItemKeys(StringTools.splits(string, '+'));
-            }
-        }
-
-        /** 根据Map转换为合并选项对象 **/
-        public MergeOptions create(Map<String, Object> map) {
-            MergeOptions result = this.copy();
-            if (MapTools.containsKey(map, "mode")) {
-                result.setListMergeMode(MapTools.getString(map, "mode"));
-            }
-            if (MapTools.containsKey(map, "keys||key")) {
-                result.setListItemKeys(StringTools.splits(MapTools.getString(map, "keys||key"), '+'));
-            }
-            if (MapTools.containsKey(map, "orderBy")) {
-                result.setOrderBy(MapTools.getString(map, "orderBy"));
-            }
-            if (MapTools.containsKey(map, "optionField")) {
-                result.setOptionField(MapTools.getString(map, "optionField"));
-            }
-            if (MapTools.containsKey(map, "nullValue||forceNullValue")) {
-                result.setForceNullValues(MapTools.getStrings(map, "nullValue||forceNullValue"));
-            }
-            return result;
-        }
-
-        /**
-         * 使用keys指定的字段名对比查找对象在列表中的位置<br>
-         * 如果keys为空或对比双方都不存在keys则对比全部字段<br>
-         *
-         * @param object 对象
-         * @param list 列表
-         * @return 返回所在位置, 从0开始, 未找到返回-1
-         */
-        public int findInList(Object object, List<?> list) {
-            return MapTools.findInList(object, list, this.listItemKeys);
-        }
-
-
-        /** 插入合并规则 **/
-        // 合并方式, mode支持auto/append/prepend/override
-        // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        @SuppressWarnings("unchecked")
-        public void insertMergeOptions(List<?> list, MergeMode mode, String key, String orderBy) {
-            if (doFindMergeOptions(null, list, false) != null) {
-                // 已存在, 不添加
-                return;
-            }
-            Map<String, Object> merge = new LinkedHashMap<>();
-            if (mode != null) {
-                merge.put("mode", mode.name().toLowerCase());
-            }
-            if (VerifyTools.isNoneBlank(key)) {
-                merge.put("key", key);
-            }
-            if (VerifyTools.isNoneBlank(orderBy)) {
-                merge.put("orderBy", orderBy);
-            }
-            Map<String, Object> options = new LinkedHashMap<>();
-            options.put(this.optionField, merge);
-            ((List<Object>) list).add(0, options);
-        }
-
-        /** 从数组中查找合并选项 (如果找不到就返回this) **/
-        public MergeOptions findMergeOptions(String fieldPath, List<?> a, List<?> b) {
-            MergeOptions options = doFindMergeOptions(fieldPath, a, b, false);
-            return options != null ? options : this;
-        }
-
-        /** 从数组中查找合并选项 (如果找不到就返回null; 子类可改写以实现根据fieldPath返回不同的对象) **/
-        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> a, List<?> b, boolean clear) {
-            if (VerifyTools.isBlank(optionField)) {
-                return null;
-            }
-            MergeOptions options = doFindMergeOptions(fieldPath, b, clear);
-            if (options == null) {
-                options = doFindMergeOptions(fieldPath, a, clear);
-            }
-            return options;
-        }
-
-        /** 从map中查找合并选项 (如果找不到就返回this) **/
-        // 合并方式, mode支持auto/append/prepend/override
-        // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        public MergeOptions findMergeOptions(String fieldPath, List<?> list) {
-            MergeOptions options = doFindMergeOptions(fieldPath, list, false);
-            return options != null ? options : this;
-        }
-
-        /** 从map中清除合并选项 (如果找不到就返回null) **/
-        // 合并方式, mode支持auto/append/prepend/override
-        // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        public MergeOptions clearMergeOptions(String fieldPath, List<?> list) {
-            return doFindMergeOptions(fieldPath, list, true);
-        }
-
-        protected MergeOptions doFindMergeOptions(String fieldPath, List<?> list, boolean clear) {
-            if (VerifyTools.isBlank(list) || VerifyTools.isBlank(optionField)) {
-                return null;
-            }
-            Iterator<?> iterator = list.iterator();
-            Object options = null;
-            while (iterator.hasNext()) {
-                Object item = iterator.next();
-                if (item instanceof Map) {
-                    Map<?, ?> map = (Map<?, ?>) item;
-                    if (map.containsKey(optionField)) {
-                        Object value = clear ? map.remove(optionField) : map.get(optionField);
-                        if (options == null) {
-                            // 只取第1个
-                            options = value;
-                        }
-                        if (clear && map.isEmpty()) {
-                            iterator.remove();
-                        }
-                    }
-                }
-            }
-            if (options == null) {
-                return null;
-            }
-            if (options instanceof String) {
-                return this.create((String) options);
-            } else if (options instanceof Map) {
-                return this.create(MapTools.toJsonMap((Map<?, ?>) options));
-            } else {
-                return null;
-            }
-        }
-
-        /** 决定新的字段值 (提供外部介入途径) **/
-        public Object resolveNewValue(String fieldPath, Object newer) {
-            return resolveNewValue(fieldPath, null, newer);
-        }
-
-        /** 决定旧的字段值 (提供外部介入途径) **/
-        public Object resolveOldValue(String fieldPath, Object older) {
-            return resolveOldValue(fieldPath, older, null);
-        }
-
-        /** 决定新的字段值 (提供外部介入途径) **/
-        public <T> Object resolveNewValue(String fieldPath, T older, T newer) {
-            return ConvertTools.tryCopyObject(newer);
-        }
-
-        /** 决定旧的字段值 (提供外部介入途径) **/
-        public <T> Object resolveOldValue(String fieldPath, T older, T newer) {
-            return ConvertTools.tryCopyObject(older);
-        }
-    }
 }

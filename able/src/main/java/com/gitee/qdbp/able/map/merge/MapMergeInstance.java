@@ -1,4 +1,4 @@
-package com.gitee.qdbp.tools.utils;
+package com.gitee.qdbp.able.map.merge;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -11,8 +11,11 @@ import java.util.Set;
 import com.gitee.qdbp.able.jdbc.ordering.Orderings;
 import com.gitee.qdbp.able.matches.StringMatcher;
 import com.gitee.qdbp.tools.compare.CompareTools;
-import com.gitee.qdbp.tools.utils.MapTools.MergeMode;
-import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.JsonTools;
+import com.gitee.qdbp.tools.utils.MapTools;
+import com.gitee.qdbp.tools.utils.StringTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * Map合并工具类
@@ -21,19 +24,33 @@ import com.gitee.qdbp.tools.utils.MapTools.MergeOptions;
  * @version 20240316
  * @since 5.7.240330
  */
-class MapMerging {
+class MapMergeInstance implements MapMerger {
 
-    /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
-    public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b) {
-        return merging(a, b, new MergeOptions());
+    /** 注册中心 **/
+    private final MergeRegistry registry;
+
+    /** 构造函数 **/
+    public MapMergeInstance(MergeRegistry registry) {
+        this.registry = registry;
+    }
+
+    @Override
+    public MergeRegistry registry() {
+        return registry;
+    }
+
+    @Override
+    public MapMergeInstance copy() {
+        return new MapMergeInstance(registry.copy());
     }
 
     /** 合并两个Map, 如果a/b存在相同字段则以b为准 **/
-    public static Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
+    @Override
+    public Map<String, Object> merging(Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new LinkedHashMap<>();
         }
-        options = options != null ? options : new MergeOptions();
+        options = options != null ? options : MergeOptions.defaults;
         Map<String, Object> result;
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             result = ConvertTools.deepCopyObject(b);
@@ -51,16 +68,11 @@ class MapMerging {
     }
 
     /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
-    public static List<?> merging(Collection<?> a, Collection<?> b) {
-        return merging(a, b, new MergeOptions());
-    }
-
-    /** 合并两个List, 如果a/b存在相同字段则以b为准 **/
-    public static List<?> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
+    public List<?> merging(Collection<?> a, Collection<?> b, MergeOptions options) {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new ArrayList<>();
         }
-        options = options != null ? options : new MergeOptions();
+        options = options != null ? options : MergeOptions.defaults;
         List<?> results;
         if (VerifyTools.isBlank(a)) {
             results = new ArrayList<>(ConvertTools.deepCopyObject(b));
@@ -78,14 +90,15 @@ class MapMerging {
         return results;
     }
 
-    private static Object doMergeValue(String field, Object a, Object b, MergeOptions options) {
+    private Object doMergeValue(String field, Object a, Object b, MergeOptions options) {
+        RetrievalStrategy strategy = registry().getRetrievalStrategy();
         if (options.isForceNullValue(b)) {
             // 如果强制覆盖为空值则设置为null, 此场景优先级最高
-            return options.resolveNewValue(field, a, null);
+            return strategy.resolveNewValue(field, a, null);
         } else if (VerifyTools.isBlank(a)) {
-            return options.resolveNewValue(field, b);
+            return strategy.resolveNewValue(field, b);
         } else if (VerifyTools.isBlank(b)) {
-            return options.resolveOldValue(field, a);
+            return strategy.resolveOldValue(field, a);
         }
         if (a instanceof Map && b instanceof Map) {
             Map<String, Object> am = MapTools.toJsonMap((Map<?, ?>) a);
@@ -96,12 +109,12 @@ class MapMerging {
             List<Object> bc = ConvertTools.parseList(b);
             return doMergeNotNullCollections(field, ac, bc, options);
         } else {
-            return options.resolveNewValue(field, a, b);
+            return strategy.resolveNewValue(field, a, b);
         }
     }
 
     /** 交织合并MapKeys的内部方法 (ac/bc都不为空) **/
-    private static Collection<String> doMergeNotNullKeys(Collection<String> ac, Collection<String> bc) {
+    private Collection<String> doMergeNotNullKeys(Collection<String> ac, Collection<String> bc) {
         List<String> a = new ArrayList<>(ac);
         List<String> b = new ArrayList<>(bc);
         int bi = 0;
@@ -123,11 +136,12 @@ class MapMerging {
     }
 
     /** 合并Map的内部方法 (a/b都不为空) **/
-    private static Map<String, Object> doMergeNotNullMaps(String parentPath,
+    private Map<String, Object> doMergeNotNullMaps(String parentPath,
             Map<String, Object> a, Map<String, Object> b, MergeOptions options) {
         Map<String, Object> result = new LinkedHashMap<>();
         Collection<String> keys = doMergeNotNullKeys(a.keySet(), b.keySet());
         StringMatcher ignore = options.getIgnoreFieldMatcher();
+        RetrievalStrategy strategy = registry().getRetrievalStrategy();
         for (String key : keys) {
             String fieldPath = StringTools.concat('.', parentPath, key);
             if (ignore != null && ignore.matches(fieldPath)) {
@@ -136,22 +150,27 @@ class MapMerging {
             if (a.containsKey(key) && b.containsKey(key)) {
                 result.put(key, doMergeValue(fieldPath, a.get(key), b.get(key), options));
             } else if (!a.containsKey(key)) {
-                result.put(key, options.resolveNewValue(fieldPath, b.get(key)));
+                result.put(key, strategy.resolveNewValue(fieldPath, b.get(key)));
             } else if (!b.containsKey(key)) {
-                result.put(key, options.resolveOldValue(fieldPath, a.get(key)));
+                result.put(key, strategy.resolveOldValue(fieldPath, a.get(key)));
             }
         }
         return result;
     }
 
     /** 合并数组的内部方法 (ac/bc都不为空) **/
-    private static List<?> doMergeNotNullCollections(String field, Collection<?> ac, Collection<?> bc,
+    private List<?> doMergeNotNullCollections(String field, Collection<?> ac, Collection<?> bc,
             MergeOptions defaults) {
         List<?> a = new ArrayList<>(ConvertTools.tryCopyObject(ac));
         List<?> b = new ArrayList<>(ConvertTools.tryCopyObject(bc));
         // 合并方式, mode支持auto/append/prepend/override
         // $merge$: { mode:'append', key:'type+code', orderBy:'sortIndex asc, createTime desc' }
-        MergeOptions options = defaults.findMergeOptions(field, a, b);
+        MergeOptions.Finder finder = registry().getMergeOptionFinder();
+        MergeOptions options = finder.findMergeOptions(field, a, b, defaults);
+        if (options.getCustomization() != null) {
+            MergeOptions temp = options.getCustomization().resolve(field, options);
+            options = temp != null ? temp : options;
+        }
         MergeMode mergeMode = options.getListMergeMode();
         if (mergeMode == MergeMode.OVERRIDE) {
             return doSortCollections(b, options.getListOrderBy());
@@ -198,7 +217,9 @@ class MapMerging {
      * @param options 合并选项
      * @return 新数组
      */
-    private static List<?> doMergeNotNullListForAuto(String field, List<?> a, List<?> b, MergeOptions options) {
+    private List<?> doMergeNotNullListForAuto(String field, List<?> a, List<?> b, MergeOptions options) {
+        MergeUtils utils = registry.getMergeUtils();
+        RetrievalStrategy strategy = registry.getRetrievalStrategy();
         int bi = 0;
         List<Object> result = new ArrayList<>();
         for (Object aItem : a) {
@@ -206,11 +227,11 @@ class MapMerging {
                 continue;
             }
             // 查找a在b中的序号
-            int bIndex = options.findInList(aItem, b);
+            int bIndex = utils.findObjectInList(aItem, b, options.getListItemKeys());
             if (bIndex < 0) {
                 // a在b中不存在
                 String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
-                result.add(options.resolveOldValue(fieldKey, aItem));
+                result.add(strategy.resolveOldValue(fieldKey, aItem));
                 continue;
             }
             // a在b中存在
@@ -226,9 +247,9 @@ class MapMerging {
                     continue;
                 }
                 // 查找b在a中的序号
-                int aIndex = options.findInList(bItem, a);
+                int aIndex = utils.findObjectInList(bItem, a, options.getListItemKeys());
                 if (aIndex < 0) {
-                    result.add(options.resolveNewValue(fieldKey, bItem));
+                    result.add(strategy.resolveNewValue(fieldKey, bItem));
                 } else {
                     result.add(doMergeValue(fieldKey, a.get(aIndex), bItem, options));
                 }
@@ -238,7 +259,7 @@ class MapMerging {
             Object bItem = b.get(bi);
             if (!options.isMergeOptions(bItem)) {
                 String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
-                result.add(options.resolveNewValue(fieldKey, bItem));
+                result.add(strategy.resolveNewValue(fieldKey, bItem));
             }
         }
         return result;
@@ -254,7 +275,9 @@ class MapMerging {
      * @param options 合并选项
      * @return 新数组
      */
-    private static List<?> doMergeNotNullListForAppend(String field, List<?> a, List<?> b, MergeOptions options) {
+    private List<?> doMergeNotNullListForAppend(String field, List<?> a, List<?> b, MergeOptions options) {
+        MergeUtils utils = registry.getMergeUtils();
+        RetrievalStrategy strategy = registry.getRetrievalStrategy();
         // 遍历a列表, 不在b列表中的直接添加到结果集中, 在b列表中的添加到sameObjects临时变量中
         List<Object> result = new ArrayList<>();
         // key=bIndex
@@ -264,14 +287,14 @@ class MapMerging {
                 continue;
             }
             // 从b列表中查找匹配对象
-            int bIndex = options.findInList(aItem, b);
+            int bIndex = utils.findObjectInList(aItem, b, options.getListItemKeys());
             if (bIndex >= 0) {
                 // 在b列表中的添加到sameObjects临时变量中
                 sameObjects.put(bIndex, aItem);
             } else {
                 // 不在b列表中的直接添加到结果集中
                 String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
-                result.add(options.resolveOldValue(fieldKey, aItem));
+                result.add(strategy.resolveOldValue(fieldKey, aItem));
             }
         }
         // 遍历b列表, 逐一添加到结果集中
@@ -282,7 +305,7 @@ class MapMerging {
             }
             String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
             if (!sameObjects.containsKey(i)) {
-                result.add(options.resolveNewValue(fieldKey, bItem));
+                result.add(strategy.resolveNewValue(fieldKey, bItem));
             } else {
                 Object aItem = sameObjects.get(i);
                 result.add(doMergeValue(fieldKey, aItem, bItem, options));
@@ -301,7 +324,9 @@ class MapMerging {
      * @param options 合并选项
      * @return 新数组
      */
-    private static List<?> doMergeNotNullListForPrepend(String field, List<?> a, List<?> b, MergeOptions options) {
+    private List<?> doMergeNotNullListForPrepend(String field, List<?> a, List<?> b, MergeOptions options) {
+        MergeUtils utils = registry.getMergeUtils();
+        RetrievalStrategy strategy = registry.getRetrievalStrategy();
         // 遍历b列表, 不在a列表中的直接添加到结果集中, 在a列表中的合并后添加到结果集中
         List<Object> result = new ArrayList<>();
         // 记录a列表中已处理掉的元素序号
@@ -312,11 +337,11 @@ class MapMerging {
                 continue;
             }
             // 从a列表中查找匹配对象
-            int aIndex = options.findInList(bItem, a);
+            int aIndex = utils.findObjectInList(bItem, a, options.getListItemKeys());
             String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
             if (aIndex < 0) {
                 // 不在a列表中的直接添加到结果集中
-                result.add(options.resolveNewValue(fieldKey, bItem));
+                result.add(strategy.resolveNewValue(fieldKey, bItem));
             } else {
                 // 在a列表中的合并后添加到结果集中
                 aIndexes.put(aIndex, null);
@@ -335,13 +360,13 @@ class MapMerging {
                 continue;
             }
             String fieldKey = StringTools.concat('.', field, "[" + result.size() + "]");
-            result.add(options.resolveOldValue(fieldKey, aItem));
+            result.add(strategy.resolveOldValue(fieldKey, aItem));
         }
         return result;
     }
 
     /** 递归清除合并选项 **/
-    private static void doRecursiveClearMergeOptions(Map<String, Object> object, MergeOptions defaults) {
+    private void doRecursiveClearMergeOptions(Map<String, Object> object, MergeOptions defaults) {
         if (VerifyTools.isBlank(object)) {
             return;
         }
@@ -359,7 +384,7 @@ class MapMerging {
     }
 
     /** 递归清除合并选项 **/
-    private static void doRecursiveClearMergeOptions(List<?> objects, MergeOptions defaults) {
+    private void doRecursiveClearMergeOptions(List<?> objects, MergeOptions defaults) {
         if (VerifyTools.isBlank(objects)) {
             return;
         }
@@ -370,7 +395,9 @@ class MapMerging {
         }
 
         List<Map<String, Object>> maps = MapTools.toJsonMaps(objects);
-        MergeOptions options = defaults.clearMergeOptions(null, maps);
+        MergeUtils utils = registry.getMergeUtils();
+        Map<String, Object> temp = utils.clearMergeOptions(maps, defaults.getOptionField());
+        MergeOptions options = defaults.copyWith(temp);
         if (options == null) {
             options = defaults;
         }
