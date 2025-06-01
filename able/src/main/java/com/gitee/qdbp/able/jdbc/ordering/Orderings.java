@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import com.gitee.qdbp.tools.parse.StringAccess;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 
 /**
  * 排序工具类<br>
@@ -189,6 +190,22 @@ public class Orderings extends ArrayList<Ordering> implements Serializable {
         } else {
             return super.removeAll(c);
         }
+    }
+
+    @Override
+    public String toString() {
+        if (this.isEmpty()) {
+            return null;
+        }
+        List<String> results = new ArrayList<>();
+        for (Ordering ordering : this) {
+            if (ordering.getOriginal() != null) {
+                results.add(ordering.getOriginal());
+            } else {
+                results.add(ordering.getOrderBy() + ' ' + ordering.getOrderType());
+            }
+        }
+        return ConvertTools.joinToString(results, ", ");
     }
 
     /** 解析排序字段 **/
