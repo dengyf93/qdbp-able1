@@ -18,6 +18,9 @@ import com.gitee.qdbp.tools.utils.VerifyTools;
  */
 class FieldRuleDefaultParser implements FieldRuleParser {
 
+    /** 默认实例 **/
+    public static final FieldRuleParser defaults = new FieldRuleDefaultParser();
+
     /**
      * 解析字段信息
      *

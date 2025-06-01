@@ -3,12 +3,14 @@ package com.gitee.qdbp.able.map.build;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.annotations.Supports;
+import com.gitee.qdbp.able.beans.ModifyStatus;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildRegistry;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldResolver;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldRuleParser;
+import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.NamingTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 
@@ -19,6 +21,11 @@ import com.gitee.qdbp.tools.utils.StringTools;
  * @version 20250510
  */
 class MapBuildRegistry implements BuildRegistry {
+
+    /** 默认实例 **/
+    public static final MapBuildRegistry defaults = new MapBuildRegistry();
+
+    private final ModifyStatus modifyStatus = new ModifyStatus();
 
     /** 字段信息解析类 **/
     private FieldRuleParser fieldRuleParser;
@@ -34,8 +41,10 @@ class MapBuildRegistry implements BuildRegistry {
     }
 
     /** 设置构建选项的解析类 **/
-    public void setBuildOptionFinder(BuildOptions.Finder buildOptionFinder) {
+    public MapBuildRegistry setBuildOptionFinder(BuildOptions.Finder buildOptionFinder) {
+        this.modifyStatus.checkModifiable();
         this.buildOptionFinder = buildOptionFinder;
+        return this;
     }
 
     /** 获取构建选项的解析类 **/
@@ -47,17 +56,20 @@ class MapBuildRegistry implements BuildRegistry {
     /** 获取字段信息解析类 **/
     @Override
     public FieldRuleParser getFieldRuleParser() {
-        return fieldRuleParser != null ? fieldRuleParser : FieldRuleParser.defaults;
+        return fieldRuleParser != null ? fieldRuleParser : FieldRuleDefaultParser.defaults;
     }
 
     /** 设置字段信息解析类 **/
     @Override
-    public void setFieldRuleParser(FieldRuleParser fieldRuleParser) {
+    public MapBuildRegistry setFieldRuleParser(FieldRuleParser fieldRuleParser) {
+        this.modifyStatus.checkModifiable();
         this.fieldRuleParser = fieldRuleParser;
+        return this;
     }
 
     @Override
     public MapBuildRegistry addFieldResolver(FieldResolver resolver) {
+        this.modifyStatus.checkModifiable();
         Class<?> clazz = resolver.getClass();
         Supports annotation = clazz.getAnnotation(Supports.class);
         if (annotation != null) {
@@ -81,6 +93,7 @@ class MapBuildRegistry implements BuildRegistry {
     /** 增加转换规则处理类 **/
     @Override
     public MapBuildRegistry addFieldResolver(String ruleType, FieldResolver resolver) {
+        this.modifyStatus.checkModifiable();
         fieldResolverInstances.put(ruleType, resolver);
         return this;
     }
@@ -94,5 +107,22 @@ class MapBuildRegistry implements BuildRegistry {
                     .setDetails("FieldResolver not found by ruleType={}", ruleType);
         }
         return resolver;
+    }
+
+    @Override
+    public MapBuildRegistry lockToUnmodifiable() {
+        this.modifyStatus.lockToUnmodifiable();
+        return this;
+    }
+
+    @Override
+    public MapBuildRegistry copy() {
+        MapBuildRegistry instance = new MapBuildRegistry();
+        instance.setFieldRuleParser(ConvertTools.tryCopyObject(fieldRuleParser));
+        instance.setBuildOptionFinder(ConvertTools.tryCopyObject(buildOptionFinder));
+        for (Map.Entry<String, FieldResolver> entry : fieldResolverInstances.entrySet()) {
+            instance.addFieldResolver(entry.getKey(), ConvertTools.tryCopyObject(entry.getValue()));
+        }
+        return instance;
     }
 }

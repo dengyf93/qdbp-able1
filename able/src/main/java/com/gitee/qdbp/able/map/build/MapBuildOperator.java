@@ -74,7 +74,7 @@ class MapBuildOperator {
         this.root = root;
         this.current = root;
         this.options = options;
-        this.registry = registry != null ? registry : BuildRegistry.defaults;
+        this.registry = registry;
         this.variables = new MapPlus();
         this.batchContainer = new BatchContainer();
     }

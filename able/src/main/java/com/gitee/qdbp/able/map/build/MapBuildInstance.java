@@ -37,8 +37,13 @@ class MapBuildInstance implements MapBuilder {
     }
 
     @Override
-    public MapBuilder instance(BuildRegistry registry) {
-        return new MapBuildInstance(registry);
+    public BuildRegistry registry() {
+        return registry;
+    }
+
+    @Override
+    public MapBuildInstance copy() {
+        return new MapBuildInstance(registry.copy());
     }
 
     @Override
@@ -167,7 +172,7 @@ class MapBuildInstance implements MapBuilder {
             // 模板中, 左侧的cashBalance是configField(配置字段名), 右侧整串是configValue(配置内容)
             // 右侧的cashBalanceAmount是targetField(待查找的目标字段名)
             String configField = entry.getKey();
-            if (StringTools.isExists(configField, ELSE_FIELD, THIS_FIELD, OPTION_FIELD)) {
+            if (StringTools.isExists(configField, ELSE_FIELD, THIS_FIELD, options.getOptionField())) {
                 continue;
             }
             consumed.put(configField, null);
@@ -329,14 +334,14 @@ class MapBuildInstance implements MapBuilder {
         } else if (options.getFillElse() != null) {
             return options.getFillElse();
         } else {
-            return countRealMapKeys(template) == 0;
+            return countRealMapKeys(template, options) == 0;
         }
     }
 
-    private static int countRealMapKeys(Map<String, Object> template) {
+    private static int countRealMapKeys(Map<String, Object> template, BuildOptions options) {
         List<String> keys = new ArrayList<>();
         for (String key : template.keySet()) {
-            if (StringTools.isNotExists(key, ELSE_FIELD, THIS_FIELD, OPTION_FIELD)) {
+            if (StringTools.isNotExists(key, ELSE_FIELD, THIS_FIELD, options.getOptionField())) {
                 keys.add(key);
             }
         }

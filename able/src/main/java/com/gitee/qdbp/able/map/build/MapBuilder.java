@@ -12,13 +12,13 @@ import com.gitee.qdbp.tools.beans.MapPlus;
  * @author zhaohuihua
  * @version 20250510
  */
-public interface MapBuilder {
+public interface MapBuilder extends Copyable {
 
     /** 选项字段 **/
     String OPTION_FIELD = "$build$";
 
     /** 默认实例 **/
-    MapBuilder defaults = new MapBuildInstance(BuildRegistry.defaults);
+    MapBuilder defaults = new MapBuildInstance(MapBuildRegistry.defaults);
 
     /**
      * 根据模板构建Map
@@ -32,8 +32,12 @@ public interface MapBuilder {
     Map<String, Object> building(Map<String, Object> source, String dataField,
             Map<String, Object> template, BuildOptions options);
 
-    /** 使用指定的注册中心创建新的实例 **/
-    MapBuilder instance(BuildRegistry registry);
+    /** 获取注册中心 **/
+    BuildRegistry registry();
+
+    /** 复制一个新实例 **/
+    @Override
+    MapBuilder copy();
 
     /** 字段解析配置对 **/
     // 例如 cashBalance: projectCashBalance
@@ -78,9 +82,6 @@ public interface MapBuilder {
     /** 字段信息解析器 **/
     interface FieldRuleParser {
 
-        /** 默认实例 **/
-        FieldRuleParser defaults = new FieldRuleDefaultParser();
-
         /**
          * 解析字段信息
          *
@@ -95,7 +96,7 @@ public interface MapBuilder {
     }
 
     /** Map构建参数注册中心 **/
-    interface FieldRuleRegistry {
+    interface FieldRuleRegistry extends Copyable {
 
         /** 增加转换规则处理类 (使用@Supports注解标记ruleType) **/
         FieldRuleRegistry addFieldResolver(FieldResolver resolver);
@@ -105,6 +106,13 @@ public interface MapBuilder {
 
         /** 查找转换规则处理类 **/
         FieldResolver findFieldRuleResolver(String ruleType);
+
+        /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
+        FieldRuleRegistry lockToUnmodifiable();
+
+        /** 复制一个新实例 **/
+        @Override
+        FieldRuleRegistry copy();
     }
 
     /** 字段取值模式 **/
@@ -130,17 +138,36 @@ public interface MapBuilder {
     /** Map构建参数注册中心 **/
     interface BuildRegistry extends FieldRuleRegistry {
 
-        /** 默认实例 **/
-        BuildRegistry defaults = new MapBuildRegistry();
+        /** 增加转换规则处理类 (使用@Supports注解标记ruleType) **/
+        @Override
+        BuildRegistry addFieldResolver(FieldResolver resolver);
+
+        /** 增加转换规则处理类 **/
+        @Override
+        BuildRegistry addFieldResolver(String ruleType, FieldResolver resolver);
+
+        /** 查找转换规则处理类 **/
+        @Override
+        FieldResolver findFieldRuleResolver(String ruleType);
 
         /** 获取字段信息解析类 **/
         FieldRuleParser getFieldRuleParser();
 
+        /** 设置字段信息解析类 **/
+        BuildRegistry setFieldRuleParser(FieldRuleParser fieldParser);
+
         /** 获取构建选项解析类 **/
         BuildOptions.Finder getBuildOptionFinder();
 
-        /** 设置字段信息解析类 **/
-        void setFieldRuleParser(FieldRuleParser fieldParser);
+        /** 设置构建选项解析类 **/
+        BuildRegistry setBuildOptionFinder(BuildOptions.Finder finder);
+
+        /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
+        BuildRegistry lockToUnmodifiable();
+
+        /** 复制一个新实例 **/
+        @Override
+        BuildRegistry copy();
     }
 
     /** Map构建选项 **/
@@ -164,14 +191,20 @@ public interface MapBuilder {
         /** 设置是否填充其他字段 **/
         BuildOptions setFillElse(Boolean fillElse);
 
+        /** 获取配置字段名 **/
+        String getOptionField();
+
+        /** 设置配置字段名 **/
+        BuildOptions setOptionField(String optionField);
+
         /** 复制对象 **/
         @Override
         BuildOptions copy();
 
         /** 复制对象, 并从map获取选项 **/
-        BuildOptions copy(Map<String, Object> map);
+        BuildOptions copyWith(Map<String, Object> map);
 
-        /** 构建选项解析类 **/
+        /** 构建选项查找类 **/
         interface Finder {
 
             /** 从模板中查找构造选项 **/

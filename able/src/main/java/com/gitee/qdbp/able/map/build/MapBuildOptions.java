@@ -7,6 +7,7 @@ import com.gitee.qdbp.able.beans.ModifyStatus;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldMode;
 import com.gitee.qdbp.tools.utils.MapTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 
 /**
@@ -21,11 +22,26 @@ class MapBuildOptions implements BuildOptions, Serializable {
 
     private final ModifyStatus modifyStatus = new ModifyStatus();
 
+    /** 配置字段名 **/
+    private String optionField;
+
     /** 字段取值模式 **/
     private FieldMode mode;
 
     /** 是否填充其他字段 **/
     private Boolean fillElse;
+
+    @Override
+    public String getOptionField() {
+        return optionField;
+    }
+
+    @Override
+    public MapBuildOptions setOptionField(String optionField) {
+        this.modifyStatus.checkModifiable();
+        this.optionField = optionField;
+        return this;
+    }
 
     /** 获取字段取值模式 **/
     @Override
@@ -71,7 +87,7 @@ class MapBuildOptions implements BuildOptions, Serializable {
 
     /** 根据指定的参数复制对象 **/
     @Override
-    public MapBuildOptions copy(Map<String, Object> map) {
+    public MapBuildOptions copyWith(Map<String, Object> map) {
         MapBuildOptions options = this.copy();
         if (map.containsKey("mode")) {
             FieldMode mode = FieldMode.of(MapTools.getString(map, "mode"));
@@ -112,7 +128,9 @@ class MapBuildOptions implements BuildOptions, Serializable {
         /** 从模板中查找构建选项, 如果不存在则返回defaults **/
         @Override
         public BuildOptions findBuildOptions(Map<String, Object> template, BuildOptions defaults) {
-            Object value = template.get(MapBuilder.OPTION_FIELD);
+            String optionField = defaults == null ? null : defaults.getOptionField();
+            String key = VerifyTools.nvl(optionField, MapBuilder.OPTION_FIELD);
+            Object value = MapTools.getValue(template, key);
             Map<String, Object> newer = null;
             if (value instanceof String) {
                 newer = new LinkedHashMap<>();
@@ -120,10 +138,10 @@ class MapBuildOptions implements BuildOptions, Serializable {
             } else if (value instanceof Map) {
                 newer = MapTools.toJsonMap((Map<?, ?>) value);
             }
-            if (newer == null) {
+            if (VerifyTools.isBlank(newer)) {
                 return defaults;
             } else {
-                return (defaults != null ? defaults : BuildOptions.MODE_A).copy(newer);
+                return (defaults != null ? defaults : BuildOptions.MODE_A).copyWith(newer);
             }
         }
     }

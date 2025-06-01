@@ -169,15 +169,15 @@ public class MapTools {
     }
 
     /**
-     * Map构建参数注册中心<br>
-     * 配置自定义字段取值规则:<br>
-     * MapTools.buildRegistry().addFieldResolver("date", FieldResolverForDate.defaults);<br>
-     * MapTools.buildRegistry().addFieldResolver("render", FieldResolverForRender.defaults);<br>
+     * 获取默认的模板构建实例<br>
+     * MapTools.builder().registry().addFieldResolver("date", FieldResolverForDate.defaults);<br>
+     * MapTools.builder().registry().addFieldResolver("render", FieldResolverForRender.defaults);<br>
+     * MapTools.builder().copy(); // 复制一个新实例<br>
      *
-     * @return 默认注册中心
+     * @return 实例对象
      */
-    public static BuildRegistry buildRegistry() {
-        return BuildRegistry.defaults;
+    public static MapBuilder builder() {
+        return MapBuilder.defaults;
     }
 
     /**
