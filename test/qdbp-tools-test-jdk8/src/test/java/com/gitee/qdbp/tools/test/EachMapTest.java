@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.able.map.walk.MapWalker;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.tools.beans.MapPlus;
 import com.gitee.qdbp.tools.utils.JsonTools;
@@ -51,7 +52,7 @@ public class EachMapTest {
         System.out.println("-------------------------------");
 
         final Map<String, Object> result = new LinkedHashMap<>();
-        MapTools.each(root, new MapTools.EachInterceptor() {
+        MapTools.each(root, new MapWalker.EachInterceptor() {
             @Override
             public void intercept(EachEntry entry) {
                 String fieldPath = entry.getKey();
@@ -77,7 +78,7 @@ public class EachMapTest {
         System.out.println("-------------------------------");
 
         final Map<String, Object> aResult = new LinkedHashMap<>();
-        MapTools.each(addresses, new MapTools.EachInterceptor() {
+        MapTools.each(addresses, new MapWalker.EachInterceptor() {
             @Override
             public void intercept(EachEntry entry) {
                 String fieldPath = entry.getKey();
