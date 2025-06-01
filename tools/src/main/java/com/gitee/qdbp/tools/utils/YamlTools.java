@@ -8,6 +8,7 @@ import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import com.gitee.qdbp.able.exception.ServiceException;
+import com.gitee.qdbp.able.map.walk.MapWalker;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.result.ResultCode;
 
@@ -241,7 +242,7 @@ public class YamlTools {
     private static final ListLikenessCleaner LIST_LIKENESS_CLEANER = new ListLikenessCleaner();
 
     /** Yaml的数组有时会解析成以key为序号的map, 因此加一个特殊处理 **/
-    private static class ListLikenessCleaner implements MapTools.EachInterceptor {
+    private static class ListLikenessCleaner implements MapWalker.EachInterceptor {
         @Override
         public void intercept(EachEntry entry) {
             if (entry.getValue() instanceof Map) {
