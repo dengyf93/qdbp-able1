@@ -16,7 +16,7 @@ public class StringAccess {
 
     private int index;
     private int endIndex;
-    private int length;
+    private final int length;
     private final String string;
     /** 是否支持多行模式 **/
     private boolean multiline;
@@ -48,6 +48,11 @@ public class StringAccess {
         this.length = string.length();
         this.multiline = multiline;
         this.lastReadSuccess = true;
+    }
+
+    /** 原始字符串 **/
+    public String original() {
+        return this.string;
     }
 
     /**
@@ -102,6 +107,11 @@ public class StringAccess {
         }
         this.index = index;
         return this;
+    }
+
+    /** 获取结束位置 **/
+    public int endIndex() {
+        return this.endIndex;
     }
 
     /**
@@ -580,13 +590,18 @@ public class StringAccess {
         return doPeekToEnd(index);
     }
 
+    /** 查看从开始至结束的完整字符串 **/
+    public String peekStartToEnd() {
+        return doPeekToEnd(0);
+    }
+
     private String doPeekToEnd(int index) {
         if (index >= endIndex) {
             this.lastReadSuccess = true;
             return null;
         } else {
             this.lastReadSuccess = true;
-            return string.substring(index);
+            return string.substring(index, endIndex);
         }
     }
 
