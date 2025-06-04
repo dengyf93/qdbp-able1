@@ -258,10 +258,10 @@ public interface MapBuilder extends Copyable {
     interface QueryKey {
         /** 数据类型 **/
         String getDataType();
-        /** 编号字段名 **/
-        String getCodeField();
-        /** 文本字段名 **/
-        String getTextField();
+        /** 源字段名 **/
+        String getSourceField();
+        /** 目标字段名 **/
+        String getTargetField();
     }
 
     /** 批量查询项: 字段取值中间结果, 等待汇总后批量查询 **/

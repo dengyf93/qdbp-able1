@@ -116,12 +116,12 @@ public abstract class BaseTableFieldResolver implements BatchResolver<QueryKey, 
         }
 
         /** 编号字段名 **/
-        public String getCodeField() {
+        public String getSourceField() {
             return codeField;
         }
 
         /** 文本字段名 **/
-        public String getTextField() {
+        public String getTargetField() {
             return textField;
         }
 
