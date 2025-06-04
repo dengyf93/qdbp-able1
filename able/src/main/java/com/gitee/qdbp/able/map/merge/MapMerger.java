@@ -12,7 +12,7 @@ import com.gitee.qdbp.able.matches.StringMatcher;
  *
  * @author zhaohuihua
  * @version 20250531
- * @since 5.10.250601
+ * @since 5.10.250604
  */
 public interface MapMerger extends Copyable {
 
@@ -81,6 +81,12 @@ public interface MapMerger extends Copyable {
 
         /** 设置合并选项查找类 **/
         MergeRegistry setMergeOptionFinder(MergeOptions.Finder finder);
+
+        /** 简单的合并选项, 不会查找optionField选项 **/
+        MergeOptions getSimpleOptions();
+
+        /** 配置项的合并选项, 会查找optionField选项 **/
+        MergeOptions getConfigOptions();
 
         /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
         MapMergeRegistry lockToUnmodifiable();
@@ -159,13 +165,6 @@ public interface MapMerger extends Copyable {
      * @since 5.6.240302
      */
     interface MergeOptions extends Copyable {
-
-        /** 默认实例 **/
-        MergeOptions defaults = new MapMergeOptions(MapMerger.defaults.registry()).lockToUnmodifiable();
-
-        /** 用于配置项合并的实例 **/
-        MergeOptions configs = new MapMergeOptions(MapMerger.defaults.registry())
-                .setOptionFieldDefaults().setForceNullDefaults().lockToUnmodifiable();
 
         /** 判断是不是合并选项 **/
         boolean isMergeOptions(Object object);
@@ -246,6 +245,9 @@ public interface MapMerger extends Copyable {
 
         /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
         MergeOptions lockToUnmodifiable();
+
+        /** 将选项插入目标数组中 **/
+        void insertInto(List<?> maps);
 
         @Override
         MergeOptions copy();

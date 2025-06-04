@@ -37,7 +37,8 @@ public class MapMergeTest {
 
     @Test
     public void testAppendMergeSimpleList() {
-        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.APPEND);
+        MergeOptions options = MapTools.merger().registry().getSimpleOptions()
+                .copy().setListMergeMode(MergeMode.APPEND);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = q,r,y,u,w,s,x,e,t,d,c
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -51,7 +52,8 @@ public class MapMergeTest {
 
     @Test
     public void testPrependMergeSimpleList() {
-        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.PREPEND);
+        MergeOptions options = MapTools.merger().registry().getSimpleOptions()
+                .copy().setListMergeMode(MergeMode.PREPEND);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = w,s,x,e,t,d,c,q,r,y,u
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -65,7 +67,8 @@ public class MapMergeTest {
 
     @Test
     public void testOverrideMergeSimpleList() {
-        MergeOptions options = MergeOptions.defaults.copy().setListMergeMode(MergeMode.OVERRIDE);
+        MergeOptions options = MapTools.merger().registry().getSimpleOptions()
+                .copy().setListMergeMode(MergeMode.OVERRIDE);
         // q,w,e,r,t,y,u + w,s,x,e,t,d,c = w,s,x,e,t,d,c
         List<String> a = StringTools.splits("q,w,e,r,t,y,u");
         List<String> b = StringTools.splits("w,s,x,e,t,d,c");
@@ -84,8 +87,11 @@ public class MapMergeTest {
 
         Map<String, Object> expected = MapTools.getSubMap(map, "merged");
 
-        MergeOptions options = MergeOptions.configs.copy()
-                .addListItemKeys("id").setCustomization(MyCustomization.defaults).lockToUnmodifiable();
+        MergeOptions options = MapTools.merger().registry().getConfigOptions()
+                .copy()
+                .addListItemKeys("id")
+                .setCustomization(MyCustomization.defaults)
+                .lockToUnmodifiable();
         Map<String, Object> object3 = MapTools.merging(object1, object2, options);
 
         JsonFeature.Serialization feature = JsonFeature.serialization().setPrettyFormat(true);
@@ -107,7 +113,8 @@ public class MapMergeTest {
         MapMerger merger = MapTools.merger().copy();
         merger.registry().setRetrievalStrategy(new DiffStrategy()).lockToUnmodifiable();
 
-        MergeOptions options = MergeOptions.configs.copy()
+        MergeOptions options = MapTools.merger().registry().getConfigOptions()
+                .copy()
                 .addListItemKeys("id")
                 .setIgnoreFieldMatcher(new EndsStringMatcher("AsJson"))
                 .lockToUnmodifiable();

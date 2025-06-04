@@ -80,6 +80,12 @@ class MapMergeOptions implements MergeOptions {
         return this;
     }
 
+    @Override
+    public void insertInto(List<?> list) {
+        MergeUtils utils = registry.getMergeUtils();
+        utils.insertMergeOptions(list, optionField, this);
+    }
+
     /** 判断是不是合并选项 **/
     @Override
     public boolean isMergeOptions(Object object) {

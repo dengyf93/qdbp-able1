@@ -50,7 +50,7 @@ class MapMergeInstance implements MapMerger {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new LinkedHashMap<>();
         }
-        options = options != null ? options : MergeOptions.defaults;
+        options = options != null ? options : registry.getConfigOptions();
         Map<String, Object> result;
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             result = ConvertTools.deepCopyObject(b);
@@ -72,7 +72,7 @@ class MapMergeInstance implements MapMerger {
         if (VerifyTools.isBlank(a) && VerifyTools.isBlank(b)) {
             return new ArrayList<>();
         }
-        options = options != null ? options : MergeOptions.defaults;
+        options = options != null ? options : registry.getConfigOptions();
         List<?> results;
         if (VerifyTools.isBlank(a)) {
             results = new ArrayList<>(ConvertTools.deepCopyObject(b));

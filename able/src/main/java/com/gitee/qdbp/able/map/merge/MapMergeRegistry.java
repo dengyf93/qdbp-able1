@@ -20,6 +20,11 @@ public class MapMergeRegistry implements MergeRegistry {
 
     private final ModifyStatus modifyStatus = new ModifyStatus();
 
+    /** 简单的合并选项 **/
+    private final MergeOptions simpleOptions;
+    /** 用于配置项的合并选项 **/
+    private final MergeOptions configOptions;
+
     /** 合并工具类 **/
     private MergeUtils mergeUtils;
     /** 取值策略 **/
@@ -28,6 +33,12 @@ public class MapMergeRegistry implements MergeRegistry {
     private MergeOptions.Finder mergeOptionFinder;
     /** 默认的选项查找类 **/
     private MergeOptions.Finder defaultOptionFinder;
+
+    public MapMergeRegistry() {
+        this.simpleOptions = new MapMergeOptions(this).lockToUnmodifiable();
+        this.configOptions = new MapMergeOptions(this)
+                .setOptionFieldDefaults().setForceNullDefaults().lockToUnmodifiable();
+    }
 
     @Override
     public RetrievalStrategy getRetrievalStrategy() {
@@ -70,6 +81,16 @@ public class MapMergeRegistry implements MergeRegistry {
         this.modifyStatus.checkModifiable();
         this.mergeOptionFinder = finder;
         return this;
+    }
+
+    @Override
+    public MergeOptions getSimpleOptions() {
+        return this.simpleOptions;
+    }
+
+    @Override
+    public MergeOptions getConfigOptions() {
+        return this.configOptions;
     }
 
     @Override
