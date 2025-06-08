@@ -175,7 +175,7 @@ class MapMergeOptions implements MergeOptions {
 
     /** 设置列表中对象的排序方式 **/
     @Override
-    public MapMergeOptions setOrderBy(String orderBy) {
+    public MapMergeOptions setListOrderBy(String orderBy) {
         this.modifyStatus.checkModifiable();
         this.listOrderBy = Orderings.of(orderBy);
         return this;
@@ -305,7 +305,7 @@ class MapMergeOptions implements MergeOptions {
         }
         String orderBy = MapTools.getString(map, "orderBy");
         if (VerifyTools.isNotBlank(orderBy)) {
-            result.setOrderBy(orderBy);
+            result.setListOrderBy(orderBy);
         }
         List<String> nullValues = MapTools.getStrings(map, "nullValue||forceNullValue");
         if (VerifyTools.isNotBlank(nullValues)) {

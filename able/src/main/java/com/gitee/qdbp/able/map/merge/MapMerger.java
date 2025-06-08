@@ -197,7 +197,7 @@ public interface MapMerger extends Copyable {
         MergeOptions setListOrderBy(Orderings listOrderBy);
 
         /** 设置列表中对象的排序方式 **/
-        MergeOptions setOrderBy(String orderBy);
+        MergeOptions setListOrderBy(String listOrderBy);
 
         /** 获取选项字段名 **/
         String getOptionField();
