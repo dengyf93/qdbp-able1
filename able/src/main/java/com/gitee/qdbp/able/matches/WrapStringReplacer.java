@@ -3,8 +3,10 @@ package com.gitee.qdbp.able.matches;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.tools.parse.StringAccess;
 import com.gitee.qdbp.tools.utils.IndentTools;
 import com.gitee.qdbp.tools.utils.StringTools;
@@ -73,7 +75,7 @@ public class WrapStringReplacer implements StringReplacer {
 
     /** 增加替换规则 **/
     public void addReplacers(String... rules) {
-        if (rules != null && rules.length > 0) {
+        if (rules != null) {
             for (String rule : rules) {
                 this.replacers.add(parseReplacer(rule));
             }
@@ -94,7 +96,41 @@ public class WrapStringReplacer implements StringReplacer {
         }
     }
 
-    private static final Parsers MATCHER_PARSER = new Parsers();
+    /** 解析成对的替换规则集合 **/
+    // source -- target
+    public static KeyString parseReplaceKeyValue(String rule, String delimiter) {
+        int index = rule.indexOf(delimiter);
+        if (index <= 0) {
+            return null;
+        }
+        String source = StringTools.trimRight(rule.substring(0, index));
+        String target = StringTools.trimLeft(rule.substring(index + delimiter.length()));
+        if ("{null}".equals(target)) {
+            target = "";
+        }
+        return new KeyString(source, target);
+    }
+
+    /** 解析成对的替换规则集合 **/
+    // source -- target
+    public static Map<String, String> parseReplacePairs(String rules, char... chars) {
+        VerifyTools.requireNotBlank(rules, "rules");
+        if (chars == null || chars.length == 0) {
+            chars = new char[] {'\n'};
+        }
+        Map<String, String> maps = new LinkedHashMap<>();
+        List<String> lines = StringTools.splits(rules, chars);
+        String delimiter = "--";
+        for (String line : lines) {
+            KeyString item = parseReplaceKeyValue(line, delimiter);
+            if (item != null) {
+                maps.put(item.getKey(), item.getValue());
+            }
+        }
+        return maps;
+    }
+
+    private static final Parsers REPLACER_PARSER = new Parsers();
 
     /**
      * 解析文本替换规则
@@ -119,7 +155,7 @@ public class WrapStringReplacer implements StringReplacer {
      */
     public static StringReplacer parseReplacer(String rule, String defaultMode) {
         VerifyTools.requireNotBlank(rule, "rule");
-        return MATCHER_PARSER.parseReplacer(rule, defaultMode);
+        return REPLACER_PARSER.parseReplacer(rule, defaultMode);
     }
 
     /**
@@ -132,7 +168,7 @@ public class WrapStringReplacer implements StringReplacer {
      */
     public static StringReplacer parseReplacers(String rules) {
         VerifyTools.requireNotBlank(rules, "rules");
-        return MATCHER_PARSER.parseReplacers(rules);
+        return REPLACER_PARSER.parseReplacers(rules);
     }
 
     /**
@@ -146,7 +182,7 @@ public class WrapStringReplacer implements StringReplacer {
      * @see WrapStringReplacer.Parsers#parseReplacer(String)
      */
     public static StringReplacer parseReplacers(String rules, String defaultMode, char... chars) {
-        return MATCHER_PARSER.parseReplacers(rules, defaultMode, chars);
+        return REPLACER_PARSER.parseReplacers(rules, defaultMode, chars);
     }
 
     /**
@@ -158,7 +194,7 @@ public class WrapStringReplacer implements StringReplacer {
      * @see WrapStringReplacer.Parsers#parseReplacer(String)
      */
     public static StringReplacer parseReplacers(List<String> rules) {
-        return MATCHER_PARSER.parseReplacers(rules);
+        return REPLACER_PARSER.parseReplacers(rules);
     }
 
     /**
@@ -171,7 +207,7 @@ public class WrapStringReplacer implements StringReplacer {
      * @see WrapStringReplacer.Parsers#parseReplacer(String)
      */
     public static StringReplacer parseReplacers(List<String> rules, String defaultMode) {
-        return MATCHER_PARSER.parseReplacers(rules, defaultMode);
+        return REPLACER_PARSER.parseReplacers(rules, defaultMode);
     }
 
     /**
@@ -193,7 +229,7 @@ public class WrapStringReplacer implements StringReplacer {
 
         public Parsers(boolean addDefaultParsers) {
             if (addDefaultParsers) {
-                addParser(new DefaultParser());
+                addParser(new PairParser());
             }
         }
 
@@ -253,12 +289,12 @@ public class WrapStringReplacer implements StringReplacer {
             return parseReplacerWithExcludeParser(rule, defaultMode, null);
         }
 
-        protected StringReplacer parseReplacerWithExcludeParser(String rule, String defaultMode, Object excludeParser) {
+        protected StringReplacer parseReplacerWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
             StringReplacer Replacer = doParseReplacerWithExcludeParser(rule, defaultMode, excludeParser);
             return Replacer != null ? Replacer : new NothingStringReplacer();
         }
 
-        private StringReplacer doParseReplacerWithExcludeParser(String rule, String defaultMode, Object excludeParser) {
+        private StringReplacer doParseReplacerWithExcludeParser(String rule, String defaultMode, Parser excludeParser) {
             // 先遍历判断解析器是否支持
             for (ParserByBase parser : this.baseParsers) {
                 if (parser != null && parser != excludeParser && parser.supports(rule)) {
@@ -396,7 +432,7 @@ public class WrapStringReplacer implements StringReplacer {
         }
     }
 
-    public static abstract class RecursiveParser {
+    public static abstract class RecursiveParser implements Parser {
         private Parsers parsers;
 
         public StringReplacer recursiveParse(String rule, String defaultMode) {
@@ -404,36 +440,51 @@ public class WrapStringReplacer implements StringReplacer {
         }
 
         public List<StringReplacer> recursiveParse(List<String> rules, String defaultMode) {
-            List<StringReplacer> Replacers = new ArrayList<>();
+            List<StringReplacer> replacers = new ArrayList<>();
             for (String item : rules) {
-                StringReplacer Replacer = recursiveParse(item, defaultMode);
-                if (Replacer != null) {
-                    Replacers.add(Replacer);
+                StringReplacer replacer = recursiveParse(item, defaultMode);
+                if (replacer != null) {
+                    replacers.add(replacer);
                 }
             }
-            return Replacers;
+            return replacers;
         }
     }
 
     /**
-     * 字符串替换规则基础解析器
+     * 成对的字符串替换规则解析器
      *
      * @author zhaohuihua
-     * @version 20220206
+     * @version 20231202
      */
-    private static class DefaultParser implements ParserByMode {
+    public static class PairParser implements ParserByMode {
 
         @Override
         public String[] supportModes() {
-            return new String[] { "rgp", "regexp", "simple" };
+            return new String[] {"rgp", "regexp", "simple"};
+        }
+
+        private final String delimiter;
+
+        public PairParser() {
+            this("--");
+        }
+
+        public PairParser(String delimiter) {
+            this.delimiter = delimiter;
         }
 
         @Override
         public StringReplacer parse(String rule, String mode, String defaultMode) {
+            KeyString pairs = parseReplaceKeyValue(rule, delimiter);
+            return pairs == null ? null : create(pairs.getKey(), pairs.getValue(), mode, defaultMode);
+        }
+
+        protected StringReplacer create(String source, String target, String mode, String defaultMode) {
             if ("rgp".equals(mode) || "regexp".equals(mode)) {
-                return RegexpStringReplacer.parseReplacer(rule);
+                return new RegexpStringReplacer(source, target);
             } else if ("simple".equals(mode)) {
-                return SimpleStringReplacer.parseReplacer(rule);
+                return new SimpleStringReplacer(source, target);
             } else {
                 return null;
             }

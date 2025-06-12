@@ -1,12 +1,10 @@
 package com.gitee.qdbp.tools.utils;
 
-import java.io.IOException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
-import com.gitee.qdbp.able.enums.FileErrorCode;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
 import com.gitee.qdbp.json.JsonService;
@@ -67,21 +65,13 @@ class JsonFactory {
     }
 
     private static synchronized JsonService findConfigJsonService() {
-        String configPath = "settings/global/json-service.yml";
-        List<URL> urls = PathTools.scanResources(configPath);
-
-        URL url = urls.get(0);
-        String string;
-        String path = PathTools.getJarRelativePath(url);
-        try {
-            string = PathTools.downloadString(url);
-        } catch (IOException e) {
-            throw new ServiceException(FileErrorCode.FILE_READ_ERROR, e).setDetails(path);
-        }
-        Map<String, String> roots = RuleTools.splitRuleKeyValues(string).asMap();
+        String configPath = "settings/global/JsonService.yml";
+        KeyString resource = PathTools.scanTextResource(configPath);
+        String path = resource.getKey();
+        Map<String, String> roots = RuleTools.splitRuleKeyValues(resource.getValue()).asMap();
         String rootValue = roots.get("json-service");
         if (VerifyTools.isBlank(rootValue)) {
-            throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR)
+            throw new ServiceException(ResultCode.SYSTEM_CONFIG_NOT_FOUND)
                     .setDetails("json-service config missing --> " + path);
         }
         List<StringWithAttrs> contents = RuleTools.splitRuleWithAttrs(rootValue);
@@ -138,6 +128,6 @@ class JsonFactory {
         // 所有requiredClass都不在jvm当中
         String msg = "JsonService instance not found for [{}] --> {}";
         String traces = ConvertTools.joinToString(names);
-        throw new ServiceException(ResultCode.SYSTEM_CONFIG_ERROR).setDetails(msg, traces, path);
+        throw new ServiceException(ResultCode.SERVER_INNER_ERROR).setDetails(msg, traces, path);
     }
 }

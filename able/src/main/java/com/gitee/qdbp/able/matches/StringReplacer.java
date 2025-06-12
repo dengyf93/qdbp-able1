@@ -16,8 +16,12 @@ public interface StringReplacer {
      */
     String replace(String string);
 
+    /** 规则解析处理接口 **/
+    interface Parser {
+    }
+
     /** 基础的规则解析处理接口 **/
-    interface ParserByBase {
+    interface ParserByBase extends Parser {
 
         /** 是否支持解析 **/
         boolean supports(String rule);
@@ -27,7 +31,7 @@ public interface StringReplacer {
     }
 
     /** 按mode解析的规则解析处理接口 **/
-    interface ParserByMode {
+    interface ParserByMode extends Parser {
 
         /** 支持的匹配模式 **/
         String[] supportModes();

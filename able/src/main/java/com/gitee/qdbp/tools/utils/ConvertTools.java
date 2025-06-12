@@ -1294,22 +1294,21 @@ public class ConvertTools {
             }
         } else if (fieldName != null) {
             try {
-                if (fieldName.endsWith("OfMinInDay") || fieldName.endsWith("OfMinDay")) {
+                if (fieldName.endsWith("OfMinWithDay") || fieldName.endsWith("OfMinDay")) {
                     Date date = DateTools.parse(fieldValue);
                     return DateTools.toStartTime(date);
-                } else if (fieldName.endsWith("OfMaxInDay") || fieldName.endsWith("OfMaxDay")) {
+                } else if (fieldName.endsWith("OfMaxWithDay") || fieldName.endsWith("OfMaxDay")) {
                     Date date = DateTools.parse(fieldValue);
                     return DateTools.toEndTime(date);
                 } else if (fieldName.endsWith("Date") || fieldName.endsWith("_DATE")) {
                     return DateTools.parse(fieldValue);
                 } else if (fieldName.endsWith("Time") || fieldName.endsWith("_TIME")) {
                     return DateTools.parse(fieldValue);
-                } else if (isLikeDateFormat(fieldValue)) {
-                    return DateTools.parse(fieldValue);
                 }
             } catch (IllegalArgumentException ignore) {
             }
-        } else if (isLikeDateFormat(fieldValue)) {
+        }
+        if (DateTools.isLikeDateFormat(fieldValue)) {
             try {
                 return DateTools.parse(fieldValue);
             } catch (IllegalArgumentException ignore) {
@@ -1317,48 +1316,6 @@ public class ConvertTools {
         }
 
         return fieldValue;
-    }
-
-    /** 支持哪些日期格式 **/
-    private static final List<String> DATE_FORMATS = Arrays.asList(
-            "yyyy-MM-dd", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm:ss.SSS"
-    );
-
-    private static boolean isLikeDateFormat(String source) {
-        for (String format : DATE_FORMATS) {
-            if (isDateFormatMatches(source, format)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // 检查字符串是不是日期时间格式
-    private static boolean isDateFormatMatches(String source, String format) {
-        if (VerifyTools.isAnyBlank(source, format)) {
-            return false;
-        }
-        int sLength = source.length();
-        int fLength = format.length();
-        if (sLength != fLength) {
-            return false;
-        }
-        for (int i = 0; i < fLength; i++) {
-            char s = source.charAt(i);
-            char c = format.charAt(i);
-            if (c == 'y' || c == 'M' || c == 'd' || c == 'H' || c == 'h' || c == 'm' || c == 's' || c == 'S') {
-                // 遇到yyyy MM dd HH mm ss SSS之类的字符, 则原字符必须是数字
-                if (s < '0' || s > '9') {
-                    return false;
-                }
-            } else {
-                // 遇到其他字符, 则原字符必须与该字符相等
-                if (s != c) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     /**
@@ -1684,6 +1641,20 @@ public class ConvertTools {
             }
         }
         return result;
+    }
+
+    /**
+     * 深度复制对象<br>
+     * 调用Copyable的copy()方法进行复制<br>
+     * List/Set/Map容器将会循环递归复制其中的内容<br>
+     * 与deepCopyObject的不同是, 这个方法不会抛出异常
+     *
+     * @param value 原对象
+     * @return 复制后的对象
+     * @param <T> 对象类型
+     */
+    public static <T> T tryCopyObject(T value) {
+        return doDeepCopyObject(value);
     }
 
     @SuppressWarnings("unchecked")

@@ -85,11 +85,10 @@ public class KeyValue<V> implements Comparable<KeyValue<V>>, Serializable {
      * @return Map
      */
     public static <V, C extends V, KV extends KeyValue<C>> Map<String, V> toMap(List<KV> list) {
-        if (list == null) {
-            return null;
-        }
-
         Map<String, V> map = new LinkedHashMap<>();
+        if (list == null) {
+            return map;
+        }
         for (KeyValue<C> i : list) {
             map.put(i.key, i.value);
         }

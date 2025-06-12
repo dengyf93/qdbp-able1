@@ -19,6 +19,7 @@ import java.util.ResourceBundle;
 import java.util.ResourceBundle.Control;
 import com.gitee.qdbp.able.exception.ResourceNotFoundException;
 import com.gitee.qdbp.tools.files.PathTools;
+import com.gitee.qdbp.tools.utils.ClassTools;
 import com.gitee.qdbp.tools.utils.Config;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
@@ -257,7 +258,7 @@ public class LocaleTools {
         public InputStream run() throws IOException {
 
             List<URL> urls = PathTools.scanResources(resource);
-            ClassLoader threadLoader = PathTools.getDefaultClassLoader();
+            ClassLoader threadLoader = ClassTools.getDefaultClassLoader();
             if (threadLoader == null) {
                 threadLoader = ClassLoader.getSystemClassLoader();
             }

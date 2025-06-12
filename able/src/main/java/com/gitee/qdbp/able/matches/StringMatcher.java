@@ -52,8 +52,12 @@ public interface StringMatcher {
         AND, OR
     }
 
+    /** 规则解析处理接口 **/
+    interface Parser {
+    }
+
     /** 基础的规则解析处理接口 **/
-    interface ParserByBase {
+    interface ParserByBase extends Parser {
 
         /** 是否支持解析 **/
         boolean supports(String rule);
@@ -63,7 +67,7 @@ public interface StringMatcher {
     }
 
     /** 按匹配模式解析的规则解析处理接口 **/
-    interface ParserByMode {
+    interface ParserByMode extends Parser {
 
         /** 支持的匹配模式 **/
         String[] supportModes();

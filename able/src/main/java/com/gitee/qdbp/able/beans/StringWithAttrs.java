@@ -1,6 +1,8 @@
 package com.gitee.qdbp.able.beans;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 带属性的字符串
@@ -18,6 +20,10 @@ public class StringWithAttrs implements Serializable {
     private KeyStrings attrs;
 
     public StringWithAttrs() {
+    }
+
+    public StringWithAttrs(String string) {
+        this(string, null);
     }
 
     public StringWithAttrs(String string, KeyStrings attrs) {
@@ -43,5 +49,14 @@ public class StringWithAttrs implements Serializable {
     /** 属性列表 **/
     public void setAttrs(KeyStrings attrs) {
         this.attrs = attrs;
+    }
+
+    /** 根据字符串构造对象列表 **/
+    public static List<StringWithAttrs> ofStrings(List<String> strings) {
+        List<StringWithAttrs> list = new ArrayList<>();
+        for (String string : strings) {
+            list.add(new StringWithAttrs(string, null));
+        }
+        return list;
     }
 }

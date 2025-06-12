@@ -52,7 +52,9 @@ public class JsonFeature {
         private boolean writeNullNumberAsZero = false;
         /** 序列化Boolean类型数据时是否将null输出为false **/
         private boolean writeNullBooleanAsFalse = false;
-        /** 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        /** 序列化Float/Double类型数据时不使用科学计数法 (将转换为String输出) **/
+        private boolean writeFloatAsPlain = true;
+        /** 序列化BigDecimal类型数据时不使用科学计数法 (将使用toPlainString转换为String输出) **/
         private boolean writeBigDecimalAsPlain = true;
         /** 序列化Date类型数据时是否输出为long时间戳 **/
         private boolean writeDateAsTimestamp = false;
@@ -62,8 +64,6 @@ public class JsonFeature {
         private boolean prettyFormat = false;
         /** 日期格式 (writeDateAsTimestamp=false时生效) **/
         private String dateFormatPattern = "yyyy-MM-dd HH:mm:ss.SSS";
-        /** 数字格式 (防止double使用科学计数法, 默认情况下100000000.0将输出1.0E8) **/
-        private String doubleFormatPattern = "0.####################";
 
         /** 是否处理循环引用 (设置为true就不会报错, 在fastjson下将会输出$ref, 在jackson下将会输出null) **/
         public boolean isHandleCircularReference() {
@@ -185,12 +185,24 @@ public class JsonFeature {
             return this;
         }
 
-        /** 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        /** 序列化Float/Double类型数据时不使用科学计数法 (将转换为String输出) **/
+        public boolean isWriteFloatAsPlain() {
+            return writeFloatAsPlain;
+        }
+
+        /** 序列化Float/Double类型数据时不使用科学计数法 (将转换为String输出) **/
+        public Serialization setWriteFloatAsPlain(boolean writeFloatAsPlain) {
+            this.modifyStatus.checkModifiable();
+            this.writeFloatAsPlain = writeFloatAsPlain;
+            return this;
+        }
+
+        /** 序列化BigDecimal类型数据时不使用科学计数法 (将使用toPlainString转换为String输出) **/
         public boolean isWriteBigDecimalAsPlain() {
             return writeBigDecimalAsPlain;
         }
 
-        /** 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        /** 序列化BigDecimal类型数据时不使用科学计数法 (将使用toPlainString转换为String输出) **/
         public Serialization setWriteBigDecimalAsPlain(boolean writeBigDecimalAsPlain) {
             this.modifyStatus.checkModifiable();
             this.writeBigDecimalAsPlain = writeBigDecimalAsPlain;
@@ -245,18 +257,6 @@ public class JsonFeature {
             return this;
         }
 
-        /** 数字格式 (防止double使用科学计数法) **/
-        public String getDoubleFormatPattern() {
-            return doubleFormatPattern;
-        }
-
-        /** 数字格式 (防止double使用科学计数法) **/
-        public Serialization setDoubleFormatPattern(String doubleFormatPattern) {
-            this.modifyStatus.checkModifiable();
-            this.doubleFormatPattern = doubleFormatPattern;
-            return this;
-        }
-
         /** 作为全局配置对象使用时, 可调用该方法锁定为不可修改状态 **/
         public Serialization lockToUnmodifiable() {
             this.modifyStatus.lockToUnmodifiable();
@@ -286,7 +286,9 @@ public class JsonFeature {
             feature.setWriteNullNumberAsZero(this.isWriteNullNumberAsZero());
             // 序列化Boolean类型数据时是否将null输出为false
             feature.setWriteNullBooleanAsFalse(this.isWriteNullBooleanAsFalse());
-            // 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示)
+            // 序列化Double类型数据时不使用科学计数法 (将转换为String输出)
+            feature.setWriteFloatAsPlain(this.isWriteFloatAsPlain());
+            // 序列化BigDecimal类型数据时不使用科学计数法 (将使用toPlainString转换为String输出)
             feature.setWriteBigDecimalAsPlain(this.isWriteBigDecimalAsPlain());
             // 序列化Date类型数据时是否输出为long时间戳
             feature.setWriteDateAsTimestamp(this.isWriteDateAsTimestamp());
@@ -296,8 +298,6 @@ public class JsonFeature {
             feature.setPrettyFormat(this.isPrettyFormat());
             // 日期格式 (writeDateAsTimestamp=false时生效)
             feature.setDateFormatPattern(this.getDateFormatPattern());
-            // 数字格式 (防止double使用科学计数法)
-            feature.setDoubleFormatPattern(this.getDoubleFormatPattern());
             return feature;
         }
     }
@@ -319,6 +319,12 @@ public class JsonFeature {
         private boolean failOnUnknownEnumValues = false;
         /** 是否将null字段串初始化为空字符串 **/
         private boolean readNullStringAsEmpty = false;
+        /** 序列化List类型数据时是否将null输出为空数组 **/
+        private boolean readNullListAsEmpty = false;
+        /** 序列化Number类型数据时是否将null输出为0 **/
+        private boolean readNullNumberAsZero = false;
+        /** 序列化Boolean类型数据时是否将null输出为false **/
+        private boolean readNullBooleanAsFalse = false;
 
         /** 是否将浮点数解析为BigDecimal对象, 关闭后解析为Double对象 **/
         public boolean isUseBigDecimalForFloats() {
