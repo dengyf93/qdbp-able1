@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.model.entry.EachEntry;
 import com.gitee.qdbp.able.result.ResultCode;
@@ -65,7 +66,7 @@ public class YamlTools {
         return maps != null ? maps : new ArrayList<Map<String, Object>>();
     }
 
-    public static List<Map<String, Object>> doParseAsMaps(String string) {
+    private static List<Map<String, Object>> doParseAsMaps(String string) {
         if (string == null) {
             return null;
         }
@@ -88,16 +89,53 @@ public class YamlTools {
         }
     }
 
+    private static <T> T doParseObject(Object object, Class<T> clazz, String description) {
+        if (object == null) {
+            return null;
+        } else if (clazz.isInstance(object)) {
+            return clazz.cast(object);
+        } else if (object instanceof Map) {
+            Map<String, Object> map = MapTools.toJsonMap((Map<?,?>) object);
+            normalizeMap(map);
+            return JsonTools.mapToBean(map, clazz);
+        } else {
+            String msg = "Expected format is {}, actual result type is {}: {}";
+            throw new ServiceException(ResultCode.PARAMETER_VALUE_ERROR)
+                    .setDetails(msg, clazz.getSimpleName(), object.getClass().getSimpleName(), description);
+        }
+    }
+
     /** 将Yaml字符串解析为Java对象 **/
     public static <T> T parseAsObject(String string, Class<T> clazz) {
-        Map<String, Object> map = doParseAsMap(string);
-        return map == null ? null : JsonTools.mapToBean(map, clazz);
+        if (string == null) {
+            return null;
+        }
+        Yaml yaml = createLoadYaml();
+        Object result = yaml.load(string);
+        return doParseObject(result, clazz, string);
     }
 
     /** 将Yaml字符串解析为Java对象列表 **/
     public static <T> List<T> parseAsObjects(String string, Class<T> clazz) {
-        List<Map<String, Object>> maps = doParseAsMaps(string);
-        return maps == null ? null : JsonTools.mapToBeans(maps, clazz);
+        if (string == null) {
+            return new ArrayList<>();
+        }
+        Yaml yaml = createLoadYaml();
+        Object result = yaml.load(string);
+        if (result == null) {
+            return new ArrayList<>();
+        } else if (clazz.isInstance(result)) {
+            List<T> list = new ArrayList<>();
+            list.add(clazz.cast(result));
+            return list;
+        } else {
+            List<Object> list = ConvertTools.parseList(result);
+            List<T> results = new ArrayList<>();
+            for (Object item : list) {
+                results.add(doParseObject(item, clazz, string));
+            }
+            return results;
+        }
     }
 
     private static Yaml createYaml() {
@@ -106,7 +144,7 @@ public class YamlTools {
         options.setAllowRecursiveKeys(true);
         // spring boot 是这么设置的
         options.setMaxAliasesForCollections(Integer.MAX_VALUE);
-        return new Yaml(options);
+        return new Yaml(new SafeConstructor(options));
     }
 
     /**
