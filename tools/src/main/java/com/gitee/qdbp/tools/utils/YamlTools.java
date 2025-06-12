@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
@@ -25,10 +26,21 @@ public class YamlTools {
 
     /** 将Java对象转换为Yaml字符串 **/
     public static String toYamlString(Object object) {
+        return toYamlString(object, false);
+    }
+
+    /**
+     * 将Java对象转换为Yaml字符串
+     *
+     * @param object Java对象
+     * @param allowJson 文本较短时是否允许使用json格式输出
+     * @return 字符串
+     */
+    public static String toYamlString(Object object, boolean allowJson) {
         if (object == null) {
             return null;
         } else {
-            Yaml yaml = createYaml();
+            Yaml yaml = createDumpYaml(allowJson);
             return yaml.dump(object);
         }
     }
@@ -44,7 +56,7 @@ public class YamlTools {
         if (string == null) {
             return null;
         }
-        Yaml yaml = createYaml();
+        Yaml yaml = createLoadYaml();
         Object result = yaml.load(string);
         if (result == null) {
             return null;
@@ -70,7 +82,7 @@ public class YamlTools {
         if (string == null) {
             return null;
         }
-        Yaml yaml = createYaml();
+        Yaml yaml = createLoadYaml();
         Object object = yaml.load(string);
 
         if (object == null) {
@@ -138,13 +150,34 @@ public class YamlTools {
         }
     }
 
-    private static Yaml createYaml() {
+    /**
+     * 创建Yaml加载实例
+     *
+     * @return Yaml实例
+     */
+    private static Yaml createLoadYaml() {
         LoaderOptions options = new LoaderOptions();
         options.setAllowDuplicateKeys(false);
         options.setAllowRecursiveKeys(true);
         // spring boot 是这么设置的
         options.setMaxAliasesForCollections(Integer.MAX_VALUE);
         return new Yaml(new SafeConstructor(options));
+    }
+
+    /**
+     * 创建Yaml输出实例
+     *
+     * @param allowJson 文本较短时是否允许使用json格式输出
+     * @return Yaml实例
+     */
+    private static Yaml createDumpYaml(boolean allowJson) {
+        DumperOptions options = new DumperOptions();
+        if (allowJson) {
+            options.setDefaultFlowStyle(DumperOptions.FlowStyle.AUTO);
+        } else {
+            options.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+        }
+        return new Yaml(options);
     }
 
     /**
