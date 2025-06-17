@@ -3,11 +3,14 @@ package com.gitee.qdbp.able.map.build;
 
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+import com.gitee.qdbp.tools.codec.Base64Tools;
 import com.gitee.qdbp.tools.files.PathTools;
 import com.gitee.qdbp.tools.utils.AssertTools;
 import com.gitee.qdbp.tools.utils.DateTools;
@@ -44,9 +47,6 @@ public class MapBuildTest {
 
     @Test
     public void testData1MapBuild() throws IOException {
-        MapTools.builder().registry().addFieldResolver(FieldResolverForDict.defaults);
-        MapTools.builder().registry().addFieldResolver(FieldResolverForTable.defaults);
-
         Map<String, Object> config = readFileContent("MapBuildTest1.config.yml", "entityMaps");
         System.out.println("config: " + JsonTools.toLogString(config));
         Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
@@ -84,6 +84,44 @@ public class MapBuildTest {
         Map<String, Object> result = MapTools.building(source, "body", config);
         System.out.println("result: " + JsonTools.toLogString(result));
         AssertTools.assertDeepEquals(result, target);
+    }
+
+    @Test
+    public void testOutputToJsonString() throws IOException {
+        Map<String, Object> config = readFileContent("MapBuildTest1.config.yml", "entityMaps");
+        Map<String, Object> address = MapTools.getSubMap(config, "addresses");
+        address.put("output", "-> @toJsonString()");
+        System.out.println("config: " + JsonTools.toLogString(config));
+        Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
+        System.out.println("source: " + JsonTools.toLogString(source));
+        Map<String, Object> target = readFileContent("MapBuildTest1.target.json", null);
+        System.out.println("target: " + JsonTools.toLogString(target));
+        Map<String, Object> result = MapTools.building(source, "body", config);
+        System.out.println("result: " + JsonTools.toLogString(result));
+        String addressJson = MapTools.getString(result, "addresses");
+        List<Map<String, Object>> addressResult = JsonTools.parseAsMaps(addressJson);
+        List<Map<String, Object>> addressTarget = MapTools.getSubMaps(target, "addresses");
+        AssertTools.assertDeepEquals(addressResult, addressTarget);
+    }
+
+    @Test
+    public void testOutputToBase64String() throws IOException {
+        Map<String, Object> config = readFileContent("MapBuildTest1.config.yml", "entityMaps");
+        Map<String, Object> address = MapTools.getSubMap(config, "addresses");
+        address.put("output", "-> @toJsonString() -> @toBase64String()");
+        System.out.println("config: " + JsonTools.toLogString(config));
+        Map<String, Object> source = readFileContent("MapBuildTest1.source.json", null);
+        System.out.println("source: " + JsonTools.toLogString(source));
+        Map<String, Object> target = readFileContent("MapBuildTest1.target.json", null);
+        System.out.println("target: " + JsonTools.toLogString(target));
+        Map<String, Object> result = MapTools.building(source, "body", config);
+        System.out.println("result: " + JsonTools.toLogString(result));
+        String addressBase64 = MapTools.getString(result, "addresses");
+        byte[] addressBytes = Base64Tools.decode(addressBase64);
+        String addressJson = new String(addressBytes, StandardCharsets.UTF_8);
+        List<Map<String, Object>> addressResult = JsonTools.parseAsMaps(addressJson);
+        List<Map<String, Object>> addressTarget = MapTools.getSubMaps(target, "addresses");
+        AssertTools.assertDeepEquals(addressResult, addressTarget);
     }
 
     private static Map<String, Object> readFileContent(String filePath, String rootKey) throws IOException {

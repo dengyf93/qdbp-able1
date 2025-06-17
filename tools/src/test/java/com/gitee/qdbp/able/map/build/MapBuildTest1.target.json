@@ -19,8 +19,10 @@
       "details": "蜀山区黄山路999号",
       "cityName": "HeFei",
       "dataState": "E",
+      "dataState2": "X",
       "cashBalance": "0.00万元",
-      "remark": "公司总部"
+      "remark": "公司总部",
+      "description": "蜀山区黄山路999号"
     },
     {
       "cityCode": "027",
@@ -28,8 +30,10 @@
       "details": "江宁区天鹅路888号",
       "cityName": "NanJin",
       "dataState": "R",
+      "dataState2": "X",
       "cashBalance": "88.50万元",
-      "remark": "南京分公司"
+      "remark": "南京分公司",
+      "description": "南京分公司"
     }
   ]
 }
