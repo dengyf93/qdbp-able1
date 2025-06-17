@@ -18,6 +18,7 @@ import java.net.URLConnection;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -1463,13 +1464,15 @@ public abstract class PathTools {
                 }
             }
         }
-        String classFlag = "/classes/";
-        int classesIndex = lowerCase.lastIndexOf(classFlag);
-        if (classesIndex >= 0) {
-            if (!includeJarName) {
-                return urlPath.substring(classesIndex + classFlag.length());
-            } else {
-                return urlPath.substring(classesIndex + 1);
+        List<String> classFolders = Arrays.asList("/classes/", "/test-classes/");
+        for (String classFolder : classFolders) {
+            int classesIndex = lowerCase.lastIndexOf(classFolder);
+            if (classesIndex >= 0) {
+                if (!includeJarName) {
+                    return urlPath.substring(classesIndex + classFolder.length());
+                } else {
+                    return urlPath.substring(classesIndex + 1);
+                }
             }
         }
         return urlPath;
