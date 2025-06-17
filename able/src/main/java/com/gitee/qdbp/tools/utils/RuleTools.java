@@ -1,11 +1,16 @@
 package com.gitee.qdbp.tools.utils;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.gitee.qdbp.able.beans.KeyString;
 import com.gitee.qdbp.able.beans.KeyStrings;
 import com.gitee.qdbp.able.beans.StringWithAttrs;
@@ -459,5 +464,126 @@ public class RuleTools {
                     .setDetails(msg, configKey, ruleString, sa.readerIndex());
         }
         return result;
+    }
+
+    /**
+     * 判断两个对象是不是相等 (宽松模式)<br>
+     * 简单对象转换为日期/数字/字符串再判断是否相等; 复杂对象深度比较字段值是否相等
+     *
+     * @param o 第一个对象
+     * @param n 第二个对象
+     * @return 是否相等
+     */
+    public static boolean lenientEquals(Object o, Object n) {
+        if (VerifyTools.equals(o, n)) {
+            return true;
+        }
+        if (o instanceof Date || n instanceof Date) {
+            Date oDate = parseAsDate(o);
+            Date nDate = parseAsDate(n);
+            if (oDate != null && nDate != null) {
+                return oDate.equals(nDate);
+            }
+        }
+        if (o instanceof Number || n instanceof Number) {
+            BigDecimal oNumber = parseAsNumber(o);
+            BigDecimal nNumber = parseAsNumber(n);
+            if (oNumber!= null && nNumber!= null) {
+                return oNumber.compareTo(nNumber) == 0;
+            }
+        }
+        if (VerifyTools.isPlainObject(o) && VerifyTools.isPlainObject(n)) {
+            Map<String, Object> a = JsonTools.beanToMap(o);
+            Map<String, Object> b = JsonTools.beanToMap(n);
+            return lenientMapEquals(a, b);
+        }
+        if (VerifyTools.isCollection(o) && VerifyTools.isCollection(n)) {
+            List<Object> a = ConvertTools.parseList(o);
+            List<Object> b = ConvertTools.parseList(n);
+            return lenientListEquals(a, b);
+        }
+        String oString = parseAsString(o);
+        String nString = parseAsString(n);
+        return VerifyTools.equals(oString, nString);
+    }
+
+    /** 判断Map中的字段是否全部相等 **/
+    private static boolean lenientMapEquals(Map<String, Object> a, Map<String, Object> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        Set<String> keys = new LinkedHashSet<>();
+        keys.addAll(a.keySet());
+        keys.addAll(b.keySet());
+        for (String key : keys) {
+            Object aValue = a.get(key);
+            Object bValue = b.get(key);
+            if (!lenientEquals(aValue, bValue)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 判断List中的对象是否全部相等 **/
+    private static boolean lenientListEquals(List<Object> a, List<Object> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            Object aValue = a.get(i);
+            Object bValue = b.get(i);
+            if (!lenientEquals(aValue, bValue)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 尝试将对象转换为日期 **/
+    private static Date parseAsDate(Object object) {
+        if (object instanceof Date) {
+            return (Date) object;
+        } else if (object instanceof Long || object instanceof BigInteger) {
+            return new Date(((Number) object).longValue());
+        } else if (object instanceof String) {
+            String string = (String) object;
+            if (StringTools.isDigit(string)) {
+                return new Date(ConvertTools.toLong(string));
+            } else if (DateTools.isLikeDateFormat(string)) {
+                return DateTools.parse(string);
+            }
+        }
+        return null;
+    }
+
+    /** 尝试将对象转换为数字 **/
+    private static BigDecimal parseAsNumber(Object object) {
+        if (object instanceof Number) {
+            return NumberTools.toBigDecimal((Number) object);
+        } else if (object instanceof String) {
+            String string = (String) object;
+            if (StringTools.isNumber(string)) {
+                return new BigDecimal(string);
+            }
+        }
+        return null;
+    }
+
+    /** 将对象转换为字符串 **/
+    private static String parseAsString(Object object) {
+        if (object instanceof Date) {
+            return DateTools.toNormativeString((Date) object);
+        } else if (object instanceof Number) {
+            return NumberTools.toPlainString((Number) object);
+        } else if (object instanceof String) {
+            String string = (String) object;
+            if ("null".equals(string) || "NULL".equals(string)) {
+                return null;
+            } else {
+                return (String) object;
+            }
+        }
+        return object == null ? null : object.toString();
     }
 }
