@@ -372,6 +372,27 @@ public class RuleTools {
     }
 
     /**
+     * 清除Ognl表达式的左右符号, 只支持${}表达式<br>
+     *
+     * @param string 字符串
+     * @return 如果是表达式, 返回解析后的表达式; 如果不是表达式, 返回null
+     */
+    public static String unwrapOgnlExpression(String string) {
+        if (!string.startsWith("${") || !string.endsWith("}")) {
+            return null;
+        }
+        StringAccess sa = new StringAccess(string);
+        sa.skipChar();
+        String expression = sa.readInBracket('{', '}');
+        // 如果sa.isReadable()说明表达式后面还有别的内容, 不是一个表达式
+        if (!sa.isReadable() && sa.isLastReadSuccess() && VerifyTools.isNotBlank(expression)) {
+            return expression;
+        } else {
+            return null;
+        }
+    }
+
+    /**
      * 替换相对路径 (替换../和./等特殊路径)<br>
      * basePath=a1.b1.c1, fieldPath=../b2, return=a1.b2
      *
