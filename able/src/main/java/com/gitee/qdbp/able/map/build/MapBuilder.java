@@ -100,6 +100,9 @@ public interface MapBuilder extends Copyable {
     interface FieldRuleRegistry extends Copyable {
 
         /** 增加转换规则处理类 (使用@Supports注解标记ruleType) **/
+        FieldRuleRegistry addFieldResolvers(List<FieldResolver> resolvers);
+
+        /** 增加转换规则处理类 (使用@Supports注解标记ruleType) **/
         FieldRuleRegistry addFieldResolver(FieldResolver resolver);
 
         /** 增加转换规则处理类 **/

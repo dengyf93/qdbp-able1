@@ -1,6 +1,7 @@
 package com.gitee.qdbp.able.map.build;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.annotations.Supports;
 import com.gitee.qdbp.able.beans.ModifyStatus;
@@ -64,6 +65,14 @@ class MapBuildRegistry implements BuildRegistry {
     public MapBuildRegistry setFieldRuleParser(FieldRuleParser fieldRuleParser) {
         this.modifyStatus.checkModifiable();
         this.fieldRuleParser = fieldRuleParser;
+        return this;
+    }
+
+    @Override
+    public MapBuildRegistry addFieldResolvers(List<FieldResolver> resolvers) {
+        for (FieldResolver resolver : resolvers) {
+            addFieldResolver(resolver);
+        }
         return this;
     }
 
