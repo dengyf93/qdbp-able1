@@ -1,6 +1,9 @@
 package com.gitee.qdbp.able.map.build;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -8,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.able.matches.StringReplacer;
 import com.gitee.qdbp.able.model.entry.EntryItem;
 import com.gitee.qdbp.tools.beans.MapPlus;
@@ -333,7 +337,7 @@ class MapBuildOperator {
             FieldRule rule = converters.get(i);
             String type = rule.getRuleType();
             FieldResolver resolver = registry.findFieldRuleResolver(type);
-            FieldContext context = new SimpleFieldContext(new FieldBase(field));
+            FieldContext context = new SimpleFieldContext(this, new FieldBase(field));
             if (resolver == null) {
                 continue;
             }
@@ -390,11 +394,14 @@ class MapBuildOperator {
         }
     }
 
-    protected class SimpleFieldContext implements FieldContext {
+    protected static class SimpleFieldContext implements FieldContext {
+        /** 操作类 **/
+        private final MapBuildOperator operator;
         /** 字段信息 **/
         private final FieldPair field;
 
-        protected SimpleFieldContext(FieldPair field) {
+        private SimpleFieldContext(MapBuildOperator operator, FieldPair field) {
+            this.operator = operator;
             this.field = field;
         }
 
@@ -404,28 +411,68 @@ class MapBuildOperator {
         }
 
         @Override
+        public Map<String, Object> root() {
+            return Collections.unmodifiableMap(operator.root);
+        }
+
+        @Override
         public Map<String, Object> current() {
-            return MapBuildOperator.this.current;
+            return Collections.unmodifiableMap(operator.current);
         }
 
         @Override
         public MapPlus variables() {
-            return MapBuildOperator.this.variables;
+            return operator.variables;
+        }
+
+        @Override
+        public FieldContext using(Map<String, Object> current) {
+            Map<String, Object> container = MapTools.merging(operator.current, current);
+            MapBuildOperator next = operator.next(operator.parentPath, container);
+            return new SimpleFieldContext(next, field);
         }
 
         @Override
         public FieldResult parseFieldValue(String configField, String configValue) {
-            return MapBuildOperator.this.parseFieldValue(configField, configValue, options);
+            return operator.parseFieldValue(configField, configValue, operator.options);
         }
 
         @Override
         public FieldResult parseFieldValue(String configField, String configValue, BuildOptions options) {
-            return MapBuildOperator.this.parseFieldValue(configField, configValue, options);
+            return operator.parseFieldValue(configField, configValue, options);
+        }
+
+        @Override
+        public KeyValue<Object> parseNewInstance(String exp) {
+            if ("new Date()".equals(exp)) {
+                return new KeyValue<>("date", new Date());
+            }
+            if (StringTools.isExists(exp, "new List<>()", "new ArrayList<>()", "new List()", "new ArrayList()")) {
+                return new KeyValue<>("list", new ArrayList<>());
+            }
+            if (StringTools.isExists(exp, "new Set<>()", "new LinkedHashSet<>()")) {
+                return new KeyValue<>("set", new LinkedHashSet<>());
+            }
+            if (StringTools.isExists(exp, "new Map<>()", "new HashMap<>()", "new Map()", "new HashMap()",
+                    "new LinkedHashMap<>()", "new LinkedHashMap()")) {
+                return new KeyValue<>("map", new HashMap<>());
+            }
+            return null;
+        }
+
+        @Override
+        public Map<String, Object> parseJsonLikenessParams(FieldRule rule) {
+            String ruleKey = field.getConfigField() + " -> @" + rule.getRuleType() + "()";
+            Map<String, Object> map = new LinkedHashMap<>();
+            for (String param : rule.getParams()) {
+                map.putAll(RuleTools.parseJsonLikeness(ruleKey, param));
+            }
+            return map;
         }
 
         @Override
         public FieldResolver findFieldRuleResolver(String ruleType) {
-            return registry.findFieldRuleResolver(ruleType);
+            return operator.registry.findFieldRuleResolver(ruleType);
         }
     }
 

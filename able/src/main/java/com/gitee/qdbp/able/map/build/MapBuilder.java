@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import com.gitee.qdbp.able.beans.Copyable;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.tools.beans.MapPlus;
 
 /**
@@ -218,11 +219,17 @@ public interface MapBuilder extends Copyable {
         /** 当前字段 **/
         FieldPair field();
 
+        /** 根容器 **/
+        Map<String, Object> root();
+
         /** 当前容器 **/
         Map<String, Object> current();
 
         /** 中间变量 **/
         MapPlus variables();
+
+        /** 使用新的当前容器构建上下文对象 **/
+        FieldContext using(Map<String, Object> current);
 
         /**
          * 解析字段值
@@ -242,6 +249,16 @@ public interface MapBuilder extends Copyable {
          * @return 字段值
          */
         FieldResult parseFieldValue(String configField, String configValue, BuildOptions options);
+
+        /**
+         * 解析实例值
+         * @param expression 实例表达式, 如: new Date(), new List(), new Map()
+         * @return 如果不符合实例表达式, 则返回null; 否则返回类型及实例对象
+         */
+        KeyValue<Object> parseNewInstance(String expression);
+
+        /** 将参数解析为Map格式 **/
+        Map<String, Object> parseJsonLikenessParams(FieldRule rule);
 
         /** 查找转换规则处理类 **/
         FieldResolver findFieldRuleResolver(String ruleType);
