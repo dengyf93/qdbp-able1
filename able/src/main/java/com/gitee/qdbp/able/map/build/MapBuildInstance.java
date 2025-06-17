@@ -16,6 +16,7 @@ import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.RuleTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
+import com.gitee.qdbp.able.map.build.MapBuildOperator.ParseFieldResult;
 
 /**
  * Map构建工具实例 (负责结构迭代下潜推进, 调用MapBuildOperator完成取值和转换)
@@ -208,13 +209,13 @@ class MapBuildInstance implements MapBuilder {
                 if (VerifyTools.isPlainObject(field.getFieldValue())) {
                     // fieldValue是PlainObject, 将字段值转换为Map对象
                     Map<String, Object> foundValue = doBuildItemValueToMap(context, field, childTemplate);
-                    Object outputValue = doConvertOutputValue(foundValue, childOptions);
+                    Object outputValue = doConvertOutputValue(context, foundValue, childOptions);
                     result.put(configField, outputValue);
                     consumed.put(field.getConsumedName(), null);
                 } else if (VerifyTools.isCollection(field.getFieldValue())) {
                     // fieldValue是Collection, 将字段值转换为Map数组
                     List<Object> foundValue = doBuildItemValueToObjects(context, field, childTemplate);
-                    Object outputValue = doConvertOutputValues(foundValue, childOptions);
+                    Object outputValue = doConvertOutputValues(context, foundValue, childOptions);
                     result.put(configField, outputValue);
                     consumed.put(field.getConsumedName(), null);
                 } else {
@@ -250,12 +251,12 @@ class MapBuildInstance implements MapBuilder {
         }
         { // 解析output选项
             String flag = "$" + OUTPUT_FIELD + "$";
-            String key = template.containsKey(flag) ? flag : ORDER_BY_FIELD;
+            String key = template.containsKey(flag) ? flag : OUTPUT_FIELD;
             String prefix = "->";
             String value = MapTools.getString(template, key);
             if (value != null && value.startsWith(prefix)) {
                 template.remove(key);
-                options.put(OUTPUT_FIELD, StringTools.removePrefix(value, prefix).trim());
+                options.put(OUTPUT_FIELD, value);
             }
         }
         { // 解析orderBy选项
@@ -272,34 +273,30 @@ class MapBuildInstance implements MapBuilder {
 
     /** 根据配置的输出选项转换数据 **/
     // output: -> @toJsonString()
-    private static Object doConvertOutputValue(Map<String, Object> map, Map<String, Object> options) {
-        String json = "@toJsonString()";
+    private static Object doConvertOutputValue(MapBuildOperator operator, Object data, Map<String, Object> options) {
         String output = MapTools.getString(options, OUTPUT_FIELD);
-        if (json.equals(output)) {
-            return JsonTools.toJsonString(map);
-        } else {
-            return map;
+        if (VerifyTools.isBlank(output)) {
+            return data;
         }
+        String field = "value";
+        String expression = "${" + field + "} " + output;
+        Map<String, Object> current = MapTools.create(field, data);
+        MapBuildOperator next = operator.next(operator.parentPath, current);
+        ParseFieldResult result = next.parseFieldValue(field, expression, BuildOptions.MODE_A);
+        return result.getFieldValue();
     }
 
     /** 根据配置的输出选项转换数据 **/
     // orderBy: level asc
     // output: -> @toJsonString()
-    private static Object doConvertOutputValues(List<Object> objects, Map<String, Object> options) {
+    private static Object doConvertOutputValues(MapBuildOperator operator, List<Object> objects, Map<String, Object> options) {
         List<?> list = objects;
         String orderBy = MapTools.getString(options, ORDER_BY_FIELD);
         if (VerifyTools.isNotBlank(orderBy) && VerifyTools.isNotBlank(objects)) {
             // 数组排序
             list = doSortObjects(objects, orderBy);
         }
-
-        String json = "@toJsonString()";
-        String output = MapTools.getString(options, OUTPUT_FIELD);
-        if (json.equals(output)) {
-            return JsonTools.toJsonString(list);
-        } else {
-            return list;
-        }
+        return doConvertOutputValue(operator, list, options);
     }
 
     /** 数组排序 **/
