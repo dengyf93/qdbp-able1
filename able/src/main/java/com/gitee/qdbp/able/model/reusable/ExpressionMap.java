@@ -1,10 +1,12 @@
 package com.gitee.qdbp.able.model.reusable;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.tools.utils.ConvertTools;
+import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
  * 表达式Map, 获取数字时会转换为BigDecimal, 解决浮点数计算的精度问题
@@ -17,6 +19,9 @@ public class ExpressionMap extends HashMap<String, Object> {
     private static final Integer DECIMAL_CALC_SCALE = 18;
 
     private Integer decimalCalcScale = DECIMAL_CALC_SCALE;
+
+    /** 防止递归死循环的映射缓存 **/
+    private final Map<Object, ExpressionMap> cache = new IdentityHashMap<>();
 
     /** 构造函数 **/
     public ExpressionMap() {
@@ -66,9 +71,12 @@ public class ExpressionMap extends HashMap<String, Object> {
         this.decimalCalcScale = decimalCalcScale;
     }
 
-    private static Object convertFieldToExpressionMap(Object object, int scale) {
+    private Object convertFieldToExpressionMap(Object object, int scale) {
         if (object == null) {
             return null;
+        }
+        if (cache.containsKey(object)) {
+            return cache.get(object);
         }
         if (object instanceof ExpressionMap) {
             return object;
@@ -77,26 +85,19 @@ public class ExpressionMap extends HashMap<String, Object> {
             Map<?, ?> map = (Map<?, ?>) object;
             ExpressionMap result = new ExpressionMap();
             result.setDecimalCalcScale(scale);
+            cache.put(object, result);
             for (Map.Entry<?, ?> entry : map.entrySet()) {
                 String key = entry.getKey() == null ? null : entry.getKey().toString();
                 result.put(key, convertFieldToExpressionMap(entry.getValue(), scale));
             }
             return result;
-        } else if (object.getClass().isArray()) {
-            List<Object> result = new ArrayList<>();
-            int size = Array.getLength(object);
-            for (int i = 0; i < size; i++) {
-                Object item = Array.get(object, i);
-                result.add(convertFieldToExpressionMap(item, scale));
+        } else if (VerifyTools.isCollection(object)) {
+            List<Object> temp = ConvertTools.parseList(object);
+            List<Object> list = new ArrayList<>(temp.size());
+            for (Object item : temp) {
+                list.add(convertFieldToExpressionMap(item, scale));
             }
-            return result.toArray();
-        } else if (object instanceof Iterable) {
-            Iterable<?> iterable = (Iterable<?>) object;
-            List<Object> result = new ArrayList<>();
-            for (Object item : iterable) {
-                result.add(convertFieldToExpressionMap(item, scale));
-            }
-            return result;
+            return object.getClass().isArray() ? list.toArray() : list;
         } else {
             // 普通对象不能自动转换为map, 因为EL表达式中有可能会调用对象的方法
             // Map<String, Object> map = JsonTools.beanToMap(object, true, false);
