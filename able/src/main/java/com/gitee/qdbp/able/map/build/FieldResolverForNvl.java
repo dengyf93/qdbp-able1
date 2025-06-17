@@ -1,12 +1,8 @@
 package com.gitee.qdbp.able.map.build;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import com.gitee.qdbp.able.annotations.Supports;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldContext;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldResolver;
@@ -15,7 +11,6 @@ import com.gitee.qdbp.able.map.build.MapBuilder.FieldRule;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.JsonTools;
 import com.gitee.qdbp.tools.utils.MapTools;
-import com.gitee.qdbp.tools.utils.StringTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -40,7 +35,7 @@ public class FieldResolverForNvl implements FieldResolver {
      */
     // @nvl({field:'amount'}, {field:'../amount'}, 0)
     // @nvl('new List()') // 如果是空值则转换为List对象
-    // @nvl(now) // 如果是空值则转换为当前时间
+    // @nvl('new Date()') // 如果是空值则转换为当前时间
     public Object resolveFieldValue(Object fieldValue, FieldRule rule, FieldContext context) {
         if (VerifyTools.isNotBlank(fieldValue)) {
             return fieldValue;
@@ -52,20 +47,10 @@ public class FieldResolverForNvl implements FieldResolver {
             if (VerifyTools.isBlank(param)) {
                 continue;
             }
-            if ("now".equals(param)) {
-                return new Date();
-            }
-            if (StringTools.isExists(param, "new List<>()", "new ArrayList<>()", "new List()", "new ArrayList()")) {
-                return new ArrayList<>();
-            }
-            if (StringTools.isExists(param, "new Set<>()", "new LinkedHashSet<>()")) {
-                return new LinkedHashSet<>();
-            }
-            if (StringTools.isExists(param, "new Map<>()", "new HashMap<>()", "new Map()", "new HashMap()")) {
-                return new HashMap<>();
-            }
-            if (StringTools.isExists(param, "new LinkedHashMap<>()", "new LinkedHashMap()")) {
-                return new LinkedHashMap<>();
+            // 如果参数是实例表达式, 直接返回实例: new Date(), new List(), new Map()
+            KeyValue<Object> instance = context.parseNewInstance(param);
+            if (instance != null) {
+                return instance.getValue();
             }
             if (VerifyTools.isJsonObjectString(param)) {
                 // 参数是表达式, 获取参数值

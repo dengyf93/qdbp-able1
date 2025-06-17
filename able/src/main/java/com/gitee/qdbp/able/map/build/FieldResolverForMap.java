@@ -1,15 +1,14 @@
 package com.gitee.qdbp.able.map.build;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import com.gitee.qdbp.able.annotations.Supports;
+import com.gitee.qdbp.able.beans.KeyValue;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldContext;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldResolver;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldResult;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldRule;
 import com.gitee.qdbp.tools.utils.MapTools;
-import com.gitee.qdbp.tools.utils.RuleTools;
 import com.gitee.qdbp.tools.utils.VerifyTools;
 
 /**
@@ -40,27 +39,23 @@ public class FieldResolverForMap implements FieldResolver {
             return fieldValue;
         }
         // 将参数解析为Map格式
-        Map<String, Object> map = parseJsonLikenessParams(rule, context);
+        Map<String, Object> map = context.parseJsonLikenessParams(rule);
         // 将字段值转换为映射目标值
         String stringValue = fieldValue == null ? null : fieldValue.toString();
         Object mappedValue = MapTools.resolveFieldValue(map, stringValue, true);
         if (mappedValue instanceof String) {
+            String string = (String) mappedValue;
+            // 如果目标值是实例表达式, 直接返回实例: new Date(), new List(), new Map()
+            KeyValue<Object> instance = context.parseNewInstance(string);
+            if (instance != null) {
+                return instance.getValue();
+            }
             // 如果目标值是字符串, 走一次取值逻辑
             // @map( { 'null':'${xxxField}', 'else':'${yyyField}' } )
             String configField = context.field().getConfigField();
-            FieldResult result = context.parseFieldValue(configField, (String) mappedValue, BuildOptions.MODE_A);
+            FieldResult result = context.parseFieldValue(configField, string, BuildOptions.MODE_A);
             mappedValue = result.getFieldValue();
         }
         return mappedValue;
-    }
-
-    /** 将参数解析为Map格式 **/
-    private static Map<String, Object> parseJsonLikenessParams(FieldRule rule, FieldContext context) {
-        String ruleKey = context.field().getConfigField() + " -> @" + rule.getRuleType() + "()";
-        Map<String, Object> map = new LinkedHashMap<>();
-        for (String param : rule.getParams()) {
-            map.putAll(RuleTools.parseJsonLikeness(ruleKey, param));
-        }
-        return map;
     }
 }
