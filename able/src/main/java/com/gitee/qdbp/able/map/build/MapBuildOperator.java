@@ -445,17 +445,17 @@ class MapBuildOperator {
         @Override
         public KeyValue<Object> parseNewInstance(String exp) {
             if ("new Date()".equals(exp)) {
-                return new KeyValue<>("date", new Date());
+                return new KeyValue<Object>("date", new Date());
             }
             if (StringTools.isExists(exp, "new List<>()", "new ArrayList<>()", "new List()", "new ArrayList()")) {
-                return new KeyValue<>("list", new ArrayList<>());
+                return new KeyValue<Object>("list", new ArrayList<>());
             }
             if (StringTools.isExists(exp, "new Set<>()", "new LinkedHashSet<>()")) {
-                return new KeyValue<>("set", new LinkedHashSet<>());
+                return new KeyValue<Object>("set", new LinkedHashSet<>());
             }
             if (StringTools.isExists(exp, "new Map<>()", "new HashMap<>()", "new Map()", "new HashMap()",
                     "new LinkedHashMap<>()", "new LinkedHashMap()")) {
-                return new KeyValue<>("map", new HashMap<>());
+                return new KeyValue<Object>("map", new HashMap<>());
             }
             return null;
         }
