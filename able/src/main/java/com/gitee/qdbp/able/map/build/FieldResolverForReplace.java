@@ -15,7 +15,7 @@ import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.StringTools;
 
 /**
- * 字段值类型转换
+ * 字段值正则替换
  *
  * @author zhaohuihua
  * @version 20250510
@@ -30,7 +30,7 @@ public class FieldResolverForReplace implements FieldResolver {
     public static final FieldResolverForReplace defaults = new FieldResolverForReplace();
 
     /**
-     * 字段值类型转换
+     * 字段值正则替换
      *
      * @param fieldValue 字段值
      * @param rule 转换规则
