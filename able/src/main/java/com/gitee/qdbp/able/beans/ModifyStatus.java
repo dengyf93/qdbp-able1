@@ -1,12 +1,16 @@
 package com.gitee.qdbp.able.beans;
 
+import java.io.Serializable;
+
 /**
  * 可修改状态
  *
  * @author zhaohuihua
  * @version 20211219
  */
-public class ModifyStatus {
+public class ModifyStatus implements Serializable {
+
+    private static final long serialVersionUID = 8126580713634741331L;
 
     /** 是否可修改 **/
     private boolean modifiable = true;
