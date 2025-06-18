@@ -140,7 +140,7 @@ public class FieldResolverForWhen implements FieldResolver {
             return instance.getValue();
         }
         Map<String, Object> data = MapTools.create("value", value);
-        FieldResult result = context.using(data).parseFieldValue(configField, targetField, BuildOptions.MODE_C);
+        FieldResult result = context.using(data).parseFieldValue(configField, targetField, BuildOptions.MODE_A);
         return result.getFieldValue();
     }
 
