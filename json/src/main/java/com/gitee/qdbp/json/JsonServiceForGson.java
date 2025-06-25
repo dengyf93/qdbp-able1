@@ -8,6 +8,7 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.gitee.qdbp.tools.utils.MapTools;
 import com.google.gson.ExclusionStrategy;
 import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
@@ -97,6 +98,25 @@ public class JsonServiceForGson extends JsonServiceForBase {
         return gson.fromJson(jsonString, type);
     }
 
+    @Override
+    public <T> T mapToBean(Map<String, ?> map, Class<T> clazz) {
+        Gson gson = generateGson(serializationFeature, deserializationFeature);
+        return gson.fromJson(gson.toJsonTree(map), clazz);
+    }
+
+    @Override
+    public Map<String, Object> beanToMap(Object bean, boolean deep, boolean clearBlankValue) {
+        if (bean == null) {
+            return null;
+        }
+        String string = toJsonString(bean, serializationFeature);
+        Map<String, Object> map = parseAsMap(string, deserializationFeature);
+        if (clearBlankValue) {
+            MapTools.clearBlankValue(map);
+        }
+        return map;
+    }
+
     protected Gson generateGson(JsonFeature.Serialization sf, JsonFeature.Deserialization df) {
         GsonBuilder builder = new GsonBuilder();
         // 禁用HTML转义
@@ -122,7 +142,7 @@ public class JsonServiceForGson extends JsonServiceForBase {
         // 是否使用单引号 (jackson不支持)
         // feature.isUseSingleQuotes()
         // 是否输出值为null的字段
-        if (sf.isWriteMapNullValue()) {
+        if (sf.isWriteNullValue()) {
             builder.serializeNulls();
         }
         // 是否输出Map中的null值

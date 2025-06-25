@@ -138,7 +138,7 @@ public class JsonServiceForJackson extends JsonServiceForBase {
         // 是否输出值为null的字段
         // sf.isWriteFieldNullValue()
         // 是否输出Map中的null值
-        mapper.configure(SerializationFeature.WRITE_NULL_MAP_VALUES, sf.isWriteMapNullValue());
+        mapper.configure(SerializationFeature.WRITE_NULL_MAP_VALUES, sf.isWriteNullValue());
         // 输出枚举时是否使用toString
         mapper.configure(SerializationFeature.WRITE_ENUMS_USING_INDEX, !sf.isWriteEnumUsingToString());
         mapper.configure(SerializationFeature.WRITE_ENUMS_USING_TO_STRING, sf.isWriteEnumUsingToString());

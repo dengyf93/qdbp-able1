@@ -198,8 +198,7 @@ public class JsonTools extends JsonMaps {
 
     private static final JsonFeature.Serialization SIMPLIFY_FEATURE = JsonFeature.serialization()
             .setQuoteFieldNames(false)
-            .setWriteFieldNullValue(false)
-            .setWriteMapNullValue(false)
+            .setWriteNullValue(false)
             .lockToUnmodifiable();
 
     /** 转换为简化的字符串, json的key不会有引号, 可以稍微简化一下结构 **/
