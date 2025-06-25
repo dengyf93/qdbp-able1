@@ -23,7 +23,7 @@ public class XmlToolsTest2 {
         // 使用单引号, 输出Map中的null值
         JsonFeature.Serialization feature = new JsonFeature.Serialization()
                 .setQuoteFieldNames(false).setUseSingleQuotes(true)
-                .setWriteMapNullValue(true).setPrettyFormat(true);
+                .setWriteNullValue(true).setPrettyFormat(true);
         System.out.println("=========================================");
         System.out.println(xmlString);
         System.out.println("-- result ------------------------------");
