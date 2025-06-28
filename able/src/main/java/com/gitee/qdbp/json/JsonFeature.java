@@ -346,8 +346,6 @@ public class JsonFeature {
         private boolean failOnUnknownFields = false;
         /** 遇到未知的枚举值时是否抛出异常 **/
         private boolean failOnUnknownEnumValues = false;
-        /** 是否将null字段串初始化为空字符串 **/
-        private boolean readNullStringAsEmpty = false;
 
         /** 是否将浮点数解析为BigDecimal对象, 关闭后解析为Double对象 **/
         public boolean isUseBigDecimalForFloats() {
@@ -385,15 +383,17 @@ public class JsonFeature {
             return this;
         }
 
-        /** 是否将null字段串初始化为空字符串 **/
+        /** 是否将字符类型的null字段值初始化为空字符串 **/
+        @Deprecated // 删掉非必要特性 (给对象的字段设置初始值为空字符串即可实现)
         public boolean isReadNullStringAsEmpty() {
-            return readNullStringAsEmpty;
+            return false;
         }
 
-        /** 是否将null字段串初始化为空字符串 **/
+        /** 是否将字符类型的null字段值初始化为空字符串 **/
+        @Deprecated // 删掉非必要特性 (给对象的字段设置初始值为空字符串即可实现)
         public Deserialization setReadNullStringAsEmpty(boolean readNullStringAsEmpty) {
             this.modifyStatus.checkModifiable();
-            this.readNullStringAsEmpty = readNullStringAsEmpty;
+            // this.readNullStringAsEmpty = readNullStringAsEmpty;
             return this;
         }
 
@@ -412,8 +412,8 @@ public class JsonFeature {
             feature.setFailOnUnknownFields(this.isFailOnUnknownFields());
             // 遇到未知的枚举值时是否抛出异常
             feature.setFailOnUnknownEnumValues(this.isFailOnUnknownEnumValues());
-            // 是否将null字段串初始化为空字符串
-            feature.setReadNullStringAsEmpty(this.isReadNullStringAsEmpty());
+            // 是否将字符类型的null字段值初始化为空字符串
+            // feature.setReadNullStringAsEmpty(this.isReadNullStringAsEmpty());
             return feature;
         }
     }

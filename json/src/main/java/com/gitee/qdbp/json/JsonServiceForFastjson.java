@@ -529,10 +529,6 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
             // Since: 1.2.55
             config.add(Feature.ErrorOnEnumNotMatch);
         }
-        // 是否将null字段串初始化为空字符串
-        if (feature.isReadNullStringAsEmpty()) {
-            config.add(Feature.InitStringFieldAsEmpty);
-        }
         return config.toArray(new Feature[0]);
     }
 

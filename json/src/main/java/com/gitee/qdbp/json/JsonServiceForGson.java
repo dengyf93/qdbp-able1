@@ -106,15 +106,7 @@ public class JsonServiceForGson extends JsonServiceForBase {
 
     @Override
     public Map<String, Object> beanToMap(Object bean, boolean deep, boolean clearBlankValue) {
-        if (bean == null) {
-            return null;
-        }
-        String string = toJsonString(bean, serializationFeature);
-        Map<String, Object> map = parseAsMap(string, deserializationFeature);
-        if (clearBlankValue) {
-            MapTools.clearBlankValue(map);
-        }
-        return map;
+        return super.beanToMap(bean, deep, clearBlankValue);
     }
 
     protected Gson generateGson(JsonFeature.Serialization sf, JsonFeature.Deserialization df) {
