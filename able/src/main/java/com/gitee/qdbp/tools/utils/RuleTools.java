@@ -365,7 +365,7 @@ public class RuleTools {
         if (VerifyTools.isBlank(fieldKey)) {
             return null;
         }
-        if (StringTools.isWordString(fieldKey, '$', '_', '.', '/', ':')) {
+        if (StringTools.isWordString(fieldKey, '$', '_', '.', '/', ':', '[', ']')) {
             return fieldKey;
         }
         return null;

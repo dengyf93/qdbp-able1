@@ -4,6 +4,7 @@ package com.gitee.qdbp.able.map.build;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,6 +28,19 @@ import com.gitee.qdbp.tools.utils.YamlTools;
  */
 @Test
 public class MapBuildTest {
+
+    @Test
+    public void testArray() {
+        Map<String, Object> address = MapTools.create("province", "安徽", "city", "合肥");
+        Map<String, Object> source = MapTools.create("name", "jack", "address", Collections.singletonList(address));
+
+        Map<String, Object> template = new LinkedHashMap<>();
+        template.put("province", "${address[0].province}");
+        template.put("city", "${address[0].city}");
+
+        Map<String, Object> target = MapTools.building(source, template);
+        System.out.println("target: " + JsonTools.toLogString(target));
+    }
 
     @Test
     public void testSimple() {
