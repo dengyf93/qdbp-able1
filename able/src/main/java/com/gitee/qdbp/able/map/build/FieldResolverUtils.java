@@ -57,6 +57,9 @@ class FieldResolverUtils {
         // @to(list) / @to(string) / @to(int) / @to(double) / @to(number)
         resolvers.add(FieldResolverForTo.defaults);
 
+        // @join() / @join('|')
+        resolvers.add(FieldResolverForJoin.defaults);
+
         // @map( { 1:男; 2:女; else:未知 } )
         // @map( { 01,02,03,04,05,06:上半年; 07,08,09,10,11,12:下半年 } )
         // @map( { 'null':'{xxxField}'; 'else':'{yyyField}' } )
