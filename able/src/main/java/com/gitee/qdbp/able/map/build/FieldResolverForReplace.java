@@ -77,24 +77,51 @@ public class FieldResolverForReplace implements FieldResolver {
     protected StringReplacer parseStringReplacer(String pattern, String replacement) {
         if (!pattern.startsWith("/")) {
             Pattern regexp = Pattern.compile(pattern);
-            return new MapBuildOperator.RegexpReplacer(regexp, replacement, true);
+            return new RegexpReplacer(regexp, replacement, true);
         }
         int startIndex = 1;
         int endIndex = pattern.lastIndexOf('/');
         if (endIndex <= startIndex) {
             Pattern regexp = Pattern.compile(pattern);
-            return new MapBuildOperator.RegexpReplacer(regexp, replacement, true);
+            return new RegexpReplacer(regexp, replacement, true);
         }
         String suffix = pattern.substring(endIndex + 1).trim();
         String middle = pattern.substring(startIndex, endIndex);
         if (suffix.isEmpty() || StringTools.isNotExists("i", "g", "ig", "gi")) {
             Pattern regexp = Pattern.compile(pattern);
-            return new MapBuildOperator.RegexpReplacer(regexp, replacement, true);
+            return new RegexpReplacer(regexp, replacement, true);
         } else {
             int flags = suffix.contains("i") ? Pattern.CASE_INSENSITIVE : 0;
             Pattern regexp = Pattern.compile(middle, flags);
             boolean global = suffix.contains("g");
-            return new MapBuildOperator.RegexpReplacer(regexp, replacement, global);
+            return new RegexpReplacer(regexp, replacement, global);
+        }
+    }
+
+    /**
+     * 正则替换规则
+     *
+     * @author zhaohuihua
+     * @version 20250412
+     */
+    private static class RegexpReplacer implements StringReplacer {
+        private final Pattern pattern;
+        private final String replacement;
+        private final boolean global;
+
+        protected RegexpReplacer(Pattern pattern, String replacement, boolean global) {
+            this.pattern = pattern;
+            this.replacement = replacement;
+            this.global = global;
+        }
+
+        @Override
+        public String replace(String string) {
+            if (global) {
+                return pattern.matcher(string).replaceAll(replacement);
+            } else {
+                return pattern.matcher(string).replaceFirst(replacement);
+            }
         }
     }
 }

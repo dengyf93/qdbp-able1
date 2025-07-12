@@ -10,16 +10,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import com.gitee.qdbp.able.beans.KeyValue;
-import com.gitee.qdbp.able.matches.StringReplacer;
-import com.gitee.qdbp.able.model.entry.EntryItem;
-import com.gitee.qdbp.tools.beans.MapPlus;
 import com.gitee.qdbp.able.map.build.MapBuilder.BatchItem;
-import com.gitee.qdbp.able.map.build.MapBuilder.DelayResolver;
 import com.gitee.qdbp.able.map.build.MapBuilder.BatchResolver;
+import com.gitee.qdbp.able.map.build.MapBuilder.BatchResult;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildOptions;
 import com.gitee.qdbp.able.map.build.MapBuilder.BuildRegistry;
+import com.gitee.qdbp.able.map.build.MapBuilder.DelayResolver;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldContext;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldInfo;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldMode;
@@ -28,7 +25,8 @@ import com.gitee.qdbp.able.map.build.MapBuilder.FieldResolver;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldResult;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldRule;
 import com.gitee.qdbp.able.map.build.MapBuilder.FieldRuleParser;
-import com.gitee.qdbp.able.map.build.MapBuilder.BatchResult;
+import com.gitee.qdbp.able.model.entry.EntryItem;
+import com.gitee.qdbp.tools.beans.MapPlus;
 import com.gitee.qdbp.tools.parse.StringParser;
 import com.gitee.qdbp.tools.utils.ConvertTools;
 import com.gitee.qdbp.tools.utils.MapTools;
@@ -473,33 +471,6 @@ class MapBuildOperator {
         @Override
         public FieldResolver findFieldRuleResolver(String ruleType) {
             return operator.registry.findFieldRuleResolver(ruleType);
-        }
-    }
-
-    /**
-     * 正则替换规则
-     *
-     * @author zhaohuihua
-     * @version 20250412
-     */
-    protected static class RegexpReplacer implements StringReplacer {
-        private final Pattern pattern;
-        private final String replacement;
-        private final boolean global;
-
-        protected RegexpReplacer(Pattern pattern, String replacement, boolean global) {
-            this.pattern = pattern;
-            this.replacement = replacement;
-            this.global = global;
-        }
-
-        @Override
-        public String replace(String string) {
-            if (global) {
-                return pattern.matcher(string).replaceAll(replacement);
-            } else {
-                return pattern.matcher(string).replaceFirst(replacement);
-            }
         }
     }
 
