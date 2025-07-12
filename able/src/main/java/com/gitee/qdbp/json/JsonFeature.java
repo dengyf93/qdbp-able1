@@ -39,9 +39,7 @@ public class JsonFeature {
         /** 是否使用单引号 **/
         private boolean useSingleQuotes = false;
         /** 是否输出值为null的字段 **/
-        private boolean writeFieldNullValue = true;
-        /** 是否输出Map中的null值 **/
-        private boolean writeMapNullValue = true;
+        private boolean writeNullValue = true;
         /** 输出枚举时是否使用toString **/
         private boolean writeEnumUsingToString = false;
         /** 序列化List类型数据时是否将null输出为空数组 **/
@@ -52,6 +50,8 @@ public class JsonFeature {
         private boolean writeNullNumberAsZero = false;
         /** 序列化Boolean类型数据时是否将null输出为false **/
         private boolean writeNullBooleanAsFalse = false;
+        /** 序列化float/double类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        private boolean writeFloatAsPlain = true;
         /** 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
         private boolean writeBigDecimalAsPlain = true;
         /** 序列化Date类型数据时是否输出为long时间戳 **/
@@ -62,8 +62,6 @@ public class JsonFeature {
         private boolean prettyFormat = false;
         /** 日期格式 (writeDateAsTimestamp=false时生效) **/
         private String dateFormatPattern = "yyyy-MM-dd HH:mm:ss.SSS";
-        /** 数字格式 (防止double使用科学计数法, 默认情况下100000000.0将输出1.0E8) **/
-        private String doubleFormatPattern = "0.####################";
 
         /** 是否处理循环引用 (设置为true就不会报错, 在fastjson下将会输出$ref, 在jackson下将会输出null) **/
         public boolean isHandleCircularReference() {
@@ -102,26 +100,40 @@ public class JsonFeature {
         }
 
         /** 是否输出值为null的字段 **/
-        public boolean isWriteFieldNullValue() {
-            return writeFieldNullValue;
+        public boolean isWriteNullValue() {
+            return writeNullValue;
         }
 
         /** 是否输出值为null的字段 **/
+        public Serialization setWriteNullValue(boolean writeNullValue) {
+            this.modifyStatus.checkModifiable();
+            this.writeNullValue = writeNullValue;
+            return this;
+        }
+
+        /** 是否输出值为null的字段 **/
+        @Deprecated // 改为writeNullValue
+        public boolean isWriteFieldNullValue() {
+            return false;
+        }
+
+        /** 是否输出值为null的字段 **/
+        @Deprecated // 改为writeNullValue
         public Serialization setWriteFieldNullValue(boolean writeFieldNullValue) {
             this.modifyStatus.checkModifiable();
-            this.writeFieldNullValue = writeFieldNullValue;
             return this;
         }
 
         /** 是否输出Map中的null值 **/
+        @Deprecated // 改为writeNullValue
         public boolean isWriteMapNullValue() {
-            return writeMapNullValue;
+            return false;
         }
 
         /** 是否输出Map中的null值 **/
+        @Deprecated // 改为writeNullValue
         public Serialization setWriteMapNullValue(boolean writeMapNullValue) {
             this.modifyStatus.checkModifiable();
-            this.writeMapNullValue = writeMapNullValue;
             return this;
         }
 
@@ -182,6 +194,18 @@ public class JsonFeature {
         public Serialization setWriteNullBooleanAsFalse(boolean writeNullBooleanAsFalse) {
             this.modifyStatus.checkModifiable();
             this.writeNullBooleanAsFalse = writeNullBooleanAsFalse;
+            return this;
+        }
+
+        /** 序列化float/double类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        public boolean isWriteFloatAsPlain() {
+            return writeFloatAsPlain;
+        }
+
+        /** 序列化float/double类型数据时是否使用toPlainString (即不使用科学计数法显示) **/
+        public Serialization setWriteFloatAsPlain(boolean writeFloatAsPlain) {
+            this.modifyStatus.checkModifiable();
+            this.writeFloatAsPlain = writeFloatAsPlain;
             return this;
         }
 
@@ -246,14 +270,15 @@ public class JsonFeature {
         }
 
         /** 数字格式 (防止double使用科学计数法) **/
+        @Deprecated // 改为writeFloatAsPlain
         public String getDoubleFormatPattern() {
-            return doubleFormatPattern;
+            return null;
         }
 
         /** 数字格式 (防止double使用科学计数法) **/
+        @Deprecated // 改为writeFloatAsPlain
         public Serialization setDoubleFormatPattern(String doubleFormatPattern) {
             this.modifyStatus.checkModifiable();
-            this.doubleFormatPattern = doubleFormatPattern;
             return this;
         }
 
@@ -273,9 +298,11 @@ public class JsonFeature {
             // 是否使用单引号
             feature.setUseSingleQuotes(this.isUseSingleQuotes());
             // 是否输出值为null的字段
-            feature.setWriteFieldNullValue(this.isWriteFieldNullValue());
+            feature.setWriteNullValue(this.isWriteNullValue());
+            // 是否输出值为null的字段
+            // feature.setWriteFieldNullValue(this.isWriteFieldNullValue());
             // 是否输出Map中的null值
-            feature.setWriteMapNullValue(this.isWriteMapNullValue());
+            // feature.setWriteMapNullValue(this.isWriteMapNullValue());
             // 输出枚举时是否使用toString
             feature.setWriteEnumUsingToString(this.isWriteEnumUsingToString());
             // 序列化List类型数据时是否将null输出为空数组
@@ -286,6 +313,8 @@ public class JsonFeature {
             feature.setWriteNullNumberAsZero(this.isWriteNullNumberAsZero());
             // 序列化Boolean类型数据时是否将null输出为false
             feature.setWriteNullBooleanAsFalse(this.isWriteNullBooleanAsFalse());
+            // 序列化float/double类型数据时是否使用toPlainString (即不使用科学计数法显示)
+            feature.setWriteFloatAsPlain(this.isWriteFloatAsPlain());
             // 序列化BigDecimal类型数据时是否使用toPlainString (即不使用科学计数法显示)
             feature.setWriteBigDecimalAsPlain(this.isWriteBigDecimalAsPlain());
             // 序列化Date类型数据时是否输出为long时间戳
@@ -297,7 +326,7 @@ public class JsonFeature {
             // 日期格式 (writeDateAsTimestamp=false时生效)
             feature.setDateFormatPattern(this.getDateFormatPattern());
             // 数字格式 (防止double使用科学计数法)
-            feature.setDoubleFormatPattern(this.getDoubleFormatPattern());
+            // feature.setDoubleFormatPattern(this.getDoubleFormatPattern());
             return feature;
         }
     }
@@ -317,8 +346,6 @@ public class JsonFeature {
         private boolean failOnUnknownFields = false;
         /** 遇到未知的枚举值时是否抛出异常 **/
         private boolean failOnUnknownEnumValues = false;
-        /** 是否将null字段串初始化为空字符串 **/
-        private boolean readNullStringAsEmpty = false;
 
         /** 是否将浮点数解析为BigDecimal对象, 关闭后解析为Double对象 **/
         public boolean isUseBigDecimalForFloats() {
@@ -356,15 +383,17 @@ public class JsonFeature {
             return this;
         }
 
-        /** 是否将null字段串初始化为空字符串 **/
+        /** 是否将字符类型的null字段值初始化为空字符串 **/
+        @Deprecated // 删掉非必要特性 (给对象的字段设置初始值为空字符串即可实现)
         public boolean isReadNullStringAsEmpty() {
-            return readNullStringAsEmpty;
+            return false;
         }
 
-        /** 是否将null字段串初始化为空字符串 **/
+        /** 是否将字符类型的null字段值初始化为空字符串 **/
+        @Deprecated // 删掉非必要特性 (给对象的字段设置初始值为空字符串即可实现)
         public Deserialization setReadNullStringAsEmpty(boolean readNullStringAsEmpty) {
             this.modifyStatus.checkModifiable();
-            this.readNullStringAsEmpty = readNullStringAsEmpty;
+            // this.readNullStringAsEmpty = readNullStringAsEmpty;
             return this;
         }
 
@@ -383,8 +412,8 @@ public class JsonFeature {
             feature.setFailOnUnknownFields(this.isFailOnUnknownFields());
             // 遇到未知的枚举值时是否抛出异常
             feature.setFailOnUnknownEnumValues(this.isFailOnUnknownEnumValues());
-            // 是否将null字段串初始化为空字符串
-            feature.setReadNullStringAsEmpty(this.isReadNullStringAsEmpty());
+            // 是否将字符类型的null字段值初始化为空字符串
+            // feature.setReadNullStringAsEmpty(this.isReadNullStringAsEmpty());
             return feature;
         }
     }

@@ -14,13 +14,11 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONException;
 import com.alibaba.fastjson.JSONObject;
-import com.alibaba.fastjson.annotation.JSONType;
 import com.alibaba.fastjson.parser.DefaultJSONParser;
 import com.alibaba.fastjson.parser.Feature;
 import com.alibaba.fastjson.parser.JSONLexer;
 import com.alibaba.fastjson.parser.JSONToken;
 import com.alibaba.fastjson.parser.ParserConfig;
-import com.alibaba.fastjson.serializer.DoubleSerializer;
 import com.alibaba.fastjson.serializer.JSONSerializable;
 import com.alibaba.fastjson.serializer.JSONSerializer;
 import com.alibaba.fastjson.serializer.JavaBeanSerializer;
@@ -32,6 +30,7 @@ import com.alibaba.fastjson.serializer.SimpleDateFormatSerializer;
 import com.alibaba.fastjson.util.TypeUtils;
 import com.gitee.qdbp.able.exception.ServiceException;
 import com.gitee.qdbp.able.result.ResultCode;
+import com.gitee.qdbp.json.fastjson.FloatAsPlainSerializer;
 import com.gitee.qdbp.json.fastjson.MapFillToBeanHandler;
 import com.gitee.qdbp.tools.utils.MapTools;
 import com.gitee.qdbp.tools.utils.ReflectTools;
@@ -427,21 +426,7 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         if (serializer instanceof JavaBeanSerializer) {
             JavaBeanSerializer javaBeanSerializer = (JavaBeanSerializer) serializer;
 
-            boolean ordered = false;
-            if (serializerHasGetJsonType) {
-                JSONType jsonType = javaBeanSerializer.getJSONType();
-                if (jsonType != null) {
-                    for (SerializerFeature serializerFeature : jsonType.serialzeFeatures()) {
-                        if (serializerFeature == SerializerFeature.SortField
-                                || serializerFeature == SerializerFeature.MapSortField) {
-                            ordered = true;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            JSONObject json = new JSONObject(ordered);
+            JSONObject json = new JSONObject(true);
             try {
                 // 自fastjson-1.2.11开始, 有getFieldValuesMap()方法
                 Map<String, Object> values = javaBeanSerializer.getFieldValuesMap(javaObject);
@@ -464,8 +449,9 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         if (!feature.isWriteDateAsTimestamp() && feature.getDateFormatPattern() != null) {
             config.put(Date.class, new SimpleDateFormatSerializer(feature.getDateFormatPattern()));
         }
-        if (feature.getDoubleFormatPattern() != null) {
-            config.put(Double.class, new DoubleSerializer(feature.getDoubleFormatPattern()));
+        if (feature.isWriteFloatAsPlain()) {
+            config.put(Float.class, FloatAsPlainSerializer.instance);
+            config.put(Double.class, FloatAsPlainSerializer.instance);
         }
         JSONSerializer serializer = new JSONSerializer(writer, config);
         // fastjson无法按对象的原始字段顺序输出, 设置为true是按字母顺序, 设置为false则是乱序
@@ -477,9 +463,9 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
         // 是否使用单引号
         serializer.config(SerializerFeature.UseSingleQuotes, feature.isUseSingleQuotes());
         // 是否输出值为null的字段
-        // serializer.config(SerializerFeature.WriteFieldNullValue, feature.isWriteFieldNullValue());
+        serializer.config(SerializerFeature.NotWriteDefaultValue, !feature.isWriteNullValue());
         // 是否输出Map中的null值
-        serializer.config(SerializerFeature.WriteMapNullValue, feature.isWriteMapNullValue());
+        serializer.config(SerializerFeature.WriteMapNullValue, feature.isWriteNullValue());
         // 输出枚举时是否使用toString
         serializer.config(SerializerFeature.WriteEnumUsingToString, feature.isWriteEnumUsingToString());
         // 序列化List类型数据时是否将null输出为空数组
@@ -543,10 +529,6 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
             // Since: 1.2.55
             config.add(Feature.ErrorOnEnumNotMatch);
         }
-        // 是否将null字段串初始化为空字符串
-        if (feature.isReadNullStringAsEmpty()) {
-            config.add(Feature.InitStringFieldAsEmpty);
-        }
         return config.toArray(new Feature[0]);
     }
 
@@ -558,12 +540,9 @@ public class JsonServiceForFastjson extends JsonServiceForBase {
     private static final boolean supportErrorOnEnumNotMatch;
     // Since: 1.2.55
     private static final boolean supportNonStringKeyAsString;
-    // Since: 1.2.76
-    private static final boolean serializerHasGetJsonType;
 
     static {
         supportErrorOnEnumNotMatch = existField(Feature.class, "ErrorOnEnumNotMatch");
         supportNonStringKeyAsString = existField(Feature.class, "NonStringKeyAsString");
-        serializerHasGetJsonType = existField(JavaBeanSerializer.class, "getJSONType");
     }
 }

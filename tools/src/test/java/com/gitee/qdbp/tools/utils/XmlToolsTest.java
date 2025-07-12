@@ -31,7 +31,7 @@ public class XmlToolsTest {
         XmlToJsonOptions conservativeOptions = XmlToJsonOptions.conservative();
         // 使用单引号, 输出Map中的null值
         JsonFeature.Serialization feature = new JsonFeature.Serialization()
-                .setQuoteFieldNames(false).setUseSingleQuotes(true).setWriteMapNullValue(true);
+                .setQuoteFieldNames(false).setUseSingleQuotes(true).setWriteNullValue(true);
         System.out.println("=========================================");
         for (Map<String, Object> testcase : testcases) {
             String xml = MapTools.getString(testcase, "xml");

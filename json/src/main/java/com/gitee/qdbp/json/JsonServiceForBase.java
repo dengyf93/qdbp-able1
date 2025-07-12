@@ -166,6 +166,7 @@ public abstract class JsonServiceForBase implements JsonService {
         if (bean == null) {
             return null;
         }
+        // TODO 需要保留enum和date, 需要实现deep=false的方法
         String string = toJsonString(bean, serializationFeature);
         Map<String, Object> map = parseAsMap(string, deserializationFeature);
         if (clearBlankValue) {

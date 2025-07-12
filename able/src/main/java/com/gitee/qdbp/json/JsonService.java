@@ -75,24 +75,6 @@ public interface JsonService {
     <T> T mapToBean(Map<String, ?> map, Class<T> clazz);
 
     /**
-     * 将Java对象转换为Map
-     *
-     * @param bean JavaBean对象
-     * @return Map
-     */
-    Map<String, Object> beanToMap(Object bean);
-
-    /**
-     * 将Java对象转换为Map
-     *
-     * @param bean Java对象
-     * @param deep 是否递归转换子对象
-     * @param clearBlankValue 是否清除空值
-     * @return Map
-     */
-    Map<String, Object> beanToMap(Object bean, boolean deep, boolean clearBlankValue);
-
-    /**
      * 将Map数组转换为Java对象列表
      *
      * @param <T> 目标类型
@@ -103,8 +85,25 @@ public interface JsonService {
     <T, V> List<T> mapToBeans(Collection<Map<String, V>> maps, Class<T> clazz);
 
     /**
-     * 将Java对象转换为Map列表<br>
-     * copy from fastjson JSON.toJSON(), 保留enum和date
+     * 将Java对象转换为Map, 保留enum和date
+     *
+     * @param bean JavaBean对象
+     * @return Map
+     */
+    Map<String, Object> beanToMap(Object bean);
+
+    /**
+     * 将Java对象转换为Map, 保留enum和date
+     *
+     * @param bean Java对象
+     * @param deep 是否递归转换子对象
+     * @param clearBlankValue 是否清除空值
+     * @return Map
+     */
+    Map<String, Object> beanToMap(Object bean, boolean deep, boolean clearBlankValue);
+
+    /**
+     * 将Java对象转换为Map列表, 保留enum和date<br>
      *
      * @param beans JavaBean对象列表
      * @return Map列表
@@ -112,7 +111,7 @@ public interface JsonService {
     List<Map<String, Object>> beanToMaps(Collection<?> beans);
 
     /**
-     * 将Java对象转换为Map列表
+     * 将Java对象转换为Map列表, 保留enum和date
      *
      * @param beans Java对象
      * @param deep 是否递归转换子对象
