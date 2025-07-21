@@ -2,9 +2,6 @@ json-service:
   fastjson:
     serviceClass: com.gitee.qdbp.json.JsonServiceForFastjson
     requiredClass: com.alibaba.fastjson.JSON
-  fastjson2:
-    serviceClass: com.gitee.qdbp.json.JsonServiceForFastjson2
-    requiredClass: com.alibaba.fastjson2.JSON
   jackson:
     serviceClass: com.gitee.qdbp.json.JsonServiceForJackson
     requiredClass: com.fasterxml.jackson.databind.ObjectMapper
