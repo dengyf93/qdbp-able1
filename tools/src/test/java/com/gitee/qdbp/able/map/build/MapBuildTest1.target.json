@@ -14,6 +14,8 @@
   "resultCode2": "000000",
   "addresses": [
     {
+      "index": 0,
+      "position": 1,
       "cityCode": "0551",
       "telphone": "13013001300",
       "details": "蜀山区黄山路999号",
@@ -25,6 +27,8 @@
       "description": "蜀山区黄山路999号"
     },
     {
+      "index": 1,
+      "position": 2,
       "cityCode": "027",
       "telphone": "13013001300",
       "details": "江宁区天鹅路888号",

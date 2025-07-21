@@ -20,6 +20,8 @@ entityMaps:
   addresses:
     # this表示当前addresses的取值字段
     this: ${addressList}
+    index: ${state.index}
+    position: ${state.position}
     cityCode: ${cityNo}
     telphone: ${../phone}
     details: ${addressDetails}
