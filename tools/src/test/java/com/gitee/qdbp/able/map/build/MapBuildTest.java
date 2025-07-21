@@ -31,7 +31,7 @@ public class MapBuildTest {
 
     @Test
     public void testArray() {
-        Map<String, Object> address = MapTools.create("province", "安徽", "city", "合肥");
+        Map<String, String> address = MapTools.create("province", "安徽", "city", "合肥");
         Map<String, Object> source = MapTools.create("name", "jack", "address", Collections.singletonList(address));
 
         Map<String, Object> template = new LinkedHashMap<>();
