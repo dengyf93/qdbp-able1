@@ -125,12 +125,14 @@ class MapBuildInstance implements MapBuilder {
         BuildOptions options = operator.findBuildOptions(template);
         List<?> list = ConvertTools.parseList(item.getFieldValue());
         List<Map<String, Object>> result = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
+        int total = list.size();
+        for (int i = 0; i < total; i++) {
             Object object = list.get(i);
             String fieldPath = item.getTargetField() + "[" + i + "]";
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
-                MapBuildOperator next = operator.next(fieldPath, childSource, options);
+                EachState state = new EachState(i, total);
+                MapBuildOperator next = operator.next(fieldPath, childSource, state, options);
                 result.add(doBuildMapByTemplate(next, template));
             } else {
                 result.add(null);
@@ -145,12 +147,14 @@ class MapBuildInstance implements MapBuilder {
         BuildOptions options = operator.findBuildOptions(template);
         List<?> list = ConvertTools.parseList(item.getFieldValue());
         List<Object> result = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
+        int total = list.size();
+        for (int i = 0; i < total; i++) {
             Object object = list.get(i);
             String fieldPath = item.getTargetField() + "[" + i + "]";
             if (VerifyTools.isPlainObject(object)) {
                 Map<String, Object> childSource = objectToMap(object);
-                MapBuildOperator nextContext = operator.next(fieldPath, childSource, options);
+                EachState state = new EachState(i, total);
+                MapBuildOperator nextContext = operator.next(fieldPath, childSource, state, options);
                 result.add(doBuildMapByTemplate(nextContext, template));
             } else {
                 result.add(object);

@@ -52,6 +52,9 @@ class MapBuildOperator {
     /** 当前节点数据 **/
     protected final Map<String, Object> current;
 
+    /** 数组迭代状态 **/
+    protected final EachState eachState;
+
     /** 实体映射选项 **/
     protected final BuildOptions options;
 
@@ -72,11 +75,23 @@ class MapBuildOperator {
      * @param options 实体映射选项
      */
     public MapBuildOperator(Map<String, Object> root, BuildRegistry registry, BuildOptions options) {
+        this(root, null, registry, options);
+    }
+
+    /**
+     * 构造函数
+     *
+     * @param root 根节点数据
+     * @param registry 构建参数注册中心
+     * @param options 实体映射选项
+     */
+    public MapBuildOperator(Map<String, Object> root, EachState eachState, BuildRegistry registry, BuildOptions options) {
         this.parentPath = null;
         this.root = root;
         this.current = root;
         this.options = options;
         this.registry = registry;
+        this.eachState = eachState;
         this.variables = new MapPlus();
         this.batchContainer = new BatchContainer();
     }
@@ -90,10 +105,11 @@ class MapBuildOperator {
      * @param options 实体映射选项
      */
     private MapBuildOperator(MapBuildOperator parent,
-            String parentPath, Map<String, Object> current, BuildOptions options) {
+            String parentPath, Map<String, Object> current, EachState eachState, BuildOptions options) {
         this.root = parent.root;
         this.parentPath = parentPath;
         this.current = current;
+        this.eachState = eachState;
         this.options = options;
         this.registry = parent.registry;
         this.variables = parent.variables;
@@ -108,7 +124,7 @@ class MapBuildOperator {
      * @return 新的上下文对象
      */
     public MapBuildOperator next(String parentPath, Map<String, Object> current) {
-        return new MapBuildOperator(this, parentPath, current, this.options);
+        return new MapBuildOperator(this, parentPath, current, null, this.options);
     }
 
     /**
@@ -120,7 +136,21 @@ class MapBuildOperator {
      * @return 新的上下文对象
      */
     public MapBuildOperator next(String parentPath, Map<String, Object> current, BuildOptions options) {
-        return new MapBuildOperator(this, parentPath, current, options);
+        return new MapBuildOperator(this, parentPath, current, null, options);
+    }
+
+    /**
+     * 进入下级, 重新构造上下文对象
+     *
+     * @param parentPath 上级字段路径
+     * @param current 当前节点数据
+     * @param state 数组迭代状态
+     * @param options 实体映射选项
+     * @return 新的上下文对象
+     */
+    public MapBuildOperator next(String parentPath, Map<String, Object> current, EachState state,
+            BuildOptions options) {
+        return new MapBuildOperator(this, parentPath, current, state, options);
     }
 
     /** 从模板中查找options **/
@@ -295,6 +325,14 @@ class MapBuildOperator {
                     // 从root取值, 实际路径为绝对路径
                     // realPath = fieldPath = "$." + targetField;
                     // container = root;
+                } else {
+                    // 最后, 如果数组迭代状态不为空, 就判断是不是取状态数据
+                    // ${state.index}取从0开始的序号, ${state.position}取从1开始的序号, ......
+                    Object stateValue = tryFindEachStateValue(targetField);
+                    if (stateValue != null) {
+                        fieldValue = stateValue;
+                        consumedName = null;
+                    }
                 }
             }
         }
@@ -304,7 +342,7 @@ class MapBuildOperator {
     /** 跨越数组深层取值, 例如 a.b 从 { a: [ { b:1 }, { b:2 } ] } 取值为 [ 1, 2 ] **/
     protected List<Object> findDepthArrayValues(Object object, String fieldPath) {
         List<EntryItem> items = ReflectTools.findDepthValues(object, fieldPath);
-        ArrayList<Object> result = new ArrayList<>();
+        List<Object> result = new ArrayList<>();
         if (items == null || items.isEmpty()) {
             return result;
         }
@@ -320,6 +358,51 @@ class MapBuildOperator {
             }
         }
         return result;
+    }
+
+    /**
+     * 尝试获取数组迭代状态字段值<br>
+     * ${state.index}取从0开始的序号<br>
+     * ${state.position}取从1开始的序号<br>
+     * ${state.total}取迭代总次数<br>
+     * ${state.first}判断是不是第1次迭代<br>
+     * ${state.first}判断是不是最后1次迭代<br>
+     *
+     * @param targetField 目标字段
+     * @return 字段值
+     */
+    protected Object tryFindEachStateValue(String targetField) {
+        if (eachState == null) {
+            return null;
+        }
+        String type = null;
+        if (targetField.startsWith("state.")) {
+            type = StringTools.removePrefix(targetField, "state.");
+        } else if (targetField.startsWith("$state$.")) {
+            type = StringTools.removePrefix(targetField, "$state$.");
+        }
+        if (VerifyTools.isBlank(type)) {
+            return null;
+        }
+        switch (type) {
+            case "index":
+                // ${state.index}取从0开始的序号
+                return eachState.getIndex();
+            case "position":
+                // ${state.position}取从1开始的序号
+                return eachState.getPosition();
+            case "total":
+                // ${state.total}取迭代总次数
+                return eachState.getTotal();
+            case "first":
+                // ${state.first}判断是不是第1次迭代
+                return eachState.isFirst();
+            case "last":
+                // ${state.first}判断是不是最后1次迭代
+                return eachState.isLast();
+            default:
+                return null;
+        }
     }
 
     /**
@@ -608,7 +691,7 @@ class MapBuildOperator {
                     Set<Object> sourceValues = group.getValue();
                     BatchResult<Object, Object> result = resolver.resolveFieldValues(groupKey, sourceValues);
                     Map<Object, List<DelayItem>> laterMaps = this.delayItems.get(groupKey);
-                    for (Map.Entry<Object, List<DelayItem>>  laterEntry : laterMaps.entrySet()) {
+                    for (Map.Entry<Object, List<DelayItem>> laterEntry : laterMaps.entrySet()) {
                         Object sourceValue = laterEntry.getKey();
                         Object targetValue = result.resolveFieldValue(groupKey, sourceValue);
                         if (targetValue == null) {
